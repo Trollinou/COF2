@@ -3,6 +3,7 @@ import { STAT_NAMES } from '../../engine/compendium';
 import type {
   CharacterSheet,
   ComputedCharacterStats,
+  PeopleData,
   ProfileData,
   StatCode,
 } from '../../types/cof2';
@@ -20,6 +21,7 @@ const STAT_DISPLAY_ORDER: StatCode[] = [
 interface PrintableLeftColumnProps {
   character: CharacterSheet;
   stats: ComputedCharacterStats;
+  people?: PeopleData | null;
   profile?: ProfileData | null;
   secondaryProfile?: ProfileData | null;
 }
@@ -27,11 +29,47 @@ interface PrintableLeftColumnProps {
 export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
   character,
   stats,
+  people,
   profile,
   secondaryProfile,
 }) => {
+  const allKnownLanguages = Array.from(
+    new Set([
+      ...stats.languagesInfo.automaticLanguages,
+      ...(character.languages || []),
+    ]),
+  );
+
   return (
-    <div className="col-span-3 flex flex-col justify-between gap-1 overflow-hidden">
+    <div className="col-span-2 flex flex-col justify-between gap-1 overflow-hidden">
+      {/* Game Title */}
+      <div className="flex flex-col justify-center text-center border-b-2 border-amber-900 pb-1 flex-shrink-0">
+        <span className="font-serif font-black text-[11px] tracking-[0.2em] text-amber-900 uppercase">
+          CHRONIQUES OUBLIÉES
+        </span>
+        <span className="font-serif font-extrabold text-base tracking-[0.28em] text-stone-900 uppercase -mt-0.5">
+          FANTASY
+        </span>
+        <div className="w-20 h-0.5 bg-amber-700 mx-auto mt-0.5" />
+      </div>
+
+      {/* Framed Image / Portrait Space */}
+      <div className="flex-1 min-h-[26mm] border-2 border-stone-700 rounded bg-stone-50/40 flex items-center justify-center">
+        <span className="font-serif text-[8.5px] tracking-[0.25em] uppercase text-stone-400 select-none">
+          Portrait
+        </span>
+      </div>
+
+      {/* Player Name */}
+      <div className="border border-stone-700 rounded px-2 py-0.5 bg-white flex items-center justify-between text-[8px] flex-shrink-0">
+        <span className="font-bold text-amber-950 uppercase text-[7.5px]">
+          Joueur
+        </span>
+        <span className="font-semibold text-stone-900 truncate max-w-[70%]">
+          {character.playerName || '—'}
+        </span>
+      </div>
+
       {/* Characteristics Table */}
       <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
@@ -85,18 +123,28 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
         </div>
       </div>
 
-      {/* Identity / Profile Box */}
-      <div className="border border-stone-700 rounded p-1.5 bg-white text-[8px] space-y-1 flex-shrink-0">
-        <div>
-          <span className="font-bold text-amber-950 uppercase text-[7.5px] block">
-            Famille
-          </span>
-          <div className="font-semibold text-stone-900 truncate">
-            {character.profileFamily || profile?.family || '—'}
+      {/* Identity / Profile Box: Peuple, Famille, Profil, Idéal héroïque, Travers */}
+      <div className="border border-stone-700 rounded p-1.5 bg-white text-[8px] space-y-0.5 flex-shrink-0">
+        <div className="grid grid-cols-2 gap-1.5">
+          <div>
+            <span className="font-bold text-amber-950 uppercase text-[7px] block">
+              Peuple
+            </span>
+            <div className="font-semibold text-stone-900 truncate">
+              {people?.name || '—'}
+            </div>
+          </div>
+          <div>
+            <span className="font-bold text-amber-950 uppercase text-[7px] block">
+              Famille
+            </span>
+            <div className="font-semibold text-stone-900 truncate">
+              {character.profileFamily || profile?.family || '—'}
+            </div>
           </div>
         </div>
         <div>
-          <span className="font-bold text-amber-950 uppercase text-[7.5px] block">
+          <span className="font-bold text-amber-950 uppercase text-[7px] block">
             Profil
           </span>
           <div className="font-bold text-stone-900 truncate">
@@ -105,7 +153,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
           </div>
         </div>
         <div>
-          <span className="font-bold text-amber-950 uppercase text-[7.5px] block">
+          <span className="font-bold text-amber-950 uppercase text-[7px] block">
             Idéal Héroïque
           </span>
           <div
@@ -116,7 +164,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
           </div>
         </div>
         <div>
-          <span className="font-bold text-amber-950 uppercase text-[7.5px] block">
+          <span className="font-bold text-amber-950 uppercase text-[7px] block">
             Travers
           </span>
           <div
@@ -126,6 +174,43 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             {character.flaw || '—'}
           </div>
         </div>
+      </div>
+
+      {/* Description & Mensurations Block */}
+      <div className="border border-stone-700 rounded p-1 bg-stone-50 text-[7px] text-stone-800 leading-tight flex-shrink-0">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+          <span>
+            <strong>Âge :</strong>{' '}
+            {character.age || people?.startingAge || '—'}
+          </span>
+          <span>
+            <strong>Taille :</strong>{' '}
+            {character.height || people?.heightRange || '—'}
+          </span>
+          <span>
+            <strong>Poids :</strong>{' '}
+            {character.weight || people?.weightRange || '—'}
+          </span>
+          <span>
+            <strong>Sexe :</strong> {character.sex || '—'}
+          </span>
+          <span>
+            <strong>Langues :</strong>{' '}
+            {allKnownLanguages.join(', ') || 'Commun'}
+            {stats.languagesInfo.literacy === 'illiterate' && ' (illettré)'}
+          </span>
+          {(character.secondaryTalents?.length || 0) > 0 && (
+            <span>
+              <strong>Talents sec. (+3) :</strong>{' '}
+              {character.secondaryTalents?.join(', ')}
+            </span>
+          )}
+        </div>
+        {(character.physicalTraits || people?.physicalTraits) && (
+          <div className="mt-0.5 italic text-stone-600 truncate">
+            {character.physicalTraits || people?.physicalTraits}
+          </div>
+        )}
       </div>
 
       {/* Attacks Box */}

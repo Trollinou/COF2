@@ -11,6 +11,7 @@ import type {
 } from '../../types/cof2';
 import { HUMAN_DIVERSITY_PATH_ID } from '../../utils/uiConstants';
 import { ActionBadges } from '../sheet/ActionBadges';
+import { PrintableVitalsColumn } from './PrintableVitalsColumn';
 
 interface PrintableCenterColumnProps {
   character: CharacterSheet;
@@ -21,7 +22,7 @@ interface PrintableCenterColumnProps {
   racialPath?: PathData | null;
   replacedRacial: { path: PathData; rank1: ActionRank } | null;
   filledWeapons: CharacterWeaponInstance[];
-  emptyWeaponsCount: number;
+  emptyWeaponsCount?: number;
 }
 
 export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
@@ -33,109 +34,198 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   racialPath,
   replacedRacial,
   filledWeapons,
-  emptyWeaponsCount,
 }) => {
   const resolvedDiversity = stats.resolvedHumanDiversity ?? null;
-  const allKnownLanguages = Array.from(
-    new Set([
-      ...stats.languagesInfo.automaticLanguages,
-      ...(character.languages || []),
-    ]),
+  const contactWeapons = filledWeapons.filter((w) => w.category === 'contact');
+  const distanceWeapons = filledWeapons.filter((w) => w.category !== 'contact');
+  const emptyContactCount = Math.max(0, 2 - contactWeapons.length);
+  const emptyDistanceCount = Math.max(0, 2 - distanceWeapons.length);
+
+  const pathCategoryTitle =
+    racialPath?.type === 'domain' ? 'VOIE DE DOMAINE' : 'VOIE DU PEUPLE';
+
+  const renderWeaponSection = (
+    sectionLabel: string,
+    weapons: CharacterWeaponInstance[],
+    emptyCount: number,
+    defaultCategory: 'contact' | 'distance',
+  ) => (
+    <>
+      <tr className="bg-amber-50/70 text-amber-950 border-y border-stone-300 text-[7px] font-bold uppercase tracking-wider">
+        <td colSpan={3} className="py-0.5 px-1.5 text-left">
+          {sectionLabel}
+        </td>
+      </tr>
+      {weapons.map((w) => {
+        const atkInfo = stats.computedWeapons?.find(
+          (cw) => cw.weaponId === w.id,
+        ) ?? {
+          atkBonus:
+            defaultCategory === 'contact'
+              ? stats.attacks.contact
+              : stats.attacks.distance,
+          statUsed: (defaultCategory === 'contact' ? 'FOR' : 'AGI') as StatCode,
+          isSubstituted: false,
+          dmBonus: '',
+        };
+        return (
+          <tr key={w.id} className="text-stone-900 border-b border-stone-200">
+            <td className="py-0.5 px-1.5 font-semibold text-left">
+              {w.name}
+              {atkInfo.isSubstituted && (
+                <span className="ml-1 text-[7px] bg-stone-200 text-stone-800 px-1 py-0.2 rounded font-mono">
+                  {atkInfo.statUsed}
+                </span>
+              )}
+            </td>
+            <td className="py-0.5 px-1 text-center font-mono font-bold">
+              1d20{' '}
+              {atkInfo.atkBonus >= 0
+                ? `+ ${atkInfo.atkBonus}`
+                : `${atkInfo.atkBonus}`}
+            </td>
+            <td className="py-0.5 px-1 text-center font-mono">
+              <strong>
+                {w.damage} {atkInfo.dmBonus}
+              </strong>
+              {w.range && (
+                <span className="ml-1 text-[7.5px] text-stone-600 font-sans">
+                  ({w.range})
+                </span>
+              )}
+            </td>
+          </tr>
+        );
+      })}
+      {Array.from({ length: emptyCount }).map((_, i) => (
+        <tr key={`empty-${defaultCategory}-${i}`} className="text-stone-400 h-4">
+          <td className="py-0.5 px-1.5 border-b border-stone-200" />
+          <td className="py-0.5 px-1 text-center font-mono text-stone-400 border-b border-stone-200">
+            1d20 +
+          </td>
+          <td className="py-0.5 px-1 border-b border-stone-200" />
+        </tr>
+      ))}
+    </>
   );
 
   return (
-    <div className="col-span-6 flex flex-col justify-between gap-1 overflow-hidden">
-      {/* Voie du Peuple */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
-        <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-2 py-0.5 uppercase flex items-center justify-between">
-          <span>
-            VOIE DU PEUPLE :{' '}
-            {racialPath?.name.toUpperCase() ||
-              people?.name.toUpperCase() ||
-              '—'}
+    <div className="col-span-3 flex flex-col justify-between gap-1 overflow-hidden">
+      {/* Merged Header (Cols 2+3): Character Name & Level */}
+      <div className="flex items-stretch gap-2 flex-shrink-0">
+        <div className="flex-1 flex flex-col items-center justify-center border-2 border-stone-800 bg-amber-50/40 px-3 py-0.5 rounded">
+          <span className="font-serif font-black text-lg text-stone-900 tracking-wide uppercase truncate max-w-full">
+            {character.name || 'Héros sans nom'}
           </span>
-          <span className="text-[7.5px] font-sans font-normal opacity-90">
-            Peuple : {people?.name || '—'}
+          <span className="text-[8px] font-bold tracking-widest text-amber-900 uppercase -mt-0.5">
+            NOM DU PERSONNAGE
           </span>
         </div>
 
-        <div className="p-1 space-y-0.5 text-[7.5px] leading-[1.2]">
-          {racialPath?.ranks.map((r) => {
-            const isAcquired = character.acquiredAbilities.some(
-              (a) => a.pathId === racialPath.id && a.rank === r.rank,
-            );
-            return (
-              <div key={r.rank} className="flex items-start gap-1">
-                <span
-                  className={`w-3 h-3 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[7px] font-bold ${
-                    isAcquired
-                      ? 'bg-amber-700 text-white'
-                      : 'bg-white text-transparent'
-                  }`}
-                >
-                  {isAcquired ? '✓' : ''}
-                </span>
-                <div className="flex-1">
-                  <strong className="text-stone-900">
-                    {r.rank}. {r.title}
-                  </strong>{' '}
-                  <ActionBadges rank={r} variant="print" />
-                  <span className="text-stone-700"> : {r.description}</span>
-                  {racialPath.id === HUMAN_DIVERSITY_PATH_ID &&
-                    r.rank === 1 &&
-                    resolvedDiversity && (
-                      <span className="text-amber-900 font-semibold">
-                        {' '}
-                        [{resolvedDiversity.originLabel} :{' '}
-                        {resolvedDiversity.effectiveDomains
-                          .filter(Boolean)
-                          .join(', ')}{' '}
-                        (+3)]
-                      </span>
-                    )}
-                  {r.companions && r.companions.length > 0 && (
-                    <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
-                      {r.companions.map((comp, cIdx) => (
-                        <div key={cIdx}>
-                          <strong>🐾 {comp.name}</strong>{' '}
-                          {comp.category ? `(${comp.category}) ` : ''}
-                          {comp.hp ? `• PV: ${comp.hp} ` : ''}
-                          {comp.defense ? `• DEF: ${comp.defense} ` : ''}
-                          {comp.initiative ? `• Init: ${comp.initiative} ` : ''}
-                          {comp.attacks &&
-                            comp.attacks.length > 0 &&
-                            `• Atk: ${comp.attacks
-                              .map((a) => `${a.name} [DM ${a.damage}]`)
-                              .join(', ')}`}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {r.rank === 1 && replacedRacial && (
-                    <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded text-[7px] text-stone-800">
-                      <strong className="text-emerald-900">
-                        Capacité ({replacedRacial.path.name} •{' '}
-                        {replacedRacial.rank1.title}) :{' '}
-                      </strong>
-                      {replacedRacial.rank1.description}
-                      {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
-                        resolvedDiversity && (
-                          <span className="text-emerald-900 font-semibold">
-                            {' '}
-                            [{resolvedDiversity.originLabel} :{' '}
-                            {resolvedDiversity.effectiveDomains
-                              .filter(Boolean)
-                              .join(', ')}{' '}
-                            (+3)]
-                          </span>
-                        )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        <div className="w-11 h-11 border-2 border-amber-800 rounded-full flex flex-col items-center justify-center bg-amber-50 text-stone-900 shadow-sm flex-shrink-0 self-center">
+          <span className="text-[7px] font-extrabold text-amber-900 uppercase leading-none">
+            NIV.
+          </span>
+          <span className="font-mono font-black text-lg leading-none text-stone-900">
+            {character.level}
+          </span>
         </div>
+      </div>
+
+      {/* Split Zone: Col 2 (2/3 of 3/5 = 2/5) | Col 3 (1/3 of 3/5 = 1/5) */}
+      <div className="grid grid-cols-3 gap-1.5 flex-shrink-0 items-stretch">
+        {/* Col 2: Voie du Peuple / Mage / Domaine */}
+        <div className="col-span-2 border border-stone-700 rounded overflow-hidden bg-white flex flex-col">
+          <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex items-center justify-between">
+            <span className="truncate">
+              {pathCategoryTitle} :{' '}
+              {racialPath?.name.toUpperCase() ||
+                people?.name.toUpperCase() ||
+                '—'}
+            </span>
+          </div>
+
+          <div className="p-1 space-y-0.5 text-[7.2px] leading-[1.18] flex-1">
+            {racialPath?.ranks.map((r) => {
+              const isAcquired = character.acquiredAbilities.some(
+                (a) => a.pathId === racialPath.id && a.rank === r.rank,
+              );
+              return (
+                <div key={r.rank} className="flex items-start gap-1">
+                  <span
+                    className={`w-3 h-3 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[7px] font-bold ${
+                      isAcquired
+                        ? 'bg-amber-700 text-white'
+                        : 'bg-white text-transparent'
+                    }`}
+                  >
+                    {isAcquired ? '✓' : ''}
+                  </span>
+                  <div className="flex-1">
+                    <strong className="text-stone-900">
+                      {r.rank}. {r.title}
+                    </strong>{' '}
+                    <ActionBadges rank={r} variant="print" />
+                    <span className="text-stone-700"> : {r.description}</span>
+                    {racialPath.id === HUMAN_DIVERSITY_PATH_ID &&
+                      r.rank === 1 &&
+                      resolvedDiversity && (
+                        <span className="text-amber-900 font-semibold">
+                          {' '}
+                          [{resolvedDiversity.originLabel} :{' '}
+                          {resolvedDiversity.effectiveDomains
+                            .filter(Boolean)
+                            .join(', ')}{' '}
+                          (+3)]
+                        </span>
+                      )}
+                    {r.companions && r.companions.length > 0 && (
+                      <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
+                        {r.companions.map((comp, cIdx) => (
+                          <div key={cIdx}>
+                            <strong>🐾 {comp.name}</strong>{' '}
+                            {comp.category ? `(${comp.category}) ` : ''}
+                            {comp.hp ? `• PV: ${comp.hp} ` : ''}
+                            {comp.defense ? `• DEF: ${comp.defense} ` : ''}
+                            {comp.initiative ? `• Init: ${comp.initiative} ` : ''}
+                            {comp.attacks &&
+                              comp.attacks.length > 0 &&
+                              `• Atk: ${comp.attacks
+                                .map((a) => `${a.name} [DM ${a.damage}]`)
+                                .join(', ')}`}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {r.rank === 1 && replacedRacial && (
+                      <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded text-[7px] text-stone-800">
+                        <strong className="text-emerald-900">
+                          Capacité ({replacedRacial.path.name} •{' '}
+                          {replacedRacial.rank1.title}) :{' '}
+                        </strong>
+                        {replacedRacial.rank1.description}
+                        {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
+                          resolvedDiversity && (
+                            <span className="text-emerald-900 font-semibold">
+                              {' '}
+                              [{resolvedDiversity.originLabel} :{' '}
+                              {resolvedDiversity.effectiveDomains
+                                .filter(Boolean)
+                                .join(', ')}{' '}
+                              (+3)]
+                            </span>
+                          )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Col 3: Vitals */}
+        <PrintableVitalsColumn character={character} stats={stats} />
       </div>
 
       {/* Initiative & Defense Breakdown */}
@@ -212,7 +302,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         </div>
       </div>
 
-      {/* Weapons Table */}
+      {/* Weapons Table (Contact & Distance separated) */}
       <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-2 py-0.5 uppercase">
           ARMES & ATTAQUES
@@ -220,124 +310,74 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         <table className="w-full text-[8px] border-collapse">
           <thead>
             <tr className="bg-stone-100 text-stone-700 border-b border-stone-400 text-center font-bold">
-              <th className="py-0.5 px-1 text-left w-5/12">Arme</th>
+              <th className="py-0.5 px-1.5 text-left w-5/12">Arme</th>
               <th className="py-0.5 px-1 w-3/12">Attaque</th>
               <th className="py-0.5 px-1 w-4/12">Dommages & Portée</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-200">
-            {filledWeapons.map((w) => {
-              const atkInfo = stats.computedWeapons?.find(
-                (cw) => cw.weaponId === w.id,
-              ) ?? {
-                atkBonus:
-                  w.category === 'contact'
-                    ? stats.attacks.contact
-                    : stats.attacks.distance,
-                statUsed: (w.category === 'contact'
-                  ? 'FOR'
-                  : 'AGI') as StatCode,
-                isSubstituted: false,
-                dmBonus: '',
-              };
-              return (
-                <tr key={w.id} className="text-stone-900">
-                  <td className="py-0.5 px-1 font-semibold text-left">
-                    {w.name}
-                    {atkInfo.isSubstituted && (
-                      <span className="ml-1 text-[7px] bg-stone-200 text-stone-800 px-1 py-0.2 rounded font-mono">
-                        {atkInfo.statUsed}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-0.5 px-1 text-center font-mono font-bold">
-                    1d20{' '}
-                    {atkInfo.atkBonus >= 0
-                      ? `+ ${atkInfo.atkBonus}`
-                      : `${atkInfo.atkBonus}`}
-                  </td>
-                  <td className="py-0.5 px-1 text-center font-mono">
-                    <strong>
-                      {w.damage} {atkInfo.dmBonus}
-                    </strong>
-                    {w.range && (
-                      <span className="ml-1 text-[7.5px] text-stone-600 font-sans">
-                        ({w.range})
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {Array.from({ length: emptyWeaponsCount }).map((_, i) => (
-              <tr key={`empty-${i}`} className="text-stone-400 h-5">
-                <td className="py-0.5 px-1 border-b border-stone-200" />
-                <td className="py-0.5 px-1 text-center font-mono text-stone-400 border-b border-stone-200">
-                  1d20 +
-                </td>
-                <td className="py-0.5 px-1 border-b border-stone-200" />
-              </tr>
-            ))}
+          <tbody>
+            {renderWeaponSection(
+              'Armes de contact',
+              contactWeapons,
+              emptyContactCount,
+              'contact',
+            )}
+            {renderWeaponSection(
+              'Armes à distance',
+              distanceWeapons,
+              emptyDistanceCount,
+              'distance',
+            )}
           </tbody>
         </table>
       </div>
 
-      {/* Equipment & Inventory Box */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
-        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase">
+      {/* Tactical Notes (above Equipment) */}
+      {stats.situationalNotes.length > 0 && (
+        <div className="border border-stone-700 rounded overflow-hidden bg-stone-50 flex-shrink-0">
+          <div className="bg-stone-200 text-stone-800 font-serif font-bold text-[8px] tracking-wider px-1.5 py-0.5 uppercase">
+            RAPPELS TACTIQUES
+          </div>
+          <div className="p-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[7px] text-stone-700 leading-tight">
+            {stats.situationalNotes.map((note, idx) => (
+              <div key={idx} className="flex items-start gap-1">
+                <span className="font-bold text-amber-800">•</span>
+                <span>{note}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Equipment & Inventory Box (fills remaining height with blank lines) */}
+      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-1 flex flex-col min-h-[18mm]">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
           ÉQUIPEMENT & INVENTAIRE
         </div>
-        <div className="p-1 text-[8px] text-stone-800 leading-snug">
-          <span className="font-bold">Armure :</span>{' '}
-          {armor ? `${armor.name} (DEF +${armor.def})` : 'Aucune'}
-          {shield ? `, ${shield.name} (DEF +${shield.def})` : ''}.{' '}
-          <span className="font-bold">Sac :</span>{' '}
-          {character.inventory && character.inventory.length > 0
-            ? character.inventory
-                .map(
-                  (item) =>
-                    `${item.name}${item.quantity > 1 ? ` (x${item.quantity})` : ''}`,
-                )
-                .join(', ')
-            : 'Équipement de départ standard.'}
-        </div>
-      </div>
-
-      {/* Description & Mensurations Block */}
-      <div className="border border-stone-700 rounded p-1 bg-stone-50 text-[7.5px] text-stone-800 leading-tight flex-shrink-0">
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-          <span>
-            <strong>Âge :</strong>{' '}
-            {character.age || people?.startingAge || '—'}
-          </span>
-          <span>
-            <strong>Taille :</strong>{' '}
-            {character.height || people?.heightRange || '—'}
-          </span>
-          <span>
-            <strong>Poids :</strong>{' '}
-            {character.weight || people?.weightRange || '—'}
-          </span>
-          <span>
-            <strong>Sexe :</strong> {character.sex || '—'}
-          </span>
-          <span>
-            <strong>Langues :</strong>{' '}
-            {allKnownLanguages.join(', ') || 'Commun'}
-            {stats.languagesInfo.literacy === 'illiterate' && ' (illettré)'}
-          </span>
-          {(character.secondaryTalents?.length || 0) > 0 && (
-            <span>
-              <strong>Talents sec. (+3) :</strong>{' '}
-              {character.secondaryTalents?.join(', ')}
-            </span>
-          )}
-        </div>
-        {(character.physicalTraits || people?.physicalTraits) && (
-          <div className="mt-0.5 italic text-stone-600 truncate">
-            {character.physicalTraits || people?.physicalTraits}
+        <div className="p-1.5 text-[8px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
+          <div>
+            <span className="font-bold">Armure :</span>{' '}
+            {armor ? `${armor.name} (DEF +${armor.def})` : 'Aucune'}
+            {shield ? `, ${shield.name} (DEF +${shield.def})` : ''}.{' '}
+            <span className="font-bold">Sac :</span>{' '}
+            {character.inventory && character.inventory.length > 0
+              ? character.inventory
+                  .map(
+                    (item) =>
+                      `${item.name}${item.quantity > 1 ? ` (x${item.quantity})` : ''}`,
+                  )
+                  .join(', ')
+              : 'Équipement de départ standard.'}
           </div>
-        )}
+          <div className="flex-1 flex flex-col justify-evenly pt-1">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="border-b border-dashed border-stone-300 h-3"
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
