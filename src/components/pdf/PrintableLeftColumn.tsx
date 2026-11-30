@@ -9,13 +9,13 @@ import type {
 } from '../../types/cof2';
 
 const STAT_DISPLAY_ORDER: StatCode[] = [
+  'FOR',
   'AGI',
   'CON',
-  'FOR',
   'PER',
-  'CHA',
   'INT',
   'VOL',
+  'CHA',
 ];
 
 interface PrintableLeftColumnProps {

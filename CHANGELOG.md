@@ -6,7 +6,7 @@
 
 - **Refonte de la Page 1 de la fiche PDF (`src/components/pdf/`)** :
   - Découpage en grille 5 colonnes (`PrintablePage1.tsx`) : Colonne 1 (`2/5`, pleine hauteur) et Colonnes 2+3 (`3/5` avec zones fusionnées et zone centrale scindée `2/5` | `1/5`).
-  - Colonne 1 (`PrintableLeftColumn.tsx`) : titre du jeu, cadre vide « Portrait », nom du joueur, caractéristiques, identité complète (Peuple, Famille, Profil, Idéal héroïque, Travers), description & mensurations, et tableau des attaques.
+  - Colonne 1 (`PrintableLeftColumn.tsx`) : titre du jeu, cadre vide « Portrait », nom du joueur, caractéristiques (ordre `FOR`, `AGI`, `CON`, `PER`, `INT`, `VOL`, `CHA`), identité complète (Peuple, Famille, Profil, Idéal héroïque, Travers), description & mensurations, et tableau des attaques.
   - Colonne 2 & zones fusionnées (`PrintableCenterColumn.tsx`) : en-tête fusionné Nom + Niveau, voie du peuple/domaine face aux jauges, Initiative & Défense, Armes & Attaques séparées (*Armes de contact* et *Armes à distance*, 2 lignes minimum chacune), rappels tactiques au-dessus de l'équipement, et zone Équipement extensible avec lignes vierges pour annotation papier.
   - Colonne 3 (`PrintableVitalsColumn.tsx`) : Points de vigueur et Points de mana/d'Égo avec `MAX` + case vide `COURANT`, Points de chance, Dés de récupération enrichis de 12 losanges (2×6), et bourse (`PO`, `PA`, `PC`).
 
