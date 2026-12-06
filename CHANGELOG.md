@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.7
+
 ### Ajouté
 
 - **Sélection du familier / compagnon acquis (`crates/cof2-core/src/engine/companion.rs`, `src/components/`)** :
