@@ -61,11 +61,11 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Player Name */}
-      <div className="border border-stone-700 rounded px-2 py-0.5 bg-white flex items-center justify-between text-[8px] flex-shrink-0">
-        <span className="font-bold text-amber-950 uppercase text-[7.5px]">
-          Joueur
+      <div className="border border-stone-700 rounded px-2 py-0.5 bg-white flex items-center gap-1.5 text-[8px] flex-shrink-0">
+        <span className="font-bold text-amber-950 uppercase text-[7.5px] shrink-0">
+          Joueur :
         </span>
-        <span className="font-semibold text-stone-900 truncate max-w-[70%]">
+        <span className="font-semibold text-stone-900 min-w-0 flex-1 truncate">
           {character.playerName || '—'}
         </span>
       </div>
@@ -124,93 +124,101 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Identity / Profile Box: Peuple, Famille, Profil, Idéal héroïque, Travers */}
-      <div className="border border-stone-700 rounded p-1.5 bg-white text-[8px] space-y-0.5 flex-shrink-0">
-        <div className="grid grid-cols-2 gap-1.5">
-          <div>
-            <span className="font-bold text-amber-950 uppercase text-[7px] block">
-              Peuple
+      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
+          IDENTITÉ &amp; PROFIL
+        </div>
+        <div className="divide-y divide-stone-200 text-[8px]">
+          <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
+            <span className="font-bold text-amber-950 uppercase text-[7px] shrink-0">
+              Peuple :
             </span>
-            <div className="font-semibold text-stone-900 truncate">
+            <span className="font-semibold text-stone-900 min-w-0 truncate">
               {people?.name || '—'}
-            </div>
-          </div>
-          <div>
-            <span className="font-bold text-amber-950 uppercase text-[7px] block">
-              Famille
             </span>
-            <div className="font-semibold text-stone-900 truncate">
+          </div>
+          <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
+            <span className="font-bold text-amber-950 uppercase text-[7px] shrink-0">
+              Famille :
+            </span>
+            <span className="font-semibold text-stone-900 min-w-0 truncate">
               {character.profileFamily || profile?.family || '—'}
-            </div>
+            </span>
           </div>
-        </div>
-        <div>
-          <span className="font-bold text-amber-950 uppercase text-[7px] block">
-            Profil
-          </span>
-          <div className="font-bold text-stone-900 truncate">
-            {profile?.name || '—'}
-            {secondaryProfile && ` / ${secondaryProfile.name}`}
+          <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
+            <span className="font-bold text-amber-950 uppercase text-[7px] shrink-0">
+              Profil :
+            </span>
+            <span className="font-bold text-stone-900 min-w-0 truncate">
+              {profile?.name || '—'}
+              {secondaryProfile && ` / ${secondaryProfile.name}`}
+            </span>
           </div>
-        </div>
-        <div>
-          <span className="font-bold text-amber-950 uppercase text-[7px] block">
-            Idéal Héroïque
-          </span>
-          <div
-            className="text-stone-800 italic truncate"
-            title={character.ideal || '—'}
-          >
-            {character.ideal || '—'}
+          <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
+            <span className="font-bold text-amber-950 uppercase text-[7px] shrink-0">
+              Idéal héroïque :
+            </span>
+            <span
+              className="text-stone-800 italic min-w-0 truncate"
+              title={character.ideal || '—'}
+            >
+              {character.ideal || '—'}
+            </span>
           </div>
-        </div>
-        <div>
-          <span className="font-bold text-amber-950 uppercase text-[7px] block">
-            Travers
-          </span>
-          <div
-            className="text-stone-800 italic truncate"
-            title={character.flaw || '—'}
-          >
-            {character.flaw || '—'}
+          <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
+            <span className="font-bold text-amber-950 uppercase text-[7px] shrink-0">
+              Travers :
+            </span>
+            <span
+              className="text-stone-800 italic min-w-0 truncate"
+              title={character.flaw || '—'}
+            >
+              {character.flaw || '—'}
+            </span>
           </div>
         </div>
       </div>
 
       {/* Description & Mensurations Block */}
-      <div className="border border-stone-700 rounded p-1 bg-stone-50 text-[7px] text-stone-800 leading-tight flex-shrink-0">
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-          <span>
-            <strong>Âge :</strong>{' '}
-            {character.age || people?.startingAge || '—'}
-          </span>
-          <span>
-            <strong>Taille :</strong>{' '}
-            {character.height || people?.heightRange || '—'}
-          </span>
-          <span>
-            <strong>Poids :</strong>{' '}
-            {character.weight || people?.weightRange || '—'}
-          </span>
-          <span>
-            <strong>Sexe :</strong> {character.sex || '—'}
-          </span>
-          <span>
+      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
+          DESCRIPTION &amp; TRAITS
+        </div>
+        <div className="p-1.5 text-[8px] text-stone-800 leading-snug space-y-0.5">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+            <span>
+              <strong>Âge :</strong>{' '}
+              {character.age || people?.startingAge || '—'}
+            </span>
+            <span>
+              <strong>Sexe :</strong> {character.sex || '—'}
+            </span>
+            <span>
+              <strong>Taille :</strong>{' '}
+              {character.height || people?.heightRange || '—'}
+            </span>
+            <span>
+              <strong>Poids :</strong>{' '}
+              {character.weight || people?.weightRange || '—'}
+            </span>
+          </div>
+          <div>
             <strong>Langues :</strong>{' '}
             {allKnownLanguages.join(', ') || 'Commun'}
             {stats.languagesInfo.literacy === 'illiterate' && ' (illettré)'}
-          </span>
+          </div>
           {(character.secondaryTalents?.length || 0) > 0 && (
-            <span>
+            <div>
               <strong>Talents sec. (+3) :</strong>{' '}
               {character.secondaryTalents?.join(', ')}
-            </span>
+            </div>
+          )}
+          {(character.physicalTraits || people?.physicalTraits) && (
+            <div className="pt-0.5 border-t border-stone-200 italic text-stone-600 text-[7.5px] leading-tight line-clamp-3">
+              {character.physicalTraits || people?.physicalTraits}
+            </div>
           )}
         </div>
-        {(character.physicalTraits || people?.physicalTraits) && (
-          <div className="mt-0.5 italic text-stone-600 truncate">
-            {character.physicalTraits || people?.physicalTraits}
-          </div>
-        )}
       </div>
 
       {/* Attacks Box */}

@@ -135,25 +135,42 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       {/* Split Zone: Col 2 (2/3 of 3/5 = 2/5) | Col 3 (1/3 of 3/5 = 1/5) */}
       <div className="grid grid-cols-3 gap-1.5 flex-shrink-0 items-stretch">
         {/* Col 2: Voie du Peuple / Mage / Domaine */}
-        <div className="col-span-2 border border-stone-700 rounded overflow-hidden bg-white flex flex-col">
-          <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex items-center justify-between">
-            <span className="truncate">
-              {pathCategoryTitle} :{' '}
-              {racialPath?.name.toUpperCase() ||
-                people?.name.toUpperCase() ||
-                '—'}
-            </span>
+        <div className="col-span-2 border border-stone-700 rounded overflow-hidden bg-white flex flex-col justify-between shadow-2xs">
+          <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate flex-shrink-0">
+            <div className="leading-tight truncate">
+              {racialPath?.name || people?.name || '—'}
+            </div>
+            <div className="text-[6.5px] font-sans font-normal opacity-90 tracking-normal -mt-0.5">
+              {pathCategoryTitle}
+            </div>
           </div>
 
-          <div className="p-1 space-y-0.5 text-[7.2px] leading-[1.18] flex-1">
+          <div className="p-1 flex-1 flex flex-col justify-between divide-y divide-stone-200 overflow-hidden">
             {racialPath?.ranks.map((r) => {
               const isAcquired = character.acquiredAbilities.some(
                 (a) => a.pathId === racialPath.id && a.rank === r.rank,
               );
+              const displayedCompanions =
+                r.companions && r.companions.length > 0
+                  ? isAcquired && r.companions.length > 1
+                    ? [
+                        r.companions.find(
+                          (c) =>
+                            c.name ===
+                            character.pathRankChoices?.[
+                              `${racialPath.id}_${r.rank}`
+                            ],
+                        ) || r.companions[0],
+                      ]
+                    : r.companions
+                  : [];
               return (
-                <div key={r.rank} className="flex items-start gap-1">
+                <div
+                  key={r.rank}
+                  className="py-0.5 flex items-start gap-1 text-[7px] leading-[1.16]"
+                >
                   <span
-                    className={`w-3 h-3 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[7px] font-bold ${
+                    className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
                       isAcquired
                         ? 'bg-amber-700 text-white'
                         : 'bg-white text-transparent'
@@ -179,9 +196,9 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                           (+3)]
                         </span>
                       )}
-                    {r.companions && r.companions.length > 0 && (
+                    {displayedCompanions.length > 0 && (
                       <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
-                        {r.companions.map((comp, cIdx) => (
+                        {displayedCompanions.map((comp, cIdx) => (
                           <div key={cIdx}>
                             <strong>🐾 {comp.name}</strong>{' '}
                             {comp.category ? `(${comp.category}) ` : ''}
@@ -332,25 +349,37 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         </table>
       </div>
 
-      {/* Tactical Notes (above Equipment) */}
-      {stats.situationalNotes.length > 0 && (
-        <div className="border border-stone-700 rounded overflow-hidden bg-stone-50 flex-shrink-0">
-          <div className="bg-stone-200 text-stone-800 font-serif font-bold text-[8px] tracking-wider px-1.5 py-0.5 uppercase">
-            RAPPELS TACTIQUES
-          </div>
-          <div className="p-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[7px] text-stone-700 leading-tight">
-            {stats.situationalNotes.map((note, idx) => (
-              <div key={idx} className="flex items-start gap-1">
-                <span className="font-bold text-amber-800">•</span>
-                <span>{note}</span>
-              </div>
+      {/* Tactical Notes (above Equipment, matching style with handwritten lines) */}
+      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-1 flex flex-col min-h-[22mm]">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
+          RAPPELS TACTIQUES
+        </div>
+        <div className="p-1.5 text-[7.5px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
+          {stats.situationalNotes.length > 0 && (
+            <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+              {stats.situationalNotes.map((note, idx) => (
+                <div key={idx} className="flex items-start gap-1">
+                  <span className="font-bold text-amber-800">•</span>
+                  <span>{note}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex-1 flex flex-col justify-evenly pt-1">
+            {Array.from({
+              length: stats.situationalNotes.length > 0 ? 3 : 4,
+            }).map((_, i) => (
+              <div
+                key={i}
+                className="border-b border-dashed border-stone-300 h-3"
+              />
             ))}
           </div>
         </div>
-      )}
+      </div>
 
       {/* Equipment & Inventory Box (fills remaining height with blank lines) */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-1 flex flex-col min-h-[18mm]">
+      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-[1.2] flex flex-col min-h-[22mm]">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
           ÉQUIPEMENT & INVENTAIRE
         </div>
