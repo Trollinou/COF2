@@ -184,6 +184,24 @@ pub fn resolve_character_companions(
         let Some(ref companions) = rank_data.companions else {
             continue;
         };
+        if companions.len() > 1 {
+            let choice_key = format!("{}_{}", acq.path_id, acq.rank);
+            if let Some(comp) = record
+                .path_rank_choices
+                .get(&choice_key)
+                .and_then(|chosen_name| companions.iter().find(|c| &c.name == chosen_name))
+            {
+                out.push(resolve_companion_block(
+                    comp,
+                    record,
+                    sheet,
+                    &acq.path_id,
+                    acq.rank,
+                    rules,
+                ));
+                continue;
+            }
+        }
         for comp in companions {
             out.push(resolve_companion_block(
                 comp,

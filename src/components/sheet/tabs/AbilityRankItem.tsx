@@ -165,7 +165,16 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
 
       {rank.companions && rank.companions.length > 0 && (
         <div className="pl-7 space-y-2">
-          {rank.companions.map((comp, idx) => (
+          {(isAcquired && rank.companions.length > 1
+            ? [
+                rank.companions.find(
+                  c =>
+                    c.name ===
+                    character.pathRankChoices?.[`${pathId}_${rank.rank}`],
+                ) || rank.companions[0],
+              ]
+            : rank.companions
+          ).map((comp, idx) => (
             <CompanionCard
               key={idx}
               companion={comp}

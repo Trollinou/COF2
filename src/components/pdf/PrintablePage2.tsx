@@ -92,7 +92,18 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                               <span className="text-stone-700"> : {r.description}</span>
                             {r.companions && r.companions.length > 0 && (
                               <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
-                                {r.companions.map((comp, cIdx) => (
+                                {(isAcquired && r.companions.length > 1
+                                  ? [
+                                      r.companions.find(
+                                        c =>
+                                          c.name ===
+                                          character.pathRankChoices?.[
+                                            `${path.id}_${r.rank}`
+                                          ],
+                                      ) || r.companions[0],
+                                    ]
+                                  : r.companions
+                                ).map((comp, cIdx) => (
                                   <div key={cIdx}>
                                     <strong>🐾 {comp.name}</strong> {comp.category ? `(${comp.category}) ` : ''}
                                     {comp.hp ? `• PV: ${comp.hp} ` : ''}

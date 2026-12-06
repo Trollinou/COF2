@@ -357,9 +357,52 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
 
                 {r.companions && r.companions.length > 0 && (
                   <div className="pl-7 space-y-2 mt-2">
-                    {r.companions.map((comp, cIdx) => (
-                      <CompanionCard key={cIdx} companion={comp} />
-                    ))}
+                    {r.companions.length > 1 && (isPrior || isSelectedNow) ? (
+                      (() => {
+                        const choiceKey = `${pathData.id}_${r.rank}`;
+                        const activeChar = draftCharacter || character;
+                        const chosenName = activeChar.pathRankChoices?.[choiceKey];
+                        const selectedComp =
+                          r.companions.find(c => c.name === chosenName) ||
+                          r.companions[0];
+                        return (
+                          <>
+                            <div className="p-2.5 bg-stone-900 border border-amber-800/50 rounded-lg space-y-1.5">
+                              <div className="text-[11px] font-semibold text-amber-300 flex items-center space-x-1">
+                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                <span>Familier acquis :</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {r.companions.map(comp => {
+                                  const isChosen = selectedComp.name === comp.name;
+                                  return (
+                                    <button
+                                      key={comp.name}
+                                      type="button"
+                                      onClick={() =>
+                                        onChangeRankChoice?.(choiceKey, comp.name)
+                                      }
+                                      className={`px-2.5 py-1 rounded text-xs transition border ${
+                                        isChosen
+                                          ? 'bg-amber-600 text-stone-950 font-bold border-amber-500 shadow'
+                                          : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700'
+                                      }`}
+                                    >
+                                      {comp.name}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                            <CompanionCard companion={selectedComp} />
+                          </>
+                        );
+                      })()
+                    ) : (
+                      r.companions.map((comp, cIdx) => (
+                        <CompanionCard key={cIdx} companion={comp} />
+                      ))
+                    )}
                   </div>
                 )}
 
