@@ -8,6 +8,7 @@ import { CompanionCard } from '../../sheet/CompanionCard';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
+import { SourceBadge } from '../../shared/SourceBadge';
 
 interface Step5RacialSectionProps {
   character: CharacterSheet;
@@ -21,6 +22,7 @@ interface Step5RacialSectionProps {
   handleRankChoice: (choiceKey: string, optionId: string) => void;
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
+  isCompagnonEnabled?: boolean;
 }
 
 export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
@@ -35,7 +37,15 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
   handleRankChoice,
   handleHumanDiversityChange,
   handleUpdatePartial,
+  isCompagnonEnabled = false,
 }) => {
+  const visibleSelectableRacialPaths = selectedPeople.selectableRacialPaths?.filter(
+    (pid) =>
+      pid !== 'voie-du-demi-elfe' ||
+      isCompagnonEnabled ||
+      currentThirdPathId === pid,
+  );
+
   return (
           <div className="space-y-4">
             {/* Header */}
@@ -48,9 +58,9 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
                   {selectedPeople.selectableRacialPaths ? 'Héritage au choix' : 'Acquis au Niv. 1'}
                 </span>
               </div>
-              {selectedPeople.selectableRacialPaths ? (
+              {visibleSelectableRacialPaths && visibleSelectableRacialPaths.length > 0 ? (
                 <span className="text-xs text-stone-400">
-                  En tant que demi-elfe, vous pouvez choisir parmi 4 héritages culturels ci-dessous :
+                  En tant que demi-elfe, vous pouvez choisir parmi {visibleSelectableRacialPaths.length} héritages culturels ci-dessous :
                 </span>
               ) : (
                 <span className="text-xs text-stone-400">
@@ -59,12 +69,13 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
               )}
             </div>
 
-            {/* Demi-elfe: 4 selectable heritage path buttons in 4 columns */}
-            {selectedPeople.selectableRacialPaths && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {selectedPeople.selectableRacialPaths.map(pid => {
+            {/* Demi-elfe: selectable heritage path buttons */}
+            {visibleSelectableRacialPaths && visibleSelectableRacialPaths.length > 0 && (
+              <div className={`grid grid-cols-2 ${visibleSelectableRacialPaths.length >= 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
+                {visibleSelectableRacialPaths.map(pid => {
                   const pth = getPathById(pid);
                   const isChosen = currentThirdPathId === pid;
+                  const isCompagnonPath = pid === 'voie-du-demi-elfe';
                   const heritageLabel = pid.includes('humain')
                     ? 'Héritage humain'
                     : pid.includes('haut')
@@ -93,7 +104,10 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
                       }`}
                     >
                       <div>
-                        <div className="font-serif font-bold text-stone-100 text-sm">{pth?.name}</div>
+                        <div className="font-serif font-bold text-stone-100 text-sm flex items-center justify-between gap-1.5">
+                          <span>{pth?.name}</span>
+                          {isCompagnonPath && <SourceBadge source="compagnon" />}
+                        </div>
                         <div className="text-[11px] text-stone-400 mt-0.5">{heritageLabel}</div>
                       </div>
                       <div className="mt-2.5">

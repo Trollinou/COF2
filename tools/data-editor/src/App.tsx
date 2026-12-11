@@ -299,7 +299,7 @@ export const App: React.FC = () => {
         .map(p => ({
           id: p.id,
           name: p.name,
-          subtitle: p.family ?? 'Au choix',
+          subtitle: `${p.family ?? 'Au choix'}${p.source === 'compagnon' ? ' • Compagnon' : ''}`,
           badge: p.family ? (profileFamilies?.[p.family]?.hd ?? '—') : 'var.',
         }));
     }

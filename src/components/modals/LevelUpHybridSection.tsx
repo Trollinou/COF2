@@ -1,10 +1,12 @@
 import React from 'react';
+import { type ExtensionSource, isSourceEnabled } from '../../config/sourceBooks';
 import type { CharacterSheet, PathData } from '../../types/cof2';
 import { PROFILES } from '../../engine/compendium';
 import { AlertCircle, Plus, Shuffle } from 'lucide-react';
 
 interface LevelUpHybridSectionProps {
   character: CharacterSheet;
+  enabledExtensions?: readonly ExtensionSource[];
   nonRacialCount: number;
   hybridEligibility: { eligible: boolean; reason?: string };
   selectedHybridProfileId: string;
@@ -17,6 +19,7 @@ interface LevelUpHybridSectionProps {
 
 export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
   character,
+  enabledExtensions = [],
   nonRacialCount,
   hybridEligibility,
   selectedHybridProfileId,
@@ -61,9 +64,16 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
                     className="w-full sm:w-1/2 bg-stone-900 border border-indigo-700/60 rounded-lg px-3 py-1.5 text-xs text-indigo-100 focus:outline-none focus:border-indigo-400"
                   >
                     <option value="">-- Choisir un profil --</option>
-                    {PROFILES.filter(p => p.id !== character.profileId).map(p => (
+                    {PROFILES.filter(
+                      p =>
+                        p.id !== character.profileId &&
+                        (isSourceEnabled(p.source, enabledExtensions) ||
+                          p.id === selectedHybridProfileId),
+                    ).map(p => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.family ?? 'Au choix'})
+                        {p.name}
+                        {p.source === 'compagnon' ? ' [Compagnon]' : ''} (
+                        {p.family ?? 'Au choix'})
                       </option>
                     ))}
                   </select>

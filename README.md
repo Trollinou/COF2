@@ -38,7 +38,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
 
 6. **Persistance Atomique, Menu Natif & Sécurité Sans Faille** :
    - Sauvegardes atomiques (`.tmp` $\to$ `rename`) garantissant zéro corruption en cas de coupure de courant.
-   - Barre de menu native Tauri v2 (**Fichier** : *Nouveau* `Cmd/Ctrl+N`, *Charger...* `Cmd/Ctrl+O`, *Sauvegarder...* `Cmd/Ctrl+S`, *Imprimer / PDF...* `Cmd/Ctrl+P`) et détection des modifications non sauvegardées avant tout nouveau personnage ou chargement.
+   - Barre de menu native Tauri v2 (**Fichier** : *Nouveau* `Cmd/Ctrl+N`, *Charger...* `Cmd/Ctrl+O`, *Sauvegarder...* `Cmd/Ctrl+S`, *Imprimer / PDF...* `Cmd/Ctrl+P`, *Options* `Cmd/Ctrl+,`) et détection des modifications non sauvegardées avant tout nouveau personnage ou chargement.
    - 100% hors-ligne (Air-Gapped, `connect-src 'none'`), aucune ressource externe requise.
 
 ---
@@ -85,10 +85,11 @@ Les installateurs natifs seront générés automatiquement :
 - `src/` : Interface utilisateur déclarative en React 19, TypeScript et Tailwind CSS.
   - `src/bindings.ts` : Contrats et fonctions IPC typées générées par `tauri-specta`.
   - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `equipment.json`, `tables.json`).
+  - `src/config/` : Registre déclaratif des extensions et règles optionnelles (`sourceBooks.ts`).
   - `src/components/wizard/` : Assistant guidé pas-à-pas.
   - `src/components/sheet/` : Fiche de personnage interactive.
   - `src/components/pdf/` : Gabarit A4 imprimable et exportable en PDF.
-  - `src/components/modals/` : Module de progression réversible (`LevelUpModal`) et confirmation de sauvegarde (`UnsavedChangesModal`).
+  - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), confirmation de sauvegarde (`UnsavedChangesModal`) et préférences d'extensions/règles (`OptionsModal`).
 - `docs/DATA_MODELS.md` : Documentation exhaustive des modèles de données JSON.
 - `docs/SECURITY.md` : Politique et architecture de sécurité DevSecOps.
 

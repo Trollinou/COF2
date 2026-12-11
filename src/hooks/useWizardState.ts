@@ -15,12 +15,14 @@ import {
   computeSheetAsync,
 } from '../engine/rustBridge';
 import { useComputedSheet } from './useComputedSheet';
+import { isSourceEnabled, type AppOptions } from '../config/sourceBooks';
 import tablesData from '../data/tables.json';
 
 export function useWizardState(
   character: CharacterSheet,
   onChange: (updated: CharacterSheet) => void,
   onFinish: () => void,
+  appOptions: AppOptions,
 ) {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const totalSteps = 7;
@@ -65,33 +67,37 @@ export function useWizardState(
   // Track expanded path previews in Step 5
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>({});
 
-  // Step 1: Filter & Search for peoples
-  const [peopleFilter, setPeopleFilter] = useState<'all' | 'base' | 'compagnon'>('all');
+  // Step 1: Search for peoples
   const [peopleSearch, setPeopleSearch] = useState<string>('');
 
   // Step 3: Filter & Search for profiles
   const [profileFamilyFilter, setProfileFamilyFilter] = useState<ProfileFamily | 'all'>('all');
   const [profileSearch, setProfileSearch] = useState<string>('');
 
-  const isCompagnonPeople = (id: string) => {
-    const p = PEOPLES.find(item => item.id === id);
-    return p?.source === 'compagnon';
-  };
+  const enabledPeoples = useMemo(() => {
+    return PEOPLES.filter(
+      p => isSourceEnabled(p.source, appOptions.enabledExtensions) || p.id === character.peopleId,
+    );
+  }, [appOptions.enabledExtensions, character.peopleId]);
 
   const filteredPeoples = useMemo(() => {
-    return PEOPLES.filter(p => {
-      if (peopleFilter === 'base' && isCompagnonPeople(p.id)) return false;
-      if (peopleFilter === 'compagnon' && !isCompagnonPeople(p.id)) return false;
+    return enabledPeoples.filter(p => {
       if (peopleSearch.trim()) {
         const q = peopleSearch.toLowerCase();
         return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
       }
       return true;
     });
-  }, [peopleFilter, peopleSearch]);
+  }, [enabledPeoples, peopleSearch]);
+
+  const enabledProfiles = useMemo(() => {
+    return PROFILES.filter(
+      p => isSourceEnabled(p.source, appOptions.enabledExtensions) || p.id === character.profileId,
+    );
+  }, [appOptions.enabledExtensions, character.profileId]);
 
   const filteredProfiles = useMemo(() => {
-    return PROFILES.filter(p => {
+    return enabledProfiles.filter(p => {
       if (profileFamilyFilter !== 'all') {
         if (!p.isFamilySelectable && p.family !== profileFamilyFilter) return false;
       }
@@ -101,7 +107,16 @@ export function useWizardState(
       }
       return true;
     });
-  }, [profileFamilyFilter, profileSearch]);
+  }, [enabledProfiles, profileFamilyFilter, profileSearch]);
+
+  const availableHybridProfiles = useMemo(() => {
+    return PROFILES.filter(
+      p =>
+        p.id !== character.profileId &&
+        (isSourceEnabled(p.source, appOptions.enabledExtensions) ||
+          p.id === character.secondaryProfileId),
+    );
+  }, [appOptions.enabledExtensions, character.profileId, character.secondaryProfileId]);
 
   const togglePathPreview = (pathId: string) => {
     setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));
@@ -344,17 +359,16 @@ export function useWizardState(
     setArrayPreset,
     expandedPaths,
     togglePathPreview,
-    peopleFilter,
-    setPeopleFilter,
     peopleSearch,
     setPeopleSearch,
     profileFamilyFilter,
     setProfileFamilyFilter,
     profileSearch,
     setProfileSearch,
-    isCompagnonPeople,
     filteredPeoples,
     filteredProfiles,
+    enabledProfilesCount: enabledProfiles.length,
+    availableHybridProfiles,
     selectedPeople,
     selectedProfile,
     computed,

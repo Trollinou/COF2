@@ -38,9 +38,10 @@ COF2/
 │   └── Info.plist             # Déclaration des langues et localisation macOS (fr_FR)
 ├── src/
 │   ├── bindings.ts            # Définitions TypeScript et fonctions IPC générées par tauri-specta
+│   ├── config/                # Registre déclaratif des extensions et règles optionnelles (sourceBooks.ts)
 │   ├── data/                  # Données statiques JSON (peoples, profiles, paths, equipment, tables)
 │   ├── engine/                # Pont Rust/Tauri (rustBridge.ts) et lecture statique du compendium (compendium.ts)
-│   ├── hooks/                 # Hooks React (useComputedSheet.ts, useWizardState.ts, useLevelUpState.ts, useMediaQuery.ts)
+│   ├── hooks/                 # Hooks React (useComputedSheet.ts, useWizardState.ts, useLevelUpState.ts, useAppOptions.ts, useMediaQuery.ts)
 │   ├── types/                 # Définitions TypeScript (cof2.ts -> rules.ts, compendium.ts, character.ts)
 │   ├── utils/                 # Utilitaires (fileBridge Tauri v2, validation, formatage)
 │   ├── components/            # Composants React 19
@@ -48,7 +49,7 @@ COF2/
 │   │   ├── ErrorBoundary.tsx  # Capture d'erreurs d'exécution
 │   │   ├── sheet/             # Fiche interactive (découpée en onglets)
 │   │   ├── wizard/            # Assistant pas-à-pas (découpé en étapes)
-│   │   ├── modals/            # Fenêtres modales (LevelUpModal avec rollback, etc.)
+│   │   ├── modals/            # Fenêtres modales (LevelUpModal avec rollback, OptionsModal, etc.)
 │   │   └── pdf/               # Gabarit A4 imprimable et export PDF natif
 │   ├── App.tsx                # Composant racine orchestrateur
 │   ├── main.tsx               # Point d'entrée React 19

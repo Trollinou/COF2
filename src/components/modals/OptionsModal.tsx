@@ -1,0 +1,221 @@
+import React, { useEffect } from 'react';
+import { BookOpen, RotateCcw, Settings, Sparkles, X } from 'lucide-react';
+import {
+  ATLAS_RULES,
+  type AppOptions,
+  type AtlasRuleId,
+  EXTENSION_BOOKS,
+  type ExtensionSource,
+  countActiveOptions,
+} from '../../config/sourceBooks';
+import { SourceBadge } from '../shared/SourceBadge';
+
+interface OptionsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  options: AppOptions;
+  onToggleExtension: (ext: ExtensionSource) => void;
+  onToggleAtlasRule: (rule: AtlasRuleId) => void;
+  onReset: () => void;
+}
+
+export const OptionsModal: React.FC<OptionsModalProps> = ({
+  isOpen,
+  onClose,
+  options,
+  onToggleExtension,
+  onToggleAtlasRule,
+  onReset,
+}) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const activeCount = countActiveOptions(options);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="options-modal-title"
+    >
+      <div
+        className="bg-stone-900 border border-amber-800/70 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="bg-gradient-to-r from-amber-950/90 via-stone-900 to-amber-950/90 px-5 py-4 border-b border-amber-900/50 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-amber-500 text-stone-950 shadow-md">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div>
+              <h3
+                id="options-modal-title"
+                className="font-serif font-bold text-lg text-amber-200"
+              >
+                Options &amp; Extensions
+              </h3>
+              <p className="text-xs text-stone-400">
+                Sélectionnez les extensions et règles optionnelles prises en compte dans l'application.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer les options"
+            className="text-stone-400 hover:text-stone-200 p-1.5 rounded-lg hover:bg-stone-800 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 overflow-y-auto space-y-6 flex-1">
+          {/* Section 1: Extensions */}
+          <section className="space-y-3">
+            <div className="flex items-center gap-2 border-b border-stone-800 pb-2">
+              <BookOpen className="w-4 h-4 text-amber-400" />
+              <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
+                Extensions
+              </h4>
+            </div>
+
+            {/* Core book (always active) */}
+            <div className="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="font-serif font-bold text-sm text-stone-100">
+                  Livre de Base (COF2)
+                </div>
+                <p className="text-xs text-stone-400">
+                  8 peuples, 14 profils (dont l'option Profil Hybride) et règles fondamentales.
+                </p>
+              </div>
+              <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
+                Toujours actif
+              </span>
+            </div>
+
+            {/* Toggleable extensions */}
+            <div className="space-y-2">
+              {EXTENSION_BOOKS.map((ext) => {
+                const checked = options.enabledExtensions.includes(ext.id);
+                return (
+                  <label
+                    key={ext.id}
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
+                      checked
+                        ? 'bg-amber-950/30 border-amber-600/70 shadow-sm'
+                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                    }`}
+                  >
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-serif font-bold text-sm text-stone-100">
+                          {ext.label}
+                        </span>
+                        <SourceBadge source={ext.id} size="md" />
+                      </div>
+                      <p className="text-xs text-stone-300">{ext.description}</p>
+                      <p className="text-[11px] text-stone-400 font-mono">
+                        Inclus : {ext.contentSummary}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onToggleExtension(ext.id)}
+                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Section 2: Atlas & Optional Rules */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-sky-400" />
+                <h4 className="font-serif font-bold text-sm text-sky-200 uppercase tracking-wider">
+                  Atlas &amp; Règles Optionnelles
+                </h4>
+              </div>
+              <span className="text-[11px] text-stone-400">
+                Activation individuelle par règle
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {ATLAS_RULES.map((rule) => {
+                const checked = options.atlasRules[rule.id];
+                return (
+                  <label
+                    key={rule.id}
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
+                      checked
+                        ? 'bg-sky-950/25 border-sky-600/70 shadow-sm'
+                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                    }`}
+                  >
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-serif font-bold text-sm text-stone-100">
+                          {rule.label}
+                        </span>
+                        <SourceBadge source="atlas" size="md" />
+                      </div>
+                      <p className="text-xs text-stone-400 leading-relaxed">
+                        {rule.description}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onToggleAtlasRule(rule.id)}
+                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* Footer */}
+        <div className="bg-stone-950/90 px-5 py-3.5 border-t border-stone-800 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={activeCount === 0}
+            onClick={onReset}
+            className="flex items-center gap-1.5 text-xs font-medium text-stone-400 hover:text-stone-200 disabled:opacity-35 disabled:cursor-not-allowed transition"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Réinitialiser (Base seul)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition shadow"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

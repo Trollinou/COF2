@@ -3,10 +3,13 @@ import { listen } from '@tauri-apps/api/event';
 import { commands } from './bindings';
 import { CharacterSheet } from './types/cof2';
 import { useCharacterHistory } from './utils/useCharacterHistory';
+import { useAppOptions } from './hooks/useAppOptions';
+import { countActiveOptions } from './config/sourceBooks';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { CharacterSheetView } from './components/sheet/CharacterSheetView';
 import { UnsavedChangesModal } from './components/modals/UnsavedChangesModal';
+import { OptionsModal } from './components/modals/OptionsModal';
 import {
   saveCharacterFile,
   loadCharacterFile,
@@ -86,7 +89,14 @@ export function App() {
   const [savedSnapshot, setSavedSnapshot] = useState<string>('');
   const [pendingAction, setPendingAction] = useState<'new' | 'load' | null>(null);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState<boolean>(false);
+  const [isOptionsOpen, setIsOptionsOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const {
+    options: appOptions,
+    toggleExtension,
+    toggleAtlasRule,
+    resetOptions,
+  } = useAppOptions();
 
   useEffect(() => {
     let cancelled = false;
@@ -233,20 +243,22 @@ export function App() {
     load: handleLoad,
     save: handleSave,
     print: handleExportPdf,
+    options: () => setIsOptionsOpen(true),
   });
   menuHandlersRef.current = {
     new: handleNewCharacter,
     load: handleLoad,
     save: handleSave,
     print: handleExportPdf,
+    options: () => setIsOptionsOpen(true),
   };
 
-  // Listen to native Tauri menu bar events (Nouveau, Charger, Sauvegarder, Imprimer)
+  // Listen to native Tauri menu bar events (Nouveau, Charger, Sauvegarder, Imprimer, Options)
   useEffect(() => {
     let unlisten: (() => void) | undefined;
     let disposed = false;
 
-    listen<'new' | 'load' | 'save' | 'print'>('menu-action', (event) => {
+    listen<'new' | 'load' | 'save' | 'print' | 'options'>('menu-action', (event) => {
       const handler = menuHandlersRef.current[event.payload];
       if (handler) handler();
     }).then((fn) => {
@@ -297,6 +309,8 @@ export function App() {
           onLoad={handleLoad}
           onExportPdf={handleExportPdf}
           onOpenLevelUp={handleOpenLevelUp}
+          onOpenOptions={() => setIsOptionsOpen(true)}
+          activeOptionsCount={countActiveOptions(appOptions)}
           canUndo={canUndo}
           canRedo={canRedo}
           onUndo={undo}
@@ -326,6 +340,8 @@ export function App() {
                 key={character.id}
                 character={character}
                 onChange={setCharacter}
+                appOptions={appOptions}
+                onOpenOptions={() => setIsOptionsOpen(true)}
                 onFinish={() => {
                   setActiveTab('sheet');
                   showToast('Personnage créé avec succès ! Fiche de jeu prête.');
@@ -348,6 +364,7 @@ export function App() {
             <LevelUpModal
               character={character}
               isOpen={isLevelUpOpen}
+              enabledExtensions={appOptions.enabledExtensions}
               onClose={() => setIsLevelUpOpen(false)}
               onApply={(updated) => {
                 setCharacter(updated);
@@ -356,6 +373,16 @@ export function App() {
             />
           </Suspense>
         )}
+        {/* Options & Extensions Modal */}
+        <OptionsModal
+          isOpen={isOptionsOpen}
+          onClose={() => setIsOptionsOpen(false)}
+          options={appOptions}
+          onToggleExtension={toggleExtension}
+          onToggleAtlasRule={toggleAtlasRule}
+          onReset={resetOptions}
+        />
+
         {/* Unsaved Changes Confirmation Modal */}
         <UnsavedChangesModal
           isOpen={pendingAction !== null}

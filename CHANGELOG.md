@@ -2,7 +2,25 @@
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Fenêtre globale « Options & Extensions » (`src/config/sourceBooks.ts`, `src/hooks/useAppOptions.ts`, `src/components/modals/OptionsModal.tsx`, `src/App.tsx`, `src/components/Navbar.tsx`, `src-tauri/src/lib.rs`)** :
+  - Persistance globale dans `localStorage` (`cof2_app_options`), initialisée sur le **Livre de Base uniquement** au premier lancement.
+  - Section **Extensions** : *Livre de Base (COF2)* toujours actif + interrupteur *Compagnon* contrôlant les 17 peuples du Compagnon, les 5 profils du Compagnon (y compris dans les menus d'hybridation), la 4e voie culturelle du Demi-elfe (`voie-du-demi-elfe`) et la *Voie de Domaine* du Prêtre (le mode *Profil Hybride* reste toujours disponible).
+  - Section **Atlas & Règles Optionnelles** : activation individuelle par règle (`pointBuy` pour la *Méthode par achat* à l'Étape 3, `optionalPaths` pour les *Voies supplémentaires de profil* à l'Étape 4).
+  - Trois points d'accès : bouton engrenage dans `Navbar.tsx`, pilule cliquable `Sources` dans l'en-tête de `CharacterWizard.tsx`, et entrée native `Fichier > Options` (`CmdOrCtrl+,`) dans le menu Tauri (`src-tauri/src/lib.rs`).
+  - Conservation non destructive des fiches existantes : si un personnage chargé utilise un élément d'une extension ou règle désactivée, sa sélection reste intacte avec un bandeau d'avertissement discret permettant d'ouvrir *Options*.
+  - Tests unitaires associés dans `src/config/__tests__/sourceBooks.test.ts`.
+- **Badges unifiés & parité Data Editor (`src/components/shared/SourceBadge.tsx`, `tools/data-editor/`)** :
+  - Affichage du badge ambre `Compagnon` sur les peuples, profils et options du Compagnon (et suffixe `[Compagnon]` dans les sélecteurs `<select>` d'hybridation de `Step3Profiles.tsx` et `LevelUpHybridSection.tsx`), badge bleu ciel `Atlas` sur les règles Atlas, et **aucun badge** sur les éléments du Livre de Base.
+  - Ajout du sélecteur `Ouvrage Source` (`base` / `compagnon`) dans `tools/data-editor/src/components/ProfileForm.tsx` et indicateur `• Compagnon` dans la barre latérale (`tools/data-editor/src/App.tsx`).
+
 ### Modifié
+
+- **Assistant de création (`useWizardState.ts`, `Step1Peoples.tsx`, `Step1PeopleDetailPanel.tsx`, `Step3Profiles.tsx`, `Step3ProfileDetailPanel.tsx`, `Step4Stats.tsx`, `Step5Paths.tsx`, `Step5ReplacementSection.tsx`, `Step5RacialSection.tsx`)** :
+  - Suppression du filtre redondant `Tous / Base / Comp.` dans `Step1Peoples.tsx` et du badge `Livre des Règles` dans `Step1PeopleDetailPanel.tsx` au profit du filtrage global par extensions actives.
+  - Extraction de `Step3ProfileDetailPanel.tsx` depuis `Step3Profiles.tsx` et mise à jour dynamique du compteur `Tous (N)` selon les profils actifs.
+  - Sélection automatique de la voie raciale pour un Prêtre hors Compagnon à l'Étape 4 afin d'éviter tout blocage lorsque la *Voie de Domaine* est masquée.
 
 - **Centralisation des règles de familles de profils (`src/data/tables.json`, `src/data/profiles.json`, `crates/cof2-core/`, `src/`, `tools/data-editor/`, `docs/DATA_MODELS.md`)** :
   - Déplacement des attributs par famille (`hpPerLevel`, `hd`, `bonusPC`, `bonusDR`, `hasMageBonus`, `canUseVoieDuMage`) dans `tables.json#profileFamilies` et suppression de ces champs redondants dans `profiles.json`.

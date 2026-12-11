@@ -4,7 +4,8 @@ import { CharacterSheet, StatCode, ProfileData, PeopleData, ComputedCharacterSta
 import { STAT_NAMES } from '../../../engine/compendium';
 import { POINT_BUY_COSTS, POINT_BUY_MAX_WEAK_STATS } from '../../../utils/uiConstants';
 import tablesData from '../../../data/tables.json';
-import { Target, Wand, RotateCcw } from 'lucide-react';
+import { AlertTriangle, RotateCcw, Target, Wand } from 'lucide-react';
+import { SourceBadge } from '../../shared/SourceBadge';
 
 interface Step4StatsProps {
   character: CharacterSheet;
@@ -17,13 +18,18 @@ interface Step4StatsProps {
   handleSetStatValue: (stat: StatCode, val: number) => void;
   handleSelectArrayPreset?: (preset: string) => void;
   handleResetPointBuy?: () => void;
+  isPointBuyEnabled?: boolean;
+  onOpenOptions?: () => void;
 }
 
 export const Step4Stats: React.FC<Step4StatsProps> = ({
   character, selectedProfile, selectedPeople, computed, arrayPreset, setArrayPreset,
   handleAutoAssignStats, handleSetStatValue, handleSelectArrayPreset, handleResetPointBuy,
+  isPointBuyEnabled = false,
+  onOpenOptions,
 }) => {
   const isPointBuy = arrayPreset === 'achat' || arrayPreset === 'libre';
+  const showPointBuyCard = isPointBuyEnabled || isPointBuy;
   const [pointBuy, setPointBuy] = useState<PointBuyEvaluation | null>(null);
 
   useEffect(() => {
@@ -51,7 +57,9 @@ export const Step4Stats: React.FC<Step4StatsProps> = ({
           Étape 3 : Caractéristiques
         </h3>
         <p className="text-xs text-stone-400">
-          Choisissez une série de valeurs officielle ou la méthode par achat de l'Atlas. Vos modificateurs de peuple s'ajoutent ensuite automatiquement.
+          {showPointBuyCard
+            ? "Choisissez une série de valeurs officielle ou la méthode par achat de l'Atlas. Vos modificateurs de peuple s'ajoutent ensuite automatiquement."
+            : 'Choisissez une série de valeurs officielle. Vos modificateurs de peuple s\'ajoutent ensuite automatiquement.'}
         </p>
       </div>
 
@@ -145,7 +153,7 @@ export const Step4Stats: React.FC<Step4StatsProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div className={`grid grid-cols-1 ${showPointBuyCard ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
           {tablesData.characteristicArrays.map(arr => (
             <button
               key={arr.id}
@@ -173,32 +181,58 @@ export const Step4Stats: React.FC<Step4StatsProps> = ({
             </button>
           ))}
 
-          {/* Point-buy option (Atlas advanced rules) */}
-          <button
-            onClick={() => {
-              if (!isPointBuy) {
-                if (handleSelectArrayPreset) {
-                  handleSelectArrayPreset('achat');
-                } else {
-                  setArrayPreset('achat');
+          {/* Point-buy option (Atlas optional rule) */}
+          {showPointBuyCard && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!isPointBuy) {
+                  if (handleSelectArrayPreset) {
+                    handleSelectArrayPreset('achat');
+                  } else {
+                    setArrayPreset('achat');
+                  }
                 }
-              }
-            }}
-            className={`p-3 rounded-lg border text-left transition ${
-              isPointBuy
-                ? 'bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500'
-                : 'bg-stone-950 border-stone-800 hover:border-stone-700'
-            }`}
-          >
-            <div className="font-semibold text-sm text-stone-200">Méthode par achat</div>
-            <div className="font-mono text-xs text-amber-300 my-1 font-bold">
-              7 pts (+1 par -1, max 2)
-            </div>
-            <div className="text-[11px] text-stone-400">
-              Règle avancée de l'Atlas : achetez vos valeurs de -1 à +4.
-            </div>
-          </button>
+              }}
+              className={`p-3 rounded-lg border text-left transition ${
+                isPointBuy
+                  ? 'bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500'
+                  : 'bg-stone-950 border-stone-800 hover:border-stone-700'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-semibold text-sm text-stone-200">Méthode par achat</span>
+                <SourceBadge source="atlas" />
+              </div>
+              <div className="font-mono text-xs text-amber-300 my-1 font-bold">
+                7 pts (+1 par -1, max 2)
+              </div>
+              <div className="text-[11px] text-stone-400">
+                Règle optionnelle : achetez vos valeurs de -1 à +4.
+              </div>
+            </button>
+          )}
         </div>
+
+        {isPointBuy && !isPointBuyEnabled && (
+          <div className="bg-sky-950/30 border border-sky-700/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-sky-200">
+              <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0" />
+              <span>
+                La méthode par achat (Atlas) est désactivée dans les Options, mais vos valeurs actuelles sont conservées intactes.
+              </span>
+            </div>
+            {onOpenOptions && (
+              <button
+                type="button"
+                onClick={onOpenOptions}
+                className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
+              >
+                Ouvrir Options
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Characteristics Inputs with Permutation / Swapping or Point-Buy */}

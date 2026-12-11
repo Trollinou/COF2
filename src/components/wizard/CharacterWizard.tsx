@@ -1,6 +1,10 @@
 import React from 'react';
 import type { CharacterSheet } from '../../types/cof2';
-import { ChevronRight, ChevronLeft, CheckCircle2, Lock } from 'lucide-react';
+import { ChevronRight, ChevronLeft, CheckCircle2, Lock, Settings } from 'lucide-react';
+import {
+  type AppOptions,
+  formatActiveSourcesSummary,
+} from '../../config/sourceBooks';
 import { useWizardState } from '../../hooks/useWizardState';
 import { Step1Peoples } from './steps/Step1Peoples';
 import { Step2Identity } from './steps/Step2Identity';
@@ -15,12 +19,16 @@ interface CharacterWizardProps {
   character: CharacterSheet;
   onChange: (updated: CharacterSheet) => void;
   onFinish: () => void;
+  appOptions: AppOptions;
+  onOpenOptions: () => void;
 }
 
 export const CharacterWizard: React.FC<CharacterWizardProps> = ({
   character,
   onChange,
   onFinish,
+  appOptions,
+  onOpenOptions,
 }) => {
   const {
     currentStep,
@@ -30,17 +38,16 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     setArrayPreset,
     expandedPaths,
     togglePathPreview,
-    peopleFilter,
-    setPeopleFilter,
     peopleSearch,
     setPeopleSearch,
     profileFamilyFilter,
     setProfileFamilyFilter,
     profileSearch,
     setProfileSearch,
-    isCompagnonPeople,
     filteredPeoples,
     filteredProfiles,
+    enabledProfilesCount,
+    availableHybridProfiles,
     selectedPeople,
     selectedProfile,
     computed,
@@ -61,19 +68,30 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     toggleProfilePath,
     maxUnlockedStep,
     currentStepValidation,
-  } = useWizardState(character, onChange, onFinish);
+  } = useWizardState(character, onChange, onFinish, appOptions);
 
   return (
     <div className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1800px] mx-auto px-4 py-8 space-y-6">
       {/* Wizard Progress Stepper */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="font-serif font-bold text-amber-200 text-sm">
             Assistant de Création de Héros (COF2)
           </span>
-          <span className="text-xs font-mono text-stone-400">
-            Étape {currentStep} sur {totalSteps}
-          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenOptions}
+              title="Configurer les extensions et règles optionnelles"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950 hover:bg-stone-800 border border-stone-700 hover:border-amber-600/70 text-[11px] text-stone-300 hover:text-amber-200 transition"
+            >
+              <Settings className="w-3 h-3 text-amber-400" />
+              <span>Sources : {formatActiveSourcesSummary(appOptions)}</span>
+            </button>
+            <span className="text-xs font-mono text-stone-400">
+              Étape {currentStep} sur {totalSteps}
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-7 gap-2">
@@ -114,9 +132,8 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           onChange={onChange}
           selectedPeople={selectedPeople}
           handleSelectPeople={handleSelectPeople}
-          isCompagnonPeople={isCompagnonPeople}
-          peopleFilter={peopleFilter}
-          setPeopleFilter={setPeopleFilter}
+          enabledExtensions={appOptions.enabledExtensions}
+          onOpenOptions={onOpenOptions}
           peopleSearch={peopleSearch}
           setPeopleSearch={setPeopleSearch}
           filteredPeoples={filteredPeoples}
@@ -135,6 +152,10 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           profileSearch={profileSearch}
           setProfileSearch={setProfileSearch}
           filteredProfiles={filteredProfiles}
+          enabledExtensions={appOptions.enabledExtensions}
+          enabledProfilesCount={enabledProfilesCount}
+          availableHybridProfiles={availableHybridProfiles}
+          onOpenOptions={onOpenOptions}
         />
       )}
 
@@ -151,6 +172,8 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           handleSetStatValue={handleSetStatValue}
           handleSelectArrayPreset={handleSelectArrayPreset}
           handleResetPointBuy={handleResetPointBuy}
+          isPointBuyEnabled={appOptions.atlasRules.pointBuy}
+          onOpenOptions={onOpenOptions}
         />
       )}
 
@@ -165,6 +188,9 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           expandedPaths={expandedPaths}
           togglePathPreview={togglePathPreview}
           toggleProfilePath={toggleProfilePath}
+          isCompagnonEnabled={appOptions.enabledExtensions.includes('compagnon')}
+          isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
+          onOpenOptions={onOpenOptions}
         />
       )}
 

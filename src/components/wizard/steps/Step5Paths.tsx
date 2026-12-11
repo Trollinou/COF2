@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Shuffle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, Shuffle } from 'lucide-react';
 import {
   canUseVoieDuMage,
   getDeityByDomainPathId,
@@ -18,6 +18,7 @@ import type {
   PeopleData,
   ProfileData,
 } from '../../../types/cof2';
+import { SourceBadge } from '../../shared/SourceBadge';
 import { MageBonusRank2Panel } from './MageBonusRank2Panel';
 import { Step5ReplacementSection } from './Step5ReplacementSection';
 import { WizardProfilePathCard } from './WizardProfilePathCard';
@@ -31,6 +32,9 @@ interface Step5PathsProps {
   expandedPaths: Record<string, boolean>;
   togglePathPreview: (pathId: string) => void;
   toggleProfilePath: (pathId: string) => void;
+  isCompagnonEnabled?: boolean;
+  isAtlasOptionalPathsEnabled?: boolean;
+  onOpenOptions?: () => void;
 }
 
 export const Step5Paths: React.FC<Step5PathsProps> = ({
@@ -42,6 +46,9 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   expandedPaths,
   togglePathPreview,
   toggleProfilePath,
+  isCompagnonEnabled = false,
+  isAtlasOptionalPathsEnabled = false,
+  onOpenOptions,
 }) => {
   const secondaryProfile =
     character.isHybrid && character.secondaryProfileId
@@ -65,6 +72,23 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   const hasMageBonus = hasMageCreationBonus(character);
   const defaultRacialPathId = getRacialPathId(character.peopleId);
   const defaultRacialPath = getPathById(defaultRacialPathId);
+
+  const rawOptionalPaths = selectedProfile.optionalPaths ?? [];
+  const visibleOptionalPaths = isAtlasOptionalPathsEnabled
+    ? rawOptionalPaths
+    : rawOptionalPaths.filter((pid) => character.selectedPathIds.includes(pid));
+  const visibleSecondaryPaths =
+    isHybrid && secondaryProfile
+      ? getProfileAllPoolPathIds(secondaryProfile).filter((pid) => {
+          const isOptionalSecondary =
+            secondaryProfile.optionalPaths?.includes(pid) ?? false;
+          if (!isOptionalSecondary) return true;
+          return (
+            isAtlasOptionalPathsEnabled ||
+            character.selectedPathIds.includes(pid)
+          );
+        })
+      : [];
 
   const handleUpdatePartial = (partial: Partial<CharacterSheet>) => {
     onChange({ ...character, ...partial });
@@ -101,6 +125,20 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     : undefined;
 
   const [domainPending, setDomainPending] = useState(false);
+
+  useEffect(() => {
+    if (
+      isPriest &&
+      !isCompagnonEnabled &&
+      !isMage &&
+      !currentThirdPathId &&
+      !domainPending &&
+      defaultRacialPathId &&
+      !selectedPeople.selectableRacialPaths?.length
+    ) {
+      handleSelectRacial(defaultRacialPathId);
+    }
+  });
 
   const handleSelectDomain = (deityName: string) => {
     if (!deityName) return;
@@ -268,26 +306,47 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           {selectedProfile.paths.map((pathId) => renderPathCard(pathId))}
         </div>
 
-        {selectedProfile.optionalPaths &&
-          selectedProfile.optionalPaths.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-stone-800/80">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+        {visibleOptionalPaths.length > 0 && (
+          <div className="space-y-3 pt-4 border-t border-stone-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
                 <h4 className="font-serif font-semibold text-sm text-sky-300 uppercase tracking-wider">
-                  Voies supplémentaires (Atlas) — {selectedProfile.name} :
+                  Voies supplémentaires — {selectedProfile.name} :
                 </h4>
-                <span className="text-[11px] text-stone-400">
-                  {selectedProfile.id === 'pretre'
-                    ? 'Prêtre maléfique : remplace la Voie des soins dès le niveau 1.'
-                    : 'Peut remplacer une des 5 voies habituelles dès le niveau 1.'}
-                </span>
+                <SourceBadge source="atlas" size="md" />
               </div>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                {selectedProfile.optionalPaths.map((pathId) =>
-                  renderPathCard(pathId, { isOptional: true }),
+              <span className="text-[11px] text-stone-400">
+                {selectedProfile.id === 'pretre'
+                  ? 'Prêtre maléfique : remplace la Voie des soins dès le niveau 1.'
+                  : 'Peut remplacer une des 5 voies habituelles dès le niveau 1.'}
+              </span>
+            </div>
+            {!isAtlasOptionalPathsEnabled && (
+              <div className="bg-sky-950/30 border border-sky-700/60 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-sky-200">
+                  <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>
+                    Cette règle optionnelle (Atlas) est désactivée dans les Options, mais votre sélection existante est conservée.
+                  </span>
+                </span>
+                {onOpenOptions && (
+                  <button
+                    type="button"
+                    onClick={onOpenOptions}
+                    className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
+                  >
+                    Ouvrir Options
+                  </button>
                 )}
               </div>
+            )}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {visibleOptionalPaths.map((pathId) =>
+                renderPathCard(pathId, { isOptional: true }),
+              )}
             </div>
-          )}
+          </div>
+        )}
       </div>
 
       {/* Secondary Profile Paths for Hybrid Characters */}
@@ -304,8 +363,11 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {getProfileAllPoolPathIds(secondaryProfile).map((pathId) =>
-              renderPathCard(pathId, { variant: 'purple' }),
+            {visibleSecondaryPaths.map((pathId) =>
+              renderPathCard(pathId, {
+                variant: 'purple',
+                isOptional: secondaryProfile.optionalPaths?.includes(pathId),
+              }),
             )}
           </div>
         </div>
@@ -338,6 +400,8 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
         handleHumanDiversityChange={handleHumanDiversityChange}
         selectedProfilePaths={selectedProfilePaths}
         handleUpdatePartial={handleUpdatePartial}
+        isCompagnonEnabled={isCompagnonEnabled}
+        onOpenOptions={onOpenOptions}
       />
 
       {/* Mage Family Bonus Rank 2 Capability at Level 1 */}

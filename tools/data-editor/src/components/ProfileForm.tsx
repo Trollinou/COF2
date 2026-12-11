@@ -1,5 +1,6 @@
 import React from 'react';
 import type {
+  BookSource,
   ProfileData,
   PathData,
   ArmorItem,
@@ -108,6 +109,20 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               {FAMILIES.map(f => (
                 <option key={f} value={f}>{f}</option>
               ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              Ouvrage Source
+            </label>
+            <select
+              value={profile.source || 'base'}
+              onChange={e => updateField('source', e.target.value as BookSource)}
+              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+            >
+              <option value="base">Livre de Base (base)</option>
+              <option value="compagnon">Compagnon (compagnon)</option>
             </select>
           </div>
 

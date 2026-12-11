@@ -113,7 +113,7 @@ Le fichier [`src/data/peoples.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` (ex: `"elfe-sylvain"`, `"ame-forgee"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Elfe sylvain"`). |
-| `source` | `"base" \| "compagnon"` | ✅ | Indique si le peuple provient du Livre de Base (`"base"`) ou du Compagnon (`"compagnon"`). Utilisé pour le filtre de l'assistant de création. |
+| `source` | `"base" \| "compagnon"` | ✅ | Indique si le peuple provient du Livre de Base (`"base"`) ou du Compagnon (`"compagnon"`). Pilote le filtrage via la fenêtre *Options* et l'affichage du badge `Compagnon` (aucun badge pour `"base"`). |
 | `description` | `string` | ✅ | Texte d'ambiance / lore du peuple. |
 | `stats` | `Partial<Record<StatCode, number>>` | ❌ | Modificateurs raciaux **fixes** de caractéristiques (sans répétition).<br>• Ex (Elfe haut) : `{ "FOR": -1 }`<br>• Ex (Minotaure) : `{ "FOR": 2, "VOL": 1, "INT": -2, "CHA": -2 }`<br>• Ex (Fée) : `{ "AGI": 1, "CHA": 1, "CON": -1, "FOR": -2 }` |
 | `statChoices` | `RacialStatChoice[]` | ❌ | Choix raciaux de caractéristiques de type **« OU »** (`{ value: number, options: (StatCode \| 'ANY_LOWEST')[] }`).<br>• Choix bonus (+1) : `[{ "value": 1, "options": ["INT", "CHA"] }]`<br>• Choix bonus & malus : `[{ "value": 1, "options": ["PER", "CHA"] }, { "value": -1, "options": ["FOR", "CON"] }]`<br>• Humain : `[{ "value": 1, "options": ["ANY_LOWEST"] }]` |
@@ -181,7 +181,7 @@ Le fichier [`src/data/profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` sans accent (ex: `"pretre"`, `"rodeur"`, `"forgesort"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Prêtre"`, `"Rôdeur"`). |
-| `source` | `"base" \| "compagnon"` | ✅ | Source du profil (`"base"` ou `"compagnon"`). |
+| `source` | `"base" \| "compagnon"` | ✅ | Source du profil (`"base"` ou `"compagnon"`). Pilote le filtrage via la fenêtre *Options*, le badge `Compagnon` et le suffixe `[Compagnon]` dans les menus d'hybridation. |
 | `family` | `"Combattants" \| "Aventuriers" \| "Mystiques" \| "Mages" \| null` | ✅ | Famille de profil déterminant les PV/DR/PC par défaut, les bonus de création Mage et l'éligibilité aux voies de prestige (`null` pour le **Psionique**, qui choisit sa famille à la création). |
 | `isFamilySelectable` | `boolean` | ❌ | `true` uniquement pour le **Psionique** qui choisit sa famille à la création. |
 | `hpPerLevel` | `number` | ❌ | Surcharge optionnelle des PV gagnés par niveau (sinon hérités de `tables.json#profileFamilies`) : ex. `4` pour le **Primaliste** et le **Psionique**. |
@@ -191,7 +191,7 @@ Le fichier [`src/data/profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF
 | `weaponsAndArmor` | `string` | ✅ | Description textuelle de la maîtrise d'armes et d'armures. |
 | `startingEquipment` | `string` | ✅ | Description textuelle de l'équipement de départ. |
 | `paths` | `string[]` | ✅ | Tableau contenant **exactement 5 identifiants** de voies de profil présentes dans `paths.json`. |
-| `optionalPaths` | `string[]` | ❌ | Voies supplémentaires (Atlas) pouvant remplacer une des 5 voies habituelles dès le niveau 1 (ex: `magicien`, `sorcier`, `pretre` maléfique). |
+| `optionalPaths` | `string[]` | ❌ | Voies supplémentaires (Atlas) pouvant remplacer une des 5 voies habituelles dès le niveau 1 (ex: `magicien`, `sorcier`, `pretre` maléfique), activées individuellement via la règle Atlas dans *Options*. |
 | `equipmentRules` | `ProfileEquipmentRule` | ✅ | Règles déclaratives de maîtrise d'armures, de boucliers, de magie en armure et d'armes. |
 | `defaultEquipment` | `ProfileDefaultEquipment` | ✅ | Équipement attribué automatiquement à la sélection du profil. |
 

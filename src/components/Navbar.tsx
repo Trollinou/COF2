@@ -9,6 +9,7 @@ import {
   BookOpen,
   Undo2,
   Redo2,
+  Settings,
 } from 'lucide-react';
 import { CharacterSheet } from '../types/cof2';
 import appLogo from '../assets/icon.png';
@@ -22,6 +23,8 @@ interface NavbarProps {
   onLoad: () => void;
   onExportPdf?: () => void;
   onOpenLevelUp: () => void;
+  onOpenOptions?: () => void;
+  activeOptionsCount?: number;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -38,6 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSave,
   onLoad,
   onOpenLevelUp,
+  onOpenOptions,
+  activeOptionsCount = 0,
   canUndo = false,
   canRedo = false,
   onUndo,
@@ -209,6 +214,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               )}
             </button>
+
+            {onOpenOptions && (
+              <button
+                type="button"
+                onClick={onOpenOptions}
+                title="Options & Extensions (Cmd/Ctrl+,)"
+                aria-label="Options & Extensions"
+                className="relative flex items-center justify-center w-8 h-8 rounded-md bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-amber-300 border border-stone-800 hover:border-stone-700 transition"
+              >
+                <Settings className="w-4 h-4" />
+                {activeOptionsCount > 0 && (
+                  <span
+                    className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400"
+                    aria-label={`${activeOptionsCount} option(s) active(s)`}
+                  />
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -2,7 +2,8 @@ import React from 'react';
 import type { ResolvedExternalGrant } from '../../../bindings';
 import type { CharacterSheet, HumanDiversityChoice, PathData, PeopleData, PriestDeity } from '../../../types/cof2';
 import { PRIEST_DEITIES } from '../../../engine/compendium';
-import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { SourceBadge } from '../../shared/SourceBadge';
 import { ActionBadges } from '../../sheet/ActionBadges';
 import { CompanionCard } from '../../sheet/CompanionCard';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
@@ -36,6 +37,8 @@ interface Step5ReplacementSectionProps {
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   selectedProfilePaths: string[];
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
+  isCompagnonEnabled?: boolean;
+  onOpenOptions?: () => void;
 }
 
 export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = ({
@@ -45,15 +48,21 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
   defaultRacialPath, currentDeityInfo, expandedPaths, togglePathPreview,
   handleSelectRacial, handleSelectDomain, handleSelectVoieDuMage, handleRankChoice,
   handleHumanDiversityChange, selectedProfilePaths, handleUpdatePartial,
+  isCompagnonEnabled = false,
+  onOpenOptions,
 }) => {
+  const showPriestDomainOption =
+    isPriest && (isCompagnonEnabled || isDomainActive || domainPending);
+
   return (
       <div className="pt-4 border-t border-stone-800 space-y-4">
-        {isPriest && (
+        {showPriestDomainOption && (
           <div className="bg-stone-950 p-3.5 rounded-xl border border-stone-800 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="font-serif font-bold text-xs text-amber-300 uppercase tracking-wider flex items-center space-x-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Option Compagnon : Voie de Domaine de Prêtre</span>
+                <span>Voie de Domaine de Prêtre</span>
+                <SourceBadge source="compagnon" />
               </div>
               <p className="text-[11px] text-stone-400 mt-0.5">
                 Un prêtre peut choisir de consacrer son sacerdoce à une divinité tutélaire et remplacer sa voie de peuple par sa Voie de Domaine.
@@ -146,11 +155,31 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
           </div>
         )}
 
-        {(isPriest || isMage) && !currentThirdPathId && !domainPending && (
+        {(showPriestDomainOption || isMage) && !currentThirdPathId && !domainPending && (
           <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-700/60 text-xs text-amber-200 text-center">
             Veuillez choisir ci-dessus votre 3e voie : <strong>Voie de Peuple ({selectedPeople.name})</strong>
-            {isPriest ? ' ou Voie de Domaine' : ''}
+            {showPriestDomainOption ? ' ou Voie de Domaine' : ''}
             {isMage ? ' ou Voie du Mage' : ''}.
+          </div>
+        )}
+
+        {isDomainActive && !isCompagnonEnabled && (
+          <div className="bg-amber-950/40 border border-amber-700/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                La Voie de Domaine provient du Compagnon (actuellement désactivé), mais votre sélection est conservée intacte.
+              </span>
+            </div>
+            {onOpenOptions && (
+              <button
+                type="button"
+                onClick={onOpenOptions}
+                className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
+              >
+                Ouvrir Options
+              </button>
+            )}
           </div>
         )}
 
@@ -183,9 +212,13 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
                   <span>
                     {isDomainActive ? 'Voie de Domaine active' : 'Voie de Mage active'} : {currentThirdPath?.name}
                   </span>
-                  <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-bold uppercase tracking-wide">
-                    {isDomainActive ? 'Compagnon' : 'Mage'}
-                  </span>
+                  {isDomainActive ? (
+                    <SourceBadge source="compagnon" size="md" />
+                  ) : (
+                    <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-bold uppercase tracking-wide">
+                      Mage
+                    </span>
+                  )}
                 </h4>
                 {isDomainActive && currentDeityInfo && (
                   <div className="text-xs text-stone-400 mt-1">
@@ -380,6 +413,7 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
             handleRankChoice={handleRankChoice}
             handleHumanDiversityChange={handleHumanDiversityChange}
             handleUpdatePartial={handleUpdatePartial}
+            isCompagnonEnabled={isCompagnonEnabled}
           />
         )}
       </div>

@@ -1,13 +1,19 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { commands } from '../../../bindings';
+import {
+  type ExtensionSource,
+  isSourceEnabled,
+} from '../../../config/sourceBooks';
 import { STAT_NAMES, getPathById } from '../../../engine/compendium';
 import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
+import { SourceBadge } from '../../shared/SourceBadge';
 
 interface Step1PeopleDetailPanelProps {
   character: CharacterSheet;
   selectedPeople?: PeopleData;
-  isCompagnonPeople: (id: string) => boolean;
+  enabledExtensions: readonly ExtensionSource[];
+  onOpenOptions: () => void;
   update: (partial: Partial<CharacterSheet>) => void;
   onChange: (updated: CharacterSheet) => void;
 }
@@ -15,7 +21,8 @@ interface Step1PeopleDetailPanelProps {
 export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   character,
   selectedPeople,
-  isCompagnonPeople,
+  enabledExtensions,
+  onOpenOptions,
   update,
   onChange,
 }) => {
@@ -39,8 +46,38 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
     (c) => c.value < 0,
   );
 
+  const isPeopleSourceDisabled = !isSourceEnabled(
+    selectedPeople.source,
+    enabledExtensions,
+  );
+  const isCompagnonEnabled = enabledExtensions.includes('compagnon');
+  const visibleRacialPaths = selectedPeople.selectableRacialPaths?.filter(
+    (pathId) =>
+      pathId !== 'voie-du-demi-elfe' ||
+      isCompagnonEnabled ||
+      character.selectedPathIds.includes(pathId),
+  );
+
   return (
     <div className="lg:col-span-8 xl:col-span-8 space-y-4">
+      {isPeopleSourceDisabled && (
+        <div className="bg-amber-950/40 border border-amber-700/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-amber-200">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              Ce peuple provient d'une extension actuellement désactivée. La sélection existante est conservée intacte.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenOptions}
+            className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
+          >
+            Ouvrir Options
+          </button>
+        </div>
+      )}
+
       {/* PARTIE DROITE SUPÉRIEURE : DESCRIPTION & LORE */}
       <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
@@ -48,15 +85,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
             <h4 className="font-serif font-bold text-amber-200 text-base">
               {selectedPeople.name}
             </h4>
-            {isCompagnonPeople(selectedPeople.id) ? (
-              <span className="text-[10px] px-2 py-0.5 rounded bg-amber-900/40 text-amber-300 border border-amber-800/60 font-mono">
-                Extension Compagnon
-              </span>
-            ) : (
-              <span className="text-[10px] px-2 py-0.5 rounded bg-stone-800 text-stone-300 border border-stone-700 font-mono">
-                Livre des Règles
-              </span>
-            )}
+            <SourceBadge source={selectedPeople.source} size="md" />
           </div>
           <span className="text-xs text-stone-400 font-mono">
             Espérance de vie :{' '}
@@ -131,20 +160,21 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
         </div>
 
         {/* Voie culturelle Demi-elfe */}
-        {selectedPeople.selectableRacialPaths && (
+        {visibleRacialPaths && visibleRacialPaths.length > 0 && (
           <div className="bg-amber-950/30 p-3.5 rounded-lg border border-amber-700/60 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-serif font-bold text-amber-200 text-xs">
                 Héritage culturel du Demi-elfe (Voie de Peuple) :
               </span>
               <span className="text-[11px] text-stone-400">
-                Règles COF2 & Compagnon
+                {isCompagnonEnabled ? 'Règles COF2 & Compagnon' : 'Règles COF2'}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {selectedPeople.selectableRacialPaths.map((pathId) => {
+              {visibleRacialPaths.map((pathId) => {
                 const pth = getPathById(pathId);
                 const isChosen = character.selectedPathIds.includes(pathId);
+                const isDemiElfeCompagnonPath = pathId === 'voie-du-demi-elfe';
                 return (
                   <button
                     key={pathId}
@@ -168,7 +198,12 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                         : 'bg-stone-900 text-stone-300 border-stone-700 hover:border-amber-600'
                     }`}
                   >
-                    <div className="font-serif">{pth?.name || pathId}</div>
+                    <div className="font-serif flex items-center justify-between gap-1.5">
+                      <span>{pth?.name || pathId}</span>
+                      {isDemiElfeCompagnonPath && (
+                        <SourceBadge source="compagnon" />
+                      )}
+                    </div>
                     <div className="text-[10px] opacity-80 font-normal mt-0.5">
                       {pathId.includes('humain')
                         ? 'Culture & éducation humaine'
@@ -176,7 +211,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                           ? 'Culture des Elfes hauts'
                           : pathId.includes('sylvain')
                             ? 'Culture des Elfes sylvains'
-                            : 'Voie propre du Demi-elfe (Compagnon)'}
+                            : 'Voie propre du Demi-elfe'}
                     </div>
                   </button>
                 );

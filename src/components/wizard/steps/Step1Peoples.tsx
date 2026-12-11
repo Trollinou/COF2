@@ -1,7 +1,8 @@
 import React from 'react';
 import { CheckCircle2, ChevronRight, Search } from 'lucide-react';
-import { PEOPLES } from '../../../engine/compendium';
+import type { ExtensionSource } from '../../../config/sourceBooks';
 import type { CharacterSheet, PeopleData } from '../../../types/cof2';
+import { SourceBadge } from '../../shared/SourceBadge';
 import { Step1PeopleDetailPanel } from './Step1PeopleDetailPanel';
 
 interface Step1PeoplesProps {
@@ -10,9 +11,8 @@ interface Step1PeoplesProps {
   onChange: (updated: CharacterSheet) => void;
   selectedPeople?: PeopleData;
   handleSelectPeople: (peopleId: string) => void;
-  isCompagnonPeople: (id: string) => boolean;
-  peopleFilter: 'all' | 'base' | 'compagnon';
-  setPeopleFilter: (filter: 'all' | 'base' | 'compagnon') => void;
+  enabledExtensions: readonly ExtensionSource[];
+  onOpenOptions: () => void;
   peopleSearch: string;
   setPeopleSearch: (search: string) => void;
   filteredPeoples: PeopleData[];
@@ -47,9 +47,8 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   onChange,
   selectedPeople,
   handleSelectPeople,
-  isCompagnonPeople,
-  peopleFilter,
-  setPeopleFilter,
+  enabledExtensions,
+  onOpenOptions,
   peopleSearch,
   setPeopleSearch,
   filteredPeoples,
@@ -74,61 +73,22 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* GAUCHE : LISTE DES PEUPLES */}
         <div className="lg:col-span-4 xl:col-span-4 space-y-2.5">
-          {/* Filtres & Recherche */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-3 gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800 text-xs">
-              <button
-                type="button"
-                onClick={() => setPeopleFilter('all')}
-                className={`py-1 rounded text-center font-medium transition ${
-                  peopleFilter === 'all'
-                    ? 'bg-amber-600 text-stone-950 font-bold shadow'
-                    : 'text-stone-400 hover:text-stone-200'
-                }`}
-              >
-                Tous ({PEOPLES.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeopleFilter('base')}
-                className={`py-1 rounded text-center font-medium transition ${
-                  peopleFilter === 'base'
-                    ? 'bg-amber-600 text-stone-950 font-bold shadow'
-                    : 'text-stone-400 hover:text-stone-200'
-                }`}
-              >
-                Base (8)
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeopleFilter('compagnon')}
-                className={`py-1 rounded text-center font-medium transition ${
-                  peopleFilter === 'compagnon'
-                    ? 'bg-amber-600 text-stone-950 font-bold shadow'
-                    : 'text-stone-400 hover:text-stone-200'
-                }`}
-              >
-                Comp. (17)
-              </button>
-            </div>
-
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
-              <input
-                type="text"
-                value={peopleSearch}
-                onChange={(e) => setPeopleSearch(e.target.value)}
-                placeholder="Filtrer les peuples..."
-                className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-500 focus:border-amber-600 focus:outline-none"
-              />
-            </div>
+          {/* Recherche */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
+            <input
+              type="text"
+              value={peopleSearch}
+              onChange={(e) => setPeopleSearch(e.target.value)}
+              placeholder="Filtrer les peuples..."
+              className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-500 focus:border-amber-600 focus:outline-none"
+            />
           </div>
 
           {/* Liste défilante des peuples */}
           <div className="max-h-[620px] overflow-y-auto space-y-1.5 pr-1.5">
             {filteredPeoples.map((p) => {
               const isSelected = p.id === character.peopleId;
-              const isCompagnon = isCompagnonPeople(p.id);
               const { bonuses, maluses } = getPeopleModifierBadges(p);
 
               return (
@@ -151,11 +111,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
                       >
                         {p.name}
                       </span>
-                      {isCompagnon && (
-                        <span className="text-[9px] px-1 py-0.2 rounded bg-amber-900/50 text-amber-300 border border-amber-700/60 font-mono shrink-0">
-                          Compagnon
-                        </span>
-                      )}
+                      <SourceBadge source={p.source} />
                     </div>
                     <div className="text-[10px] text-stone-400 font-mono mt-0.5">
                       Âge: {p.startingAge} • max ~{p.lifeExpectancy}
@@ -202,7 +158,8 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
         <Step1PeopleDetailPanel
           character={character}
           selectedPeople={selectedPeople}
-          isCompagnonPeople={isCompagnonPeople}
+          enabledExtensions={enabledExtensions}
+          onOpenOptions={onOpenOptions}
           update={update}
           onChange={onChange}
         />

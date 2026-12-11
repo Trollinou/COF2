@@ -14,6 +14,7 @@ import {
   isPathInProfilePool,
   isRacialReplacementPath,
 } from '../../engine/compendium';
+import type { ExtensionSource } from '../../config/sourceBooks';
 import { useLevelUpState } from '../../hooks/useLevelUpState';
 import type { CharacterSheet } from '../../types/cof2';
 import { LanguageSelectorPanel } from '../shared/LanguageSelectorPanel';
@@ -24,6 +25,7 @@ import { PrestigePathSelector } from './PrestigePathSelector';
 interface LevelUpModalProps {
   character: CharacterSheet;
   isOpen: boolean;
+  enabledExtensions?: readonly ExtensionSource[];
   onClose: () => void;
   onApply: (updated: CharacterSheet) => void;
 }
@@ -31,6 +33,7 @@ interface LevelUpModalProps {
 export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   character,
   isOpen,
+  enabledExtensions = [],
   onClose,
   onApply,
 }) => {
@@ -154,6 +157,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
 
           <LevelUpHybridSection
             character={character}
+            enabledExtensions={enabledExtensions}
             nonRacialCount={nonRacialCount}
             hybridEligibility={hybridEligibility}
             selectedHybridProfileId={selectedHybridProfileId}

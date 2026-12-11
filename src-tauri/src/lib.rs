@@ -102,6 +102,9 @@ fn build_app_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tau
     let file_print = MenuItemBuilder::with_id("file-print", "Imprimer / PDF...")
         .accelerator("CmdOrCtrl+P")
         .build(app)?;
+    let file_options = MenuItemBuilder::with_id("file-options", "Options")
+        .accelerator("CmdOrCtrl+,")
+        .build(app)?;
 
     #[cfg_attr(target_os = "macos", allow(unused_mut))]
     let mut file_menu_builder = SubmenuBuilder::new(app, "Fichier")
@@ -109,7 +112,9 @@ fn build_app_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tau
         .item(&file_load)
         .item(&file_save)
         .separator()
-        .item(&file_print);
+        .item(&file_print)
+        .separator()
+        .item(&file_options);
 
     #[cfg(not(target_os = "macos"))]
     {
@@ -185,6 +190,7 @@ pub fn run() {
                     "file-load" => Some("load"),
                     "file-save" => Some("save"),
                     "file-print" => Some("print"),
+                    "file-options" => Some("options"),
                     _ => None,
                 };
                 if let Some(action_name) = action {
