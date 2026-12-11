@@ -8,11 +8,13 @@ import {
 import { STAT_NAMES, getPathById } from '../../../engine/compendium';
 import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
+import { Step1VariableAgeSelector } from './Step1VariableAgeSelector';
 
 interface Step1PeopleDetailPanelProps {
   character: CharacterSheet;
   selectedPeople?: PeopleData;
   enabledExtensions: readonly ExtensionSource[];
+  isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   update: (partial: Partial<CharacterSheet>) => void;
   onChange: (updated: CharacterSheet) => void;
@@ -22,6 +24,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   character,
   selectedPeople,
   enabledExtensions,
+  isVariableAgeEnabled,
   onOpenOptions,
   update,
   onChange,
@@ -362,6 +365,14 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
             </div>
           </div>
         )}
+
+        <Step1VariableAgeSelector
+          character={character}
+          selectedPeople={selectedPeople}
+          isVariableAgeEnabled={isVariableAgeEnabled}
+          onOpenOptions={onOpenOptions}
+          update={update}
+        />
       </div>
     </div>
   );

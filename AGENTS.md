@@ -26,7 +26,7 @@ COF2/
 │   └── SECURITY.md            # Politique & Architecture de Sécurité (DevSecOps)
 ├── crates/
 │   ├── cof2-core/             # Moteur de règles COF2 pur en Rust (ZÉRO dépendance UI/OS/Tauri)
-│   │   ├── src/               # Modèles, compendium statique embarqué, moteur modulaire (engine/{stats,grants,bonuses,combat,resources,languages,progression})
+│   │   ├── src/               # Modèles, compendium statique embarqué, moteur modulaire (engine/{age,stats,grants,bonuses,combat,resources,languages,progression})
 │   │   └── tests/             # Tests d'intégration monobinaires (tests/integration_tests.rs -> tests/suite/)
 │   └── cof2-storage/          # Bibliothèque de persistance locale atomique (.tmp -> rename)
 │       ├── src/               # Sauvegarde et chargement non-bloquants zéro-corruption

@@ -2,6 +2,16 @@ import React from 'react';
 import { CharacterSheet, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
 import { User, Sparkles, Dices } from 'lucide-react';
 import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
+import { SourceBadge } from '../../shared/SourceBadge';
+import {
+  getAgeCategoryLabel,
+  validateCharacterAge,
+} from '../../../utils/ageCategories';
+import {
+  formatAgeWithUnit,
+  formatHeightWithUnit,
+  formatWeightWithUnit,
+} from '../../../utils/measurements';
 import { isSameLanguage } from '../../../utils/uiConstants';
 
 interface Step2IdentityProps {
@@ -9,6 +19,7 @@ interface Step2IdentityProps {
   computed: ComputedCharacterStats;
   update: (partial: Partial<CharacterSheet>) => void;
   selectedPeople: PeopleData;
+  isVariableAgeEnabled?: boolean;
   suggestRandomName: () => void;
   rollIdeal: () => void;
   rollFlaw: () => void;
@@ -19,10 +30,16 @@ export const Step2Identity: React.FC<Step2IdentityProps> = ({
   computed,
   update,
   selectedPeople,
+  isVariableAgeEnabled = false,
   suggestRandomName,
   rollIdeal,
   rollFlaw,
 }) => {
+  const ageCheck = validateCharacterAge(
+    character.age || '',
+    selectedPeople,
+    character.startingAgeCategory,
+  );
   const isFarfadet = character.peopleId === 'farfadet';
   const isFee = character.peopleId === 'fee';
   const isSexLocked = isFarfadet || isFee;
@@ -157,16 +174,39 @@ export const Step2Identity: React.FC<Step2IdentityProps> = ({
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">Âge</label>
-            <span className="text-[10px] text-amber-400 font-mono">Défaut: {selectedPeople.startingAge}</span>
+          <div className="flex justify-between items-center mb-1 gap-1">
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-stone-300">Âge *</label>
+              {(isVariableAgeEnabled || character.startingAgeCategory) && (
+                <SourceBadge source="atlas" />
+              )}
+            </div>
+            <span className="text-[10px] text-amber-400 font-mono truncate">
+              {character.startingAgeCategory
+                ? `${getAgeCategoryLabel(character.startingAgeCategory)} (${ageCheck.rangeLabel})`
+                : ageCheck.rangeLabel}
+            </span>
           </div>
           <input
             type="text"
-            value={character.age || selectedPeople.startingAge}
+            value={character.age || ''}
             onChange={e => update({ age: e.target.value })}
-            className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+            onBlur={e => {
+              const formatted = formatAgeWithUnit(e.target.value);
+              if (formatted !== (character.age || '')) {
+                update({ age: formatted });
+              }
+            }}
+            placeholder={ageCheck.suggestedAge}
+            className={`w-full bg-stone-950 border rounded px-3 py-1.5 text-xs text-stone-100 focus:outline-none ${
+              ageCheck.valid
+                ? 'border-stone-700 focus:border-amber-500'
+                : 'border-red-600 focus:border-red-500'
+            }`}
           />
+          {!ageCheck.valid && ageCheck.error && (
+            <p className="text-[11px] text-red-400 mt-1">{ageCheck.error}</p>
+          )}
         </div>
       </div>
 
@@ -181,6 +221,12 @@ export const Step2Identity: React.FC<Step2IdentityProps> = ({
             type="text"
             value={character.height || ''}
             onChange={e => update({ height: e.target.value })}
+            onBlur={e => {
+              const formatted = formatHeightWithUnit(e.target.value);
+              if (formatted !== (character.height || '')) {
+                update({ height: formatted });
+              }
+            }}
             placeholder={selectedPeople.heightRange}
             className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           />
@@ -195,6 +241,12 @@ export const Step2Identity: React.FC<Step2IdentityProps> = ({
             type="text"
             value={character.weight || ''}
             onChange={e => update({ weight: e.target.value })}
+            onBlur={e => {
+              const formatted = formatWeightWithUnit(e.target.value);
+              if (formatted !== (character.weight || '')) {
+                update({ weight: formatted });
+              }
+            }}
             placeholder={selectedPeople.weightRange}
             className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           />

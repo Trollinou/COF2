@@ -16,6 +16,7 @@ import {
 } from '../engine/rustBridge';
 import { useComputedSheet } from './useComputedSheet';
 import { isSourceEnabled, type AppOptions } from '../config/sourceBooks';
+import { computePeopleAgeBrackets } from '../utils/ageCategories';
 import tablesData from '../data/tables.json';
 
 export function useWizardState(
@@ -195,7 +196,7 @@ export function useWizardState(
     return () => {
       cancelled = true;
     };
-  }, [character.peopleId, character.profileId, character.profileFamily, character.secondaryProfileId, character.isHybrid, selectedProfile, selectedPeople]);
+  }, [character.peopleId, character.profileId, character.profileFamily, character.secondaryProfileId, character.isHybrid, character.startingAgeCategory, selectedProfile, selectedPeople]);
 
   // Handle Profile Selection via Rust engine
   const handleSelectProfile = async (profileId: string) => {
@@ -256,6 +257,17 @@ export function useWizardState(
       null,
       true,
     );
+    if (updatedRecord.startingAgeCategory) {
+      const nextPeople = PEOPLES.find((p) => p.id === peopleId);
+      if (nextPeople) {
+        const bracket = computePeopleAgeBrackets(nextPeople).find(
+          (b) => b.id === updatedRecord.startingAgeCategory,
+        );
+        if (bracket) {
+          updatedRecord.age = bracket.suggestedAge;
+        }
+      }
+    }
     onChange(updatedRecord);
   };
 

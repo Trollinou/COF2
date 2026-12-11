@@ -19,6 +19,7 @@ import type {
   ProfileData,
 } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
+import { AgeBonusCapabilitiesPanel } from './AgeBonusCapabilitiesPanel';
 import { MageBonusRank2Panel } from './MageBonusRank2Panel';
 import { Step5ReplacementSection } from './Step5ReplacementSection';
 import { WizardProfilePathCard } from './WizardProfilePathCard';
@@ -250,6 +251,17 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     );
   };
 
+  const baseSelectedProfilePaths = selectedProfilePaths.slice(0, 2);
+  const ageBonusExtraPathsCount = Math.max(0, selectedProfilePaths.length - 2);
+  const ageEligiblePathIds = Array.from(
+    new Set([
+      ...selectedProfile.paths,
+      ...visibleOptionalPaths,
+      ...visibleSecondaryPaths,
+      ...(currentThirdPathId ? [currentThirdPathId] : []),
+    ]),
+  );
+
   return (
     <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
       <div className="border-b border-stone-800 pb-4">
@@ -268,13 +280,18 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           <span>Voies de profil sélectionnées :</span>
           <strong
             className={`font-mono text-sm px-2 py-0.5 rounded ${
-              selectedProfilePaths.length === 2
+              selectedProfilePaths.length >= 2
                 ? 'bg-amber-950/80 text-amber-300 border border-amber-800/80'
                 : 'bg-stone-800 text-stone-300 border border-stone-700'
             }`}
           >
-            {selectedProfilePaths.length} / 2
+            {Math.min(selectedProfilePaths.length, 2)} / 2
           </strong>
+          {ageBonusExtraPathsCount > 0 && (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800">
+              +{ageBonusExtraPathsCount} via Âge
+            </span>
+          )}
           {selectedProfilePaths.length < 2 && (
             <span className="text-amber-400 font-medium">
               (Choisissez encore {2 - selectedProfilePaths.length} voie
@@ -409,10 +426,25 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
         <MageBonusRank2Panel
           character={character}
           onChange={onChange}
-          selectedProfilePaths={selectedProfilePaths}
+          selectedProfilePaths={baseSelectedProfilePaths}
           isVoieDuMageActive={isVoieDuMageActive}
         />
       )}
+
+      {/* Variable Starting Age Bonus Capability Points (Atlas) */}
+      <AgeBonusCapabilitiesPanel
+        character={character}
+        externalGrants={computed?.externalGrants}
+        onChange={onChange}
+        eligiblePathIds={ageEligiblePathIds}
+        baseSelectedProfilePaths={baseSelectedProfilePaths}
+        currentThirdPathId={currentThirdPathId}
+        hasMageBonus={hasMageBonus}
+        expandedPaths={expandedPaths}
+        togglePathPreview={togglePathPreview}
+        handleRankChoice={handleRankChoice}
+        handleUpdatePartial={handleUpdatePartial}
+      />
     </div>
   );
 };

@@ -1,3 +1,6 @@
+use crate::engine::age::{
+    age_creation_max_rank, allowed_age_range, default_age_string_for_people, parse_character_age,
+};
 use crate::engine::equipment::{get_default_equipment_for_profile, sanitize_character_equipment};
 use crate::engine::paths::{
     can_use_voie_du_mage, get_profile_all_pool_path_ids, has_mage_creation_bonus, is_domain_path,
@@ -7,7 +10,7 @@ use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, parse_
 use crate::engine::RulesEngine;
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, InventoryItem, StatBlock,
-    StatCode, WeaponCategory,
+    StatCode, StartingAgeCategory, WeaponCategory,
 };
 use crate::rules::RulesDatabase;
 use serde::{Deserialize, Serialize};
@@ -143,7 +146,11 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         name: "Nouveau Héros".to_string(),
         player_name: String::new(),
         sex: "Masculin".to_string(),
-        age: people.map(|p| p.starting_age.clone()).unwrap_or_default(),
+        age: people
+            .map(|p| default_age_string_for_people(&p.starting_age, &p.life_expectancy, None))
+            .unwrap_or_default(),
+        starting_age_category: None,
+        very_young_bonus: None,
         height: people.map(|p| p.height_range.clone()).unwrap_or_default(),
         weight: people.map(|p| p.weight_range.clone()).unwrap_or_default(),
         physical_traits: people.map(|p| p.physical_traits.clone()).unwrap_or_default(),
@@ -250,6 +257,8 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         player_name: String::new(),
         sex: String::new(),
         age: String::new(),
+        starting_age_category: None,
+        very_young_bonus: None,
         height: String::new(),
         weight: String::new(),
         physical_traits: String::new(),
@@ -465,11 +474,32 @@ pub fn apply_racial_defaults(
     let racial_stat_modifiers =
         compute_racial_stat_modifiers(people_id, &racial_stat_choices, None, rules);
 
+    let preserved_age = if record.people_id == people_id {
+        if let Some(parsed) = parse_character_age(&record.age) {
+            let (min_age, max_age) = allowed_age_range(
+                &people.starting_age,
+                &people.life_expectancy,
+                record.starting_age_category,
+            );
+            (parsed >= min_age && parsed <= max_age).then(|| record.age.clone())
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
     let mut updated = record.clone();
     updated.people_id = people_id.to_string();
     updated.sex = next_sex;
     updated.equipped_armor_id = next_armor_id;
-    updated.age = people.starting_age.clone();
+    updated.age = preserved_age.unwrap_or_else(|| {
+        default_age_string_for_people(
+            &people.starting_age,
+            &people.life_expectancy,
+            record.starting_age_category,
+        )
+    });
     updated.height = if preserve_empty_choices {
         String::new()
     } else {
@@ -685,9 +715,19 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         }
     }
 
-    // 3. Purger les rangs 2 acquis à la création sans bonus mage
-    if !has_mage_creation_bonus(&updated, rules) {
-        updated.acquired_abilities.retain(|a| a.rank != 2);
+    // 3. Purger les rangs supérieurs au plafond autorisé à la création (Mage rang 2 et/ou Âge Mûr/Vénérable)
+    let mage_max = if has_mage_creation_bonus(&updated, rules) {
+        2
+    } else {
+        1
+    };
+    let max_allowed_rank = age_creation_max_rank(updated.starting_age_category).max(mage_max);
+    updated
+        .acquired_abilities
+        .retain(|a| a.rank <= max_allowed_rank);
+
+    if updated.starting_age_category != Some(StartingAgeCategory::TresJeune) {
+        updated.very_young_bonus = None;
     }
 
     updated
@@ -812,7 +852,7 @@ pub fn toggle_wizard_profile_path(
             .into_iter()
             .filter(|id| id != path_id)
             .collect()
-    } else if current_profile_paths.len() >= 2 {
+    } else if current_profile_paths.len() == 2 {
         vec![current_profile_paths[0].clone(), path_id.to_string()]
     } else {
         let mut next = current_profile_paths;

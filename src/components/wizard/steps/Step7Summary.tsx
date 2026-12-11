@@ -1,5 +1,10 @@
 import React from 'react';
 import {
+  formatAgeWithUnit,
+  formatHeightWithUnit,
+  formatWeightWithUnit,
+} from '../../../utils/measurements';
+import {
   CheckCircle2,
   Coins,
   Shield,
@@ -266,8 +271,18 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
               <strong>{character.playerName}</strong>
             </div>
             <div className="text-stone-400">
-              Âge : {character.age || selectedPeople?.startingAge || '—'} • Taille :{' '}
-              {character.height} • Poids : {character.weight}
+              Âge :{' '}
+              {character.age
+                ? formatAgeWithUnit(character.age)
+                : selectedPeople?.startingAge || '—'}{' '}
+              • Taille :{' '}
+              {character.height
+                ? formatHeightWithUnit(character.height)
+                : '—'}{' '}
+              • Poids :{' '}
+              {character.weight
+                ? formatWeightWithUnit(character.weight)
+                : '—'}
             </div>
             {(character.ideal || character.flaw) && (
               <div className="text-stone-400">

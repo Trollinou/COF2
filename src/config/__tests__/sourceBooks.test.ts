@@ -14,6 +14,7 @@ describe('sourceBooks config', () => {
     expect(DEFAULT_APP_OPTIONS.atlasRules).toEqual({
       pointBuy: false,
       optionalPaths: false,
+      variableStartingAge: false,
     });
     expect(countActiveOptions(DEFAULT_APP_OPTIONS)).toBe(0);
     expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe('Livre de Base');
@@ -28,7 +29,11 @@ describe('sourceBooks config', () => {
       parseAppOptions(
         JSON.stringify({
           enabledExtensions: ['compagnon', 'unknown-ext', 'compagnon', 123],
-          atlasRules: { pointBuy: true, optionalPaths: 'yes' },
+          atlasRules: {
+            pointBuy: true,
+            optionalPaths: 'yes',
+            variableStartingAge: true,
+          },
         }),
       ),
     ).toEqual({
@@ -36,6 +41,7 @@ describe('sourceBooks config', () => {
       atlasRules: {
         pointBuy: true,
         optionalPaths: false,
+        variableStartingAge: true,
       },
     });
   });
@@ -52,7 +58,11 @@ describe('sourceBooks config', () => {
   it('formats active sources summary and counts active options', () => {
     const withCompagnon = {
       enabledExtensions: ['compagnon'] as const,
-      atlasRules: { pointBuy: false, optionalPaths: false },
+      atlasRules: {
+        pointBuy: false,
+        optionalPaths: false,
+        variableStartingAge: false,
+      },
     };
     expect(
       countActiveOptions({
@@ -69,11 +79,15 @@ describe('sourceBooks config', () => {
 
     const withAll = {
       enabledExtensions: ['compagnon' as const],
-      atlasRules: { pointBuy: true, optionalPaths: true },
+      atlasRules: {
+        pointBuy: true,
+        optionalPaths: true,
+        variableStartingAge: true,
+      },
     };
-    expect(countActiveOptions(withAll)).toBe(3);
+    expect(countActiveOptions(withAll)).toBe(4);
     expect(formatActiveSourcesSummary(withAll)).toBe(
-      'Base + Compagnon + Atlas (2)',
+      'Base + Compagnon + Atlas (3)',
     );
   });
 });

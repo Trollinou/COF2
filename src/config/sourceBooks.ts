@@ -2,7 +2,7 @@ import type { BookSource } from '../types/cof2';
 
 export type ExtensionSource = Exclude<BookSource, 'base'>;
 
-export type AtlasRuleId = 'pointBuy' | 'optionalPaths';
+export type AtlasRuleId = 'pointBuy' | 'optionalPaths' | 'variableStartingAge';
 
 export interface ExtensionBookMeta {
   id: ExtensionSource;
@@ -42,6 +42,12 @@ export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
     description:
       "Débloque les voies alternatives de l'Atlas (Magicien, Sorcier, Prêtre maléfique) à l'Étape 4.",
   },
+  {
+    id: 'variableStartingAge',
+    label: 'Âge de départ variable',
+    description:
+      "Ajuste les caractéristiques, ressources et points de capacité de départ selon la catégorie d'âge (Très jeune, Jeune, Mûr, Vénérable).",
+  },
 ] as const;
 
 export interface AppOptions {
@@ -54,6 +60,7 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
   atlasRules: {
     pointBuy: false,
     optionalPaths: false,
+    variableStartingAge: false,
   },
 };
 
@@ -104,6 +111,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
       atlasRules: {
         pointBuy: rawAtlas.pointBuy === true,
         optionalPaths: rawAtlas.optionalPaths === true,
+        variableStartingAge: rawAtlas.variableStartingAge === true,
       },
     };
   } catch {

@@ -9,6 +9,8 @@ import type {
   LevelProgressionStep,
   LiteracyStatus,
   StatBlock,
+  StartingAgeCategory,
+  VeryYoungBonus,
 } from '../bindings';
 
 export type {
@@ -22,6 +24,8 @@ export type {
   LevelProgressionStep,
   LiteracyStatus,
   StatBlock,
+  StartingAgeCategory,
+  VeryYoungBonus,
 };
 
 export type CharacterSheet = CharacterRecord;

@@ -12,6 +12,7 @@ interface Step1PeoplesProps {
   selectedPeople?: PeopleData;
   handleSelectPeople: (peopleId: string) => void;
   enabledExtensions: readonly ExtensionSource[];
+  isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   peopleSearch: string;
   setPeopleSearch: (search: string) => void;
@@ -48,6 +49,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   selectedPeople,
   handleSelectPeople,
   enabledExtensions,
+  isVariableAgeEnabled,
   onOpenOptions,
   peopleSearch,
   setPeopleSearch,
@@ -159,6 +161,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
           character={character}
           selectedPeople={selectedPeople}
           enabledExtensions={enabledExtensions}
+          isVariableAgeEnabled={isVariableAgeEnabled}
           onOpenOptions={onOpenOptions}
           update={update}
           onChange={onChange}

@@ -1,4 +1,9 @@
 import React from 'react';
+import {
+  formatAgeWithUnit,
+  formatHeightWithUnit,
+  formatWeightWithUnit,
+} from '../../utils/measurements';
 import { STAT_NAMES } from '../../engine/compendium';
 import type {
   CharacterSheet,
@@ -188,18 +193,24 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
             <span>
               <strong>Âge :</strong>{' '}
-              {character.age || people?.startingAge || '—'}
+              {character.age
+                ? formatAgeWithUnit(character.age)
+                : people?.startingAge || '—'}
             </span>
             <span>
               <strong>Sexe :</strong> {character.sex || '—'}
             </span>
             <span>
               <strong>Taille :</strong>{' '}
-              {character.height || people?.heightRange || '—'}
+              {character.height
+                ? formatHeightWithUnit(character.height)
+                : people?.heightRange || '—'}
             </span>
             <span>
               <strong>Poids :</strong>{' '}
-              {character.weight || people?.weightRange || '—'}
+              {character.weight
+                ? formatWeightWithUnit(character.weight)
+                : people?.weightRange || '—'}
             </span>
           </div>
           <div>

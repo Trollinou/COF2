@@ -1,4 +1,9 @@
 import React from 'react';
+import {
+  formatAgeWithUnit,
+  formatHeightWithUnit,
+  formatWeightWithUnit,
+} from '../../../utils/measurements';
 import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
 import {
   CharacterSheet,
@@ -171,6 +176,12 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.age || ''}
               onChange={e => updateCharacter({ age: e.target.value })}
+              onBlur={e => {
+                const formatted = formatAgeWithUnit(e.target.value);
+                if (formatted !== (character.age || '')) {
+                  updateCharacter({ age: formatted });
+                }
+              }}
               placeholder={people?.startingAge}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
             />
@@ -190,6 +201,12 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.height || ''}
               onChange={e => updateCharacter({ height: e.target.value })}
+              onBlur={e => {
+                const formatted = formatHeightWithUnit(e.target.value);
+                if (formatted !== (character.height || '')) {
+                  updateCharacter({ height: formatted });
+                }
+              }}
               placeholder={people?.heightRange}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
             />
@@ -200,6 +217,12 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.weight || ''}
               onChange={e => updateCharacter({ weight: e.target.value })}
+              onBlur={e => {
+                const formatted = formatWeightWithUnit(e.target.value);
+                if (formatted !== (character.weight || '')) {
+                  updateCharacter({ weight: formatted });
+                }
+              }}
               placeholder={people?.weightRange}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
             />

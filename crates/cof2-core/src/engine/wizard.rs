@@ -1,3 +1,7 @@
+use crate::engine::age::{
+    age_category_label, age_creation_capability_points, age_creation_max_rank, allowed_age_range,
+    parse_character_age,
+};
 use crate::engine::creation::evaluate_point_buy_stats;
 use crate::engine::diversity::{has_human_diversity_rank1, is_human_diversity_valid};
 use crate::engine::grants::resolve_external_grants;
@@ -5,9 +9,10 @@ use crate::engine::paths::{
     get_mage_creation_rank2_ability, get_profile_all_pool_path_ids, has_mage_creation_bonus,
     is_domain_path,
 };
+use crate::engine::progression::{calculate_creation_free_capability_points, get_rank_point_cost};
 use crate::engine::stats::{parse_stat, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
-use crate::models::CharacterRecord;
+use crate::models::{CharacterRecord, StartingAgeCategory};
 use crate::rules::RulesDatabase;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -84,6 +89,14 @@ pub fn validate_wizard_step(
                         people.name
                     ));
                 }
+            }
+
+            if record.starting_age_category == Some(StartingAgeCategory::TresJeune)
+                && record.very_young_bonus.is_none()
+            {
+                return err_step(
+                    "Veuillez choisir le bonus d'âge Très jeune (+1 PC ou +1 DR).",
+                );
             }
 
             ok_step()
@@ -221,6 +234,55 @@ pub fn validate_wizard_step(
                 );
             }
 
+            let age_bonus_pts = age_creation_capability_points(record.starting_age_category);
+            let max_creation_rank = age_creation_max_rank(record.starting_age_category).max(
+                if has_mage_creation_bonus(record, rules) {
+                    2
+                } else {
+                    1
+                },
+            );
+
+            for acq in &record.acquired_abilities {
+                if acq.rank > max_creation_rank {
+                    return err_step(format!(
+                        "Le rang {} dépasse le maximum autorisé à la création (rang {}).",
+                        acq.rank, max_creation_rank
+                    ));
+                }
+                if acq.rank > 1
+                    && !record
+                        .acquired_abilities
+                        .iter()
+                        .any(|prev| prev.path_id == acq.path_id && prev.rank == acq.rank - 1)
+                {
+                    return err_step(format!(
+                        "Prérequis manquant pour le rang {} de {}.",
+                        acq.rank, acq.path_id
+                    ));
+                }
+            }
+
+            if age_bonus_pts > 0 {
+                let points_spent: i32 = record
+                    .acquired_abilities
+                    .iter()
+                    .map(|a| get_rank_point_cost(a.rank))
+                    .sum();
+                let expected_total = calculate_creation_free_capability_points(record, rules);
+                if points_spent < expected_total {
+                    return err_step(format!(
+                        "Il reste {} point(s) de capacité d'âge à dépenser.",
+                        expected_total - points_spent
+                    ));
+                }
+                if points_spent > expected_total {
+                    return err_step(
+                        "Vous avez dépensé plus de points de capacité que votre budget d'âge autorisé.",
+                    );
+                }
+            }
+
             let external_grants = resolve_external_grants(record, rules);
             for acq in &record.acquired_abilities {
                 let Some(rank_obj) = rules
@@ -287,6 +349,34 @@ pub fn validate_wizard_step(
             }
             if record.weight.trim().is_empty() {
                 return err_step("Veuillez saisir le poids du personnage.");
+            }
+            if record.age.trim().is_empty() {
+                return err_step("Veuillez saisir l'âge du personnage.");
+            }
+            let Some(age_num) = parse_character_age(&record.age) else {
+                return err_step(
+                    "Veuillez saisir un âge numérique valide (ex. 25 ou 25 ans).",
+                );
+            };
+            if let Some(people) = rules.peoples.get(&record.people_id) {
+                let (min_age, max_age) = allowed_age_range(
+                    &people.starting_age,
+                    &people.life_expectancy,
+                    record.starting_age_category,
+                );
+                if age_num < min_age || age_num > max_age {
+                    if let Some(cat) = record.starting_age_category {
+                        return err_step(format!(
+                            "L'âge doit être compris entre {min_age} et {max_age} ans pour un {} ({}).",
+                            people.name,
+                            age_category_label(cat)
+                        ));
+                    }
+                    return err_step(format!(
+                        "L'âge doit être compris entre {min_age} et {max_age} ans pour un {}.",
+                        people.name
+                    ));
+                }
             }
 
             if let Ok(computed) = RulesEngine::compute_sheet(record, rules) {

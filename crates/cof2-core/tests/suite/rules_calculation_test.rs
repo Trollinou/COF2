@@ -1,6 +1,13 @@
+use cof2_core::engine::age::{allowed_age_range, parse_character_age};
+use cof2_core::engine::creation::{
+    apply_racial_defaults, sanitize_wizard_paths, select_profile_with_defaults,
+};
+use cof2_core::engine::progression::get_rank_level_requirement;
+use cof2_core::engine::wizard::validate_wizard_step;
 use cof2_core::{
-    AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, HumanDiversityChoice,
-    LevelProgressionStep, EnergyType, ProfileFamily, RuleError, RulesDatabase, RulesEngine, StatBlock, StatCode, WeaponCategory,
+    AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, EnergyType,
+    HumanDiversityChoice, LevelProgressionStep, ProfileFamily, RuleError, RulesDatabase,
+    RulesEngine, StatBlock, StatCode, StartingAgeCategory, VeryYoungBonus, WeaponCategory,
 };
 use std::collections::HashMap;
 
@@ -23,6 +30,8 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         player_name: "Joueur".into(),
         sex: "Masculin".into(),
         age: "25".into(),
+        starting_age_category: None,
+        very_young_bonus: None,
         height: "1m80".into(),
         weight: "80kg".into(),
         physical_traits: "Balafré".into(),
@@ -823,4 +832,239 @@ fn test_phase3_damage_crit_weapon_modifiers_and_out_of_pool_hybrid() {
     }];
     let sheet_f = RulesEngine::compute_sheet(&fighter, &rules).unwrap();
     assert_eq!(sheet_f.path_bonus_damage.contact, 0);
+}
+
+#[test]
+fn test_variable_starting_age_modifiers_and_resources() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // Baseline Jeune / None
+    let base = create_test_record("guerrier", "nain", 1);
+    let sheet_base = RulesEngine::compute_sheet(&base, &rules).unwrap();
+
+    // 1. Très jeune (+1 PC) : -1 INT, +1 PC
+    let mut tj_pc = create_test_record("guerrier", "nain", 1);
+    tj_pc.starting_age_category = Some(StartingAgeCategory::TresJeune);
+    tj_pc.very_young_bonus = Some(VeryYoungBonus::Pc);
+    let sheet_tj_pc = RulesEngine::compute_sheet(&tj_pc, &rules).unwrap();
+    assert_eq!(sheet_tj_pc.age_bonus_stats.get(StatCode::INT), -1);
+    assert_eq!(
+        sheet_tj_pc.final_stats.get(StatCode::INT),
+        sheet_base.final_stats.get(StatCode::INT) - 1
+    );
+    assert_eq!(sheet_tj_pc.age_bonus_pc, 1);
+    assert_eq!(sheet_tj_pc.max_pc, sheet_base.max_pc + 1);
+    assert_eq!(sheet_tj_pc.max_dr, sheet_base.max_dr);
+
+    // 2. Très jeune (+1 DR) : -1 INT, +1 DR
+    let mut tj_dr = create_test_record("guerrier", "nain", 1);
+    tj_dr.starting_age_category = Some(StartingAgeCategory::TresJeune);
+    tj_dr.very_young_bonus = Some(VeryYoungBonus::Dr);
+    let sheet_tj_dr = RulesEngine::compute_sheet(&tj_dr, &rules).unwrap();
+    assert_eq!(sheet_tj_dr.age_bonus_dr, 1);
+    assert_eq!(sheet_tj_dr.max_dr, sheet_base.max_dr + 1);
+    assert_eq!(sheet_tj_dr.max_pc, sheet_base.max_pc);
+
+    // 3. Mûr : -1 AGI
+    let mut mur = create_test_record("guerrier", "nain", 1);
+    mur.starting_age_category = Some(StartingAgeCategory::Mur);
+    let sheet_mur = RulesEngine::compute_sheet(&mur, &rules).unwrap();
+    assert_eq!(sheet_mur.age_bonus_stats.get(StatCode::AGI), -1);
+    assert_eq!(
+        sheet_mur.final_stats.get(StatCode::AGI),
+        sheet_base.final_stats.get(StatCode::AGI) - 1
+    );
+
+    // 4. Vénérable : -1 AGI, -1 CON (affects max_hp & max_dr via CON)
+    let mut ven = create_test_record("guerrier", "nain", 1);
+    ven.starting_age_category = Some(StartingAgeCategory::Venerable);
+    let sheet_ven = RulesEngine::compute_sheet(&ven, &rules).unwrap();
+    assert_eq!(sheet_ven.age_bonus_stats.get(StatCode::AGI), -1);
+    assert_eq!(sheet_ven.age_bonus_stats.get(StatCode::CON), -1);
+    assert_eq!(
+        sheet_ven.final_stats.get(StatCode::CON),
+        sheet_base.final_stats.get(StatCode::CON) - 1
+    );
+    assert_eq!(sheet_ven.max_hp, sheet_base.max_hp - 1);
+    assert_eq!(sheet_ven.max_dr, sheet_base.max_dr - 1);
+
+    // Unitary decomposition invariant holds with age modifiers
+    for stat in [
+        StatCode::FOR,
+        StatCode::AGI,
+        StatCode::CON,
+        StatCode::PER,
+        StatCode::INT,
+        StatCode::VOL,
+        StatCode::CHA,
+    ] {
+        assert_eq!(
+            sheet_ven.final_stats.get(stat),
+            sheet_ven.base_stats.get(stat)
+                + sheet_ven.racial_bonus_stats.get(stat)
+                + sheet_ven.other_bonus_stats.get(stat)
+        );
+    }
+}
+
+#[test]
+fn test_variable_starting_age_wizard_validation_and_progression() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // Step 1 requires PC/DR choice when Très jeune
+    let mut ch = create_test_record("guerrier", "nain", 1);
+    ch.racial_stat_choices = vec![StatCode::CON];
+    ch.starting_age_category = Some(StartingAgeCategory::TresJeune);
+    ch.very_young_bonus = None;
+    assert!(!validate_wizard_step(1, &ch, &rules).valid);
+    ch.very_young_bonus = Some(VeryYoungBonus::Pc);
+    assert!(validate_wizard_step(1, &ch, &rules).valid);
+
+    // Vénérable Warrior: 3 base rank-1 paths + 4 age bonus pts (R2 (1) + R3 (2) + open 3rd profile path R1 (1))
+    let mut ven = select_profile_with_defaults(&create_test_record("guerrier", "nain", 1), "guerrier", &rules);
+    ven.starting_age_category = Some(StartingAgeCategory::Venerable);
+    ven.selected_path_ids = vec![
+        "voie-du-bouclier".into(),
+        "voie-du-combat".into(),
+        "voie-de-la-resistance".into(),
+        "voie-du-nain".into(),
+    ];
+    ven.acquired_abilities = vec![
+        AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 1 },
+        AcquiredAbility { path_id: "voie-du-combat".into(), rank: 1 },
+        AcquiredAbility { path_id: "voie-du-nain".into(), rank: 1 },
+    ];
+    assert!(!validate_wizard_step(4, &ven, &rules).valid);
+
+    // Spend 4 pts: R2 (+1) + R3 (+2) on voie-du-bouclier, plus R1 (+1) on voie-de-la-resistance
+    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 2 });
+    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 3 });
+    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-de-la-resistance".into(), rank: 1 });
+    assert!(validate_wizard_step(4, &ven, &rules).valid);
+
+    // Sanitizer preserves rank 2 and rank 3 for Vénérable
+    let sanitized_ven = sanitize_wizard_paths(&ven, &rules);
+    assert!(sanitized_ven.acquired_abilities.iter().any(|a| a.path_id == "voie-du-bouclier" && a.rank == 3));
+
+    // Computed capability points at level 1: 0 spent beyond creation budget, 0 available
+    let sheet_l1 = RulesEngine::compute_sheet(&ven, &rules).unwrap();
+    assert_eq!(sheet_l1.capability_points.spent, 0);
+    assert_eq!(sheet_l1.capability_points.available, 0);
+
+    // Level 2 grants +2 normal capability points, and rank 3 remains gated at level 3
+    let step2 = LevelProgressionStep {
+        level: 2,
+        hp_gain: 7,
+        abilities_learned: vec![
+            AcquiredAbility { path_id: "voie-du-combat".into(), rank: 2 },
+            AcquiredAbility { path_id: "voie-du-nain".into(), rank: 2 },
+        ],
+        selected_path_ids: vec![],
+        path_rank_choices: HashMap::new(),
+        manual_stat_bonuses: HashMap::new(),
+        languages_learned: vec![],
+        secondary_talents_learned: vec![],
+        timestamp: "2026-12-11T13:00:00Z".into(),
+    };
+    RulesEngine::apply_level_up(&mut ven, step2, &rules).unwrap();
+    let sheet_l2 = RulesEngine::compute_sheet(&ven, &rules).unwrap();
+    assert_eq!(sheet_l2.capability_points.total_earned, 2);
+    assert_eq!(sheet_l2.capability_points.spent, 2);
+    assert_eq!(sheet_l2.capability_points.available, 0);
+    assert_eq!(get_rank_level_requirement(false, 3, None), 3);
+
+    // Stacks with Mage family free rank 2 (Magicien Vénérable: 3 base + 1 Mage R2 + 4 Age = 8 pts)
+    let mut ven_mage = select_profile_with_defaults(&create_test_record("magicien", "humain", 1), "magicien", &rules);
+    ven_mage.starting_age_category = Some(StartingAgeCategory::Venerable);
+    ven_mage.selected_path_ids = vec![
+        "voie-de-la-magie-universelle".into(),
+        "voie-de-la-magie-elementaire".into(),
+        "voie-de-l-humain".into(),
+    ];
+    ven_mage.acquired_abilities = vec![
+        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 1 },
+        AcquiredAbility { path_id: "voie-de-la-magie-elementaire".into(), rank: 1 },
+        AcquiredAbility { path_id: "voie-de-l-humain".into(), rank: 1 },
+        // Mage free R2 (1 pt)
+        AcquiredAbility { path_id: "voie-de-la-magie-elementaire".into(), rank: 2 },
+        // Age 4 pts: R2 (1) + R3 (2) on magie-universelle + R2 (1) on voie-de-l-humain
+        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 2 },
+        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 3 },
+        AcquiredAbility { path_id: "voie-de-l-humain".into(), rank: 2 },
+    ];
+    ven_mage.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".into(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+    });
+    let res_mage = validate_wizard_step(4, &ven_mage, &rules);
+    assert!(res_mage.valid, "reason: {:?}", res_mage.reason);
+}
+
+#[test]
+fn test_age_bounds_and_step6_age_validation() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // Disjoint age ranges for Demi-elfe (starting 20 ans, lifeExpectancy 150 ans)
+    assert_eq!(allowed_age_range("20 ans", "150 ans", None), (20, 150));
+    assert_eq!(
+        allowed_age_range("20 ans", "150 ans", Some(StartingAgeCategory::TresJeune)),
+        (1, 19)
+    );
+    assert_eq!(
+        allowed_age_range("20 ans", "150 ans", Some(StartingAgeCategory::Jeune)),
+        (20, 50)
+    );
+    assert_eq!(
+        allowed_age_range("20 ans", "150 ans", Some(StartingAgeCategory::Mur)),
+        (51, 100)
+    );
+    assert_eq!(
+        allowed_age_range("20 ans", "150 ans", Some(StartingAgeCategory::Venerable)),
+        (101, 150)
+    );
+
+    // Character age parser
+    assert_eq!(parse_character_age("120"), Some(120));
+    assert_eq!(parse_character_age("120 ans"), Some(120));
+    assert_eq!(parse_character_age(" 120AN "), Some(120));
+    assert_eq!(parse_character_age("vieux"), None);
+    assert_eq!(parse_character_age("100 à 150 ans"), None);
+    assert_eq!(parse_character_age(""), None);
+
+    // Step 6 validation: Demi-elfe Vénérable (101..=150)
+    let mut de = create_test_record("guerrier", "demi-elfe", 1);
+    de.starting_age_category = Some(StartingAgeCategory::Venerable);
+    de.age = "100 ans".into();
+    assert!(!validate_wizard_step(6, &de, &rules).valid);
+    de.age = "151 ans".into();
+    assert!(!validate_wizard_step(6, &de, &rules).valid);
+    de.age = "invalide".into();
+    assert!(!validate_wizard_step(6, &de, &rules).valid);
+    de.age = "101 ans".into();
+    assert!(validate_wizard_step(6, &de, &rules).valid);
+    de.age = "125".into();
+    assert!(validate_wizard_step(6, &de, &rules).valid);
+    de.age = "150 ans".into();
+    assert!(validate_wizard_step(6, &de, &rules).valid);
+
+    // Step 6 validation: Standard mode (20..=150)
+    de.starting_age_category = None;
+    de.age = "19 ans".into();
+    assert!(!validate_wizard_step(6, &de, &rules).valid);
+    de.age = "151 ans".into();
+    assert!(!validate_wizard_step(6, &de, &rules).valid);
+    de.age = "20 ans".into();
+    assert!(validate_wizard_step(6, &de, &rules).valid);
+    de.age = "150 ans".into();
+    assert!(validate_wizard_step(6, &de, &rules).valid);
+
+    // apply_racial_defaults preserves valid Vénérable age when picking a Demi-elfe cultural path
+    de.starting_age_category = Some(StartingAgeCategory::Venerable);
+    de.age = "125 ans".into();
+    let updated_de = apply_racial_defaults(&de, "demi-elfe", Some("voie-du-demi-elfe"), true, &rules);
+    assert_eq!(updated_de.age, "125 ans");
 }

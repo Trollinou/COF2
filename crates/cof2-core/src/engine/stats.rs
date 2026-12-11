@@ -25,6 +25,7 @@ pub(crate) struct StatDecomposition<'a> {
     pub racial_bonus_stats: StatBlock,
     pub path_bonus_stats: StatBlock,
     pub manual_bonus_stats: StatBlock,
+    pub age_bonus_stats: StatBlock,
     pub other_bonus_stats: StatBlock,
     pub final_stats: StatBlock,
     pub collected_bonuses: Vec<CollectedBonus<'a>>,
@@ -228,6 +229,7 @@ pub(crate) fn compute_stats<'a>(
     }
 
     let manual_bonus_stats = record.manual_stat_bonuses;
+    let age_bonus_stats = crate::engine::age::age_stat_modifiers(record.starting_age_category);
 
     let mut other_bonus_stats = empty_stat_map();
     let mut final_stats = empty_stat_map();
@@ -236,7 +238,8 @@ pub(crate) fn compute_stats<'a>(
         let racial = racial_bonus_stats.get(stat);
         let path = path_bonus_stats.get(stat);
         let manual = manual_bonus_stats.get(stat);
-        let other = path + manual;
+        let age = age_bonus_stats.get(stat);
+        let other = path + manual + age;
         other_bonus_stats.set(stat, other);
         final_stats.set(stat, base + racial + other);
     }
@@ -246,6 +249,7 @@ pub(crate) fn compute_stats<'a>(
         racial_bonus_stats,
         path_bonus_stats,
         manual_bonus_stats,
+        age_bonus_stats,
         other_bonus_stats,
         final_stats,
         collected_bonuses,

@@ -26,10 +26,28 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
 
   const handleSelectRank2 = (pathId: string) => {
     const isAlreadySelected = selectedRank2?.pathId === pathId;
-    const withoutRank2 = character.acquiredAbilities.filter(a => a.rank !== 2);
-    const nextAcquired = isAlreadySelected
-      ? withoutRank2
-      : [...withoutRank2, { pathId, rank: 2 }];
+    const hasAgeBonus =
+      character.startingAgeCategory === 'mur' ||
+      character.startingAgeCategory === 'venerable';
+
+    let nextAcquired = character.acquiredAbilities;
+    if (isAlreadySelected) {
+      nextAcquired = nextAcquired.filter(
+        (a) => !(a.pathId === pathId && a.rank >= 2),
+      );
+    } else if (hasAgeBonus) {
+      nextAcquired = [
+        ...nextAcquired.filter(
+          (a) => !(selectedRank2 && a.pathId === selectedRank2.pathId && a.rank >= 2),
+        ),
+        { pathId, rank: 2 },
+      ];
+    } else {
+      nextAcquired = [
+        ...nextAcquired.filter((a) => a.rank !== 2),
+        { pathId, rank: 2 },
+      ];
+    }
 
     onChange({
       ...character,

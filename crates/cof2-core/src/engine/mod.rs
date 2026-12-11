@@ -1,3 +1,4 @@
+pub mod age;
 mod bonuses;
 mod combat;
 pub mod companion;
@@ -100,6 +101,7 @@ impl RulesEngine {
             racial_bonus_stats: stat_decomp.racial_bonus_stats,
             path_bonus_stats: stat_decomp.path_bonus_stats,
             manual_bonus_stats: stat_decomp.manual_bonus_stats,
+            age_bonus_stats: stat_decomp.age_bonus_stats,
             other_bonus_stats: stat_decomp.other_bonus_stats,
             final_stats: stat_decomp.final_stats,
             bab: combat_summary.bab,
@@ -141,6 +143,8 @@ impl RulesEngine {
             path_bonus_pc: evaluated_bonuses.pc,
             path_bonus_dr: evaluated_bonuses.dr,
             path_bonus_pm: evaluated_bonuses.pm,
+            age_bonus_pc: res_summary.age_bonus_pc,
+            age_bonus_dr: res_summary.age_bonus_dr,
             active_weapon_modifiers: stat_decomp.active_weapon_modifiers,
             situational_notes: combat_summary.situational_notes,
             languages_info,

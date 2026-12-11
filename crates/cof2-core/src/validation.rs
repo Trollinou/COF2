@@ -401,6 +401,12 @@ pub fn validate_and_migrate_record(data: Value, rules: &RulesDatabase) -> Valida
         player_name,
         sex: as_str_or(raw.get("sex"), "Masculin"),
         age: as_str_or(raw.get("age"), ""),
+        starting_age_category: raw
+            .get("startingAgeCategory")
+            .and_then(|v| serde_json::from_value(v.clone()).ok()),
+        very_young_bonus: raw
+            .get("veryYoungBonus")
+            .and_then(|v| serde_json::from_value(v.clone()).ok()),
         height: as_str_or(raw.get("height"), ""),
         weight: as_str_or(raw.get("weight"), ""),
         physical_traits: as_str_or(raw.get("physicalTraits"), ""),

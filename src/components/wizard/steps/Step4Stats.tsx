@@ -5,6 +5,10 @@ import { STAT_NAMES } from '../../../engine/compendium';
 import { POINT_BUY_COSTS, POINT_BUY_MAX_WEAK_STATS } from '../../../utils/uiConstants';
 import tablesData from '../../../data/tables.json';
 import { AlertTriangle, RotateCcw, Target, Wand } from 'lucide-react';
+import {
+  getAgeCategoryLabel,
+  getAgeStatModifiers,
+} from '../../../utils/ageCategories';
 import { SourceBadge } from '../../shared/SourceBadge';
 
 interface Step4StatsProps {
@@ -133,6 +137,28 @@ export const Step4Stats: React.FC<Step4StatsProps> = ({
           <div className="text-[11px] text-stone-400 leading-tight">
             Appliqués automatiquement en temps réel sur le total final de vos caractéristiques.
           </div>
+          {(() => {
+            const ageMods = Object.entries(
+              getAgeStatModifiers(character.startingAgeCategory),
+            ).filter(([, v]) => (v ?? 0) !== 0);
+            if (ageMods.length === 0) return null;
+            return (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-stone-800/80 text-xs">
+                <span className="text-[10px] uppercase font-semibold text-sky-300">
+                  Âge ({getAgeCategoryLabel(character.startingAgeCategory)}) :
+                </span>
+                {ageMods.map(([code, val]) => (
+                  <span
+                    key={`age_${code}`}
+                    className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono text-[11px]"
+                  >
+                    {val} {code}
+                  </span>
+                ))}
+                <SourceBadge source="atlas" />
+              </div>
+            );
+          })()}
         </div>
       </div>
 

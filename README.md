@@ -10,7 +10,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
    - **25 Peuples** complets (8 du Livre de Base + 17 du Compagnon) avec leurs modificateurs raciaux déclaratifs (`stats` fixes et `statChoices` au choix), contraintes morphologiques et Voies de peuple.
    - **19 Profils** répartis dans les 4 familles (Aventuriers, Combattants, Mages, Mystiques).
    - **209 Voies et Capacités** (Voies de profil, de peuple, de domaine divin, de prestige et génériques) avec textes intégraux, modificateurs déclaratifs V2, compagnons dynamiques, types d'actions (A, L, G, M) et marqueurs de sorts (*).
-   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et la **Méthode par achat** (règle avancée de l'Atlas : 7 points, jusqu'à 2 faiblesses à `-1`).
+   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et les règles optionnelles de l'**Atlas** activables individuellement dans **Options** (*Méthode par achat*, *Voies supplémentaires de profil*, *Âge de départ variable*).
    - Moteur de règles déterministe en Rust (`crates/cof2-core`) calculant fidèlement :
      - Points de Vie : `PV = (2 x PV famille) + CON` (et gain rétroactif par niveau).
      - Dés de Récupération (DR) : type de dé selon la famille et `[2 + CON]` (+1 pour les Mystiques).
@@ -21,7 +21,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
      - Attaques : Contact (`BAB + FOR`), Distance (`BAB + AGI`), Magique (`BAB + VOL`).
 
 2. **Assistant de Création Guidé (Niveau 1)** :
-   - Parcours pas-à-pas validé en 7 étapes : Peuple, Profil, Caractéristiques, Voies de départ, Équipement & Bourse (2d6 pa), Identité & Langues, Bilan complet en lecture seule.
+   - Parcours pas-à-pas validé en 7 étapes : Peuple, Profil, Caractéristiques, Voies de départ, Équipement & Bourse (2d6 pa), Identité & Langues (avec contrôle des bornes d'âge et ajout automatique des unités `an/ans`, `m/cm`, `kg`), Bilan complet en lecture seule.
    - Verrouillage de la Fiche, de l'Aperçu PDF et de la montée de niveau tant que l'étape 7 (*Bilan*) n'est pas validée, avec reprise automatique dans l'Assistant si un personnage en cours de création est sauvegardé puis rechargé.
 
 3. **Fiche de Personnage Interactive** :

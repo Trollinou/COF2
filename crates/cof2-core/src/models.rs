@@ -135,6 +135,22 @@ pub enum EnergyType {
     PE,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum StartingAgeCategory {
+    TresJeune,
+    Jeune,
+    Mur,
+    Venerable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum VeryYoungBonus {
+    Pc,
+    Dr,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
 pub enum ProfileFamily {
     Aventuriers,
@@ -242,6 +258,10 @@ pub struct CharacterRecord {
     pub player_name: String,
     pub sex: String,
     pub age: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starting_age_category: Option<StartingAgeCategory>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub very_young_bonus: Option<VeryYoungBonus>,
     pub height: String,
     pub weight: String,
     pub physical_traits: String,
@@ -379,6 +399,7 @@ pub struct ComputedCharacterSheet {
     pub racial_bonus_stats: StatBlock,
     pub path_bonus_stats: StatBlock,
     pub manual_bonus_stats: StatBlock,
+    pub age_bonus_stats: StatBlock,
     pub other_bonus_stats: StatBlock,
     pub final_stats: StatBlock,
     pub bab: i32,
@@ -412,6 +433,8 @@ pub struct ComputedCharacterSheet {
     pub path_bonus_pc: i32,
     pub path_bonus_dr: i32,
     pub path_bonus_pm: i32,
+    pub age_bonus_pc: i32,
+    pub age_bonus_dr: i32,
     pub active_weapon_modifiers: Vec<WeaponModifierRule>,
     pub situational_notes: Vec<String>,
     pub languages_info: LanguageSummary,

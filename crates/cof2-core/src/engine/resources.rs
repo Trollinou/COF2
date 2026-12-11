@@ -12,6 +12,8 @@ pub(crate) struct ResourcesSummary {
     pub effective_family: ProfileFamily,
     pub is_hybrid: bool,
     pub secondary_profile_name: Option<String>,
+    pub age_bonus_pc: i32,
+    pub age_bonus_dr: i32,
 }
 
 /// Calcule les ressources vitales et d'énergie (PV, DR, PC, PM/PE), incluant hybrides et sorts.
@@ -60,13 +62,17 @@ pub(crate) fn compute_resources(
     let dr_dice = fam_rules.hd.clone();
     let bonus_dr = fam_rules.bonus_dr;
     let bonus_pc = fam_rules.bonus_pc;
+    let (age_bonus_pc, age_bonus_dr) = crate::engine::age::age_resource_bonuses(
+        record.starting_age_category,
+        record.very_young_bonus,
+    );
 
-    let max_dr = (2 + stat_con + bonus_dr + bonuses.dr).max(0);
+    let max_dr = (2 + stat_con + bonus_dr + bonuses.dr + age_bonus_dr).max(0);
 
     let luck_stat_val = luck_stat_replacement
         .map(|s| final_stats.get(s))
         .unwrap_or(stat_cha);
-    let max_pc = (2 + luck_stat_val + bonus_pc + bonuses.pc).max(0);
+    let max_pc = (2 + luck_stat_val + bonus_pc + bonuses.pc + age_bonus_pc).max(0);
 
     let spell_count = effective_abilities
         .iter()
@@ -127,5 +133,7 @@ pub(crate) fn compute_resources(
         effective_family: effective_family.clone(),
         is_hybrid,
         secondary_profile_name,
+        age_bonus_pc,
+        age_bonus_dr,
     }
 }

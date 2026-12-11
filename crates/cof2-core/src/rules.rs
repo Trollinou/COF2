@@ -58,6 +58,8 @@ pub struct PeopleStatic {
     #[serde(default)]
     pub starting_age: String,
     #[serde(default)]
+    pub life_expectancy: String,
+    #[serde(default)]
     pub height_range: String,
     #[serde(default)]
     pub weight_range: String,

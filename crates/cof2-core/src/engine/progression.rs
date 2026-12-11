@@ -260,18 +260,10 @@ pub struct LevelUpContext {
     pub hybrid_eligibility: EligibilityCheck,
 }
 
-pub fn calculate_capability_points(
+pub fn calculate_creation_free_capability_points(
     record: &CharacterRecord,
     rules: &RulesDatabase,
-) -> CapabilityPointsSummary {
-    let level = i32::from(record.level.max(1));
-    let level_up_points = (level - 1) * 2;
-
-    let mut points_spent = 0;
-    for acq in &record.acquired_abilities {
-        points_spent += if acq.rank <= 2 { 1 } else { 2 };
-    }
-
+) -> i32 {
     let has_domain_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
             && (a.path_id == "voie-du-mage"
@@ -295,7 +287,23 @@ pub fn calculate_capability_points(
     } else {
         0
     };
-    let base_free_points = (if has_domain_r1 && has_racial_r1 { 4 } else { 3 }) + mage_bonus;
+    let age_bonus = crate::engine::age::age_creation_capability_points(record.starting_age_category);
+    (if has_domain_r1 && has_racial_r1 { 4 } else { 3 }) + mage_bonus + age_bonus
+}
+
+pub fn calculate_capability_points(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> CapabilityPointsSummary {
+    let level = i32::from(record.level.max(1));
+    let level_up_points = (level - 1) * 2;
+
+    let mut points_spent = 0;
+    for acq in &record.acquired_abilities {
+        points_spent += if acq.rank <= 2 { 1 } else { 2 };
+    }
+
+    let base_free_points = calculate_creation_free_capability_points(record, rules);
     let net_spent = (points_spent - base_free_points).max(0);
     let available = level_up_points - net_spent;
 

@@ -1,0 +1,367 @@
+import React, { useMemo } from 'react';
+import { ChevronDown, ChevronUp, Clock, Lock, Plus, Sparkles } from 'lucide-react';
+import type { ResolvedExternalGrant } from '../../../bindings';
+import {
+  getMageCreationRank2Ability,
+  getPathById,
+} from '../../../engine/compendium';
+import type { CharacterSheet, PathData } from '../../../types/cof2';
+import {
+  getAgeCategoryLabel,
+  getAgeCreationBonusPoints,
+  getAgeCreationMaxRank,
+} from '../../../utils/ageCategories';
+import { ActionBadges } from '../../sheet/ActionBadges';
+import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
+import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
+import { SourceBadge } from '../../shared/SourceBadge';
+
+interface AgeBonusCapabilitiesPanelProps {
+  character: CharacterSheet;
+  externalGrants?: ResolvedExternalGrant[];
+  onChange: (updated: CharacterSheet) => void;
+  eligiblePathIds: string[];
+  baseSelectedProfilePaths: string[];
+  currentThirdPathId: string;
+  hasMageBonus: boolean;
+  expandedPaths: Record<string, boolean>;
+  togglePathPreview: (pathId: string) => void;
+  handleRankChoice: (choiceKey: string, optionId: string) => void;
+  handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
+}
+
+export const AgeBonusCapabilitiesPanel: React.FC<
+  AgeBonusCapabilitiesPanelProps
+> = ({
+  character,
+  externalGrants,
+  onChange,
+  eligiblePathIds,
+  baseSelectedProfilePaths,
+  currentThirdPathId,
+  hasMageBonus,
+  expandedPaths,
+  togglePathPreview,
+  handleRankChoice,
+  handleUpdatePartial,
+}) => {
+  const ageBonusPoints = getAgeCreationBonusPoints(
+    character.startingAgeCategory,
+  );
+  const maxRank = getAgeCreationMaxRank(character.startingAgeCategory);
+  const mageRank2 = getMageCreationRank2Ability(character);
+
+  const budget = useMemo(() => {
+    const hasDomainOrMageR1 = character.acquiredAbilities.some(
+      (a) =>
+        a.rank === 1 &&
+        (a.pathId === 'voie-du-mage' ||
+          getPathById(a.pathId)?.type === 'domain'),
+    );
+    const hasRacialR1 = character.acquiredAbilities.some(
+      (a) => a.rank === 1 && getPathById(a.pathId)?.type === 'racial',
+    );
+    const baseFreeRank1 = hasDomainOrMageR1 && hasRacialR1 ? 4 : 3;
+    const mageFree = hasMageBonus ? 1 : 0;
+    const totalExpected = baseFreeRank1 + mageFree + ageBonusPoints;
+    const totalSpent = character.acquiredAbilities.reduce(
+      (sum, a) => sum + (a.rank <= 2 ? 1 : 2),
+      0,
+    );
+    const missingProfileR1 = Math.max(0, 2 - baseSelectedProfilePaths.length);
+    const missingThirdR1 = currentThirdPathId ? 0 : 1;
+    const missingMageR2 = hasMageBonus && !mageRank2 ? 1 : 0;
+    const remaining =
+      totalExpected -
+      totalSpent -
+      missingProfileR1 -
+      missingThirdR1 -
+      missingMageR2;
+    const ageSpent = ageBonusPoints - remaining;
+    return { totalExpected, totalSpent, remaining, ageSpent };
+  }, [
+    character.acquiredAbilities,
+    hasMageBonus,
+    mageRank2,
+    baseSelectedProfilePaths.length,
+    currentThirdPathId,
+    ageBonusPoints,
+  ]);
+
+  if (ageBonusPoints <= 0) {
+    return null;
+  }
+
+  const eligiblePaths = eligiblePathIds
+    .map((id) => getPathById(id))
+    .filter((p): p is PathData => Boolean(p));
+
+  const handleToggleRank = (pathId: string, rank: number) => {
+    const isAcquired = character.acquiredAbilities.some(
+      (a) => a.pathId === pathId && a.rank === rank,
+    );
+    const isFixedBaseRank1 =
+      rank === 1 &&
+      (baseSelectedProfilePaths.includes(pathId) ||
+        pathId === currentThirdPathId);
+    const isMageFixedRank2 =
+      rank === 2 && mageRank2?.pathId === pathId;
+
+    if (isFixedBaseRank1 || isMageFixedRank2) {
+      return;
+    }
+
+    if (isAcquired) {
+      const nextAcquired = character.acquiredAbilities.filter(
+        (a) => !(a.pathId === pathId && a.rank >= rank),
+      );
+      const nextSelectedPaths =
+        rank === 1
+          ? character.selectedPathIds.filter((id) => id !== pathId)
+          : character.selectedPathIds;
+      onChange({
+        ...character,
+        selectedPathIds: nextSelectedPaths,
+        acquiredAbilities: nextAcquired,
+        updatedAt: new Date().toISOString(),
+      });
+      return;
+    }
+
+    const cost = rank <= 2 ? 1 : 2;
+    if (budget.remaining < cost) return;
+    if (
+      rank > 1 &&
+      !character.acquiredAbilities.some(
+        (a) => a.pathId === pathId && a.rank === rank - 1,
+      )
+    ) {
+      return;
+    }
+
+    const nextSelectedPaths = character.selectedPathIds.includes(pathId)
+      ? character.selectedPathIds
+      : [...character.selectedPathIds, pathId];
+
+    onChange({
+      ...character,
+      selectedPathIds: nextSelectedPaths,
+      acquiredAbilities: [...character.acquiredAbilities, { pathId, rank }],
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  return (
+    <div className="bg-stone-950/80 p-4 rounded-xl border border-sky-800/70 space-y-3 shadow">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Clock className="w-4 h-4 text-sky-400" />
+          <h4 className="font-serif font-bold text-sm text-sky-200">
+            Points de Capacité Bonus — Âge {getAgeCategoryLabel(character.startingAgeCategory)}
+          </h4>
+          <SourceBadge source="atlas" size="md" />
+        </div>
+        <span
+          className={`font-mono text-xs px-2.5 py-0.5 rounded font-bold border ${
+            budget.remaining === 0
+              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
+              : budget.remaining > 0
+                ? 'bg-amber-950/80 text-amber-300 border-amber-700'
+                : 'bg-red-950/80 text-red-300 border-red-700'
+          }`}
+        >
+          {budget.ageSpent} / {ageBonusPoints} pts dépensés • Rang {maxRank} max
+        </span>
+      </div>
+
+      <p className="text-xs text-stone-300 leading-relaxed">
+        Dépensez vos <strong>+{ageBonusPoints} points de capacité</strong> au barème standard (1 pt pour rang 1–2, 2 pts pour rang 3) dans vos voies ou pour ouvrir une voie supplémentaire du profil.
+        {maxRank >= 3 && (
+          <span className="text-sky-300">
+            {' '}
+            Les capacités de rang 3 restent accessibles dès la création (mais toute nouvelle capacité de rang 3 lors des montées de niveau attendra le niveau 3).
+          </span>
+        )}
+      </p>
+
+      <div className="space-y-2.5">
+        {eligiblePaths.map((pathData) => {
+          const isOpened = character.selectedPathIds.includes(pathData.id);
+          const isThird = pathData.id === currentThirdPathId;
+          const isExpanded = expandedPaths[`age_${pathData.id}`] ?? false;
+
+          return (
+            <div
+              key={pathData.id}
+              className={`rounded-xl border p-3 transition space-y-2.5 ${
+                isOpened
+                  ? 'bg-stone-900/90 border-sky-800/70'
+                  : 'bg-stone-900/40 border-stone-800'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-serif font-bold text-sm text-stone-100">
+                    {pathData.name}
+                  </span>
+                  {isThird ? (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-800 font-mono">
+                      3e voie
+                    </span>
+                  ) : isOpened ? (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800 font-mono">
+                      Ouverte
+                    </span>
+                  ) : (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 border border-stone-700 font-mono">
+                      Non ouverte
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => togglePathPreview(`age_${pathData.id}`)}
+                  className="text-[11px] text-stone-400 hover:text-sky-300 flex items-center gap-1 transition"
+                >
+                  <span>{isExpanded ? 'Masquer détails' : `Voir rangs 1–${maxRank}`}</span>
+                  {isExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {Array.from({ length: maxRank }, (_, i) => i + 1).map((rank) => {
+                  const rankObj = pathData.ranks.find((r) => r.rank === rank);
+                  if (!rankObj) return null;
+
+                  const isAcquired = character.acquiredAbilities.some(
+                    (a) => a.pathId === pathData.id && a.rank === rank,
+                  );
+                  const isFixedBase =
+                    rank === 1 &&
+                    (baseSelectedProfilePaths.includes(pathData.id) ||
+                      isThird);
+                  const isMageFixed =
+                    rank === 2 && mageRank2?.pathId === pathData.id;
+                  const hasPrev =
+                    rank === 1 ||
+                    character.acquiredAbilities.some(
+                      (a) => a.pathId === pathData.id && a.rank === rank - 1,
+                    );
+                  const cost = rank <= 2 ? 1 : 2;
+                  const canAdd =
+                    !isAcquired && hasPrev && budget.remaining >= cost;
+                  const locked = isFixedBase || isMageFixed;
+
+                  return (
+                    <button
+                      key={rank}
+                      type="button"
+                      disabled={locked || (!isAcquired && !canAdd)}
+                      onClick={() => handleToggleRank(pathData.id, rank)}
+                      className={`p-2.5 rounded-lg border text-left text-xs transition flex flex-col justify-between gap-1 ${
+                        isAcquired
+                          ? isMageFixed
+                            ? 'bg-cyan-950/40 border-cyan-500/70 text-cyan-100'
+                            : 'bg-sky-950/60 border-sky-500 text-sky-100 shadow-sm'
+                          : canAdd
+                            ? 'bg-stone-950/80 border-stone-700 hover:border-sky-500/80 text-stone-200'
+                            : 'bg-stone-950/40 border-stone-800/70 text-stone-500 opacity-55 cursor-not-allowed'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono font-bold text-[11px]">
+                          Rang {rank} ({cost} pt{cost > 1 ? 's' : ''})
+                        </span>
+                        {isFixedBase ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-300 font-semibold">
+                            <Lock className="w-2.5 h-2.5" />
+                            Base
+                          </span>
+                        ) : isMageFixed ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-cyan-300 font-semibold">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            Mage
+                          </span>
+                        ) : isAcquired ? (
+                          <span className="text-[10px] text-sky-300 font-bold">
+                            Acquis ✓
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-stone-400">
+                            <Plus className="w-2.5 h-2.5" />
+                            {rank === 1 ? 'Ouvrir' : 'Prendre'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-medium truncate text-[11px]">
+                        {rankObj.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Choice / External Ability selectors for newly acquired rank >= 2 */}
+              {pathData.ranks
+                .filter(
+                  (r) =>
+                    r.rank >= 2 &&
+                    r.rank <= maxRank &&
+                    character.acquiredAbilities.some(
+                      (a) => a.pathId === pathData.id && a.rank === r.rank,
+                    ),
+                )
+                .map((r) => (
+                  <div key={`sel_${r.rank}`} className="space-y-2">
+                    <ExternalAbilitySelector
+                      character={character}
+                      pathId={pathData.id}
+                      rank={r}
+                      externalGrants={externalGrants}
+                      updateCharacter={handleUpdatePartial}
+                    />
+                    <RankChoiceSelector
+                      character={character}
+                      pathId={pathData.id}
+                      rank={r}
+                      onChangeChoice={handleRankChoice}
+                      requireExplicitChoice
+                    />
+                  </div>
+                ))}
+
+              {isExpanded && (
+                <div className="space-y-1.5 pt-2 border-t border-stone-800/80">
+                  {pathData.ranks
+                    .filter((r) => r.rank <= maxRank)
+                    .map((r) => (
+                      <div
+                        key={r.rank}
+                        className="p-2 rounded bg-stone-950/60 border border-stone-800/60 text-xs"
+                      >
+                        <div className="flex items-center gap-2 font-semibold text-stone-200 mb-0.5">
+                          <span className="text-sky-300 font-mono">
+                            R{r.rank}
+                          </span>
+                          <span>{r.title}</span>
+                          <ActionBadges rank={r} />
+                        </div>
+                        <p className="text-[11px] text-stone-400 leading-relaxed">
+                          {r.description}
+                        </p>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
