@@ -352,7 +352,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       {/* Tactical Notes (above Equipment, matching style with handwritten lines) */}
       <div className="border border-stone-700 rounded overflow-hidden bg-white flex-1 flex flex-col min-h-[22mm]">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
-          RAPPELS TACTIQUES
+          RAPPELS &amp; MODIFICATEURS
         </div>
         <div className="p-1.5 text-[7.5px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
           {stats.situationalNotes.length > 0 && (
@@ -367,7 +367,10 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           )}
           <div className="flex-1 flex flex-col justify-evenly pt-1">
             {Array.from({
-              length: stats.situationalNotes.length > 0 ? 3 : 4,
+              length: Math.max(
+                1,
+                4 - Math.min(3, Math.ceil(stats.situationalNotes.length / 2)),
+              ),
             }).map((_, i) => (
               <div
                 key={i}

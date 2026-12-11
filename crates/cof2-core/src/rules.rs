@@ -46,6 +46,8 @@ pub struct PeopleEquipmentRules {
     pub two_handed_min_damage_dice: Option<i32>,
     #[serde(default)]
     pub max_one_handed_damage_dice: Option<i32>,
+    #[serde(default)]
+    pub summary: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -435,6 +437,10 @@ pub struct PathStatic {
     pub prerequisites: Option<PathPrerequisitesStatic>,
     #[serde(default)]
     pub deity: Option<String>,
+    #[serde(default)]
+    pub domain_title: Option<String>,
+    #[serde(default)]
+    pub symbol_desc: Option<String>,
     #[serde(default)]
     pub sacred_weapon: Option<String>,
     #[serde(default)]

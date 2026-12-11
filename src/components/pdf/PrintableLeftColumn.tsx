@@ -1,4 +1,5 @@
 import React from 'react';
+import { getAgeCategoryLabel } from '../../utils/ageCategories';
 import {
   formatAgeWithUnit,
   formatHeightWithUnit,
@@ -196,6 +197,9 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
               {character.age
                 ? formatAgeWithUnit(character.age)
                 : people?.startingAge || '—'}
+              {character.startingAgeCategory
+                ? ` (${getAgeCategoryLabel(character.startingAgeCategory)})`
+                : ''}
             </span>
             <span>
               <strong>Sexe :</strong> {character.sex || '—'}

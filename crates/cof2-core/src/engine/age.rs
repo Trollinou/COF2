@@ -153,3 +153,24 @@ pub fn age_category_label(category: StartingAgeCategory) -> &'static str {
         StartingAgeCategory::Venerable => "Vénérable",
     }
 }
+
+/// Note récapitulative des répercussions de l'âge variable pour les fiches et rappels.
+pub fn age_situational_note(
+    category: Option<StartingAgeCategory>,
+    choice: Option<VeryYoungBonus>,
+) -> Option<String> {
+    match category {
+        Some(StartingAgeCategory::TresJeune) => Some(match choice {
+            Some(VeryYoungBonus::Pc) => "Âge (Très jeune) : -1 INT • +1 PC".to_string(),
+            Some(VeryYoungBonus::Dr) => "Âge (Très jeune) : -1 INT • +1 DR".to_string(),
+            None => "Âge (Très jeune) : -1 INT".to_string(),
+        }),
+        Some(StartingAgeCategory::Mur) => {
+            Some("Âge (Mûr) : -1 AGI • +2 pts cap. (rang 2 max)".to_string())
+        }
+        Some(StartingAgeCategory::Venerable) => {
+            Some("Âge (Vénérable) : -1 AGI, -1 CON • +4 pts cap. (rang 3 max)".to_string())
+        }
+        Some(StartingAgeCategory::Jeune) | None => None,
+    }
+}

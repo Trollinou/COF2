@@ -1,6 +1,11 @@
 import React from 'react';
 import { CharacterSheet, ComputedCharacterStats, StatCode } from '../../types/cof2';
 import { STAT_NAMES } from '../../engine/compendium';
+import {
+  getAgeCategoryLabel,
+  getAgeStatModifiers,
+} from '../../utils/ageCategories';
+import { SourceBadge } from '../shared/SourceBadge';
 
 interface CharacteristicsCardProps {
   character: CharacterSheet;
@@ -27,10 +32,18 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
           const racialMod = stats.racialBonusStats?.[code] ?? 0;
           const pathMod = stats.pathBonusStats?.[code] ?? 0;
           const manualMod = stats.manualBonusStats?.[code] ?? character.manualStatBonuses?.[code] ?? 0;
-          const otherMod = stats.otherBonusStats?.[code] ?? (pathMod + manualMod);
+          const ageMod = stats.ageBonusStats?.[code] ?? 0;
+          const otherMod = stats.otherBonusStats?.[code] ?? (pathMod + manualMod + ageMod);
 
           const formatSigned = (v: number) => (v > 0 ? `+${v}` : `${v}`);
-          const otherTitle = `Voies: ${formatSigned(pathMod)} | Manuel: ${formatSigned(manualMod)}`;
+          const otherParts = [
+            `Voies: ${formatSigned(pathMod)}`,
+            `Manuel: ${formatSigned(manualMod)}`,
+          ];
+          if (ageMod !== 0) {
+            otherParts.push(`Âge: ${formatSigned(ageMod)}`);
+          }
+          const otherTitle = otherParts.join(' | ');
 
           return (
             <div
@@ -132,6 +145,30 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
           );
         })}
       </div>
+
+      {(() => {
+        const ageMods = Object.entries(
+          getAgeStatModifiers(character.startingAgeCategory),
+        ).filter(([, v]) => (v ?? 0) !== 0);
+        if (ageMods.length === 0) return null;
+        return (
+          <div className="pt-2 border-t border-stone-800/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-sky-300 font-semibold">
+              Âge ({getAgeCategoryLabel(character.startingAgeCategory)}) :
+            </span>
+            {ageMods.map(([code, val]) => (
+              <span
+                key={`card_age_${code}`}
+                className="px-1.5 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-mono text-[10px] font-semibold"
+              >
+                {val} {code}
+              </span>
+            ))}
+            <span className="text-[10px] text-stone-400">(inclus dans Autres)</span>
+            <SourceBadge source="atlas" />
+          </div>
+        );
+      })()}
     </div>
   );
 };

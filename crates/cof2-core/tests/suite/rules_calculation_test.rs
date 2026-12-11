@@ -841,6 +841,12 @@ fn test_variable_starting_age_modifiers_and_resources() {
     // Baseline Jeune / None
     let base = create_test_record("guerrier", "nain", 1);
     let sheet_base = RulesEngine::compute_sheet(&base, &rules).unwrap();
+    assert!(!sheet_base.situational_notes.iter().any(|n| n.starts_with("Âge (")));
+
+    let mut jeune = create_test_record("guerrier", "nain", 1);
+    jeune.starting_age_category = Some(StartingAgeCategory::Jeune);
+    let sheet_jeune = RulesEngine::compute_sheet(&jeune, &rules).unwrap();
+    assert!(!sheet_jeune.situational_notes.iter().any(|n| n.starts_with("Âge (")));
 
     // 1. Très jeune (+1 PC) : -1 INT, +1 PC
     let mut tj_pc = create_test_record("guerrier", "nain", 1);
@@ -855,6 +861,9 @@ fn test_variable_starting_age_modifiers_and_resources() {
     assert_eq!(sheet_tj_pc.age_bonus_pc, 1);
     assert_eq!(sheet_tj_pc.max_pc, sheet_base.max_pc + 1);
     assert_eq!(sheet_tj_pc.max_dr, sheet_base.max_dr);
+    assert!(sheet_tj_pc
+        .situational_notes
+        .contains(&"Âge (Très jeune) : -1 INT • +1 PC".to_string()));
 
     // 2. Très jeune (+1 DR) : -1 INT, +1 DR
     let mut tj_dr = create_test_record("guerrier", "nain", 1);
@@ -864,6 +873,9 @@ fn test_variable_starting_age_modifiers_and_resources() {
     assert_eq!(sheet_tj_dr.age_bonus_dr, 1);
     assert_eq!(sheet_tj_dr.max_dr, sheet_base.max_dr + 1);
     assert_eq!(sheet_tj_dr.max_pc, sheet_base.max_pc);
+    assert!(sheet_tj_dr
+        .situational_notes
+        .contains(&"Âge (Très jeune) : -1 INT • +1 DR".to_string()));
 
     // 3. Mûr : -1 AGI
     let mut mur = create_test_record("guerrier", "nain", 1);
@@ -874,6 +886,9 @@ fn test_variable_starting_age_modifiers_and_resources() {
         sheet_mur.final_stats.get(StatCode::AGI),
         sheet_base.final_stats.get(StatCode::AGI) - 1
     );
+    assert!(sheet_mur
+        .situational_notes
+        .contains(&"Âge (Mûr) : -1 AGI • +2 pts cap. (rang 2 max)".to_string()));
 
     // 4. Vénérable : -1 AGI, -1 CON (affects max_hp & max_dr via CON)
     let mut ven = create_test_record("guerrier", "nain", 1);
@@ -887,6 +902,9 @@ fn test_variable_starting_age_modifiers_and_resources() {
     );
     assert_eq!(sheet_ven.max_hp, sheet_base.max_hp - 1);
     assert_eq!(sheet_ven.max_dr, sheet_base.max_dr - 1);
+    assert!(sheet_ven
+        .situational_notes
+        .contains(&"Âge (Vénérable) : -1 AGI, -1 CON • +4 pts cap. (rang 3 max)".to_string()));
 
     // Unitary decomposition invariant holds with age modifiers
     for stat in [
@@ -1067,4 +1085,102 @@ fn test_age_bounds_and_step6_age_validation() {
     de.age = "125 ans".into();
     let updated_de = apply_racial_defaults(&de, "demi-elfe", Some("voie-du-demi-elfe"), true, &rules);
     assert_eq!(updated_de.age, "125 ans");
+}
+
+#[test]
+fn test_enriched_situational_notes_all_sources() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // 1. Halfelin (morphological summary) + low INT (illiteracy note) + weapon modifier + stat substitution + crit range
+    let mut half = create_test_record("voleur", "halfelin", 3);
+    half.base_stats.set(StatCode::INT, -2);
+    half.base_stats.set(StatCode::AGI, 4);
+    half.base_stats.set(StatCode::FOR, 0);
+    half.acquired_abilities = vec![
+        AcquiredAbility { path_id: "voie-de-la-precision".into(), rank: 2 },
+        AcquiredAbility { path_id: "voie-du-spadassin".into(), rank: 2 },
+        AcquiredAbility { path_id: "voie-du-duelliste".into(), rank: 3 },
+    ];
+    let sheet_half = RulesEngine::compute_sheet(&half, &rules).unwrap();
+    assert!(
+        sheet_half
+            .situational_notes
+            .iter()
+            .any(|n| n.contains("Taille Halfelin")),
+        "expected Halfelin summary in {:?}",
+        sheet_half.situational_notes
+    );
+    assert!(
+        sheet_half
+            .situational_notes
+            .iter()
+            .any(|n| n.contains("INT -2")),
+        "expected illiteracy note in {:?}",
+        sheet_half.situational_notes
+    );
+    if sheet_half.path_crit_range_bonus > 0 {
+        assert!(
+            sheet_half
+                .situational_notes
+                .iter()
+                .any(|n| n.starts_with("Critique étendu : ")),
+            "expected extended crit note in {:?}",
+            sheet_half.situational_notes
+        );
+    }
+    if sheet_half.contact_attack_stat != StatCode::FOR {
+        assert!(
+            sheet_half
+                .situational_notes
+                .iter()
+                .any(|n| n.starts_with("Attaque contact : ")),
+            "expected contact substitution note in {:?}",
+            sheet_half.situational_notes
+        );
+    }
+
+    // 2. Fée (summary supersedes sizeNotes without duplicating DEF +2)
+    let fee = create_test_record("voleur", "fee", 1);
+    let sheet_fee = RulesEngine::compute_sheet(&fee, &rules).unwrap();
+    let fee_size_notes_count = sheet_fee
+        .situational_notes
+        .iter()
+        .filter(|n| n.contains("Très petite taille") || n.contains("Taille très petite"))
+        .count();
+    assert_eq!(fee_size_notes_count, 1);
+
+    // 3. Magicien with spell in armor -> armor spell penalty note
+    let mut mage = create_test_record("magicien", "humain", 1);
+    mage.equipped_armor_id = Some("chemise-mailles".into());
+    mage.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-la-magie-destructrice".into(),
+        rank: 1,
+    }];
+    let sheet_mage = RulesEngine::compute_sheet(&mage, &rules).unwrap();
+    assert!(
+        sheet_mage
+            .situational_notes
+            .iter()
+            .any(|n| n.starts_with("Magie en armure (Chemise de mailles) : +")),
+        "expected armor spell penalty note in {:?}",
+        sheet_mage.situational_notes
+    );
+
+    // 4. Prêtre with Domain path -> Deity info (name, domain, sacred weapon, symbol)
+    let mut priest = create_test_record("pretre", "humain", 1);
+    priest.deity = Some("Arcanna".into());
+    priest.selected_path_ids.push("voie-du-domaine-arcanna".into());
+    priest.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-domaine-arcanna".into(),
+        rank: 1,
+    });
+    let sheet_priest = RulesEngine::compute_sheet(&priest, &rules).unwrap();
+    assert!(
+        sheet_priest
+            .situational_notes
+            .iter()
+            .any(|n| n == "Divinité : Arcanna (Déesse de la magie blanche) • Arme : bâton • Symbole : une étoile"),
+        "expected deity note in {:?}",
+        sheet_priest.situational_notes
+    );
 }

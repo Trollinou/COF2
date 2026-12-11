@@ -2,8 +2,8 @@ use crate::engine::bonuses::{evaluate_single_bonus, EvaluatedBonuses};
 use crate::engine::diversity::{format_human_diversity_note, has_human_diversity_rank1};
 use crate::engine::stats::CollectedSubstitution;
 use crate::models::{
-    AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance, StatBlock, StatCode,
-    WeaponCategory,
+    AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance,
+    ComputedCharacterSheet, LiteracyStatus, StatBlock, StatCode, WeaponCategory,
 };
 use crate::rules::{ArmorStatic, PeopleStatic, RulesDatabase, ScalingBonusRuleStatic};
 use std::collections::HashMap;
@@ -94,6 +94,12 @@ pub(crate) fn compute_combat(
     for n in &bonuses.rd_notes {
         push_unique_note(&mut situational_notes, n.clone());
     }
+    if let Some(age_note) = crate::engine::age::age_situational_note(
+        record.starting_age_category,
+        record.very_young_bonus,
+    ) {
+        push_unique_note(&mut situational_notes, age_note);
+    }
 
     if let Some(ref id) = record.equipped_armor_id {
         if armor.is_none() {
@@ -180,9 +186,23 @@ pub(crate) fn compute_combat(
         if let Some(bonus) = eq_rules.size_defense_bonus {
             path_bonus_defense += bonus;
         }
+        let has_size_notes = eq_rules
+            .size_notes
+            .as_ref()
+            .is_some_and(|notes| !notes.is_empty());
         if let Some(ref notes) = eq_rules.size_notes {
             for n in notes {
                 push_unique_note(&mut situational_notes, n.clone());
+            }
+        }
+        if !has_size_notes {
+            if let Some(summary_text) = eq_rules
+                .summary
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                push_unique_note(&mut situational_notes, summary_text.to_string());
             }
         }
     }
@@ -307,4 +327,164 @@ pub(crate) fn compute_combat(
         updated_weapons,
         situational_notes,
     }
+}
+
+fn source_suffix(source: Option<&str>) -> String {
+    match source.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(src) => format!(" ({src})"),
+        None => String::new(),
+    }
+}
+
+/// Complète `situational_notes` avec les modificateurs actifs (substitutions, critique, armes, armure, littératie, divinité).
+pub(crate) fn enrich_situational_notes(
+    sheet: &mut ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    rules: &RulesDatabase,
+) {
+    let mut notes = std::mem::take(&mut sheet.situational_notes);
+
+    // 1. Substitutions de caractéristiques actives
+    if sheet.defense_stat != StatCode::AGI {
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Défense : {:?} au lieu d'AGI{}",
+                sheet.defense_stat,
+                source_suffix(sheet.defense_stat_source.as_deref())
+            ),
+        );
+    }
+    if sheet.contact_attack_stat != StatCode::FOR {
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Attaque contact : {:?} au lieu de FOR{}",
+                sheet.contact_attack_stat,
+                source_suffix(sheet.contact_attack_stat_source.as_deref())
+            ),
+        );
+    }
+    if sheet.distance_attack_stat != StatCode::AGI {
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Attaque distance : {:?} au lieu d'AGI{}",
+                sheet.distance_attack_stat,
+                source_suffix(sheet.distance_attack_stat_source.as_deref())
+            ),
+        );
+    }
+
+    // 2. Critique étendu et modificateurs d'armes actifs
+    if sheet.path_crit_range_bonus > 0 {
+        let crit_min = (20 - sheet.path_crit_range_bonus).max(15);
+        push_unique_note(&mut notes, format!("Critique étendu : {crit_min}–20"));
+    }
+
+    for wm in &sheet.active_weapon_modifiers {
+        if let Some(wm_note) = wm.note.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            let formatted = match wm.source_name.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                Some(src) if !wm_note.to_lowercase().contains(&src.to_lowercase()) => {
+                    format!("{src} : {wm_note}")
+                }
+                _ => wm_note.to_string(),
+            };
+            push_unique_note(&mut notes, formatted);
+        }
+    }
+
+    // 3. Malus de magie en armure sur les sorts acquis
+    if let Some(arm) = armor {
+        let acquired_spell_costs: Vec<i32> = record
+            .acquired_abilities
+            .iter()
+            .filter_map(|acq| {
+                let key = format!("{}_{}", acq.path_id, acq.rank);
+                sheet.armor_spell_costs.get(&key).copied()
+            })
+            .filter(|&c| c > 0)
+            .collect();
+
+        if let (Some(&min_cost), Some(&max_cost)) = (
+            acquired_spell_costs.iter().min(),
+            acquired_spell_costs.iter().max(),
+        ) {
+            let penalty_text = if min_cost == max_cost {
+                format!("Magie en armure ({}) : +{min_cost} PM par sort", arm.name)
+            } else {
+                format!(
+                    "Magie en armure ({}) : +{min_cost} à +{max_cost} PM par sort",
+                    arm.name
+                )
+            };
+            push_unique_note(&mut notes, penalty_text);
+        }
+    }
+
+    // 4. Note d'alphabétisation (INT)
+    if sheet.languages_info.literacy != LiteracyStatus::Literate {
+        let literacy_note = sheet
+            .languages_info
+            .int_note
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string)
+            .unwrap_or_else(|| match sheet.languages_info.literacy {
+                LiteracyStatus::Illiterate => "Illettré".to_string(),
+                LiteracyStatus::Hesitant => "Lecture hésitante".to_string(),
+                LiteracyStatus::Literate => String::new(),
+            });
+        if !literacy_note.is_empty() {
+            push_unique_note(&mut notes, literacy_note);
+        }
+    }
+
+    // 5. Divinité choisie (Voie de Domaine)
+    let domain_path = record
+        .selected_path_ids
+        .iter()
+        .filter_map(|id| rules.paths.get(id))
+        .find(|p| p.path_type.as_deref() == Some("domain") && p.deity.is_some())
+        .or_else(|| {
+            record.deity.as_deref().and_then(|deity_name| {
+                rules.paths.values().find(|p| {
+                    p.path_type.as_deref() == Some("domain")
+                        && p.deity
+                            .as_deref()
+                            .is_some_and(|d| d.eq_ignore_ascii_case(deity_name.trim()))
+                })
+            })
+        });
+
+    if let Some(dp) = domain_path {
+        if let Some(deity_name) = dp.deity.as_deref().or(record.deity.as_deref()) {
+            let mut label = match dp.domain_title.as_deref().map(str::trim).filter(|s| !s.is_empty())
+            {
+                Some(dom) => format!("Divinité : {deity_name} ({dom})"),
+                None => format!("Divinité : {deity_name}"),
+            };
+            if let Some(weapon) = dp
+                .sacred_weapon
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                label.push_str(&format!(" • Arme : {weapon}"));
+            }
+            if let Some(symbol) = dp
+                .symbol_desc
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                label.push_str(&format!(" • Symbole : {symbol}"));
+            }
+            push_unique_note(&mut notes, label);
+        }
+    }
+
+    sheet.situational_notes = notes;
 }

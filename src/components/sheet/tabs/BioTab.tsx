@@ -1,9 +1,15 @@
 import React from 'react';
 import {
+  getAgeCategoryEffectsSummary,
+  getAgeCategoryLabel,
+  getAllowedAgeRange,
+} from '../../../utils/ageCategories';
+import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
 } from '../../../utils/measurements';
+import { SourceBadge } from '../../shared/SourceBadge';
 import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
 import {
   CharacterSheet,
@@ -168,6 +174,31 @@ export const BioTab: React.FC<BioTabProps> = ({
         <h4 className="font-serif font-bold text-amber-200 text-base border-b border-stone-800 pb-2">
           Mensurations & Traits Personnels
         </h4>
+
+        {character.startingAgeCategory && (
+          <div className="bg-sky-950/25 border border-sky-800/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-sky-200 font-semibold">
+                Tranche d'âge :{' '}
+                <strong className="text-amber-200">
+                  {getAgeCategoryLabel(character.startingAgeCategory)}
+                </strong>
+              </span>
+              <SourceBadge source="atlas" />
+              {people && (
+                <span className="text-[11px] font-mono text-stone-400">
+                  ({getAllowedAgeRange(people, character.startingAgeCategory).label})
+                </span>
+              )}
+            </div>
+            <span className="text-xs text-stone-300 font-mono">
+              {getAgeCategoryEffectsSummary(
+                character.startingAgeCategory,
+                character.veryYoungBonus,
+              )}
+            </span>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div>

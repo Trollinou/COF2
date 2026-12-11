@@ -1,6 +1,10 @@
 import React from 'react';
 import { CharacterSheet, ComputedCharacterStats, PeopleData, ProfileData } from '../../types/cof2';
 import { getProfileById } from '../../engine/compendium';
+import {
+  getAgeCategoryEffectsSummary,
+  getAgeCategoryLabel,
+} from '../../utils/ageCategories';
 import { Heart, Dices, Sparkles, Zap } from 'lucide-react';
 
 interface HeroBannerProps {
@@ -60,6 +64,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             ) : (
               <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded text-xs border border-stone-700">
                 {character.profileFamily || profile?.family || '—'}
+              </span>
+            )}
+            {character.startingAgeCategory && (
+              <span
+                title={`Âge de départ variable (Atlas) : ${getAgeCategoryEffectsSummary(character.startingAgeCategory, character.veryYoungBonus)}`}
+                className="bg-sky-950/80 text-sky-300 px-2 py-0.5 rounded text-xs border border-sky-800 font-medium"
+              >
+                {getAgeCategoryLabel(character.startingAgeCategory)}
               </span>
             )}
             {character.playerName && (

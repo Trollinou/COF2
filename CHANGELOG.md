@@ -4,6 +4,11 @@
 
 ### Ajouté
 
+- **Affichage de la tranche d'âge & répercussions (`HeroBanner.tsx`, `CharacteristicsCard.tsx`, `BioTab.tsx`, `Step7Summary.tsx`, `PrintableLeftColumn.tsx`, `ageCategories.ts`, `crates/cof2-core/src/engine/age.rs`)** :
+  - Affichage systématique de la tranche d'âge (`Très jeune`, `Jeune`, `Mûr`, `Vénérable`) et de ses répercussions lorsque l'option Atlas est utilisée (rien en mode standard) sur le Bilan Étape 7, l'en-tête `HeroBanner.tsx`, l'onglet `BioTab.tsx`, le détail `Âge` de `CharacteristicsCard.tsx` (info-bulle et pied de carte) et la fiche PDF A4 (`<âge> (<Tranche>)`).
+- **Enrichissement et renommage de « RAPPELS & MODIFICATEURS » (`crates/cof2-core/src/{rules.rs, engine/combat.rs, engine/mod.rs}`, `AbilitiesTab.tsx`, `PrintableCenterColumn.tsx`)** :
+  - Renommage de la zone `RAPPELS TACTIQUES` en `RAPPELS & MODIFICATEURS` (PDF, avec nombre de lignes pointillées adaptatif) et `Rappels & Modificateurs actifs` (Fiche interactive).
+  - Enrichissement de `situational_notes` côté Rust avec les répercussions d'âge non neutres, les contraintes morphologiques du peuple (`equipmentRules.summary` lorsqu'aucun `sizeNotes` n'est déjà défini), les substitutions de caractéristiques actives, le critique étendu et les modificateurs d'armes notés, le malus de magie en armure sur les sorts acquis, la note d'alphabétisation (`INT`) et la divinité choisie (`Nom (Domaine) • Arme • Symbole`), couverts par `test_enriched_situational_notes_all_sources`.
 - **Règle optionnelle « Âge de départ variable » (Atlas) (`crates/cof2-core/`, `src/bindings.ts`, `src/config/sourceBooks.ts`, `src/utils/ageCategories.ts`, `src/components/wizard/steps/`)** :
   - Activation individuelle via la case `variableStartingAge` dans *Options > Atlas & Règles Optionnelles* (désactivée par défaut).
   - Ajout des champs optionnels rétrocompatibles `startingAgeCategory` (`tres_jeune | jeune | mur | venerable`) et `veryYoungBonus` (`pc | dr`) sur `CharacterRecord`, ainsi que `ageBonusStats`, `ageBonusPc` et `ageBonusDr` sur `ComputedCharacterSheet`.

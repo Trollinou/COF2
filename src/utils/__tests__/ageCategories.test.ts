@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   computePeopleAgeBrackets,
+  getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
   getAgeCreationBonusPoints,
   getAgeCreationMaxRank,
@@ -131,5 +132,20 @@ describe('ageCategories utilities', () => {
     expect(getAgeCreationMaxRank('mur')).toBe(2);
     expect(getAgeCreationMaxRank('venerable')).toBe(3);
     expect(getAgeCreationMaxRank('tres_jeune')).toBe(1);
+
+    expect(getAgeCategoryEffectsSummary(null)).toBe('');
+    expect(getAgeCategoryEffectsSummary('tres_jeune', 'pc')).toBe(
+      '-1 INT • +1 PC',
+    );
+    expect(getAgeCategoryEffectsSummary('tres_jeune', 'dr')).toBe(
+      '-1 INT • +1 DR',
+    );
+    expect(getAgeCategoryEffectsSummary('jeune')).toBe('Aucune modification');
+    expect(getAgeCategoryEffectsSummary('mur')).toBe(
+      '-1 AGI • +2 pts de capacité (rang 2 max)',
+    );
+    expect(getAgeCategoryEffectsSummary('venerable')).toBe(
+      '-1 AGI, -1 CON • +4 pts de capacité (rang 3 max)',
+    );
   });
 });

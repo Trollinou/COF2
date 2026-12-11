@@ -1,9 +1,14 @@
 import React from 'react';
 import {
+  getAgeCategoryEffectsSummary,
+  getAgeCategoryLabel,
+} from '../../../utils/ageCategories';
+import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
 } from '../../../utils/measurements';
+import { SourceBadge } from '../../shared/SourceBadge';
 import {
   CheckCircle2,
   Coins,
@@ -146,6 +151,25 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
               )}
             </div>
           </div>
+          {character.startingAgeCategory && (
+            <div className="pt-2 border-t border-stone-800/80 space-y-1 text-xs">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sky-300 font-semibold">
+                  Âge de départ :{' '}
+                  <strong className="text-stone-100">
+                    {getAgeCategoryLabel(character.startingAgeCategory)}
+                  </strong>
+                </span>
+                <SourceBadge source="atlas" />
+              </div>
+              <div className="text-[11px] font-mono text-stone-300">
+                {getAgeCategoryEffectsSummary(
+                  character.startingAgeCategory,
+                  character.veryYoungBonus,
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-stone-950/80 p-4 rounded-xl border border-stone-800 space-y-2.5">
@@ -274,7 +298,10 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
               Âge :{' '}
               {character.age
                 ? formatAgeWithUnit(character.age)
-                : selectedPeople?.startingAge || '—'}{' '}
+                : selectedPeople?.startingAge || '—'}
+              {character.startingAgeCategory
+                ? ` (${getAgeCategoryLabel(character.startingAgeCategory)})`
+                : ''}{' '}
               • Taille :{' '}
               {character.height
                 ? formatHeightWithUnit(character.height)

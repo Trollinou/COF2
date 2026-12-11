@@ -2,6 +2,7 @@ import type {
   PeopleData,
   StartingAgeCategory,
   StatCode,
+  VeryYoungBonus,
 } from '../types/cof2';
 
 export interface AgeBounds {
@@ -275,4 +276,21 @@ export function getAgeStatModifiers(
   if (cat === 'mur') return { AGI: -1 };
   if (cat === 'venerable') return { AGI: -1, CON: -1 };
   return {};
+}
+
+export function getAgeCategoryEffectsSummary(
+  cat?: StartingAgeCategory | null,
+  veryYoungBonus?: VeryYoungBonus | null,
+): string {
+  if (cat === 'tres_jeune') {
+    if (veryYoungBonus === 'pc') return '-1 INT • +1 PC';
+    if (veryYoungBonus === 'dr') return '-1 INT • +1 DR';
+    return '-1 INT • +1 PC ou +1 DR';
+  }
+  if (cat === 'jeune') return 'Aucune modification';
+  if (cat === 'mur') return '-1 AGI • +2 pts de capacité (rang 2 max)';
+  if (cat === 'venerable') {
+    return '-1 AGI, -1 CON • +4 pts de capacité (rang 3 max)';
+  }
+  return '';
 }

@@ -171,8 +171,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
           <div className="flex items-center space-x-2 text-xs font-bold text-amber-300 uppercase tracking-wide border-b border-stone-800 pb-2">
             <Shield className="w-4 h-4 text-amber-400" />
             <span>
-              Rappels tactiques & Capacités passives actives (
-              {stats.situationalNotes.length})
+              Rappels &amp; Modificateurs actifs ({stats.situationalNotes.length})
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">

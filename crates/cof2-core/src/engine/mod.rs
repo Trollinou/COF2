@@ -167,6 +167,7 @@ impl RulesEngine {
             None
         };
         sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
+        combat::enrich_situational_notes(&mut sheet, record, armor, rules);
         Ok(sheet)
     }
 
