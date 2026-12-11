@@ -191,7 +191,6 @@ export const App: React.FC = () => {
       const newPath: PathData = {
         id: newId,
         name: 'Nouvelle Voie',
-        symbol: '⚔️',
         type: 'profile',
         ranks: [1, 2, 3, 4, 5].map(r => ({
           rank: r,
@@ -212,11 +211,6 @@ export const App: React.FC = () => {
         source: 'base',
         tagline: '',
         primaryStats: ['FOR', 'CON'],
-        hpPerLevel: 6,
-        hd: 'd8',
-        bonusPC: 0,
-        bonusDR: 0,
-        hasMageBonus: false,
         description: '',
         weaponsAndArmor: '',
         startingEquipment: '',
@@ -294,12 +288,20 @@ export const App: React.FC = () => {
     if (currentCategory === 'paths') {
       return (data.paths || [])
         .filter(p => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
-        .map(p => ({ id: p.id, name: p.name, subtitle: `${p.type} • ${p.owner || p.symbol || ''}`, badge: p.type }));
+        .map(p => ({ id: p.id, name: p.name, subtitle: p.owner ? `${p.type} • ${p.owner}` : p.type, badge: p.type }));
     }
     if (currentCategory === 'profiles') {
+      const profileFamilies = data.tables?.profileFamilies as
+        | Record<string, { hd?: string }>
+        | undefined;
       return (data.profiles || [])
         .filter(p => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
-        .map(p => ({ id: p.id, name: p.name, subtitle: p.family, badge: p.hd }));
+        .map(p => ({
+          id: p.id,
+          name: p.name,
+          subtitle: p.family ?? 'Au choix',
+          badge: p.family ? (profileFamilies?.[p.family]?.hd ?? '—') : 'var.',
+        }));
     }
     if (currentCategory === 'peoples') {
       return (data.peoples || [])

@@ -1,6 +1,15 @@
 import React from 'react';
 import { CharacterSheet, ProfileData, ProfileFamily } from '../../../types/cof2';
-import { PROFILES, STAT_NAMES, getPathById, getProfileById } from '../../../engine/compendium';
+import {
+  PROFILES,
+  STAT_NAMES,
+  getPathById,
+  getProfileBonusDR,
+  getProfileBonusPC,
+  getProfileById,
+  getProfileHd,
+  getProfileHpPerLevel,
+} from '../../../engine/compendium';
 import { Search, CheckCircle2, ChevronRight, Sparkles, Target, Shuffle, Heart } from 'lucide-react';
 
 interface Step3ProfilesProps {
@@ -99,7 +108,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
               </h4>
             </div>
             <div className="text-xs text-amber-300 font-mono">
-              PV Niv 1 = {selectedProfile.hpPerLevel} ({selectedProfile.name}) + {secondaryProfile?.hpPerLevel || 4} ({secondaryProfile?.name || 'Secondaire'}) + CON
+              PV Niv 1 = {getProfileHpPerLevel(selectedProfile, character.profileFamily)} ({selectedProfile.name}) + {secondaryProfile ? getProfileHpPerLevel(secondaryProfile, character.profileFamily) : 4} ({secondaryProfile?.name || 'Secondaire'}) + CON
             </div>
           </div>
 
@@ -107,10 +116,10 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
             <div className="bg-stone-900/80 p-3 rounded-lg border border-amber-900/40 space-y-1">
               <div className="text-[10px] uppercase font-bold text-amber-400">Profil Principal :</div>
               <div className="text-xs text-stone-200 font-semibold">
-                {selectedProfile.name} ({selectedProfile.family})
+                {selectedProfile.name} ({selectedProfile.isFamilySelectable ? (character.profileFamily || 'Famille au choix') : selectedProfile.family})
               </div>
               <p className="text-[11px] text-stone-400 leading-relaxed">
-                Fixe le Dé de Récupération (<strong>{selectedProfile.hd}</strong>), les avantages de famille et l'équipement par défaut. Choisissez-le dans la liste de gauche.
+                Fixe le Dé de Récupération (<strong>{getProfileHd(selectedProfile, character.profileFamily) ?? 'selon famille'}</strong>), les avantages de famille et l'équipement par défaut. Choisissez-le dans la liste de gauche.
               </p>
             </div>
 
@@ -123,7 +132,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
               >
                 {PROFILES.filter(p => p.id !== character.profileId).map(p => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.family} • {p.hpPerLevel} PV/niv)
+                    {p.name} ({p.family ?? 'Au choix'} • {getProfileHpPerLevel(p)} PV/niv)
                   </option>
                 ))}
               </select>
@@ -199,7 +208,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
                         </span>
                       )}
                       <span className="text-[10px] font-mono text-stone-400 shrink-0">
-                        {prof.hpPerLevel} PV • {prof.hd}
+                        {getProfileHpPerLevel(prof)} PV • {prof.isFamilySelectable ? 'DR var.' : getProfileHd(prof)}
                       </span>
                     </div>
 
@@ -265,8 +274,11 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
                   </span>
                 </div>
                 <div className="text-xs text-stone-400 font-mono">
-                  {selectedProfile.hpPerLevel} PV/niv • DR : {selectedProfile.isFamilySelectable && character.profileFamily ? (character.profileFamily === 'Combattants' ? 'd10' : character.profileFamily === 'Mages' ? 'd6' : 'd8') : selectedProfile.hd}
-                  {selectedProfile.bonusPC > 0 && ` • +${selectedProfile.bonusPC} PC`}
+                  {getProfileHpPerLevel(selectedProfile, character.profileFamily)} PV/niv • DR : {getProfileHd(selectedProfile, character.profileFamily) ?? 'selon famille'}
+                  {getProfileBonusPC(selectedProfile, character.profileFamily) > 0 &&
+                    ` • +${getProfileBonusPC(selectedProfile, character.profileFamily)} PC`}
+                  {getProfileBonusDR(selectedProfile, character.profileFamily) > 0 &&
+                    ` • +${getProfileBonusDR(selectedProfile, character.profileFamily)} DR`}
                 </div>
               </div>
 
@@ -301,8 +313,8 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
                           <div className="font-bold text-xs">{fam}</div>
                           <div className="text-[10px] opacity-80 mt-0.5 font-mono">
                             {fam === 'Aventuriers' && 'DR d8 • +1 PC'}
-                            {fam === 'Combattants' && 'DR d10 • PV'}
-                            {fam === 'Mages' && 'DR d6 • Magie'}
+                            {fam === 'Combattants' && 'DR d10'}
+                            {fam === 'Mages' && 'DR d6 • +1 cap. niv. 1'}
                             {fam === 'Mystiques' && 'DR d8 • +1 DR'}
                           </div>
                         </button>

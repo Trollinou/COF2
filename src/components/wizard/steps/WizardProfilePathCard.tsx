@@ -24,7 +24,6 @@ interface WizardProfilePathCardProps {
 const CARD_THEMES = {
   amber: {
     selectedCard: 'bg-stone-950 border-amber-500 ring-1 ring-amber-500',
-    symbol: 'text-amber-400',
     selectedBadge: 'bg-amber-500 text-stone-950',
     rank1Title: 'text-amber-200',
     selectedButton: 'bg-amber-600 text-stone-950 hover:bg-amber-500',
@@ -33,7 +32,6 @@ const CARD_THEMES = {
   },
   purple: {
     selectedCard: 'bg-stone-950 border-purple-500 ring-1 ring-purple-500',
-    symbol: 'text-purple-400',
     selectedBadge: 'bg-purple-600 text-stone-950',
     rank1Title: 'text-purple-200',
     selectedButton: 'bg-purple-600 text-stone-950 hover:bg-purple-500',
@@ -68,10 +66,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
     >
       {/* Path Card Header */}
       <div className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center space-x-3">
-          <span className={`${theme.symbol} font-serif font-black text-lg`}>
-            {variant === 'amber' ? pathData.symbol || '▲' : '▲'}
-          </span>
+        <div className="flex items-center">
           <div>
             <div className="font-serif font-bold text-base text-stone-100 flex items-center flex-wrap gap-2">
               <span>{pathData.name}</span>

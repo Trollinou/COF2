@@ -4,6 +4,8 @@ import type {
   PeopleData,
   PriestDeity,
   ProfileData,
+  ProfileFamily,
+  ProfileFamilyRules,
   StatCode,
   WeaponItem,
 } from "../types/cof2";
@@ -22,6 +24,10 @@ export const PATHS = pathsData as PathData[];
 export const ARMORS = equipmentData.armors as ArmorItem[];
 export const WEAPONS = equipmentData.weapons as WeaponItem[];
 export const ADVENTURER_KIT = equipmentData.startingAdventurerKit;
+export const PROFILE_FAMILIES = tablesData.profileFamilies as Record<
+  ProfileFamily,
+  ProfileFamilyRules
+>;
 
 // O(1) Precomputed Maps
 export const PEOPLES_MAP = new Map<string, PeopleData>(
@@ -188,27 +194,88 @@ export function isPathInProfilePool(
   );
 }
 
-export function isMageProfile(profileId: string): boolean {
-  return ["ensorceleur", "forgesort", "magicien", "sorcier"].includes(profileId);
+export function getFamilyRules(family: ProfileFamily): ProfileFamilyRules {
+  return PROFILE_FAMILIES[family];
+}
+
+export function getProfileEffectiveFamily(
+  profile: ProfileData,
+  chosenFamily?: ProfileFamily | null,
+): ProfileFamily | null {
+  if (profile.isFamilySelectable) {
+    return chosenFamily ?? null;
+  }
+  return profile.family ?? chosenFamily ?? null;
+}
+
+export function getProfileHpPerLevel(
+  profile: ProfileData,
+  chosenFamily?: ProfileFamily | null,
+): number {
+  if (profile.hpPerLevel !== undefined) return profile.hpPerLevel;
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].hpPerLevel : 4;
+}
+
+export function getProfileHd(
+  profile: ProfileData,
+  chosenFamily?: ProfileFamily | null,
+): string | null {
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].hd : null;
+}
+
+export function getProfileBonusPC(
+  profile: ProfileData,
+  chosenFamily?: ProfileFamily | null,
+): number {
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].bonusPC : 0;
+}
+
+export function getProfileBonusDR(
+  profile: ProfileData,
+  chosenFamily?: ProfileFamily | null,
+): number {
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].bonusDR : 0;
+}
+
+function profileHasMageBonus(
+  profile: ProfileData | undefined,
+  chosenFamily?: ProfileFamily | null,
+): boolean {
+  if (!profile) return false;
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].hasMageBonus : false;
+}
+
+function profileCanUseVoieDuMage(
+  profile: ProfileData | undefined,
+  chosenFamily?: ProfileFamily | null,
+): boolean {
+  if (!profile) return false;
+  if (profile.canUseVoieDuMage !== undefined) {
+    return profile.canUseVoieDuMage;
+  }
+  const eff = getProfileEffectiveFamily(profile, chosenFamily);
+  return eff ? PROFILE_FAMILIES[eff].canUseVoieDuMage : false;
 }
 
 export function hasMageCreationBonus(char: {
   profileId: string;
   isHybrid?: boolean | null;
   secondaryProfileId?: string | null;
-  profileFamily?: string | null;
+  profileFamily?: ProfileFamily | null;
 }): boolean {
   const profile = getProfileById(char.profileId);
   const secondaryProfile =
     char.isHybrid && char.secondaryProfileId
       ? getProfileById(char.secondaryProfileId)
       : undefined;
-  const isPsionicMage =
-    (char.profileId === "psionique" ||
-      (Boolean(char.isHybrid) && char.secondaryProfileId === "psionique")) &&
-    char.profileFamily === "Mages";
-  return Boolean(
-    profile?.hasMageBonus || secondaryProfile?.hasMageBonus || isPsionicMage,
+  return (
+    profileHasMageBonus(profile, char.profileFamily) ||
+    profileHasMageBonus(secondaryProfile, char.profileFamily)
   );
 }
 
@@ -216,20 +283,16 @@ export function canUseVoieDuMage(char: {
   profileId: string;
   isHybrid?: boolean | null;
   secondaryProfileId?: string | null;
-  profileFamily?: string | null;
+  profileFamily?: ProfileFamily | null;
 }): boolean {
-  const isPsionicMage =
-    (char.profileId === "psionique" ||
-      (Boolean(char.isHybrid) && char.secondaryProfileId === "psionique")) &&
-    char.profileFamily === "Mages";
+  const profile = getProfileById(char.profileId);
+  const secondaryProfile =
+    char.isHybrid && char.secondaryProfileId
+      ? getProfileById(char.secondaryProfileId)
+      : undefined;
   return (
-    isMageProfile(char.profileId) ||
-    Boolean(
-      char.isHybrid &&
-        char.secondaryProfileId &&
-        isMageProfile(char.secondaryProfileId),
-    ) ||
-    isPsionicMage
+    profileCanUseVoieDuMage(profile, char.profileFamily) ||
+    profileCanUseVoieDuMage(secondaryProfile, char.profileFamily)
   );
 }
 
@@ -237,7 +300,7 @@ export function getMageCreationRank2Ability(char: {
   profileId: string;
   isHybrid?: boolean | null;
   secondaryProfileId?: string | null;
-  profileFamily?: string | null;
+  profileFamily?: ProfileFamily | null;
   selectedPathIds?: string[];
   acquiredAbilities?: Array<{ pathId: string; rank: number }>;
 }): { pathId: string; rank: number } | null {

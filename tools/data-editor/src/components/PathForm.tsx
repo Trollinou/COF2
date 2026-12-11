@@ -80,18 +80,6 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
-              Symbole / Icône (ex: ⚔️, 🛡️, 🏹)
-            </label>
-            <input
-              type="text"
-              value={path.symbol || ''}
-              onChange={e => updateField('symbol', e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-
           {path.type === 'profile' && (
             <div>
               <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">

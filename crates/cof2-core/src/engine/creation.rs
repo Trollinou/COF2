@@ -635,7 +635,7 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
     let all_profile_paths = collect_profile_and_secondary_paths(record, rules, true);
     let is_priest =
         record.profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre");
-    let is_mage = can_use_voie_du_mage(record);
+    let is_mage = can_use_voie_du_mage(record, rules);
 
     let mut updated = record.clone();
 
@@ -716,7 +716,7 @@ pub fn select_profile_with_defaults(
 
     let is_priest =
         profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre");
-    let is_mage = can_use_voie_du_mage(&temp);
+    let is_mage = can_use_voie_du_mage(&temp, rules);
 
     let mut next_selected_paths = Vec::new();
     let mut next_acquired = Vec::new();

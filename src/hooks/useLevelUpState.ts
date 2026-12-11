@@ -8,6 +8,7 @@ import {
   getPathById,
   getProfileAllPoolPathIds,
   getProfileById,
+  getProfileHpPerLevel,
   PROFILES,
 } from '../engine/compendium';
 import { applyLevelUpAsync, rollbackLevelAsync } from '../engine/rustBridge';
@@ -137,9 +138,9 @@ export function useLevelUpState({
   const [pointsToSpend, setPointsToSpend] = useState<number>(2);
 
   const effectiveFamily: ProfileFamily =
-    character.profileId === 'psionique' && character.profileFamily
-      ? character.profileFamily
-      : profile.family;
+    (profile.isFamilySelectable ? character.profileFamily : profile.family) ??
+    character.profileFamily ??
+    'Mystiques';
 
   const prestigePathId = modalPathIds.find(
     (pid) => getPathById(pid)?.type === 'prestige',
@@ -157,9 +158,10 @@ export function useLevelUpState({
     [acquired, character.acquiredAbilities],
   );
 
+  const defaultHp = getProfileHpPerLevel(profile, character.profileFamily);
   const [levelUpHpResult, setLevelUpHpResult] = useState<LevelUpHpGainResult>({
-    hpGain: profile.hpPerLevel,
-    baseHp: profile.hpPerLevel,
+    hpGain: defaultHp,
+    baseHp: defaultHp,
     conBonus: 0,
     newHalfHpPending: Boolean(character.halfHpPending),
     details: '',

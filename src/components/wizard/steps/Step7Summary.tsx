@@ -165,7 +165,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                   {secondaryProfile.name}
                 </strong>
                 <span className="text-stone-400 ml-1.5">
-                  ({secondaryProfile.family})
+                  ({secondaryProfile.family ?? 'Au choix'})
                 </span>
               </div>
             </div>

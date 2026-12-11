@@ -91,13 +91,12 @@ const PROFILES_CONFIG = {
 // Helper to parse paths with 5 ranks
 function parsePathsFromSection(text) {
   const paths = [];
-  const pathRegex = /####\s+([▲■])\s+([^\n]+)/g;
+  const pathRegex = /####\s+[▲■]\s+([^\n]+)/g;
   let match;
   const pathIndices = [];
   while ((match = pathRegex.exec(text)) !== null) {
     pathIndices.push({
-      symbol: match[1],
-      name: match[2].trim().replace(/\*+$/, '').trim(),
+      name: match[1].trim().replace(/\*+$/, '').trim(),
       index: match.index,
     });
   }
@@ -136,7 +135,6 @@ function parsePathsFromSection(text) {
     paths.push({
       id: cur.name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-'),
       name: cur.name,
-      symbol: cur.symbol,
       ranks,
     });
   }

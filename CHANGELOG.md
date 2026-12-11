@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Modifié
+
+- **Centralisation des règles de familles de profils (`src/data/tables.json`, `src/data/profiles.json`, `crates/cof2-core/`, `src/`, `tools/data-editor/`, `docs/DATA_MODELS.md`)** :
+  - Déplacement des attributs par famille (`hpPerLevel`, `hd`, `bonusPC`, `bonusDR`, `hasMageBonus`, `canUseVoieDuMage`) dans `tables.json#profileFamilies` et suppression de ces champs redondants dans `profiles.json`.
+  - Conservation des seules surcharges explicites par profil (`hpPerLevel: 4` et `canUseVoieDuMage: false` sur `primaliste` et `psionique`) et passage de `family` à `null` sur `psionique` (`isFamilySelectable: true`).
+  - Ajout de `FamilyRulesTable` et des helpers de résolution dans `RulesDatabase` (`crates/cof2-core/src/rules.rs`) ainsi que des équivalents TypeScript (`src/engine/compendium.ts`) et de l'édition dédiée dans `tools/data-editor` (`ProfileForm.tsx`, `TablesForm.tsx`).
+- **Suppression du champ décoratif `symbol` des voies (`src/data/paths.json`, `src/`, `tools/data-editor/`, `scripts/parse-rules.mjs`, `docs/DATA_MODELS.md`)** :
+  - Retrait du champ `symbol` sur les 214 voies de `paths.json`, du type `PathData`, de la puce décorative dans `WizardProfilePathCard.tsx`, de `tools/data-editor` et de `scripts/parse-rules.mjs` (conservation de `symbolDesc` pour les voies de domaine).
+
+### Corrigé
+
+- **Dé de récupération du Primaliste (`src/data/profiles.json`, `src/data/tables.json`)** : aligné sur la famille `Mages` (`d6` au lieu de `d8`) tout en conservant `4 PV/niv` conformément au *Compagnon*.
+- **Voie du mage pour le Psionique-Mage (`crates/cof2-core/src/engine/paths.rs`, `src/engine/compendium.ts`)** : accès interdit conformément au *Compagnon* tout en conservant le bonus de capacité rang 2 à la création de la famille `Mages`.
+- **Affichage dynamique du Psionique (`Step3Profiles.tsx`, `HeroBanner.tsx`, `Step7VitalsAndStats.tsx`, `Step7Summary.tsx`, `LevelUpHybridSection.tsx`)** : suppression de l'affichage erroné `Mystiques` / `d8` avant sélection et correction des libellés des boutons de choix de famille.
+
 ## 0.9.7
 
 ### Ajouté

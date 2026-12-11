@@ -1,5 +1,9 @@
 import React from 'react';
-import { ALL_STAT_CODES } from '../../../engine/compendium';
+import {
+  ALL_STAT_CODES,
+  getFamilyRules,
+  getProfileHpPerLevel,
+} from '../../../engine/compendium';
 import type {
   ArmorItem,
   CharacterSheet,
@@ -29,11 +33,12 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
   armor,
   shield,
 }) => {
+  const familyRules = getFamilyRules(computed.effectiveFamily);
   const hpBaseLabel =
     secondaryProfile && selectedProfile
-      ? `${selectedProfile.hpPerLevel} (${selectedProfile.name}) + ${secondaryProfile.hpPerLevel} (${secondaryProfile.name})`
+      ? `${getProfileHpPerLevel(selectedProfile, character.profileFamily)} (${selectedProfile.name}) + ${getProfileHpPerLevel(secondaryProfile, character.profileFamily)} (${secondaryProfile.name})`
       : selectedProfile
-        ? `2 × ${selectedProfile.hpPerLevel} (${selectedProfile.name})`
+        ? `2 × ${getProfileHpPerLevel(selectedProfile, character.profileFamily)} (${selectedProfile.name})`
         : 'Base';
   const hpParts = [hpBaseLabel, `${formatSigned(computed.finalStats.CON)} (CON)`];
   if (computed.pathBonusHp !== 0) {
@@ -44,8 +49,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
   }
 
   const drParts = ['2 (Base)', `${formatSigned(computed.finalStats.CON)} (CON)`];
-  const drFamilyBonus =
-    computed.effectiveFamily === 'Mystiques' ? 1 : selectedProfile?.bonusDR || 0;
+  const drFamilyBonus = familyRules.bonusDR;
   if (drFamilyBonus > 0) {
     drParts.push(`+${drFamilyBonus} (${computed.effectiveFamily})`);
   }
@@ -56,8 +60,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
   }
 
   const pcParts = ['2 (Base)', `${formatSigned(computed.finalStats.CHA)} (CHA)`];
-  const pcFamilyBonus =
-    computed.effectiveFamily === 'Aventuriers' ? 1 : selectedProfile?.bonusPC || 0;
+  const pcFamilyBonus = familyRules.bonusPC;
   if (pcFamilyBonus > 0) {
     pcParts.push(`+${pcFamilyBonus} (${computed.effectiveFamily})`);
   }

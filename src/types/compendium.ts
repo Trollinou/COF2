@@ -76,7 +76,6 @@ export interface PrestigePrerequisites {
 export interface PathData {
   id: string;
   name: string;
-  symbol: string;
   ranks: ActionRank[];
   type: 'profile' | 'racial' | 'generic' | 'prestige' | 'domain';
   owner?: string;
@@ -163,19 +162,25 @@ export interface PeopleData {
   };
 }
 
-export interface ProfileData {
-  id: string;
-  name: string;
-  source: BookSource;
-  family: ProfileFamily;
-  isFamilySelectable?: boolean;
-  tagline: string;
-  primaryStats: StatCode[];
+export interface ProfileFamilyRules {
   hpPerLevel: number;
   hd: string;
   bonusPC: number;
   bonusDR: number;
   hasMageBonus: boolean;
+  canUseVoieDuMage: boolean;
+}
+
+export interface ProfileData {
+  id: string;
+  name: string;
+  source: BookSource;
+  family: ProfileFamily | null;
+  isFamilySelectable?: boolean;
+  hpPerLevel?: number;
+  canUseVoieDuMage?: boolean;
+  tagline: string;
+  primaryStats: StatCode[];
   description: string;
   weaponsAndArmor: string;
   startingEquipment: string;

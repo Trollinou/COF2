@@ -93,10 +93,18 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               Famille de Profil
             </label>
             <select
-              value={profile.family}
-              onChange={e => updateField('family', e.target.value as ProfileFamily)}
+              value={profile.family ?? ''}
+              onChange={e => {
+                const val = e.target.value;
+                if (val === '') {
+                  onChange({ ...profile, family: null, isFamilySelectable: true });
+                } else {
+                  onChange({ ...profile, family: val as ProfileFamily, isFamilySelectable: false });
+                }
+              }}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
+              <option value="">Au choix (famille sélectionnable)</option>
               {FAMILIES.map(f => (
                 <option key={f} value={f}>{f}</option>
               ))}
@@ -116,55 +124,48 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
         </div>
 
-        {/* Stats and HP */}
-        <div className="pt-3 border-t border-stone-800 grid grid-cols-2 md:grid-cols-5 gap-3">
+        {/* Profile Overrides (optional, inherited from profileFamilies when unset) */}
+        <div className="pt-3 border-t border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">PV / Niveau</label>
-            <input
-              type="number"
-              value={profile.hpPerLevel}
-              onChange={e => updateField('hpPerLevel', parseInt(e.target.value, 10) || 0)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">Dé de Vie (HD)</label>
-            <input
-              type="text"
-              value={profile.hd || ''}
-              onChange={e => updateField('hd', e.target.value)}
-              placeholder="ex: d8"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">Bonus PC</label>
-            <input
-              type="number"
-              value={profile.bonusPC || 0}
-              onChange={e => updateField('bonusPC', parseInt(e.target.value, 10) || 0)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">Bonus DR</label>
-            <input
-              type="number"
-              value={profile.bonusDR || 0}
-              onChange={e => updateField('bonusDR', parseInt(e.target.value, 10) || 0)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-          <div className="flex items-center pt-5">
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-stone-300">
-              <input
-                type="checkbox"
-                checked={!!profile.hasMageBonus}
-                onChange={e => updateField('hasMageBonus', e.target.checked)}
-                className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
-              />
-              Bonus Mage (PM)
+            <label className="block text-xs font-semibold text-stone-400 mb-1">
+              PV / Niveau (surcharge optionnelle)
             </label>
+            <input
+              type="number"
+              value={profile.hpPerLevel ?? ''}
+              onChange={e => {
+                const raw = e.target.value.trim();
+                updateField('hpPerLevel', raw === '' ? undefined : parseInt(raw, 10) || 0);
+              }}
+              placeholder="Hérité de la famille"
+              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-stone-400 mb-1">
+              Accès Voie du Mage (surcharge optionnelle)
+            </label>
+            <select
+              value={
+                profile.canUseVoieDuMage === undefined
+                  ? ''
+                  : profile.canUseVoieDuMage
+                  ? 'true'
+                  : 'false'
+              }
+              onChange={e => {
+                const v = e.target.value;
+                updateField(
+                  'canUseVoieDuMage',
+                  v === '' ? undefined : v === 'true',
+                );
+              }}
+              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+            >
+              <option value="">Hérité de la famille</option>
+              <option value="true">Autorisé</option>
+              <option value="false">Interdit</option>
+            </select>
           </div>
         </div>
 

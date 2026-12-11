@@ -63,7 +63,7 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
                     <option value="">-- Choisir un profil --</option>
                     {PROFILES.filter(p => p.id !== character.profileId).map(p => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.family})
+                        {p.name} ({p.family ?? 'Au choix'})
                       </option>
                     ))}
                   </select>

@@ -34,9 +34,10 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
   onAdoptPrestigePath,
 }) => {
   const profile = useMemo(() => getProfileById(character.profileId) || PROFILES[0], [character.profileId]);
-  const effectiveFamily: ProfileFamily = (character.profileId === 'psionique' && character.profileFamily)
-    ? character.profileFamily
-    : profile.family;
+  const effectiveFamily: ProfileFamily =
+    (profile.isFamilySelectable ? character.profileFamily : profile.family) ??
+    character.profileFamily ??
+    'Mystiques';
 
   const [prestigeCandidates, setPrestigeCandidates] = useState<
     Array<{ path: PathData; eligible: boolean; reason?: string }>

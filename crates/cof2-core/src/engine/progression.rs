@@ -415,17 +415,9 @@ pub fn check_prestige_path_prerequisites(
     }
 
     let profile = rules.profiles.get(&record.profile_id);
-    let effective_family = if record.profile_id == "psionique" {
-        record
-            .profile_family
-            .clone()
-            .or_else(|| profile.map(|p| p.family.clone()))
-            .unwrap_or(ProfileFamily::Combattants)
-    } else {
-        profile
-            .map(|p| p.family.clone())
-            .unwrap_or(ProfileFamily::Combattants)
-    };
+    let effective_family = profile
+        .map(|p| rules.effective_family(p, record.profile_family.as_ref()))
+        .unwrap_or(ProfileFamily::Combattants);
 
     if let Some(allowed_rule) = prereq.and_then(|p| p.allowed_families.as_ref()) {
         if let crate::rules::AllowedFamiliesRule::List(allowed_families) = allowed_rule {
@@ -695,32 +687,42 @@ pub fn calculate_level_up_hp_gain(
     let computed = RulesEngine::compute_sheet(record, rules)?;
     let con_bonus = computed.final_stats.get(StatCode::CON);
 
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family.as_ref());
+    let profile_fam_label = family_label(&rules.effective_family(profile, record.profile_family.as_ref()));
+
     let get_path_hp = |path_id: &str| -> (i32, &'static str) {
         if is_racial_or_replacement_path(path_id, &record.people_id, rules) {
-            return (profile.hp_per_level, family_label(&profile.family));
+            return (profile_hp, profile_fam_label);
         }
         if let Some(owning) = rules
             .profiles
             .values()
             .find(|p| p.paths.iter().any(|pid| pid == path_id))
         {
-            return (owning.hp_per_level, family_label(&owning.family));
+            let owning_hp = rules.profile_hp_per_level(owning, record.profile_family.as_ref());
+            let owning_label = owning
+                .family
+                .as_ref()
+                .map(family_label)
+                .unwrap_or_else(|| {
+                    if owning.id == record.profile_id {
+                        profile_fam_label
+                    } else {
+                        "Psionique"
+                    }
+                });
+            return (owning_hp, owning_label);
         }
-        (profile.hp_per_level, family_label(&profile.family))
+        (profile_hp, profile_fam_label)
     };
 
     if newly_acquired_ranks.is_empty() {
         return Ok(LevelUpHpGainResult {
-            hp_gain: profile.hp_per_level + con_bonus,
-            base_hp: profile.hp_per_level,
+            hp_gain: profile_hp + con_bonus,
+            base_hp: profile_hp,
             con_bonus,
             new_half_hp_pending: pending_half_hp,
-            details: format!(
-                "{} base ({}) + {} CON",
-                profile.hp_per_level,
-                family_label(&profile.family),
-                con_bonus
-            ),
+            details: format!("{profile_hp} base ({profile_fam_label}) + {con_bonus} CON"),
         });
     }
 

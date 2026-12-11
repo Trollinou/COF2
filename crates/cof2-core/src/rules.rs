@@ -134,22 +134,53 @@ pub struct ProfileDefaultEquipmentStatic {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ProfileFamilyRulesStatic {
+    pub hp_per_level: i32,
+    pub hd: String,
+    #[serde(default, rename = "bonusPC")]
+    pub bonus_pc: i32,
+    #[serde(default, rename = "bonusDR")]
+    pub bonus_dr: i32,
+    #[serde(default)]
+    pub has_mage_bonus: bool,
+    #[serde(default)]
+    pub can_use_voie_du_mage: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct FamilyRulesTable {
+    pub aventuriers: ProfileFamilyRulesStatic,
+    pub combattants: ProfileFamilyRulesStatic,
+    pub mages: ProfileFamilyRulesStatic,
+    pub mystiques: ProfileFamilyRulesStatic,
+}
+
+impl FamilyRulesTable {
+    pub fn get(&self, family: &ProfileFamily) -> &ProfileFamilyRulesStatic {
+        match family {
+            ProfileFamily::Aventuriers => &self.aventuriers,
+            ProfileFamily::Combattants => &self.combattants,
+            ProfileFamily::Mages => &self.mages,
+            ProfileFamily::Mystiques => &self.mystiques,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ProfileStatic {
     pub id: String,
     pub name: String,
-    pub family: ProfileFamily,
-    pub hp_per_level: i32,
-    pub hd: String,
     #[serde(default)]
-    pub bonus_pc: i32,
+    pub family: Option<ProfileFamily>,
     #[serde(default)]
-    pub bonus_dr: i32,
+    pub hp_per_level: Option<i32>,
+    #[serde(default)]
+    pub can_use_voie_du_mage: Option<bool>,
     #[serde(default)]
     pub paths: Vec<String>,
     #[serde(default)]
     pub optional_paths: Vec<String>,
-    #[serde(default)]
-    pub has_mage_bonus: bool,
     #[serde(default)]
     pub is_family_selectable: bool,
     #[serde(default)]
@@ -421,6 +452,8 @@ pub struct CharacteristicArrayStatic {
 struct TablesStatic {
     #[serde(default)]
     characteristic_arrays: Vec<CharacteristicArrayStatic>,
+    #[serde(default)]
+    profile_families: HashMap<ProfileFamily, ProfileFamilyRulesStatic>,
 }
 
 pub struct RulesDatabase {
@@ -437,9 +470,66 @@ pub struct RulesDatabase {
     pub armor_hierarchy: Vec<String>,
     pub starting_adventurer_kit: Vec<String>,
     pub characteristic_arrays: Vec<CharacteristicArrayStatic>,
+    pub family_rules: FamilyRulesTable,
 }
 
 impl RulesDatabase {
+    /// Retourne les règles de base associées à une famille de profils.
+    pub fn family_rules(&self, family: &ProfileFamily) -> &ProfileFamilyRulesStatic {
+        self.family_rules.get(family)
+    }
+
+    /// Résout la famille effective d'un profil (choix joueur si sélectionnable, sinon famille du profil).
+    pub fn effective_family(
+        &self,
+        profile: &ProfileStatic,
+        chosen_family: Option<&ProfileFamily>,
+    ) -> ProfileFamily {
+        if profile.is_family_selectable {
+            if let Some(fam) = chosen_family {
+                return fam.clone();
+            }
+        }
+        profile
+            .family
+            .clone()
+            .or_else(|| chosen_family.cloned())
+            .unwrap_or(ProfileFamily::Mystiques)
+    }
+
+    /// Retourne les PV par niveau effectifs d'un profil (surcharge profil ou défaut de famille).
+    pub fn profile_hp_per_level(
+        &self,
+        profile: &ProfileStatic,
+        chosen_family: Option<&ProfileFamily>,
+    ) -> i32 {
+        profile.hp_per_level.unwrap_or_else(|| {
+            let fam = self.effective_family(profile, chosen_family);
+            self.family_rules(&fam).hp_per_level
+        })
+    }
+
+    /// Indique si le profil bénéficie du bonus de création Mage (rang 2 offert au niveau 1).
+    pub fn profile_has_mage_bonus(
+        &self,
+        profile: &ProfileStatic,
+        chosen_family: Option<&ProfileFamily>,
+    ) -> bool {
+        let fam = self.effective_family(profile, chosen_family);
+        self.family_rules(&fam).has_mage_bonus
+    }
+
+    /// Indique si le profil peut remplacer sa voie de peuple par la Voie du mage.
+    pub fn profile_can_use_voie_du_mage(
+        &self,
+        profile: &ProfileStatic,
+        chosen_family: Option<&ProfileFamily>,
+    ) -> bool {
+        profile.can_use_voie_du_mage.unwrap_or_else(|| {
+            let fam = self.effective_family(profile, chosen_family);
+            self.family_rules(&fam).can_use_voie_du_mage
+        })
+    }
     /// Retourne l'identifiant du peuple par défaut (`humain` si présent, sinon le premier du compendium).
     pub fn default_people_id(&self) -> Option<&str> {
         if self.peoples.contains_key("humain") {
@@ -495,6 +585,21 @@ impl RulesDatabase {
             equipment.armor_hierarchy
         };
 
+        let mut profile_families = tables.profile_families;
+        let mut take_family = |fam: ProfileFamily, name: &str| {
+            profile_families.remove(&fam).ok_or_else(|| {
+                RuleError::DatabaseLoad(format!(
+                    "Famille manquante dans tables.json (profileFamilies) : {name}"
+                ))
+            })
+        };
+        let family_rules = FamilyRulesTable {
+            aventuriers: take_family(ProfileFamily::Aventuriers, "Aventuriers")?,
+            combattants: take_family(ProfileFamily::Combattants, "Combattants")?,
+            mages: take_family(ProfileFamily::Mages, "Mages")?,
+            mystiques: take_family(ProfileFamily::Mystiques, "Mystiques")?,
+        };
+
         Ok(Self {
             peoples: peoples_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
             profiles: profiles_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
@@ -509,6 +614,7 @@ impl RulesDatabase {
             armor_hierarchy,
             starting_adventurer_kit: equipment.starting_adventurer_kit,
             characteristic_arrays: tables.characteristic_arrays,
+            family_rules,
         })
     }
 }

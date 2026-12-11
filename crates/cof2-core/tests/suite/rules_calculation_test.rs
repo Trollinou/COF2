@@ -457,21 +457,38 @@ fn test_profile_families_and_psionic_variants() {
     let rogue_sheet = RulesEngine::compute_sheet(&rogue, &rules).unwrap();
     assert_eq!(rogue_sheet.max_pc, 2); // 2 - 1 CHA + 1
 
-    // Psionique : PE et adaptation selon ProfileFamily
+    // Psionique : PE, 4 PV/niv fixes et adaptation selon ProfileFamily
     let mut psion = create_test_record("psionique", "humain", 1);
+    psion.level_up_hp_gains.clear();
     for (family, expected_dice, expected_dr, expected_pc) in [
         (ProfileFamily::Combattants, "d10", 4, 1),
         (ProfileFamily::Aventuriers, "d8", 4, 2),
         (ProfileFamily::Mystiques, "d8", 5, 1),
         (ProfileFamily::Mages, "d6", 4, 1),
     ] {
-        psion.profile_family = Some(family);
+        psion.profile_family = Some(family.clone());
         let sheet = RulesEngine::compute_sheet(&psion, &rules).unwrap();
         assert_eq!(sheet.energy_type, EnergyType::PE);
+        assert_eq!(sheet.max_hp, 10); // 2 * 4 PV (override) + 2 CON
         assert_eq!(sheet.dr_dice, expected_dice);
         assert_eq!(sheet.max_dr, expected_dr);
         assert_eq!(sheet.max_pc, expected_pc);
+        assert_eq!(
+            cof2_core::engine::paths::has_mage_creation_bonus(&psion, &rules),
+            family == ProfileFamily::Mages
+        );
+        assert!(!cof2_core::engine::paths::can_use_voie_du_mage(&psion, &rules));
     }
+
+    // Primaliste : famille Mages (DR d6, bonus création Mage), mais 4 PV/niv et pas d'accès Voie du mage
+    let mut primaliste = create_test_record("primaliste", "humain", 1);
+    primaliste.level_up_hp_gains.clear();
+    let prim_sheet = RulesEngine::compute_sheet(&primaliste, &rules).unwrap();
+    assert_eq!(prim_sheet.dr_dice, "d6");
+    assert_eq!(prim_sheet.max_hp, 10); // 2 * 4 PV (override) + 2 CON
+    assert_eq!(prim_sheet.max_dr, 4); // 2 + 2 CON
+    assert!(cof2_core::engine::paths::has_mage_creation_bonus(&primaliste, &rules));
+    assert!(!cof2_core::engine::paths::can_use_voie_du_mage(&primaliste, &rules));
 }
 
 #[test]

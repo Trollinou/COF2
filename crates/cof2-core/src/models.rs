@@ -135,7 +135,7 @@ pub enum EnergyType {
     PE,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
 pub enum ProfileFamily {
     Aventuriers,
     Combattants,

@@ -182,18 +182,14 @@ Le fichier [`src/data/profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` sans accent (ex: `"pretre"`, `"rodeur"`, `"forgesort"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Prêtre"`, `"Rôdeur"`). |
 | `source` | `"base" \| "compagnon"` | ✅ | Source du profil (`"base"` ou `"compagnon"`). |
-| `family` | `"Combattants" \| "Aventuriers" \| "Mystiques" \| "Mages"` | ✅ | Famille de profil déterminant la progression d'attaque, les PV/DR/PC et l'éligibilité aux voies de prestige. |
+| `family` | `"Combattants" \| "Aventuriers" \| "Mystiques" \| "Mages" \| null` | ✅ | Famille de profil déterminant les PV/DR/PC par défaut, les bonus de création Mage et l'éligibilité aux voies de prestige (`null` pour le **Psionique**, qui choisit sa famille à la création). |
 | `isFamilySelectable` | `boolean` | ❌ | `true` uniquement pour le **Psionique** qui choisit sa famille à la création. |
+| `hpPerLevel` | `number` | ❌ | Surcharge optionnelle des PV gagnés par niveau (sinon hérités de `tables.json#profileFamilies`) : ex. `4` pour le **Primaliste** et le **Psionique**. |
+| `canUseVoieDuMage` | `boolean` | ❌ | Surcharge optionnelle d'accès à la *Voie du mage* (sinon hérité de `tables.json#profileFamilies`) : `false` pour le **Primaliste** et le **Psionique**. |
 | `tagline` | `string` | ✅ | Phrase d'accroche courte affichée sur la carte du profil. |
 | `description` | `string` | ✅ | Description détaillée du profil et de son rôle en groupe. |
-| `hpPerLevel` | `number` | ✅ | PV gagnés par niveau selon la famille : `5` (Combattants), `4` (Aventuriers / Mystiques), `3` (Mages). |
-| `hd` | `"d10" \| "d8" \| "d6"` | ✅ | Dé de récupération (DR) : `"d10"` (Combattants), `"d8"` (Aventuriers / Mystiques), `"d6"` (Mages). |
-| `baseDR` | `number` | ✅ | Toujours `2` (formule : `2 + CON + bonusDR`). |
-| `basePC` | `number` | ✅ | Toujours `2` (formule : `2 + CHA + bonusPC`). |
-| `bonusDR` | `number` | ❌ | Mettre `1` pour tous les profils de la famille **Mystiques** (+1 DR). |
-| `bonusPC` | `number` | ❌ | Mettre `1` pour tous les profils de la famille **Aventuriers** (+1 PC). |
-| `startingWeaponsDesc` | `string` | ✅ | Description textuelle de l'équipement d'armes initial. |
-| `startingArmorDesc` | `string` | ✅ | Description textuelle de l'armure initiale. |
+| `weaponsAndArmor` | `string` | ✅ | Description textuelle de la maîtrise d'armes et d'armures. |
+| `startingEquipment` | `string` | ✅ | Description textuelle de l'équipement de départ. |
 | `paths` | `string[]` | ✅ | Tableau contenant **exactement 5 identifiants** de voies de profil présentes dans `paths.json`. |
 | `optionalPaths` | `string[]` | ❌ | Voies supplémentaires (Atlas) pouvant remplacer une des 5 voies habituelles dès le niveau 1 (ex: `magicien`, `sorcier`, `pretre` maléfique). |
 | `equipmentRules` | `ProfileEquipmentRule` | ✅ | Règles déclaratives de maîtrise d'armures, de boucliers, de magie en armure et d'armes. |
@@ -251,7 +247,6 @@ Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/s
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` commençant par `"voie-"` (ex: `"voie-du-bouclier"`, `"voie-du-domaine-arcanna"`). |
 | `name` | `string` | ✅ | Nom complet de la voie (ex: `"Voie du bouclier"`). |
-| `symbol` | `string` | ✅ | Code d'icône (ex: `"sword"`, `"flame"`, `"shield"`, `"sparkles"`). |
 | `type` | `"profile" \| "racial" \| "domain" \| "prestige" \| "generic"` | ✅ | Catégorie mécanique de la voie :<br>• `"profile"` : Voie standard d'un profil (rangs 1 à 5)<br>• `"racial"` : Voie de peuple (rangs 1 à 5)<br>• `"domain"` : Voie de domaine divin de Prêtre (rangs 1 à 5)<br>• `"prestige"` : Voie de prestige de haut niveau (rangs 4 à 8, ou 3 à 7 pour Familier fantastique)<br>• `"generic"` : Voie transversale (ex: `"voie-du-mage"`) |
 | `owner` | `string` | ❌ | Nom du profil, du peuple ou de la famille propriétaire. |
 | `familyRestriction` | `ProfileFamily \| "All"` | ❌ | Pour les voies de `"prestige"` : restreint l'accès à une famille de profils ou `"All"`. |
@@ -488,8 +483,7 @@ Chaque compagnon peut inclure des formules déclaratives (`defenseFormula`, `hpF
 ## 5. 🎲 `src/data/tables.json`
 
 Le fichier [`src/data/tables.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/tables.json) regroupe les tables d'aide à la création :
-- `randomStatsTable` : Table de tirage aléatoire des répartitions de caractéristiques (`2d6`).
-- `pointBuyCosts` : Coût d'achat par points pour chaque valeur de caractéristique de `-2` à `+4`.
+- `profileFamilies` : Table des règles par défaut des 4 familles (`Aventuriers`, `Combattants`, `Mages`, `Mystiques`), contenant pour chacune : `hpPerLevel`, `hd`, `bonusPC`, `bonusDR`, `hasMageBonus` (capacité de rang 2 offerte au niveau 1) et `canUseVoieDuMage` (accès à la *Voie du mage* en remplacement de la voie de peuple).
 - `characteristicArrays` : Les 3 séries de valeurs standards officielles (*Polyvalent*, *Expert*, *Spécialiste*) avec `id`, `name`, `values` et `description`.
   > **Note d'intégration :** Le choix de série est persisté dans `CharacterSheet.statArrayPreset` (`'polyvalent' | 'expert' | 'specialiste' | 'achat'`, avec rétrocompatibilité pour `'libre'`) et détecté automatiquement via `detectCharacteristicArrayPreset(baseStats)` si absent. En mode `'achat'` (méthode par achat de l'Atlas : budget de 7 points, barème `+1`: 1, `+2`: 2, `+3`: 4, `+4`: 6, et jusqu'à 2 faiblesses à `-1` offrant chacune `+1` point supplémentaire), la validité est évaluée par `evaluatePointBuyStats(baseStats)`.
 - `ideals` : Liste des 20 idéaux héroïques avec `id`, `name`, `description` et `example`.

@@ -2,7 +2,6 @@
   {
     "id": "voie-du-demi-orc",
     "name": "VOIE DU DEMI‑ORC",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -99,7 +98,6 @@
   {
     "id": "voie-de-l-elfe-haut",
     "name": "VOIE DE L'ELFE HAUT",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -214,7 +212,6 @@
   {
     "id": "voie-de-l-elfe-sylvain",
     "name": "VOIE DE L'ELFE SYLVAIN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -323,7 +320,6 @@
   {
     "id": "voie-du-gnome",
     "name": "VOIE DU GNOME",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -445,7 +441,6 @@
   {
     "id": "voie-du-halfelin",
     "name": "VOIE DU HALFELIN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -545,7 +540,6 @@
   {
     "id": "voie-de-l-humain",
     "name": "VOIE DE L'HUMAIN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -693,7 +687,6 @@
   {
     "id": "voie-du-nain",
     "name": "VOIE DU NAIN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -802,7 +795,6 @@
   {
     "id": "voie-de-l-artilleur",
     "name": "VOIE DE L'ARTILLEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -871,7 +863,6 @@
   {
     "id": "voie-des-explosifs",
     "name": "VOIE DES EXPLOSIFS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -940,7 +931,6 @@
   {
     "id": "voie-du-mercenaire",
     "name": "VOIE DU MERCENAIRE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1042,7 +1032,6 @@
   {
     "id": "voie-du-pistolero",
     "name": "VOIE DU PISTOLERO",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1119,7 +1108,6 @@
   {
     "id": "voie-de-la-precision",
     "name": "VOIE DE LA PRÉCISION",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1206,7 +1194,6 @@
   {
     "id": "voie-de-l-escrime",
     "name": "VOIE DE L'ESCRIME",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1287,7 +1274,6 @@
   {
     "id": "voie-du-musicien",
     "name": "VOIE DU MUSICIEN",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1356,7 +1342,6 @@
   {
     "id": "voie-du-saltimbanque",
     "name": "VOIE DU SALTIMBANQUE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1440,7 +1425,6 @@
   {
     "id": "voie-de-la-seduction",
     "name": "VOIE DE LA SÉDUCTION",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1531,7 +1515,6 @@
   {
     "id": "voie-du-vagabond",
     "name": "VOIE DU VAGABOND",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1600,7 +1583,6 @@
   {
     "id": "voie-de-l-archer",
     "name": "VOIE DE L'ARCHER",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1686,7 +1668,6 @@
   {
     "id": "voie-du-compagnon-animal",
     "name": "VOIE DU COMPAGNON ANIMAL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1844,7 +1825,6 @@
   {
     "id": "voie-de-la-survie",
     "name": "VOIE DE LA SURVIE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -1926,7 +1906,6 @@
   {
     "id": "voie-du-traqueur",
     "name": "VOIE DU TRAQUEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2028,7 +2007,6 @@
   {
     "id": "voie-du-combat-a-deux-armes",
     "name": "VOIE DU COMBAT À DEUX ARMES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2125,7 +2103,6 @@
   {
     "id": "voie-de-l-assassin",
     "name": "VOIE DE L'ASSASSIN",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2194,7 +2171,6 @@
   {
     "id": "voie-de-l-aventurier",
     "name": "VOIE DE L'AVENTURIER",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2289,7 +2265,6 @@
   {
     "id": "voie-du-deplacement",
     "name": "VOIE DU DÉPLACEMENT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2386,7 +2361,6 @@
   {
     "id": "voie-du-roublard",
     "name": "VOIE DU ROUBLARD",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2467,7 +2441,6 @@
   {
     "id": "voie-du-spadassin",
     "name": "VOIE DU SPADASSIN",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2565,7 +2538,6 @@
   {
     "id": "voie-de-la-brute",
     "name": "VOIE DE LA BRUTE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2651,7 +2623,6 @@
   {
     "id": "voie-du-pagne",
     "name": "VOIE DU PAGNE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2756,7 +2727,6 @@
   {
     "id": "voie-du-pourfendeur",
     "name": "VOIE DU POURFENDEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2840,7 +2810,6 @@
   {
     "id": "voie-du-primitif",
     "name": "VOIE DU PRIMITIF",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -2932,7 +2901,6 @@
   {
     "id": "voie-de-la-rage",
     "name": "VOIE DE LA RAGE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3006,7 +2974,6 @@
   {
     "id": "voie-du-cavalier",
     "name": "VOIE DU CAVALIER",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3125,7 +3092,6 @@
   {
     "id": "voie-de-la-guerre",
     "name": "VOIE DE LA GUERRE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3202,7 +3168,6 @@
   {
     "id": "voie-du-preux",
     "name": "VOIE DU PREUX",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3279,7 +3244,6 @@
   {
     "id": "voie-du-meneur-d-hommes",
     "name": "VOIE DU MENEUR D'HOMMES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3348,7 +3312,6 @@
   {
     "id": "voie-de-la-noblesse",
     "name": "VOIE DE LA NOBLESSE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3467,7 +3430,6 @@
   {
     "id": "voie-du-bouclier",
     "name": "VOIE DU BOUCLIER",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3557,7 +3519,6 @@
   {
     "id": "voie-du-combat",
     "name": "VOIE DU COMBAT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3637,7 +3598,6 @@
   {
     "id": "voie-du-maitre-d-armes",
     "name": "VOIE DU MAÎTRE D'ARMES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3706,7 +3666,6 @@
   {
     "id": "voie-de-la-resistance",
     "name": "VOIE DE LA RÉSISTANCE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3831,7 +3790,6 @@
   {
     "id": "voie-du-soldat",
     "name": "VOIE DU SOLDAT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -3916,7 +3874,6 @@
   {
     "id": "voie-du-mage",
     "name": "VOIE DU MAGE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -4017,7 +3974,6 @@
   {
     "id": "voie-de-l-air",
     "name": "VOIE DE L'AIR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4098,7 +4054,6 @@
   {
     "id": "voie-de-la-divination",
     "name": "VOIE DE LA DIVINATION",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4201,7 +4156,6 @@
   {
     "id": "voie-de-l-envouteur",
     "name": "VOIE DE L'ENVOÛTEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4270,7 +4224,6 @@
   {
     "id": "voie-des-illusions",
     "name": "VOIE DES ILLUSIONS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4339,7 +4292,6 @@
   {
     "id": "voie-de-l-invocation",
     "name": "VOIE DE L'INVOCATION",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4408,7 +4360,6 @@
   {
     "id": "voie-des-artefacts",
     "name": "VOIE DES ARTEFACTS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4477,7 +4428,6 @@
   {
     "id": "voie-des-elixirs",
     "name": "VOIE DES ÉLIXIRS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4546,7 +4496,6 @@
   {
     "id": "voie-du-metal",
     "name": "VOIE DU MÉTAL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4630,7 +4579,6 @@
   {
     "id": "voie-du-golem",
     "name": "VOIE DU GOLEM",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4740,7 +4688,6 @@
   {
     "id": "voie-des-runes",
     "name": "VOIE DES RUNES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4821,7 +4768,6 @@
   {
     "id": "voie-de-la-magie-des-arcanes",
     "name": "VOIE DE LA MAGIE DES ARCANES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4890,7 +4836,6 @@
   {
     "id": "voie-de-la-magie-destructrice",
     "name": "VOIE DE LA MAGIE DESTRUCTRICE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -4959,7 +4904,6 @@
   {
     "id": "voie-de-la-magie-elementaire",
     "name": "VOIE DE LA MAGIE ÉLÉMENTAIRE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5028,7 +4972,6 @@
   {
     "id": "voie-de-la-magie-protectrice",
     "name": "VOIE DE LA MAGIE PROTECTRICE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5097,7 +5040,6 @@
   {
     "id": "voie-de-la-magie-universelle",
     "name": "VOIE DE LA MAGIE UNIVERSELLE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5218,7 +5160,6 @@
   {
     "id": "voie-du-demon",
     "name": "VOIE DU DÉMON",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5335,7 +5276,6 @@
   {
     "id": "voie-de-la-mort",
     "name": "VOIE DE LA MORT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5404,7 +5344,6 @@
   {
     "id": "voie-de-l-outre-tombe",
     "name": "VOIE DE L'OUTRE-TOMBE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5525,7 +5464,6 @@
   {
     "id": "voie-du-sang",
     "name": "VOIE DU SANG",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5605,7 +5543,6 @@
   {
     "id": "voie-de-la-sombre-magie",
     "name": "VOIE DE LA SOMBRE MAGIE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5682,7 +5619,6 @@
   {
     "id": "voie-des-animaux",
     "name": "VOIE DES ANIMAUX",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5797,7 +5733,6 @@
   {
     "id": "voie-du-fauve",
     "name": "VOIE DU FAUVE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -5968,7 +5903,6 @@
   {
     "id": "voie-de-la-nature",
     "name": "VOIE DE LA NATURE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6045,7 +5979,6 @@
   {
     "id": "voie-du-protecteur",
     "name": "VOIE DU PROTECTEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6128,7 +6061,6 @@
   {
     "id": "voie-des-vegetaux",
     "name": "VOIE DES VÉGÉTAUX",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6240,7 +6172,6 @@
   {
     "id": "voie-de-l-energie-vitale",
     "name": "VOIE DE L'ÉNERGIE VITALE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6317,7 +6248,6 @@
   {
     "id": "voie-de-la-maitrise",
     "name": "VOIE DE LA MAÎTRISE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6477,7 +6407,6 @@
   {
     "id": "voie-de-la-meditation",
     "name": "VOIE DE LA MÉDITATION",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6640,7 +6569,6 @@
   {
     "id": "voie-du-poing",
     "name": "VOIE DU POING",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6732,7 +6660,6 @@
   {
     "id": "voie-du-vent",
     "name": "VOIE DU VENT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6898,7 +6825,6 @@
   {
     "id": "voie-de-la-foi",
     "name": "VOIE DE LA FOI",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -6967,7 +6893,6 @@
   {
     "id": "voie-de-la-guerre-sainte",
     "name": "VOIE DE LA GUERRE SAINTE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -7047,7 +6972,6 @@
   {
     "id": "voie-de-la-priere",
     "name": "VOIE DE LA PRIÈRE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -7124,7 +7048,6 @@
   {
     "id": "voie-des-soins",
     "name": "VOIE DES SOINS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -7193,7 +7116,6 @@
   {
     "id": "voie-de-la-spiritualite",
     "name": "VOIE DE LA SPIRITUALITÉ",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -7286,7 +7208,6 @@
   {
     "id": "voie-du-demi-elfe",
     "name": "VOIE DU DEMI-ELFE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7361,7 +7282,6 @@
   {
     "id": "voie-de-l-ame-forgee",
     "name": "VOIE DE L'ÂME FORGÉE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7447,7 +7367,6 @@
   {
     "id": "voie-du-cambion",
     "name": "VOIE DU CAMBION",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7522,7 +7441,6 @@
   {
     "id": "voie-du-demi-ogre",
     "name": "VOIE DU DEMI-OGRE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7597,7 +7515,6 @@
   {
     "id": "voie-du-drakonide",
     "name": "VOIE DU DRAKONIDE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7680,7 +7597,6 @@
   {
     "id": "voie-de-l-elfe-pale",
     "name": "VOIE DE L'ELFE PÂLE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7786,7 +7702,6 @@
   {
     "id": "voie-de-l-elfe-des-profondeurs",
     "name": "VOIE DE L'ELFE DES PROFONDEURS",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7888,7 +7803,6 @@
   {
     "id": "voie-du-felis",
     "name": "VOIE DU FÉLIS",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -7974,7 +7888,6 @@
   {
     "id": "voie-du-frouin",
     "name": "VOIE DU FROUÏN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8096,7 +8009,6 @@
   {
     "id": "voie-du-gobelin",
     "name": "VOIE DU GOBELIN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8219,7 +8131,6 @@
   {
     "id": "voie-du-kobold",
     "name": "VOIE DU KOBOLD",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8313,7 +8224,6 @@
   {
     "id": "voie-du-farfadet",
     "name": "VOIE DU FARFADET",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8471,7 +8381,6 @@
   {
     "id": "voie-de-la-fee",
     "name": "VOIE DE LA FÉE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8573,7 +8482,6 @@
   {
     "id": "voie-du-minotaure",
     "name": "VOIE DU MINOTAURE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8648,7 +8556,6 @@
   {
     "id": "voie-du-nephilim",
     "name": "VOIE DU NEPHILIM",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8723,7 +8630,6 @@
   {
     "id": "voie-de-l-ophidien",
     "name": "VOIE DE L'OPHIDIEN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8803,7 +8709,6 @@
   {
     "id": "voie-du-satyre",
     "name": "VOIE DU SATYRE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8890,7 +8795,6 @@
   {
     "id": "voie-du-wolfer",
     "name": "VOIE DU WOLFER",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -8971,7 +8875,6 @@
   {
     "id": "voie-du-baroudeur",
     "name": "VOIE DU BAROUDEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9088,7 +8991,6 @@
   {
     "id": "voie-du-diplomate",
     "name": "VOIE DU DIPLOMATE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9165,7 +9067,6 @@
   {
     "id": "voie-de-l-explorateur",
     "name": "VOIE DE L'EXPLORATEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9275,7 +9176,6 @@
   {
     "id": "voie-du-garde-personnel",
     "name": "VOIE DU GARDE PERSONNEL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9390,7 +9290,6 @@
   {
     "id": "voie-du-marchand",
     "name": "VOIE DU MARCHAND",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9510,7 +9409,6 @@
   {
     "id": "voie-de-l-esprit-animal",
     "name": "VOIE DE L'ESPRIT ANIMAL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9627,7 +9525,6 @@
   {
     "id": "voie-des-esprits-des-choses",
     "name": "VOIE DES ESPRITS DES CHOSES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9696,7 +9593,6 @@
   {
     "id": "voie-des-esprits-malefiques",
     "name": "VOIE DES ESPRITS MALÉFIQUES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9765,7 +9661,6 @@
   {
     "id": "voie-de-l-esprit-vital",
     "name": "VOIE DE L'ESPRIT VITAL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9853,7 +9748,6 @@
   {
     "id": "voie-de-la-forme-d-esprit",
     "name": "VOIE DE LA FORME D'ESPRIT",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -9937,7 +9831,6 @@
   {
     "id": "voie-de-l-arc-et-du-cheval",
     "name": "VOIE DE L'ARC ET DU CHEVAL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10042,7 +9935,6 @@
   {
     "id": "voie-de-l-honneur",
     "name": "VOIE DE L'HONNEUR",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10135,7 +10027,6 @@
   {
     "id": "voie-de-la-maitrise-interieure",
     "name": "VOIE DE LA MAÎTRISE INTÉRIEURE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10240,7 +10131,6 @@
   {
     "id": "voie-du-sabre",
     "name": "VOIE DU SABRE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10329,7 +10219,6 @@
   {
     "id": "voie-des-traditions",
     "name": "VOIE DES TRADITIONS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10403,7 +10292,6 @@
   {
     "id": "voie-du-bois",
     "name": "VOIE DU BOIS",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10472,7 +10360,6 @@
   {
     "id": "voie-des-brumes",
     "name": "VOIE DES BRUMES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10549,7 +10436,6 @@
   {
     "id": "voie-des-rivieres",
     "name": "VOIE DES RIVIÈRES",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10633,7 +10519,6 @@
   {
     "id": "voie-du-sol",
     "name": "VOIE DU SOL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10702,7 +10587,6 @@
   {
     "id": "voie-de-la-torche",
     "name": "VOIE DE LA TORCHE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10776,7 +10660,6 @@
   {
     "id": "voie-de-l-attaque-mentale",
     "name": "VOIE DE L'ATTAQUE MENTALE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10853,7 +10736,6 @@
   {
     "id": "voie-du-controle-corporel",
     "name": "VOIE DU CONTRÔLE CORPOREL",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -10952,7 +10834,6 @@
   {
     "id": "voie-de-l-empathie",
     "name": "VOIE DE L'EMPATHIE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -11050,7 +10931,6 @@
   {
     "id": "voie-de-la-telekinesie",
     "name": "VOIE DE LA TÉLÉKINÉSIE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -11124,7 +11004,6 @@
   {
     "id": "voie-de-la-telepathie",
     "name": "VOIE DE LA TÉLÉPATHIE",
-    "symbol": "▲",
     "ranks": [
       {
         "rank": 1,
@@ -11193,7 +11072,6 @@
   {
     "id": "voie-de-l-entite",
     "name": "VOIE DE L'ENTITÉ",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11307,7 +11185,6 @@
   {
     "id": "voie-des-mutations",
     "name": "VOIE DES MUTATIONS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11466,7 +11343,6 @@
   {
     "id": "voie-de-l-expert",
     "name": "VOIE DE L'EXPERT",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11544,7 +11420,6 @@
   {
     "id": "voie-du-specialiste",
     "name": "VOIE DU SPÉCIALISTE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11725,7 +11600,6 @@
   {
     "id": "voie-du-lycanthrope",
     "name": "VOIE DU LYCANTHROPE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11843,7 +11717,6 @@
   {
     "id": "voie-du-sang-dragon",
     "name": "VOIE DU SANG-DRAGON",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -11922,7 +11795,6 @@
   {
     "id": "voie-du-familier-fantastique",
     "name": "VOIE DU FAMILIER FANTASTIQUE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 3,
@@ -12511,7 +12383,6 @@
   {
     "id": "voie-de-l-archer-arcanique",
     "name": "VOIE DE L'ARCHER ARCANIQUE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12587,7 +12458,6 @@
   {
     "id": "voie-de-l-espion",
     "name": "VOIE DE L'ESPION",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12663,7 +12533,6 @@
   {
     "id": "voie-du-casse-cou",
     "name": "VOIE DU CASSE-COU",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12750,7 +12619,6 @@
   {
     "id": "voie-des-ombres",
     "name": "VOIE DES OMBRES",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12826,7 +12694,6 @@
   {
     "id": "voie-du-chasseur-de-prime",
     "name": "VOIE DU CHASSEUR DE PRIME",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12902,7 +12769,6 @@
   {
     "id": "voie-du-duelliste",
     "name": "VOIE DU DUELLISTE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -12990,7 +12856,6 @@
   {
     "id": "voie-du-flibustier",
     "name": "VOIE DU FLIBUSTIER",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13077,7 +12942,6 @@
   {
     "id": "voie-du-heros",
     "name": "VOIE DU HÉROS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13165,7 +13029,6 @@
   {
     "id": "voie-du-maitre-des-poisons",
     "name": "VOIE DU MAÎTRE DES POISONS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13246,7 +13109,6 @@
   {
     "id": "voie-du-pacte-feerique",
     "name": "VOIE DU PACTE FÉÉRIQUE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13369,7 +13231,6 @@
   {
     "id": "voie-du-touche-a-tout",
     "name": "VOIE DU TOUCHE À TOUT",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13715,7 +13576,6 @@
   {
     "id": "voie-du-tueur-a-gages",
     "name": "VOIE DU TUEUR À GAGES",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13791,7 +13651,6 @@
   {
     "id": "voie-des-armes-a-deux-mains",
     "name": "VOIE DES ARMES À DEUX MAINS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13867,7 +13726,6 @@
   {
     "id": "voie-de-l-arme-liee",
     "name": "VOIE DE L'ARME LIÉE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -13943,7 +13801,6 @@
   {
     "id": "voie-du-chevalier-dragon",
     "name": "VOIE DU CHEVALIER DRAGON",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14068,7 +13925,6 @@
   {
     "id": "voie-du-combattant-des-tunnels",
     "name": "VOIE DU COMBATTANT DES TUNNELS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14144,7 +14000,6 @@
   {
     "id": "voie-du-combat-du-mal",
     "name": "VOIE DU COMBAT DU MAL",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14220,7 +14075,6 @@
   {
     "id": "voie-du-colosse",
     "name": "VOIE DU COLOSSE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14313,7 +14167,6 @@
   {
     "id": "voie-du-danseur-de-guerre",
     "name": "VOIE DU DANSEUR DE GUERRE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14412,7 +14265,6 @@
   {
     "id": "voie-de-l-ecorcheur",
     "name": "VOIE DE L'ÉCORCHEUR",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14488,7 +14340,6 @@
   {
     "id": "voie-du-guerrier-mage",
     "name": "VOIE DU GUERRIER-MAGE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14564,7 +14415,6 @@
   {
     "id": "voie-de-l-ours",
     "name": "VOIE DE L'OURS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14685,7 +14535,6 @@
   {
     "id": "voie-du-porteur-de-bouclier",
     "name": "VOIE DU PORTEUR DE BOUCLIER",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14761,7 +14610,6 @@
   {
     "id": "voie-du-tueur-de-geants",
     "name": "VOIE DU TUEUR DE GÉANTS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14837,7 +14685,6 @@
   {
     "id": "voie-de-l-archimage",
     "name": "VOIE DE L'ARCHIMAGE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -14938,7 +14785,6 @@
   {
     "id": "voie-du-chaos",
     "name": "VOIE DU CHAOS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15014,7 +14860,6 @@
   {
     "id": "voie-des-cristaux",
     "name": "VOIE DES CRISTAUX",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15090,7 +14935,6 @@
   {
     "id": "voie-de-l-elementaliste",
     "name": "VOIE DE L'ÉLÉMENTALISTE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15211,7 +15055,6 @@
   {
     "id": "voie-de-l-enchanteur",
     "name": "VOIE DE L'ENCHANTEUR",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15287,7 +15130,6 @@
   {
     "id": "voie-du-gel",
     "name": "VOIE DU GEL",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15368,7 +15210,6 @@
   {
     "id": "voie-de-l-invocation-majeure",
     "name": "VOIE DE L'INVOCATION MAJEURE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15485,7 +15326,6 @@
   {
     "id": "voie-du-mage-de-guerre",
     "name": "VOIE DU MAGE DE GUERRE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15561,7 +15401,6 @@
   {
     "id": "voie-de-la-magie-de-l-esprit",
     "name": "VOIE DE LA MAGIE DE L'ESPRIT",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15637,7 +15476,6 @@
   {
     "id": "voie-de-la-magie-des-mots",
     "name": "VOIE DE LA MAGIE DES MOTS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15713,7 +15551,6 @@
   {
     "id": "voie-de-la-magie-du-temps",
     "name": "VOIE DE LA MAGIE DU TEMPS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15789,7 +15626,6 @@
   {
     "id": "voie-du-maitre-des-sorts",
     "name": "VOIE DU MAÎTRE DES SORTS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15865,7 +15701,6 @@
   {
     "id": "voie-de-la-vision",
     "name": "VOIE DE LA VISION",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -15941,7 +15776,6 @@
   {
     "id": "voie-de-l-armure-sacree",
     "name": "VOIE DE L'ARMURE SACRÉE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16041,7 +15875,6 @@
   {
     "id": "voie-elementaire-du-feu",
     "name": "VOIE ÉLÉMENTAIRE DU FEU",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16160,7 +15993,6 @@
   {
     "id": "voie-elementaire-de-la-terre",
     "name": "VOIE ÉLÉMENTAIRE DE LA TERRE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16276,7 +16108,6 @@
   {
     "id": "voie-elementaire-de-l-air",
     "name": "VOIE ÉLÉMENTAIRE DE L'AIR",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16395,7 +16226,6 @@
   {
     "id": "voie-elementaire-de-l-eau",
     "name": "VOIE ÉLÉMENTAIRE DE L'EAU",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16514,7 +16344,6 @@
   {
     "id": "voie-du-changeforme",
     "name": "VOIE DU CHANGEFORME",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16590,7 +16419,6 @@
   {
     "id": "voie-du-combat-mystique",
     "name": "VOIE DU COMBAT MYSTIQUE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16666,7 +16494,6 @@
   {
     "id": "voie-du-guerisseur",
     "name": "VOIE DU GUÉRISSEUR",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16742,7 +16569,6 @@
   {
     "id": "voie-du-maitre-de-la-nature",
     "name": "VOIE DU MAÎTRE DE LA NATURE",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16818,7 +16644,6 @@
   {
     "id": "voie-des-saisons",
     "name": "VOIE DES SAISONS",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16902,7 +16727,6 @@
   {
     "id": "voie-du-templier",
     "name": "VOIE DU TEMPLIER",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -16989,7 +16813,6 @@
   {
     "id": "voie-des-vermines",
     "name": "VOIE DES VERMINES",
-    "symbol": "✦",
     "ranks": [
       {
         "rank": 4,
@@ -17111,7 +16934,6 @@
   {
     "id": "voie-du-domaine-arcanna",
     "name": "VOIE DU DOMAINE : ARCANNA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17204,7 +17026,6 @@
   {
     "id": "voie-du-domaine-arshran",
     "name": "VOIE DU DOMAINE : ARSHRAN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17280,7 +17101,6 @@
   {
     "id": "voie-du-domaine-arwendee",
     "name": "VOIE DU DOMAINE : ARWENDÉE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17357,7 +17177,6 @@
   {
     "id": "voie-du-domaine-aurilla",
     "name": "VOIE DU DOMAINE : AURILLA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17433,7 +17252,6 @@
   {
     "id": "voie-du-domaine-axender",
     "name": "VOIE DU DOMAINE : AXËNDER",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17509,7 +17327,6 @@
   {
     "id": "voie-du-domaine-basile-le-gourmand",
     "name": "VOIE DU DOMAINE : BASILE LE GOURMAND",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17585,7 +17402,6 @@
   {
     "id": "voie-du-domaine-ceres",
     "name": "VOIE DU DOMAINE : CÉRES",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17669,7 +17485,6 @@
   {
     "id": "voie-du-domaine-denora",
     "name": "VOIE DU DOMAINE : DÉNORA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17754,7 +17569,6 @@
   {
     "id": "voie-du-domaine-ellona",
     "name": "VOIE DU DOMAINE : ELLONA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17838,7 +17652,6 @@
   {
     "id": "voie-du-domaine-forthur",
     "name": "VOIE DU DOMAINE : FORTHUR",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17922,7 +17735,6 @@
   {
     "id": "voie-du-domaine-gaelm",
     "name": "VOIE DU DOMAINE : GAËLM",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -17998,7 +17810,6 @@
   {
     "id": "voie-du-domaine-gorom",
     "name": "VOIE DU DOMAINE : GOROM",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18082,7 +17893,6 @@
   {
     "id": "voie-du-domaine-guardal",
     "name": "VOIE DU DOMAINE : GUARDAL",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18166,7 +17976,6 @@
   {
     "id": "voie-du-domaine-hellion",
     "name": "VOIE DU DOMAINE : HELLION",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18250,7 +18059,6 @@
   {
     "id": "voie-du-domaine-irrion",
     "name": "VOIE DU DOMAINE : IRRION",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18326,7 +18134,6 @@
   {
     "id": "voie-du-domaine-jeweln",
     "name": "VOIE DU DOMAINE : JEWELN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18402,7 +18209,6 @@
   {
     "id": "voie-du-domaine-linnarre",
     "name": "VOIE DU DOMAINE : LINNARRÉ",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18478,7 +18284,6 @@
   {
     "id": "voie-du-domaine-melenna",
     "name": "VOIE DU DOMAINE : MÉLENNA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18563,7 +18368,6 @@
   {
     "id": "voie-du-domaine-mephistere",
     "name": "VOIE DU DOMAINE : MÉPHISTÈRE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18647,7 +18451,6 @@
   {
     "id": "voie-du-domaine-mirandia",
     "name": "VOIE DU DOMAINE : MIRANDIA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18724,7 +18527,6 @@
   {
     "id": "voie-du-domaine-mondovael",
     "name": "VOIE DU DOMAINE : MÖNDOVAËL",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18809,7 +18611,6 @@
   {
     "id": "voie-du-domaine-morn",
     "name": "VOIE DU DOMAINE : MORN",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18885,7 +18686,6 @@
   {
     "id": "voie-du-domaine-orbis",
     "name": "VOIE DU DOMAINE : ORBIS",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -18961,7 +18761,6 @@
   {
     "id": "voie-du-domaine-oumaros",
     "name": "VOIE DU DOMAINE : OUMAROS",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19038,7 +18837,6 @@
   {
     "id": "voie-du-domaine-perinde",
     "name": "VOIE DU DOMAINE : PERINDÉ",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19115,7 +18913,6 @@
   {
     "id": "voie-du-domaine-selenne",
     "name": "VOIE DU DOMAINE : SÉLENNE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19191,7 +18988,6 @@
   {
     "id": "voie-du-domaine-solar",
     "name": "VOIE DU DOMAINE : SOLAR",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19275,7 +19071,6 @@
   {
     "id": "voie-du-domaine-suelle",
     "name": "VOIE DU DOMAINE : SUËLLE",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19352,7 +19147,6 @@
   {
     "id": "voie-du-domaine-trenner",
     "name": "VOIE DU DOMAINE : TRENNER",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19429,7 +19223,6 @@
   {
     "id": "voie-du-domaine-tulsadum",
     "name": "VOIE DU DOMAINE : TULSADÜM",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19513,7 +19306,6 @@
   {
     "id": "voie-du-domaine-tyriolith",
     "name": "VOIE DU DOMAINE : TYRIOLITH",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19597,7 +19389,6 @@
   {
     "id": "voie-du-domaine-vorona",
     "name": "VOIE DU DOMAINE : VORONA",
-    "symbol": "■",
     "ranks": [
       {
         "rank": 1,
@@ -19673,7 +19464,6 @@
   {
     "id": "voie-des-arcanes-exhumes",
     "name": "VOIE DES ARCANES EXHUMÉS",
-    "symbol": "▲",
     "type": "profile",
     "owner": "MAGICIEN",
     "ranks": [
@@ -19785,7 +19575,6 @@
   {
     "id": "voie-des-arcanes-oublies",
     "name": "VOIE DES ARCANES OUBLIÉS",
-    "symbol": "▲",
     "type": "profile",
     "owner": "MAGICIEN",
     "ranks": [
@@ -19859,7 +19648,6 @@
   {
     "id": "voie-des-arcanes-perdus",
     "name": "VOIE DES ARCANES PERDUS",
-    "symbol": "▲",
     "type": "profile",
     "owner": "MAGICIEN",
     "ranks": [
@@ -19928,7 +19716,6 @@
   {
     "id": "voie-des-arcanes-obscurs",
     "name": "VOIE DES ARCANES OBSCURS",
-    "symbol": "▲",
     "type": "profile",
     "owner": "SORCIER",
     "ranks": [
@@ -19997,7 +19784,6 @@
   {
     "id": "voie-de-la-corruption",
     "name": "VOIE DE LA CORRUPTION",
-    "symbol": "■",
     "type": "profile",
     "owner": "PRÊTRE",
     "ranks": [

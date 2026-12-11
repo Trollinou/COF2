@@ -38,6 +38,7 @@ pub(crate) fn compute_resources(
                 .as_deref()
                 .is_some_and(|sec| sec != record.profile_id));
 
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family.as_ref());
     let base_hp: i32 = if !record.level_up_hp_gains.is_empty() {
         record.level_up_hp_gains.iter().sum()
     } else if is_hybrid_lvl1 {
@@ -45,57 +46,20 @@ pub(crate) fn compute_resources(
             .secondary_profile_id
             .as_deref()
             .and_then(|sec_id| rules.profiles.get(sec_id))
-            .map(|p| p.hp_per_level)
-            .unwrap_or(profile.hp_per_level);
-        profile.hp_per_level + sec_hp
+            .map(|p| rules.profile_hp_per_level(p, record.profile_family.as_ref()))
+            .unwrap_or(profile_hp);
+        profile_hp + sec_hp
     } else {
-        (level + 1) * profile.hp_per_level
+        (level + 1) * profile_hp
     };
 
     let max_hp = (base_hp + (level * stat_con) + record.max_hp_bonus + bonuses.hp).max(1);
 
-    let effective_family = if record.profile_id == "psionique" {
-        record.profile_family.as_ref().unwrap_or(&profile.family)
-    } else {
-        &profile.family
-    };
-    let is_psionic = record.profile_id == "psionique";
-
-    let mut bonus_dr = profile.bonus_dr;
-    let mut bonus_pc = profile.bonus_pc;
-    let mut dr_dice = profile.hd.clone();
-
-    if is_psionic {
-        match effective_family {
-            ProfileFamily::Combattants => {
-                dr_dice = "d10".to_string();
-                bonus_pc = 0;
-                bonus_dr = 0;
-            }
-            ProfileFamily::Aventuriers => {
-                dr_dice = "d8".to_string();
-                bonus_pc = 1;
-                bonus_dr = 0;
-            }
-            ProfileFamily::Mystiques => {
-                dr_dice = "d8".to_string();
-                bonus_pc = 0;
-                bonus_dr = 1;
-            }
-            ProfileFamily::Mages => {
-                dr_dice = "d6".to_string();
-                bonus_pc = 0;
-                bonus_dr = 0;
-            }
-        }
-    } else {
-        if *effective_family == ProfileFamily::Mystiques {
-            bonus_dr += 1;
-        }
-        if *effective_family == ProfileFamily::Aventuriers {
-            bonus_pc += 1;
-        }
-    }
+    let effective_family = rules.effective_family(profile, record.profile_family.as_ref());
+    let fam_rules = rules.family_rules(&effective_family);
+    let dr_dice = fam_rules.hd.clone();
+    let bonus_dr = fam_rules.bonus_dr;
+    let bonus_pc = fam_rules.bonus_pc;
 
     let max_dr = (2 + stat_con + bonus_dr + bonuses.dr).max(0);
 
@@ -127,7 +91,7 @@ pub(crate) fn compute_resources(
         0
     };
 
-    let energy_type = if is_psionic {
+    let energy_type = if record.profile_id == "psionique" {
         EnergyType::PE
     } else {
         EnergyType::PM

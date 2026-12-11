@@ -59,7 +59,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </span>
             ) : (
               <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded text-xs border border-stone-700">
-                {character.profileFamily ? `${profile?.family} (intégré : ${character.profileFamily})` : profile?.family}
+                {character.profileFamily || profile?.family || '—'}
               </span>
             )}
             {character.playerName && (
