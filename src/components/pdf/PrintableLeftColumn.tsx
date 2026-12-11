@@ -221,7 +221,14 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             <strong>Langues :</strong>{' '}
             {allKnownLanguages.join(', ') || 'Commun'}
             {stats.languagesInfo.literacy === 'illiterate' && ' (illettré)'}
+            {stats.languagesInfo.literacy === 'hesitant' &&
+              ' (lecture hésitante)'}
           </div>
+          {stats.languagesInfo.intNote && (
+            <div className="text-[7.5px] italic text-stone-600">
+              {stats.languagesInfo.intNote}
+            </div>
+          )}
           {(character.secondaryTalents?.length || 0) > 0 && (
             <div>
               <strong>Talents sec. (+3) :</strong>{' '}

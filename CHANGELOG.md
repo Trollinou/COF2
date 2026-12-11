@@ -45,6 +45,9 @@
 
 ### Corrigé
 
+- **Affichage de l'alphabétisation & lisibilité de « RAPPELS & MODIFICATEURS » (`crates/cof2-core/src/engine/combat.rs`, `src/components/pdf/PrintableLeftColumn.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`)** :
+  - Retrait du statut d'alphabétisation et de la note `INT -2` des `situational_notes` du moteur Rust (`combat.rs`) et affichage direct de `(lecture hésitante)` (`INT 0`), `(illettré)` (`INT < 0`) et de l'éventuelle note `INT -2` avec **Langues** dans **DESCRIPTION & TRAITS** (`PrintableLeftColumn.tsx`).
+  - Passage de **RAPPELS & MODIFICATEURS** (`PrintableCenterColumn.tsx`) à une information par ligne (`space-y-0.5`) avec nombre de lignes pointillées adaptatif (`Math.max(1, 5 - stats.situationalNotes.length)`).
 - **Dé de récupération du Primaliste (`src/data/profiles.json`, `src/data/tables.json`)** : aligné sur la famille `Mages` (`d6` au lieu de `d8`) tout en conservant `4 PV/niv` conformément au *Compagnon*.
 - **Voie du mage pour le Psionique-Mage (`crates/cof2-core/src/engine/paths.rs`, `src/engine/compendium.ts`)** : accès interdit conformément au *Compagnon* tout en conservant le bonus de capacité rang 2 à la création de la famille `Mages`.
 - **Affichage dynamique du Psionique (`Step3Profiles.tsx`, `HeroBanner.tsx`, `Step7VitalsAndStats.tsx`, `Step7Summary.tsx`, `LevelUpHybridSection.tsx`)** : suppression de l'affichage erroné `Mystiques` / `d8` avant sélection et correction des libellés des boutons de choix de famille.

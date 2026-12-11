@@ -3,7 +3,7 @@ use crate::engine::diversity::{format_human_diversity_note, has_human_diversity_
 use crate::engine::stats::CollectedSubstitution;
 use crate::models::{
     AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance,
-    ComputedCharacterSheet, LiteracyStatus, StatBlock, StatCode, WeaponCategory,
+    ComputedCharacterSheet, StatBlock, StatCode, WeaponCategory,
 };
 use crate::rules::{ArmorStatic, PeopleStatic, RulesDatabase, ScalingBonusRuleStatic};
 use std::collections::HashMap;
@@ -336,7 +336,7 @@ fn source_suffix(source: Option<&str>) -> String {
     }
 }
 
-/// Complète `situational_notes` avec les modificateurs actifs (substitutions, critique, armes, armure, littératie, divinité).
+/// Complète `situational_notes` avec les modificateurs actifs (substitutions, critique, armes, armure, divinité).
 pub(crate) fn enrich_situational_notes(
     sheet: &mut ComputedCharacterSheet,
     record: &CharacterRecord,
@@ -423,26 +423,7 @@ pub(crate) fn enrich_situational_notes(
         }
     }
 
-    // 4. Note d'alphabétisation (INT)
-    if sheet.languages_info.literacy != LiteracyStatus::Literate {
-        let literacy_note = sheet
-            .languages_info
-            .int_note
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(ToString::to_string)
-            .unwrap_or_else(|| match sheet.languages_info.literacy {
-                LiteracyStatus::Illiterate => "Illettré".to_string(),
-                LiteracyStatus::Hesitant => "Lecture hésitante".to_string(),
-                LiteracyStatus::Literate => String::new(),
-            });
-        if !literacy_note.is_empty() {
-            push_unique_note(&mut notes, literacy_note);
-        }
-    }
-
-    // 5. Divinité choisie (Voie de Domaine)
+    // 4. Divinité choisie (Voie de Domaine)
     let domain_path = record
         .selected_path_ids
         .iter()

@@ -6,8 +6,9 @@ use cof2_core::engine::progression::get_rank_level_requirement;
 use cof2_core::engine::wizard::validate_wizard_step;
 use cof2_core::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, EnergyType,
-    HumanDiversityChoice, LevelProgressionStep, ProfileFamily, RuleError, RulesDatabase,
-    RulesEngine, StatBlock, StatCode, StartingAgeCategory, VeryYoungBonus, WeaponCategory,
+    HumanDiversityChoice, LevelProgressionStep, LiteracyStatus, ProfileFamily, RuleError,
+    RulesDatabase, RulesEngine, StatBlock, StatCode, StartingAgeCategory, VeryYoungBonus,
+    WeaponCategory,
 };
 use std::collections::HashMap;
 
@@ -1091,7 +1092,7 @@ fn test_age_bounds_and_step6_age_validation() {
 fn test_enriched_situational_notes_all_sources() {
     let rules = RulesDatabase::load_embedded().unwrap();
 
-    // 1. Halfelin (morphological summary) + low INT (illiteracy note) + weapon modifier + stat substitution + crit range
+    // 1. Halfelin (morphological summary) + low INT (literacy kept in languages_info, not situational_notes) + weapon modifier + stat substitution + crit range
     let mut half = create_test_record("voleur", "halfelin", 3);
     half.base_stats.set(StatCode::INT, -2);
     half.base_stats.set(StatCode::AGI, 4);
@@ -1111,13 +1112,19 @@ fn test_enriched_situational_notes_all_sources() {
         sheet_half.situational_notes
     );
     assert!(
-        sheet_half
+        !sheet_half
             .situational_notes
             .iter()
-            .any(|n| n.contains("INT -2")),
-        "expected illiteracy note in {:?}",
+            .any(|n| n.contains("INT -2") || n.contains("Illettré") || n.contains("Lecture hésitante")),
+        "literacy status must not be in situational_notes: {:?}",
         sheet_half.situational_notes
     );
+    assert_eq!(sheet_half.languages_info.literacy, LiteracyStatus::Illiterate);
+    assert!(sheet_half
+        .languages_info
+        .int_note
+        .as_deref()
+        .is_some_and(|n| n.contains("INT -2")));
     if sheet_half.path_crit_range_bonus > 0 {
         assert!(
             sheet_half

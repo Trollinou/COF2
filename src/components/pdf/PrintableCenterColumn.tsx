@@ -356,7 +356,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         </div>
         <div className="p-1.5 text-[7.5px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
           {stats.situationalNotes.length > 0 && (
-            <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+            <div className="space-y-0.5">
               {stats.situationalNotes.map((note, idx) => (
                 <div key={idx} className="flex items-start gap-1">
                   <span className="font-bold text-amber-800">•</span>
@@ -367,10 +367,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           )}
           <div className="flex-1 flex flex-col justify-evenly pt-1">
             {Array.from({
-              length: Math.max(
-                1,
-                4 - Math.min(3, Math.ceil(stats.situationalNotes.length / 2)),
-              ),
+              length: Math.max(1, 5 - stats.situationalNotes.length),
             }).map((_, i) => (
               <div
                 key={i}
