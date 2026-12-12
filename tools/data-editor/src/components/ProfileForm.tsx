@@ -9,7 +9,7 @@ import type {
   ProfileFamily,
   ShieldPermission,
 } from '../../../../src/types/cof2.ts';
-import { User, Shield, Sword, BookOpen } from 'lucide-react';
+import { User, Shield, Sword, BookOpen, Plus, Trash2 } from 'lucide-react';
 
 interface ProfileFormProps {
   profile: ProfileData;
@@ -39,6 +39,27 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     while (nextPaths.length < 5) nextPaths.push('');
     nextPaths[index] = pathId;
     updateField('paths', nextPaths);
+  };
+
+  const updateOptionalPathAt = (index: number, pathId: string) => {
+    const next = [...(profile.optionalPaths || [])];
+    next[index] = pathId;
+    updateField('optionalPaths', next);
+  };
+
+  const addOptionalPath = () => {
+    const next = [...(profile.optionalPaths || []), ''];
+    updateField('optionalPaths', next);
+  };
+
+  const removeOptionalPath = (index: number) => {
+    const next = (profile.optionalPaths || []).filter((_, i) => i !== index);
+    updateField('optionalPaths', next.length > 0 ? next : undefined);
+  };
+
+  const formatPathOptionLabel = (p: PathData) => {
+    const sourceTag = p.source && p.source !== 'base' ? ` • ${p.source}` : '';
+    return `${p.name} (${p.id}) [${p.type}${sourceTag}]`;
   };
 
   const togglePrimaryStat = (stat: StatCode) => {
@@ -241,7 +262,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   <option value="">-- Sélectionner une voie --</option>
                   {allPaths.map(p => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.id}) [{p.type}]
+                      {formatPathOptionLabel(p)}
                     </option>
                   ))}
                 </select>
@@ -254,6 +275,71 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             );
           })}
         </div>
+      </div>
+
+      {/* Optional Paths (Atlas / Variants) */}
+      <div className="bg-stone-900/80 border border-stone-800 rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-stone-800 pb-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-indigo-400" />
+            <h3 className="text-base font-bold text-stone-100">Voies Optionnelles (Atlas / Variantes)</h3>
+          </div>
+          <button
+            type="button"
+            onClick={addOptionalPath}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-950/70 border border-indigo-800/70 text-indigo-300 hover:bg-indigo-900/60 text-xs font-semibold transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Ajouter une voie optionnelle
+          </button>
+        </div>
+
+        {(profile.optionalPaths || []).length === 0 ? (
+          <p className="text-xs text-stone-500 italic">
+            Aucune voie optionnelle rattachée à ce profil.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {(profile.optionalPaths || []).map((optPathId, idx) => {
+              const pathObj = allPaths.find(p => p.id === optPathId);
+
+              return (
+                <div key={`${idx}-${optPathId}`} className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-indigo-950 border border-indigo-800 flex items-center justify-center text-xs font-bold text-indigo-300">
+                    {idx + 1}
+                  </span>
+                  <select
+                    value={optPathId}
+                    onChange={e => updateOptionalPathAt(idx, e.target.value)}
+                    className={`flex-1 bg-stone-950 border rounded px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 ${
+                      optPathId && !pathObj ? 'border-red-600 text-red-300' : 'border-stone-700 text-stone-100'
+                    }`}
+                  >
+                    <option value="">-- Sélectionner une voie --</option>
+                    {allPaths.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {formatPathOptionLabel(p)}
+                      </option>
+                    ))}
+                  </select>
+                  {pathObj && (
+                    <span className="text-xs text-stone-400 px-2 py-1 bg-stone-800/80 rounded font-mono">
+                      {pathObj.ranks?.length || 0} rangs
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeOptionalPath(idx)}
+                    className="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-950/40 rounded transition-colors"
+                    title="Retirer cette voie optionnelle"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Equipment Rules & Default Equipment */}

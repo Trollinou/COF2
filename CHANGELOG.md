@@ -4,6 +4,10 @@
 
 ### Ajouté
 
+- **Traçabilité de la source des voies & édition des voies optionnelles (`src/types/{rules,compendium}.ts`, `crates/cof2-core/src/rules.rs`, `src/data/paths.json`, `tools/data-editor/`, `docs/DATA_MODELS.md`)** :
+  - Ajout du type `PathSource = BookSource | 'atlas'` (`'base' | 'compagnon' | 'atlas'`) sur `PathData` et `pub source: Option<String>` sur `PathStatic` côté Rust.
+  - Renseignement explicite du champ `"source"` sur les 214 voies de `src/data/paths.json` : **132 `base`** (dont `voie-du-mage` et les 54 voies de prestige du Livre de Base), **77 `compagnon`** (17 peuples du Compagnon + `voie-du-demi-elfe`, 25 voies des 5 profils du Compagnon, 32 voies de domaine divin `voie-du-domaine-*` et les 2 voies de prestige `voie-de-l-entite` / `voie-des-mutations`) et **5 `atlas`** (`voie-des-arcanes-exhumes`, `voie-des-arcanes-oublies`, `voie-des-arcanes-perdus`, `voie-des-arcanes-obscurs`, `voie-de-la-corruption`).
+  - Intégration dans le Data Editor : badge d'ouvrage source et sélecteur **Ouvrage Source** dans `PathForm.tsx`, affichage et filtrage par source (`atlas`, `compagnon`, `base`, `prestige`) dans la barre latérale (`App.tsx`), et section dédiée **Voies Optionnelles (Atlas / Variantes)** pour consulter/éditer `optionalPaths` dans `ProfileForm.tsx`.
 - **Affichage de la tranche d'âge & répercussions (`HeroBanner.tsx`, `CharacteristicsCard.tsx`, `BioTab.tsx`, `Step7Summary.tsx`, `PrintableLeftColumn.tsx`, `ageCategories.ts`, `crates/cof2-core/src/engine/age.rs`)** :
   - Affichage systématique de la tranche d'âge (`Très jeune`, `Jeune`, `Mûr`, `Vénérable`) et de ses répercussions lorsque l'option Atlas est utilisée (rien en mode standard) sur le Bilan Étape 7, l'en-tête `HeroBanner.tsx`, l'onglet `BioTab.tsx`, le détail `Âge` de `CharacteristicsCard.tsx` (info-bulle et pied de carte) et la fiche PDF A4 (`<âge> (<Tranche>)`).
 - **Enrichissement et renommage de « RAPPELS & MODIFICATEURS » (`crates/cof2-core/src/{rules.rs, engine/combat.rs, engine/mod.rs}`, `AbilitiesTab.tsx`, `PrintableCenterColumn.tsx`)** :
@@ -45,6 +49,7 @@
 
 ### Corrigé
 
+- **Configuration Vite du Data Editor (`tools/data-editor/vite.config.mts`)** : remplacement de `__dirname` par `import.meta.dirname` et passage de `Plugin` en import de type (`type Plugin`) pour assurer la compatibilité avec `configLoader: 'native'` sans avertissement.
 - **Affichage de l'alphabétisation & lisibilité de « RAPPELS & MODIFICATEURS » (`crates/cof2-core/src/engine/combat.rs`, `src/components/pdf/PrintableLeftColumn.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`)** :
   - Retrait du statut d'alphabétisation et de la note `INT -2` des `situational_notes` du moteur Rust (`combat.rs`) et affichage direct de `(lecture hésitante)` (`INT 0`), `(illettré)` (`INT < 0`) et de l'éventuelle note `INT -2` avec **Langues** dans **DESCRIPTION & TRAITS** (`PrintableLeftColumn.tsx`).
   - Passage de **RAPPELS & MODIFICATEURS** (`PrintableCenterColumn.tsx`) à une information par ligne (`space-y-0.5`) avec nombre de lignes pointillées adaptatif (`Math.max(1, 5 - stats.situationalNotes.length)`).

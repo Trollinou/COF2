@@ -1,5 +1,6 @@
 import type {
   BookSource,
+  PathSource,
   ProfileFamily,
   RankModifiers,
   StatCode,
@@ -78,6 +79,7 @@ export interface PathData {
   name: string;
   ranks: ActionRank[];
   type: 'profile' | 'racial' | 'generic' | 'prestige' | 'domain';
+  source?: PathSource;
   owner?: string;
   familyRestriction?: ProfileFamily | 'All';
   prerequisites?: PrestigePrerequisites;

@@ -432,6 +432,8 @@ pub struct PathStatic {
     #[serde(rename = "type")]
     pub path_type: Option<String>,
     #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
     pub family_restriction: Option<String>,
     #[serde(default)]
     pub prerequisites: Option<PathPrerequisitesStatic>,

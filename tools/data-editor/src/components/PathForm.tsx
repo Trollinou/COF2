@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { PathData, ActionRank, WeaponItem, ProfileFamily } from '../../../../src/types/cof2.ts';
+import type { PathData, PathSource, ActionRank, WeaponItem, ProfileFamily } from '../../../../src/types/cof2.ts';
 import { Plus, Trash2, ChevronDown, ChevronRight, Shield, Zap, BookOpen } from 'lucide-react';
 import { ModifiersBuilder } from './ModifiersBuilder';
 
@@ -13,8 +13,25 @@ const ACTION_TYPES: ActionRank['actionType'][] = ['Action', 'Limitée', 'Attaque
 const PATH_TYPES: PathData['type'][] = ['profile', 'racial', 'generic', 'prestige', 'domain'];
 const FAMILIES: ProfileFamily[] = ['Aventuriers', 'Combattants', 'Mages', 'Mystiques'];
 
+const PATH_SOURCE_BADGE: Record<PathSource, { label: string; className: string }> = {
+  base: {
+    label: 'Livre de Base',
+    className: 'bg-stone-800 border-stone-700 text-stone-300',
+  },
+  compagnon: {
+    label: 'Compagnon',
+    className: 'bg-amber-950/70 border-amber-700/70 text-amber-300',
+  },
+  atlas: {
+    label: 'Atlas',
+    className: 'bg-indigo-950/70 border-indigo-700/70 text-indigo-300',
+  },
+};
+
 export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }) => {
   const [openRank, setOpenRank] = useState<number>(1);
+  const currentSource: PathSource = path.source || 'base';
+  const sourceBadge = PATH_SOURCE_BADGE[currentSource];
 
   const updateField = <K extends keyof PathData>(field: K, value: PathData[K]) => {
     onChange({ ...path, [field]: value });
@@ -35,9 +52,14 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             <BookOpen className="w-5 h-5 text-amber-500" />
             <h3 className="text-lg font-bold text-stone-100">Voie : {path.name || '(Sans nom)'}</h3>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
-            {path.id}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className={`text-xs px-2.5 py-1 rounded border font-medium ${sourceBadge.className}`}>
+              {sourceBadge.label}
+            </span>
+            <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+              {path.id}
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -77,6 +99,21 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               {PATH_TYPES.map(t => (
                 <option key={t} value={t}>{t}</option>
               ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              Ouvrage Source
+            </label>
+            <select
+              value={path.source || 'base'}
+              onChange={e => updateField('source', e.target.value as PathSource)}
+              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+            >
+              <option value="base">Livre de Base (base)</option>
+              <option value="compagnon">Compagnon (compagnon)</option>
+              <option value="atlas">Atlas d'Osgild (atlas)</option>
             </select>
           </div>
 

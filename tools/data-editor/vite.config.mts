@@ -1,9 +1,9 @@
-import { defineConfig, Plugin } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DATA_DIR = path.resolve(__dirname, '../../src/data');
+const DATA_DIR = path.resolve(import.meta.dirname, '../../src/data');
 const BACKUP_DIR = path.resolve(DATA_DIR, 'backups');
 const ALLOWED_FILES = ['paths', 'profiles', 'peoples', 'equipment', 'tables'] as const;
 type DataFile = typeof ALLOWED_FILES[number];
@@ -191,7 +191,7 @@ function dataApiPlugin(): Plugin {
 }
 
 export default defineConfig({
-  root: path.resolve(__dirname),
+  root: import.meta.dirname,
   plugins: [react(), dataApiPlugin()],
   server: {
     port: 5180,

@@ -192,6 +192,7 @@ export const App: React.FC = () => {
         id: newId,
         name: 'Nouvelle Voie',
         type: 'profile',
+        source: 'base',
         ranks: [1, 2, 3, 4, 5].map(r => ({
           rank: r,
           title: `Capacité ${r}`,
@@ -286,9 +287,38 @@ export const App: React.FC = () => {
     const q = search.toLowerCase().trim();
 
     if (currentCategory === 'paths') {
+      const sourceLabels: Record<'base' | 'compagnon' | 'atlas', string> = {
+        base: 'Base',
+        compagnon: 'Compagnon',
+        atlas: 'Atlas',
+      };
+      const sourceSearchTerms: Record<'base' | 'compagnon' | 'atlas', string> = {
+        base: 'livre de base',
+        compagnon: 'compagnon',
+        atlas: "atlas d'osgild",
+      };
       return (data.paths || [])
-        .filter(p => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
-        .map(p => ({ id: p.id, name: p.name, subtitle: p.owner ? `${p.type} • ${p.owner}` : p.type, badge: p.type }));
+        .filter(p => {
+          if (!q) return true;
+          const src = p.source || 'base';
+          return (
+            p.name.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q) ||
+            p.type.toLowerCase().includes(q) ||
+            (p.owner?.toLowerCase().includes(q) ?? false) ||
+            (p.familyRestriction?.toLowerCase().includes(q) ?? false) ||
+            src.includes(q) ||
+            sourceSearchTerms[src].includes(q)
+          );
+        })
+        .map(p => {
+          const src = p.source || 'base';
+          const contextLabel = p.owner || p.familyRestriction || p.deity;
+          const subtitle = contextLabel
+            ? `${contextLabel} • ${sourceLabels[src]}`
+            : sourceLabels[src];
+          return { id: p.id, name: p.name, subtitle, badge: p.type };
+        });
     }
     if (currentCategory === 'profiles') {
       const profileFamilies = data.tables?.profileFamilies as

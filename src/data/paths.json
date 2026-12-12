@@ -93,6 +93,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Demi-orc"
   },
   {
@@ -207,6 +208,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Elfe haut"
   },
   {
@@ -315,6 +317,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Elfe sylvain"
   },
   {
@@ -436,6 +439,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Gnome"
   },
   {
@@ -535,6 +539,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Halfelin"
   },
   {
@@ -682,6 +687,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Humain"
   },
   {
@@ -790,6 +796,7 @@
       }
     ],
     "type": "racial",
+    "source": "base",
     "owner": "Nain"
   },
   {
@@ -858,6 +865,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ARQUEBUSIER"
   },
   {
@@ -926,6 +934,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ARQUEBUSIER"
   },
   {
@@ -1027,6 +1036,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ARQUEBUSIER"
   },
   {
@@ -1103,6 +1113,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ARQUEBUSIER"
   },
   {
@@ -1189,6 +1200,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ARQUEBUSIER"
   },
   {
@@ -1269,6 +1281,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARDE"
   },
   {
@@ -1337,6 +1350,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARDE"
   },
   {
@@ -1420,6 +1434,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARDE"
   },
   {
@@ -1510,6 +1525,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARDE"
   },
   {
@@ -1578,6 +1594,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARDE"
   },
   {
@@ -1663,6 +1680,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "RÔDEUR"
   },
   {
@@ -1820,6 +1838,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "RÔDEUR"
   },
   {
@@ -1901,6 +1920,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "RÔDEUR"
   },
   {
@@ -2002,6 +2022,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "RÔDEUR"
   },
   {
@@ -2098,6 +2119,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "RÔDEUR"
   },
   {
@@ -2166,6 +2188,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "VOLEUR"
   },
   {
@@ -2260,6 +2283,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "VOLEUR"
   },
   {
@@ -2356,6 +2380,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "VOLEUR"
   },
   {
@@ -2436,6 +2461,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "VOLEUR"
   },
   {
@@ -2533,6 +2559,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "VOLEUR"
   },
   {
@@ -2618,6 +2645,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARBARE"
   },
   {
@@ -2722,6 +2750,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARBARE"
   },
   {
@@ -2805,6 +2834,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARBARE"
   },
   {
@@ -2896,6 +2926,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARBARE"
   },
   {
@@ -2969,6 +3000,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "BARBARE"
   },
   {
@@ -3087,6 +3119,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "CHEVALIER"
   },
   {
@@ -3163,6 +3196,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "CHEVALIER"
   },
   {
@@ -3239,6 +3273,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "CHEVALIER"
   },
   {
@@ -3307,6 +3342,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "CHEVALIER"
   },
   {
@@ -3425,6 +3461,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "CHEVALIER"
   },
   {
@@ -3514,6 +3551,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "GUERRIER"
   },
   {
@@ -3593,6 +3631,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "GUERRIER"
   },
   {
@@ -3661,6 +3700,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "GUERRIER"
   },
   {
@@ -3785,6 +3825,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "GUERRIER"
   },
   {
@@ -3869,6 +3910,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "GUERRIER"
   },
   {
@@ -3968,6 +4010,7 @@
       }
     ],
     "type": "domain",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages"
   },
@@ -4049,6 +4092,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ENSORCELEUR"
   },
   {
@@ -4151,6 +4195,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ENSORCELEUR"
   },
   {
@@ -4219,6 +4264,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ENSORCELEUR"
   },
   {
@@ -4287,6 +4333,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ENSORCELEUR"
   },
   {
@@ -4355,6 +4402,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "ENSORCELEUR"
   },
   {
@@ -4423,6 +4471,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "FORGESORT"
   },
   {
@@ -4491,6 +4540,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "FORGESORT"
   },
   {
@@ -4574,6 +4624,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "FORGESORT"
   },
   {
@@ -4683,6 +4734,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "FORGESORT"
   },
   {
@@ -4763,6 +4815,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "FORGESORT"
   },
   {
@@ -4831,6 +4884,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MAGICIEN"
   },
   {
@@ -4899,6 +4953,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MAGICIEN"
   },
   {
@@ -4967,6 +5022,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MAGICIEN"
   },
   {
@@ -5035,6 +5091,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MAGICIEN"
   },
   {
@@ -5155,6 +5212,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MAGICIEN"
   },
   {
@@ -5271,6 +5329,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "SORCIER"
   },
   {
@@ -5339,6 +5398,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "SORCIER"
   },
   {
@@ -5459,6 +5519,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "SORCIER"
   },
   {
@@ -5538,6 +5599,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "SORCIER"
   },
   {
@@ -5614,6 +5676,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "SORCIER"
   },
   {
@@ -5728,6 +5791,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "DRUIDE"
   },
   {
@@ -5898,6 +5962,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "DRUIDE"
   },
   {
@@ -5974,6 +6039,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "DRUIDE"
   },
   {
@@ -6056,6 +6122,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "DRUIDE"
   },
   {
@@ -6167,6 +6234,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "DRUIDE"
   },
   {
@@ -6243,6 +6311,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MOINE"
   },
   {
@@ -6402,6 +6471,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MOINE"
   },
   {
@@ -6564,6 +6634,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MOINE"
   },
   {
@@ -6655,6 +6726,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MOINE"
   },
   {
@@ -6820,6 +6892,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "MOINE"
   },
   {
@@ -6888,6 +6961,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "PRÊTRE"
   },
   {
@@ -6967,6 +7041,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "PRÊTRE"
   },
   {
@@ -7043,6 +7118,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "PRÊTRE"
   },
   {
@@ -7111,6 +7187,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "PRÊTRE"
   },
   {
@@ -7203,6 +7280,7 @@
       }
     ],
     "type": "profile",
+    "source": "base",
     "owner": "PRÊTRE"
   },
   {
@@ -7277,6 +7355,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Demi-elfe"
   },
   {
@@ -7362,6 +7441,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Âme forgée"
   },
   {
@@ -7436,6 +7516,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Cambion"
   },
   {
@@ -7510,6 +7591,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Demi-ogre"
   },
   {
@@ -7592,6 +7674,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Drakonide"
   },
   {
@@ -7697,6 +7780,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Elfe pâle"
   },
   {
@@ -7798,6 +7882,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Elfe des profondeurs"
   },
   {
@@ -7883,6 +7968,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Félis"
   },
   {
@@ -8004,6 +8090,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Frouïn"
   },
   {
@@ -8126,6 +8213,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Gobelin"
   },
   {
@@ -8219,6 +8307,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Kobold"
   },
   {
@@ -8376,6 +8465,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Farfadet (Lutin)"
   },
   {
@@ -8477,6 +8567,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Fée (Lutin)"
   },
   {
@@ -8551,6 +8642,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Minotaure"
   },
   {
@@ -8625,6 +8717,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Nephilim"
   },
   {
@@ -8704,6 +8797,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Ophidien"
   },
   {
@@ -8790,6 +8884,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Satyre"
   },
   {
@@ -8870,6 +8965,7 @@
       }
     ],
     "type": "racial",
+    "source": "compagnon",
     "owner": "Wolfer"
   },
   {
@@ -8986,6 +9082,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CARAVANIER"
   },
   {
@@ -9062,6 +9159,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CARAVANIER"
   },
   {
@@ -9171,6 +9269,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CARAVANIER"
   },
   {
@@ -9285,6 +9384,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CARAVANIER"
   },
   {
@@ -9404,6 +9504,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CARAVANIER"
   },
   {
@@ -9520,6 +9621,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CHAMANE"
   },
   {
@@ -9588,6 +9690,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CHAMANE"
   },
   {
@@ -9656,6 +9759,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CHAMANE"
   },
   {
@@ -9743,6 +9847,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CHAMANE"
   },
   {
@@ -9826,6 +9931,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "CHAMANE"
   },
   {
@@ -9930,6 +10036,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PARANGON"
   },
   {
@@ -10022,6 +10129,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PARANGON"
   },
   {
@@ -10126,6 +10234,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PARANGON"
   },
   {
@@ -10214,6 +10323,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PARANGON"
   },
   {
@@ -10287,6 +10397,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PARANGON"
   },
   {
@@ -10355,6 +10466,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PRIMALISTE"
   },
   {
@@ -10431,6 +10543,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PRIMALISTE"
   },
   {
@@ -10514,6 +10627,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PRIMALISTE"
   },
   {
@@ -10582,6 +10696,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PRIMALISTE"
   },
   {
@@ -10655,6 +10770,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PRIMALISTE"
   },
   {
@@ -10731,6 +10847,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PSIONIQUE"
   },
   {
@@ -10829,6 +10946,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PSIONIQUE"
   },
   {
@@ -10926,6 +11044,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PSIONIQUE"
   },
   {
@@ -10999,6 +11118,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PSIONIQUE"
   },
   {
@@ -11067,6 +11187,7 @@
       }
     ],
     "type": "profile",
+    "source": "compagnon",
     "owner": "PSIONIQUE"
   },
   {
@@ -11174,6 +11295,7 @@
       }
     ],
     "type": "prestige",
+    "source": "compagnon",
     "owner": "Mage",
     "prerequisites": {
       "minLevel": 5,
@@ -11334,6 +11456,7 @@
       }
     ],
     "type": "prestige",
+    "source": "compagnon",
     "owner": "Mage / Générique",
     "prerequisites": {
       "minLevel": 5,
@@ -11406,6 +11529,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Générique",
     "familyRestriction": "All",
     "prerequisites": {
@@ -11586,6 +11710,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Générique",
     "familyRestriction": "All",
     "prerequisites": {
@@ -11707,6 +11832,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Générique",
     "familyRestriction": "All",
     "prerequisites": {
@@ -11785,6 +11911,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Générique",
     "familyRestriction": "All",
     "prerequisites": {
@@ -12373,6 +12500,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Générique",
     "familyRestriction": "All",
     "prerequisites": {
@@ -12446,6 +12574,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12521,6 +12650,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12607,6 +12737,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12682,6 +12813,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12757,6 +12889,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12844,6 +12977,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -12930,6 +13064,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13017,6 +13152,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13097,6 +13233,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13219,6 +13356,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13564,6 +13702,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13639,6 +13778,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Aventuriers",
     "familyRestriction": "Aventuriers",
     "prerequisites": {
@@ -13714,6 +13854,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -13789,6 +13930,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -13913,6 +14055,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -13988,6 +14131,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14063,6 +14207,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14155,6 +14300,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14253,6 +14399,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14328,6 +14475,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14403,6 +14551,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14523,6 +14672,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14598,6 +14748,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14673,6 +14824,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Combattants",
     "familyRestriction": "Combattants",
     "prerequisites": {
@@ -14773,6 +14925,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -14848,6 +15001,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -14923,6 +15077,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15043,6 +15198,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15118,6 +15274,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15198,6 +15355,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15314,6 +15472,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15389,6 +15548,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15464,6 +15624,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15539,6 +15700,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15614,6 +15776,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15689,6 +15852,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15764,6 +15928,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages",
     "prerequisites": {
@@ -15863,6 +16028,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -15981,6 +16147,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16096,6 +16263,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16214,6 +16382,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16332,6 +16501,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16407,6 +16577,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16482,6 +16653,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16557,6 +16729,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16632,6 +16805,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16715,6 +16889,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16801,6 +16976,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -16922,6 +17098,7 @@
       }
     ],
     "type": "prestige",
+    "source": "base",
     "owner": "Mystiques",
     "familyRestriction": "Mystiques",
     "prerequisites": {
@@ -17013,6 +17190,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Arcanna",
     "domainTitle": "Déesse de la magie blanche",
@@ -17089,6 +17267,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Arshran",
     "domainTitle": "Dieu du feu et des forgerons",
@@ -17164,6 +17343,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Arwendée",
     "domainTitle": "Déesse de la chasse et des archers",
@@ -17240,6 +17420,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Aurilla",
     "domainTitle": "Déesse de la chance et des aventuriers",
@@ -17315,6 +17496,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Axënder",
     "domainTitle": "Dieu du devoir et de l'honneur",
@@ -17390,6 +17572,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Basile le Gourmand",
     "domainTitle": "Dieu de la gourmandise et de la cuisine",
@@ -17473,6 +17656,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Céres",
     "domainTitle": "Dieu de l'agriculture et du travail",
@@ -17556,6 +17740,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Dénora",
     "domainTitle": "Déesse de la compassion et de la guérison",
@@ -17640,6 +17825,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Ellona",
     "domainTitle": "Déesse de la perception et de la vérité",
@@ -17723,6 +17909,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Forthur",
     "domainTitle": "Dieu du courage et des exploits",
@@ -17798,6 +17985,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Gaëlm",
     "domainTitle": "Dieu des arts et des artistes",
@@ -17881,6 +18069,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Gorom",
     "domainTitle": "Dieu de la pierre et des architectes",
@@ -17964,6 +18153,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Guardal",
     "domainTitle": "Dieu de la loyauté et des gardiens",
@@ -18047,6 +18237,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Hellion",
     "domainTitle": "Dieu des voleurs et du pillage",
@@ -18122,6 +18313,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Irrion",
     "domainTitle": "Dieu de l'ordre et de la noblesse",
@@ -18197,6 +18389,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Jeweln",
     "domainTitle": "Dieu des souterrains et des mineurs",
@@ -18272,6 +18465,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Linnarré",
     "domainTitle": "Déesse de la mer et des marins",
@@ -18355,6 +18549,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Mélenna",
     "domainTitle": "Déesse de la forêt et des animaux",
@@ -18439,6 +18634,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Méphistère",
     "domainTitle": "Dieu de l'ombre et des secrets",
@@ -18514,6 +18710,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Mirandia",
     "domainTitle": "Déesse du sommeil et des rêves",
@@ -18598,6 +18795,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Möndovaël",
     "domainTitle": "Dieu des nomades et du voyage",
@@ -18674,6 +18872,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Morn",
     "domainTitle": "Dieu de la mort et du passage dans l'au-delà",
@@ -18749,6 +18948,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Orbis",
     "domainTitle": "Dieu du commerce et des marchands",
@@ -18824,6 +19024,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Oumaros",
     "domainTitle": "Dieu de l'air et des cieux",
@@ -18900,6 +19101,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Perindé",
     "domainTitle": "Déesse de la fertilité et des mères",
@@ -18976,6 +19178,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Sélenne",
     "domainTitle": "Déesse de la paix et de la liberté",
@@ -19059,6 +19262,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Solar",
     "domainTitle": "Dieu de la lumière et du savoir",
@@ -19134,6 +19338,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Suëlle",
     "domainTitle": "Déesse de la beauté et de l'amour",
@@ -19210,6 +19415,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Trenner",
     "domainTitle": "Dieu du temps et des ancêtres",
@@ -19294,6 +19500,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Tulsadüm",
     "domainTitle": "Dieu de la jungle et des reptiles",
@@ -19377,6 +19584,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Tyriolith",
     "domainTitle": "Dieu du combat contre le chaos et du feu purificateur",
@@ -19452,6 +19660,7 @@
       }
     ],
     "type": "domain",
+    "source": "compagnon",
     "owner": "Prêtre",
     "deity": "Vorona",
     "domainTitle": "Déesse de la justice et de la loi",
@@ -19465,6 +19674,7 @@
     "id": "voie-des-arcanes-exhumes",
     "name": "VOIE DES ARCANES EXHUMÉS",
     "type": "profile",
+    "source": "atlas",
     "owner": "MAGICIEN",
     "ranks": [
       {
@@ -19576,6 +19786,7 @@
     "id": "voie-des-arcanes-oublies",
     "name": "VOIE DES ARCANES OUBLIÉS",
     "type": "profile",
+    "source": "atlas",
     "owner": "MAGICIEN",
     "ranks": [
       {
@@ -19649,6 +19860,7 @@
     "id": "voie-des-arcanes-perdus",
     "name": "VOIE DES ARCANES PERDUS",
     "type": "profile",
+    "source": "atlas",
     "owner": "MAGICIEN",
     "ranks": [
       {
@@ -19717,6 +19929,7 @@
     "id": "voie-des-arcanes-obscurs",
     "name": "VOIE DES ARCANES OBSCURS",
     "type": "profile",
+    "source": "atlas",
     "owner": "SORCIER",
     "ranks": [
       {
@@ -19785,6 +19998,7 @@
     "id": "voie-de-la-corruption",
     "name": "VOIE DE LA CORRUPTION",
     "type": "profile",
+    "source": "atlas",
     "owner": "PRÊTRE",
     "ranks": [
       {
