@@ -54,6 +54,10 @@
 
 ### Modifié
 
+- **Tri alphabétique français des peuples et des profils (`src/engine/compendium.ts`, `src/engine/__tests__/compendium.test.ts`)** :
+  - Tri dynamique de `PEOPLES` et `PROFILES` au chargement via `localeCompare('fr', { sensitivity: 'base' })`, indépendamment de l'ouvrage d'origine (`base` / `compagnon`) et de la famille, appliqué à tous les sélecteurs de l'application (`Step1Peoples`, `Step3Profiles`, hybridation, `ExternalAbilitySelector`) tout en conservant les fichiers `src/data/peoples.json` et `src/data/profiles.json` groupés par ouvrage.
+  - Ajout des tests unitaires vérifiant l'ordre alphabétique français et l'intégrité des tableaux dans `src/engine/__tests__/compendium.test.ts`.
+
 - **Découpage granulaire des options Compagnon & réorganisation du panneau Options (`src/config/sourceBooks.ts`, `src/hooks/useAppOptions.ts`, `src/components/modals/OptionsModal.tsx`, `src/components/modals/PrestigePathSelector.tsx`, `src/components/modals/LevelUpModal.tsx`, `src/components/modals/LevelUpHybridSection.tsx`, `src/components/wizard/`, `src/engine/compendium.ts`)** :
   - Réorganisation de `OptionsModal.tsx` : carte *Livre de Base (COF2) — Toujours actif* en tête, section **Atlas & Règles Optionnelles**, puis section **Compagnon** placée après Atlas, chacune équipée d'un bouton *Tout activer / Tout désactiver*.
   - Remplacement du flag global Compagnon par 4 options indépendantes dans `AppOptions.compagnonRules` : `peoples` (17 peuples du Compagnon + voie propre du Demi-elfe), `profiles` (5 profils du Compagnon à la création et en hybridation), `prestigePaths` (voies de prestige `compagnon` — *Voie de l'entité* et *Voie des mutations* — filtrées dans `PrestigePathSelector.tsx` avec badge `Compagnon`, les 54 voies de prestige du Livre de Base restant toujours actives) et `priestDomains` (Voies de Domaine du Prêtre spécialiste + Méphistère dans `getAvailableDeities`).

@@ -21,8 +21,15 @@ import tablesData from "../data/tables.json";
 
 export { equipmentData, tablesData };
 
-export const PEOPLES = peoplesData as PeopleData[];
-export const PROFILES = profilesData as ProfileData[];
+const compareNamesFr = (a: { name: string }, b: { name: string }): number =>
+  a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
+
+export const PEOPLES: PeopleData[] = [...(peoplesData as PeopleData[])].sort(
+  compareNamesFr,
+);
+export const PROFILES: ProfileData[] = [
+  ...(profilesData as ProfileData[]),
+].sort(compareNamesFr);
 export const PATHS = pathsData as PathData[];
 export const ARMORS = equipmentData.armors as ArmorItem[];
 export const WEAPONS = equipmentData.weapons as WeaponItem[];

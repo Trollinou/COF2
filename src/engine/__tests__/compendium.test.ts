@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import peoplesData from '../../data/peoples.json';
+import profilesData from '../../data/profiles.json';
 import {
   DEITIES,
   HISTORICAL_GEO_PATHS,
   HISTORICAL_PRO_PATHS,
+  PEOPLES,
+  PROFILES,
   getAvailableDeities,
   getConflictingPathId,
   getDeityByName,
@@ -144,5 +148,47 @@ describe('compendium historical paths (Atlas)', () => {
     expect(armors.some((a) => a.id === 'chemise-mailles')).toBe(true);
     expect(armors.some((a) => a.id === 'plaque-complete')).toBe(false);
     expect(armors.some((a) => a.id === 'cotte-ecorce')).toBe(false);
+  });
+});
+
+describe('compendium alphabetical ordering', () => {
+  it('sorts PEOPLES alphabetically in French regardless of source', () => {
+    expect(PEOPLES).toHaveLength(peoplesData.length);
+    expect(PEOPLES[0].id).toBe('ame-forgee');
+
+    for (let i = 1; i < PEOPLES.length; i += 1) {
+      expect(
+        PEOPLES[i - 1].name.localeCompare(PEOPLES[i].name, 'fr', {
+          sensitivity: 'base',
+        }),
+      ).toBeLessThanOrEqual(0);
+    }
+
+    const indexOf = (id: string) => PEOPLES.findIndex((p) => p.id === id);
+    expect(indexOf('demi-elfe')).toBeLessThan(indexOf('demi-ogre'));
+    expect(indexOf('demi-ogre')).toBeLessThan(indexOf('demi-orc'));
+    expect(indexOf('elfe-profondeurs')).toBeLessThan(indexOf('elfe-haut'));
+    expect(indexOf('farfadet')).toBeLessThan(indexOf('fee'));
+    expect(indexOf('fee')).toBeLessThan(indexOf('felis'));
+  });
+
+  it('sorts PROFILES alphabetically in French regardless of source and family', () => {
+    expect(PROFILES).toHaveLength(profilesData.length);
+
+    for (let i = 1; i < PROFILES.length; i += 1) {
+      expect(
+        PROFILES[i - 1].name.localeCompare(PROFILES[i].name, 'fr', {
+          sensitivity: 'base',
+        }),
+      ).toBeLessThanOrEqual(0);
+    }
+
+    const indexOf = (id: string) => PROFILES.findIndex((p) => p.id === id);
+    expect(indexOf('arquebusier')).toBeLessThan(indexOf('barbare'));
+    expect(indexOf('barbare')).toBeLessThan(indexOf('barde'));
+    expect(indexOf('barde')).toBeLessThan(indexOf('caravanier'));
+    expect(indexOf('caravanier')).toBeLessThan(indexOf('chamane'));
+    expect(indexOf('chamane')).toBeLessThan(indexOf('chevalier'));
+    expect(indexOf('pretre')).toBeLessThan(indexOf('primaliste'));
   });
 });
