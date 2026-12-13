@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.8
+
 ### Ajouté
 - **Skill workspace QA & traçabilité (`cof2-qa-trace-commit`) et garde-fous `AGENTS.md`** :
   - Création de `.agents/skills/cof2-qa-trace-commit/SKILL.md` formalisant la procédure complète de validation QA (`cargo test --workspace`, `cargo clippy` strict, `npm test`, `npm run lint`, `npm run build`), synchronisation conditionnelle de `src/bindings.ts`, mise à jour documentaire et commit local Conventional Commits.
