@@ -16,6 +16,7 @@ import { createWeaponInstance } from '../utils/weaponFactory';
 import { useComputedSheet } from './useComputedSheet';
 import { useWizardValidation } from './wizard/useWizardValidation';
 import {
+  type PeopleStatFilters,
   createZeroStats,
   filterPeoplesList,
   filterProfilesList,
@@ -52,10 +53,41 @@ export function useWizardState(
     {},
   );
   const [peopleSearch, setPeopleSearch] = useState<string>('');
+  const [peopleStatFilters, setPeopleStatFilters] =
+    useState<PeopleStatFilters>({});
   const [profileFamilyFilter, setProfileFamilyFilter] = useState<
     ProfileFamily | 'all'
   >('all');
   const [profileSearch, setProfileSearch] = useState<string>('');
+  const [profileStatFilters, setProfileStatFilters] = useState<StatCode[]>([]);
+
+  const togglePeopleStatFilter = useCallback((stat: StatCode) => {
+    setPeopleStatFilters((prev) => {
+      const current = prev[stat];
+      if (!current) {
+        return { ...prev, [stat]: 'bonus' };
+      }
+      if (current === 'bonus') {
+        return { ...prev, [stat]: 'malus' };
+      }
+      const { [stat]: _, ...rest } = prev;
+      return rest;
+    });
+  }, []);
+
+  const clearPeopleStatFilters = useCallback(() => {
+    setPeopleStatFilters({});
+  }, []);
+
+  const toggleProfileStatFilter = useCallback((stat: StatCode) => {
+    setProfileStatFilters((prev) =>
+      prev.includes(stat) ? prev.filter((s) => s !== stat) : [...prev, stat],
+    );
+  }, []);
+
+  const clearProfileStatFilters = useCallback(() => {
+    setProfileStatFilters([]);
+  }, []);
 
   const enabledPeoples = useMemo(
     () =>
@@ -67,8 +99,8 @@ export function useWizardState(
     [appOptions.compagnonRules.peoples, character.peopleId],
   );
   const filteredPeoples = useMemo(
-    () => filterPeoplesList(enabledPeoples, peopleSearch),
-    [enabledPeoples, peopleSearch],
+    () => filterPeoplesList(enabledPeoples, peopleSearch, peopleStatFilters),
+    [enabledPeoples, peopleSearch, peopleStatFilters],
   );
   const enabledProfiles = useMemo(
     () =>
@@ -80,8 +112,14 @@ export function useWizardState(
     [appOptions.compagnonRules.profiles, character.profileId],
   );
   const filteredProfiles = useMemo(
-    () => filterProfilesList(enabledProfiles, profileFamilyFilter, profileSearch),
-    [enabledProfiles, profileFamilyFilter, profileSearch],
+    () =>
+      filterProfilesList(
+        enabledProfiles,
+        profileFamilyFilter,
+        profileSearch,
+        profileStatFilters,
+      ),
+    [enabledProfiles, profileFamilyFilter, profileSearch, profileStatFilters],
   );
   const availableHybridProfiles = useMemo(
     () =>
@@ -366,10 +404,16 @@ export function useWizardState(
     togglePathPreview,
     peopleSearch,
     setPeopleSearch,
+    peopleStatFilters,
+    togglePeopleStatFilter,
+    clearPeopleStatFilters,
     profileFamilyFilter,
     setProfileFamilyFilter,
     profileSearch,
     setProfileSearch,
+    profileStatFilters,
+    toggleProfileStatFilter,
+    clearProfileStatFilters,
     filteredPeoples,
     filteredProfiles,
     enabledProfilesCount: enabledProfiles.length,

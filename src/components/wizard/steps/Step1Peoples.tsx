@@ -1,8 +1,10 @@
 import type React from 'react';
 import { CheckCircle2, ChevronRight, Search } from 'lucide-react';
-import type { CharacterSheet, PeopleData } from '../../../types/cof2';
+import type { PeopleStatFilters } from '../../../hooks/wizard/wizardHelpers';
+import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
 import { Step1PeopleDetailPanel } from './Step1PeopleDetailPanel';
+import { PeopleStatFilterBar } from './WizardStatFilterBar';
 
 interface Step1PeoplesProps {
   character: CharacterSheet;
@@ -15,6 +17,9 @@ interface Step1PeoplesProps {
   onOpenOptions: () => void;
   peopleSearch: string;
   setPeopleSearch: (search: string) => void;
+  peopleStatFilters: PeopleStatFilters;
+  togglePeopleStatFilter: (stat: StatCode) => void;
+  clearPeopleStatFilters: () => void;
   filteredPeoples: PeopleData[];
 }
 
@@ -52,6 +57,9 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   onOpenOptions,
   peopleSearch,
   setPeopleSearch,
+  peopleStatFilters,
+  togglePeopleStatFilter,
+  clearPeopleStatFilters,
   filteredPeoples,
 }) => {
   return (
@@ -74,15 +82,23 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* GAUCHE : LISTE DES PEUPLES */}
         <div className="lg:col-span-4 xl:col-span-4 space-y-2.5">
-          {/* Recherche */}
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
-            <input
-              type="text"
-              value={peopleSearch}
-              onChange={(e) => setPeopleSearch(e.target.value)}
-              placeholder="Filtrer les peuples..."
-              className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-500 focus:border-amber-600 focus:outline-none"
+          {/* Recherche & filtres */}
+          <div className="space-y-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
+              <input
+                type="text"
+                value={peopleSearch}
+                onChange={(e) => setPeopleSearch(e.target.value)}
+                placeholder="Filtrer (nom, +FOR, -INT, AGI...)"
+                className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-500 focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+
+            <PeopleStatFilterBar
+              statFilters={peopleStatFilters}
+              onToggle={togglePeopleStatFilter}
+              onClear={clearPeopleStatFilters}
             />
           </div>
 

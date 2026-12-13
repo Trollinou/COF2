@@ -71,27 +71,178 @@ export function rollStartingPursePa(): number {
   return d1 + d2;
 }
 
+export type PeopleStatFilterMode = 'bonus' | 'malus';
+export type PeopleStatFilters = Partial<Record<StatCode, PeopleStatFilterMode>>;
+
+const STAT_CODE_BY_LOWER: Readonly<Record<string, StatCode>> = {
+  for: 'FOR',
+  agi: 'AGI',
+  con: 'CON',
+  per: 'PER',
+  int: 'INT',
+  vol: 'VOL',
+  cha: 'CHA',
+};
+
+function matchesModifierSign(
+  value: number,
+  mode?: PeopleStatFilterMode,
+): boolean {
+  if (!mode) return value !== 0;
+  return mode === 'bonus' ? value > 0 : value < 0;
+}
+
+export function peopleHasStatModifier(
+  people: PeopleData,
+  stat: StatCode,
+  mode?: PeopleStatFilterMode,
+): boolean {
+  const fixedVal = people.stats?.[stat];
+  if (typeof fixedVal === 'number' && matchesModifierSign(fixedVal, mode)) {
+    return true;
+  }
+
+  for (const choice of people.statChoices ?? []) {
+    if (choice.options.includes(stat) && matchesModifierSign(choice.value, mode)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function peopleHasAnyLowestChoice(
+  people: PeopleData,
+  mode: PeopleStatFilterMode,
+): boolean {
+  return (people.statChoices ?? []).some(
+    (choice) =>
+      choice.options.includes('ANY_LOWEST') &&
+      matchesModifierSign(choice.value, mode),
+  );
+}
+
+const SIGNED_STAT_TOKEN_RE = /^([+-])(for|agi|con|per|int|vol|cha)$/i;
+const SIGNED_CHOIX_TOKEN_RE = /^([+-])choix$/i;
+
 export function filterPeoplesList(
   peoples: PeopleData[],
   search: string,
+  statFilters: PeopleStatFilters = {},
 ): PeopleData[] {
-  const trimmed = search.trim();
-  if (!trimmed) return peoples;
-  const q = trimmed.toLowerCase();
-  return peoples.filter(
-    (p) =>
-      p.name.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q),
-  );
+  const activeChipFilters: Array<{ stat: StatCode; mode: PeopleStatFilterMode }> = [];
+  for (const [key, mode] of Object.entries(statFilters)) {
+    const stat = STAT_CODE_BY_LOWER[key.toLowerCase()];
+    if (stat && mode) {
+      activeChipFilters.push({ stat, mode });
+    }
+  }
+
+  const normalized = search.trim().replace(/\u2212/g, '-');
+  const signedStatPredicates: Array<{ stat: StatCode; mode: PeopleStatFilterMode }> = [
+    ...activeChipFilters,
+  ];
+  const anyLowestPredicates: PeopleStatFilterMode[] = [];
+  const textTokens: string[] = [];
+
+  if (normalized) {
+    for (const token of normalized.split(/\s+/)) {
+      const statMatch = SIGNED_STAT_TOKEN_RE.exec(token);
+      if (statMatch) {
+        const mode: PeopleStatFilterMode = statMatch[1] === '+' ? 'bonus' : 'malus';
+        const stat = STAT_CODE_BY_LOWER[statMatch[2].toLowerCase()];
+        if (stat) {
+          signedStatPredicates.push({ stat, mode });
+          continue;
+        }
+      }
+      const choixMatch = SIGNED_CHOIX_TOKEN_RE.exec(token);
+      if (choixMatch) {
+        anyLowestPredicates.push(choixMatch[1] === '+' ? 'bonus' : 'malus');
+        continue;
+      }
+      textTokens.push(token.toLowerCase());
+    }
+  }
+
+  if (
+    signedStatPredicates.length === 0 &&
+    anyLowestPredicates.length === 0 &&
+    textTokens.length === 0
+  ) {
+    return peoples;
+  }
+
+  const remainingText = textTokens.join(' ');
+  const singleStatCode =
+    textTokens.length === 1 ? STAT_CODE_BY_LOWER[remainingText] : undefined;
+  const allTextTokensAreStats =
+    textTokens.length > 1 &&
+    textTokens.every((token) => STAT_CODE_BY_LOWER[token] !== undefined);
+
+  return peoples.filter((p) => {
+    for (const pred of signedStatPredicates) {
+      if (!peopleHasStatModifier(p, pred.stat, pred.mode)) {
+        return false;
+      }
+    }
+    for (const mode of anyLowestPredicates) {
+      if (!peopleHasAnyLowestChoice(p, mode)) {
+        return false;
+      }
+    }
+    if (!remainingText) {
+      return true;
+    }
+    if (singleStatCode) {
+      return (
+        peopleHasStatModifier(p, singleStatCode) ||
+        p.name.toLowerCase().includes(remainingText)
+      );
+    }
+    if (allTextTokensAreStats) {
+      return textTokens.every((token) =>
+        peopleHasStatModifier(p, STAT_CODE_BY_LOWER[token]),
+      );
+    }
+    return (
+      p.name.toLowerCase().includes(remainingText) ||
+      p.description.toLowerCase().includes(remainingText)
+    );
+  });
 }
 
 export function filterProfilesList(
   profiles: ProfileData[],
   familyFilter: ProfileFamily | 'all',
   search: string,
+  statFilters: readonly StatCode[] = [],
 ): ProfileData[] {
-  const trimmed = search.trim();
-  const q = trimmed.toLowerCase();
+  const normalized = search.trim();
+  const signedStatRequirements: StatCode[] = [...statFilters];
+  const textTokens: string[] = [];
+
+  if (normalized) {
+    for (const token of normalized.split(/\s+/)) {
+      const match = /^\+(for|agi|con|per|int|vol|cha)$/i.exec(token);
+      if (match) {
+        const stat = STAT_CODE_BY_LOWER[match[1].toLowerCase()];
+        if (stat) {
+          signedStatRequirements.push(stat);
+          continue;
+        }
+      }
+      textTokens.push(token.toLowerCase());
+    }
+  }
+
+  const remainingText = textTokens.join(' ');
+  const singleStatCode =
+    textTokens.length === 1 ? STAT_CODE_BY_LOWER[remainingText] : undefined;
+  const allTextTokensAreStats =
+    textTokens.length > 1 &&
+    textTokens.every((token) => STAT_CODE_BY_LOWER[token] !== undefined);
+
   return profiles.filter((p) => {
     if (
       familyFilter !== 'all' &&
@@ -100,12 +251,27 @@ export function filterProfilesList(
     ) {
       return false;
     }
-    if (trimmed) {
+    if (!signedStatRequirements.every((stat) => p.primaryStats.includes(stat))) {
+      return false;
+    }
+    if (!remainingText) {
+      return true;
+    }
+    if (singleStatCode) {
       return (
-        p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q)
+        p.primaryStats.includes(singleStatCode) ||
+        p.name.toLowerCase().includes(remainingText)
       );
     }
-    return true;
+    if (allTextTokensAreStats) {
+      return textTokens.every((token) =>
+        p.primaryStats.includes(STAT_CODE_BY_LOWER[token]),
+      );
+    }
+    return (
+      p.name.toLowerCase().includes(remainingText) ||
+      p.tagline.toLowerCase().includes(remainingText)
+    );
   });
 }
 

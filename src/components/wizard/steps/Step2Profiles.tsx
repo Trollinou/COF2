@@ -1,5 +1,10 @@
 import type React from 'react';
-import type { CharacterSheet, ProfileData, ProfileFamily } from '../../../types/cof2';
+import type {
+  CharacterSheet,
+  ProfileData,
+  ProfileFamily,
+  StatCode,
+} from '../../../types/cof2';
 import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import {
   getProfileById,
@@ -15,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SourceBadge } from '../../shared/SourceBadge';
 import { Step2ProfileDetailPanel } from './Step2ProfileDetailPanel';
+import { ProfileStatFilterBar } from './WizardStatFilterBar';
 
 interface Step2ProfilesProps {
   character: CharacterSheet;
@@ -25,6 +31,9 @@ interface Step2ProfilesProps {
   setProfileFamilyFilter: (filter: ProfileFamily | 'all') => void;
   profileSearch: string;
   setProfileSearch: (search: string) => void;
+  profileStatFilters: readonly StatCode[];
+  toggleProfileStatFilter: (stat: StatCode) => void;
+  clearProfileStatFilters: () => void;
   filteredProfiles: ProfileData[];
   isCompagnonProfilesEnabled: boolean;
   isHistoricalPathsEnabled?: boolean;
@@ -42,6 +51,9 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
   setProfileFamilyFilter,
   profileSearch,
   setProfileSearch,
+  profileStatFilters,
+  toggleProfileStatFilter,
+  clearProfileStatFilters,
   filteredProfiles,
   isCompagnonProfilesEnabled,
   isHistoricalPathsEnabled = false,
@@ -228,10 +240,16 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                 type="text"
                 value={profileSearch}
                 onChange={e => setProfileSearch(e.target.value)}
-                placeholder="Filtrer les profils..."
+                placeholder="Filtrer (nom, tagline, FOR, INT...)"
                 className="w-full bg-stone-950 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-500 focus:border-amber-600 focus:outline-none"
               />
             </div>
+
+            <ProfileStatFilterBar
+              statFilters={profileStatFilters}
+              onToggle={toggleProfileStatFilter}
+              onClear={clearProfileStatFilters}
+            />
           </div>
 
           {/* Liste défilante des profils */}

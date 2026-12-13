@@ -41,10 +41,16 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     togglePathPreview,
     peopleSearch,
     setPeopleSearch,
+    peopleStatFilters,
+    togglePeopleStatFilter,
+    clearPeopleStatFilters,
     profileFamilyFilter,
     setProfileFamilyFilter,
     profileSearch,
     setProfileSearch,
+    profileStatFilters,
+    toggleProfileStatFilter,
+    clearProfileStatFilters,
     filteredPeoples,
     filteredProfiles,
     enabledProfilesCount,
@@ -158,6 +164,9 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           onOpenOptions={onOpenOptions}
           peopleSearch={peopleSearch}
           setPeopleSearch={setPeopleSearch}
+          peopleStatFilters={peopleStatFilters}
+          togglePeopleStatFilter={togglePeopleStatFilter}
+          clearPeopleStatFilters={clearPeopleStatFilters}
           filteredPeoples={filteredPeoples}
         />
       )}
@@ -173,6 +182,9 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           setProfileFamilyFilter={setProfileFamilyFilter}
           profileSearch={profileSearch}
           setProfileSearch={setProfileSearch}
+          profileStatFilters={profileStatFilters}
+          toggleProfileStatFilter={toggleProfileStatFilter}
+          clearProfileStatFilters={clearProfileStatFilters}
           filteredProfiles={filteredProfiles}
           isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
           isHistoricalPathsEnabled={appOptions.atlasRules.historicalPaths}

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Ajouté
+- **Filtrage par caractéristiques dans l'assistant de création (Étapes 1 & 2)** :
+  - **Peuples (`Step1Peoples.tsx`, `WizardStatFilterBar.tsx`, `wizardHelpers.ts`, `useWizardState.ts`, `CharacterWizard.tsx`)** : ajout d'une barre de puces cliquables à cycle tri-état (`neutre` → `+bonus` → `-malus` → `neutre`) et prise en charge dans la recherche texte des modificateurs fixes et au choix (`+FOR`, `-INT`, `−FOR`, `+choix`, `-choix`, codes nus `AGI` ou multi-critères `"+AGI -FOR"` sans faux positifs sur les descriptions).
+  - **Profils (`Step2Profiles.tsx`, `WizardStatFilterBar.tsx`, `wizardHelpers.ts`)** : ajout d'une barre de puces multi-sélection sur les caractéristiques clés (`primaryStats`) et prise en charge des jetons `+CARAC` ou codes nus dans la barre de recherche.
+  - **Tests unitaires (`src/hooks/wizard/__tests__/wizardHelpers.test.ts`)** : couverture de `peopleHasStatModifier`, `filterPeoplesList` et `filterProfilesList`.
+
 ## 0.9.8
 
 ### Ajouté

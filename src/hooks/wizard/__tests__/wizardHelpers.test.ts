@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { CharacterSheet } from '../../../types/cof2';
-import { buildWizardValidationKey } from '../wizardHelpers';
+import type { CharacterSheet, PeopleData, ProfileData } from '../../../types/cof2';
+import {
+  buildWizardValidationKey,
+  filterPeoplesList,
+  filterProfilesList,
+  peopleHasStatModifier,
+} from '../wizardHelpers';
 
 function makeWizardCharacter(): CharacterSheet {
   return {
@@ -96,5 +101,194 @@ describe('buildWizardValidationKey', () => {
     expect(buildWizardValidationKey({ ...base, level: 2 }, 6)).not.toBe(
       buildWizardValidationKey(base, 6),
     );
+  });
+});
+
+function makePeople(
+  id: string,
+  name: string,
+  overrides: Partial<PeopleData> = {},
+): PeopleData {
+  return {
+    id,
+    name,
+    source: 'base',
+    description: `Description de ${name}`,
+    reperes: '',
+    startingAge: '20',
+    lifeExpectancy: '80',
+    heightRange: '1m70',
+    weightRange: '70kg',
+    physicalTraits: '',
+    defaultLanguages: 'Commun',
+    racialPathId: null,
+    names: { masculine: [], feminine: [], namingTip: '' },
+    ...overrides,
+  };
+}
+
+function makeProfile(
+  id: string,
+  name: string,
+  overrides: Partial<ProfileData> = {},
+): ProfileData {
+  return {
+    id,
+    name,
+    source: 'base',
+    family: 'Combattants',
+    tagline: `Accroche de ${name}`,
+    primaryStats: ['FOR', 'CON'],
+    description: `Description de ${name}`,
+    weaponsAndArmor: '',
+    startingEquipment: '',
+    paths: [],
+    ...overrides,
+  };
+}
+
+describe('peopleHasStatModifier', () => {
+  it('checks fixed stats and statChoices with optional sign mode', () => {
+    const elf = makePeople('elfe-sylvain', 'Elfe sylvain', {
+      stats: { FOR: -1 },
+      statChoices: [{ value: 1, options: ['AGI', 'PER'] }],
+    });
+
+    expect(peopleHasStatModifier(elf, 'FOR')).toBe(true);
+    expect(peopleHasStatModifier(elf, 'FOR', 'malus')).toBe(true);
+    expect(peopleHasStatModifier(elf, 'FOR', 'bonus')).toBe(false);
+
+    expect(peopleHasStatModifier(elf, 'AGI', 'bonus')).toBe(true);
+    expect(peopleHasStatModifier(elf, 'AGI', 'malus')).toBe(false);
+    expect(peopleHasStatModifier(elf, 'PER', 'bonus')).toBe(true);
+    expect(peopleHasStatModifier(elf, 'INT')).toBe(false);
+  });
+
+  it('ignores ANY_LOWEST when matching a specific stat code', () => {
+    const human = makePeople('humain', 'Humain', {
+      statChoices: [{ value: 1, options: ['ANY_LOWEST'] }],
+    });
+
+    expect(peopleHasStatModifier(human, 'FOR')).toBe(false);
+    expect(peopleHasStatModifier(human, 'CHA', 'bonus')).toBe(false);
+  });
+});
+
+describe('filterPeoplesList', () => {
+  const human = makePeople('humain', 'Humain', {
+    description: 'Peuple adaptable vivant près de la forêt.',
+    statChoices: [{ value: 1, options: ['ANY_LOWEST'] }],
+  });
+  const elf = makePeople('elfe-sylvain', 'Elfe sylvain', {
+    description: 'Gardien agile de la forêt.',
+    stats: { FOR: -1 },
+    statChoices: [{ value: 1, options: ['AGI', 'PER'] }],
+  });
+  const highElf = makePeople('elfe-haut', 'Elfe haut', {
+    description: 'Érudit noble.',
+    stats: { FOR: -1 },
+    statChoices: [{ value: 1, options: ['INT', 'CHA'] }],
+  });
+  const dwarf = makePeople('nain', 'Nain', {
+    description: 'Artisan robuste.',
+    stats: { AGI: -1 },
+    statChoices: [{ value: 1, options: ['CON', 'VOL'] }],
+  });
+  const warforged = makePeople('ame-forgee', 'Âme forgée', {
+    description: 'Créature mécanique.',
+    stats: { CON: 1 },
+    statChoices: [{ value: -1, options: ['CHA', 'INT'] }],
+  });
+  const peoples = [human, elf, highElf, dwarf, warforged];
+
+  it('filters by signed stat tokens (+FOR, -FOR, unicode −FOR) and +choix', () => {
+    expect(filterPeoplesList(peoples, '-FOR').map((p) => p.id)).toEqual([
+      'elfe-sylvain',
+      'elfe-haut',
+    ]);
+    expect(filterPeoplesList(peoples, '−FOR').map((p) => p.id)).toEqual([
+      'elfe-sylvain',
+      'elfe-haut',
+    ]);
+    expect(filterPeoplesList(peoples, '+CON').map((p) => p.id)).toEqual([
+      'nain',
+      'ame-forgee',
+    ]);
+    expect(filterPeoplesList(peoples, '+choix').map((p) => p.id)).toEqual([
+      'humain',
+    ]);
+  });
+
+  it('filters by bare stat code without description false positives while still matching name', () => {
+    // "for" matches FOR modifiers (elfe-sylvain, elfe-haut) and name "Âme forgée", NOT "forêt" in Humain description
+    expect(filterPeoplesList(peoples, 'for').map((p) => p.id)).toEqual([
+      'elfe-sylvain',
+      'elfe-haut',
+      'ame-forgee',
+    ]);
+    expect(filterPeoplesList(peoples, 'AGI PER').map((p) => p.id)).toEqual([
+      'elfe-sylvain',
+    ]);
+  });
+
+  it('combines multi-criteria tokens and chip filters with logical AND', () => {
+    expect(filterPeoplesList(peoples, '+AGI -FOR').map((p) => p.id)).toEqual([
+      'elfe-sylvain',
+    ]);
+    expect(filterPeoplesList(peoples, 'elfe +INT').map((p) => p.id)).toEqual([
+      'elfe-haut',
+    ]);
+    expect(
+      filterPeoplesList(peoples, 'elfe', { FOR: 'malus', INT: 'bonus' }).map(
+        (p) => p.id,
+      ),
+    ).toEqual(['elfe-haut']);
+  });
+});
+
+describe('filterProfilesList', () => {
+  const warrior = makeProfile('guerrier', 'Guerrier', {
+    family: 'Combattants',
+    primaryStats: ['FOR', 'CON'],
+  });
+  const mage = makeProfile('magicien', 'Magicien', {
+    family: 'Mages',
+    primaryStats: ['INT', 'VOL'],
+  });
+  const forgesort = makeProfile('forgesort', 'Forgesort', {
+    family: 'Mages',
+    primaryStats: ['INT', 'CON'],
+  });
+  const bard = makeProfile('barde', 'Barde', {
+    family: 'Aventuriers',
+    primaryStats: ['CHA', 'AGI'],
+  });
+  const profiles = [warrior, mage, forgesort, bard];
+
+  it('filters by family, primaryStats search tokens (+INT, FOR, FOR CON) and name match', () => {
+    expect(filterProfilesList(profiles, 'all', '+INT').map((p) => p.id)).toEqual([
+      'magicien',
+      'forgesort',
+    ]);
+    // "for" matches primaryStats FOR (guerrier) and name "Forgesort"
+    expect(filterProfilesList(profiles, 'all', 'for').map((p) => p.id)).toEqual([
+      'guerrier',
+      'forgesort',
+    ]);
+    expect(
+      filterProfilesList(profiles, 'all', 'FOR CON').map((p) => p.id),
+    ).toEqual(['guerrier']);
+    expect(
+      filterProfilesList(profiles, 'Mages', '+CON').map((p) => p.id),
+    ).toEqual(['forgesort']);
+  });
+
+  it('combines multiple chip stat filters with logical AND and search text', () => {
+    expect(
+      filterProfilesList(profiles, 'all', '', ['INT', 'CON']).map((p) => p.id),
+    ).toEqual(['forgesort']);
+    expect(
+      filterProfilesList(profiles, 'all', 'magic', ['INT']).map((p) => p.id),
+    ).toEqual(['magicien']);
   });
 });
