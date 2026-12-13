@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { commands } from './bindings';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
@@ -57,6 +57,14 @@ export function App() {
   const [pendingAutoPrint, setPendingAutoPrint] = useState<boolean>(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState<boolean>(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState<boolean>(false);
+  const shouldScrollSheetTopRef = useRef<boolean>(false);
+
+  useLayoutEffect(() => {
+    if (activeTab === 'sheet' && shouldScrollSheetTopRef.current) {
+      shouldScrollSheetTopRef.current = false;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
   const { toastMessage, showToast } = useToast();
   const {
@@ -248,6 +256,7 @@ export function App() {
                 appOptions={appOptions}
                 onOpenOptions={handleOpenOptions}
                 onFinish={() => {
+                  shouldScrollSheetTopRef.current = true;
                   setActiveTab('sheet');
                   showToast('Personnage créé avec succès ! Fiche de jeu prête.');
                 }}

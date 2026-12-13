@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type React from 'react';
 import type { CharacterSheet } from '../../types/cof2';
 import { ChevronRight, ChevronLeft, CheckCircle2, Lock, Settings } from 'lucide-react';
@@ -76,8 +76,23 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     [appOptions],
   );
 
+  const wizardTopRef = useRef<HTMLDivElement>(null);
+  const previousStepRef = useRef<number>(currentStep);
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (previousStepRef.current !== currentStep) {
+      previousStepRef.current = currentStep;
+      wizardTopRef.current?.focus({ preventScroll: true });
+    }
+  }, [currentStep]);
+
   return (
-    <div className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1800px] mx-auto px-4 py-8 space-y-6">
+    <div
+      ref={wizardTopRef}
+      tabIndex={-1}
+      className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1800px] mx-auto px-4 py-8 space-y-6 focus:outline-none"
+    >
       {/* Wizard Progress Stepper */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

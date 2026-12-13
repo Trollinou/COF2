@@ -104,6 +104,10 @@
 
 ### Corrigé
 
+- **Navigation et validation de l'Assistant de création (`src/components/wizard/CharacterWizard.tsx`, `src/App.tsx`, `src/hooks/wizard/wizardHelpers.ts`, `src/hooks/wizard/__tests__/wizardHelpers.test.ts`)** :
+  - Retour automatique et instantané en haut de page (`top: 0`, `behavior: 'instant'`) via `useLayoutEffect` à chaque changement d'étape de l'Assistant (avec déplacement du focus clavier sans défilement sur le conteneur racine) ainsi qu'à l'ouverture de la Fiche après « Ouvrir la Fiche ».
+  - Ajout des champs manquants (`playerName`, `sex`, `age`, `height`, `weight`, `level`, `expertProfession`, `expertSpecialTalent`) dans `buildWizardValidationKey` pour relancer correctement la validation Rust de l'étape 6 (et des choix historiques de l'étape 4) lors de la saisie, accompagné des tests unitaires Vitest dans `wizardHelpers.test.ts`.
+
 - **Fiabilité & UX du frontend (`src/hooks/`, `src/components/`, `src/App.tsx`)** :
   - Ajout des champs mécaniques manquants à `getMechanicalFingerprint` dans `useComputedSheet.ts` (`divineAbilityReplacedPathId`, `useHistoricalPaths`, `startingAgeCategory`, `veryYoungBonus`, `age`, `wildElfAlias`, `expertProfession`, `expertSpecialTalent`).
   - Correction de la classification des voies optionnelles (Atlas) via `isPathInProfilePool` dans `AbilitiesTab.tsx` et `PrintableCharacterSheet.tsx`.
