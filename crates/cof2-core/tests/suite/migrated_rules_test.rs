@@ -108,6 +108,7 @@ fn test_human_diversity_resolution_and_validation() {
         custom_domain_2: None,
         replaced_domain_index: Some(1),
         replacement_trade: Some("Forgeron".to_string()),
+        historical_trade_bonus: None,
     };
     assert!(is_human_diversity_valid(Some(&valid_choice)));
     let resolved = resolve_human_diversity(Some(&valid_choice)).unwrap();
@@ -208,6 +209,7 @@ fn test_wizard_validation_and_companions_in_computed_sheet() {
         custom_domain_2: None,
         replaced_domain_index: None,
         replacement_trade: None,
+        historical_trade_bonus: None,
     });
     assert_eq!(get_max_unlocked_wizard_step(&def, &rules), 7);
 
@@ -335,6 +337,7 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
             languages_learned: vec![],
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
+            external_ability_choices: HashMap::new(),
             timestamp: "2026-12-12T00:00:00Z".to_string(),
         },
         &rules,
@@ -363,6 +366,7 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
             languages_learned: vec![],
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
+            external_ability_choices: HashMap::new(),
             timestamp: "2026-12-12T00:00:00Z".to_string(),
         },
         &rules,
@@ -475,6 +479,7 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
         custom_domain_2: None,
         replaced_domain_index: None,
         replacement_trade: None,
+        historical_trade_bonus: None,
     });
 
     // Sans voie remplacée désignée, l'étape 4 est invalide
@@ -525,6 +530,7 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
             languages_learned: vec![],
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
+            external_ability_choices: HashMap::new(),
             timestamp: "2026-12-13T00:00:00Z".to_string(),
         },
         &rules,
@@ -547,6 +553,7 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
             languages_learned: vec![],
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: Some("voie-de-la-foi".to_string()),
+            external_ability_choices: HashMap::new(),
             timestamp: "2026-12-13T00:00:00Z".to_string(),
         },
         &rules,

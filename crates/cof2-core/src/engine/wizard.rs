@@ -3,14 +3,19 @@ use crate::engine::age::{
     parse_character_age,
 };
 use crate::engine::creation::evaluate_point_buy_stats;
-use crate::engine::diversity::{has_human_diversity_rank1, is_human_diversity_valid};
+use crate::engine::diversity::{has_human_diversity_rank1, is_human_diversity_valid_for_mode};
+use crate::engine::equipment::get_eligible_seconde_peau_armor_ids;
 use crate::engine::grants::resolve_external_grants;
 use crate::engine::paths::{
     get_effective_rank, get_mage_creation_rank2_ability, get_profile_all_pool_path_ids,
     get_specialist_divine_ability_deity, has_mage_creation_bonus, has_mutually_exclusive_paths,
-    is_domain_path,
+    is_domain_path, is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
+    is_historical_path, is_historical_pro_path, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT,
+    PATH_VOIE_DE_L_HOMME_D_ARMES,
 };
-use crate::engine::progression::{calculate_creation_free_capability_points, get_rank_point_cost};
+use crate::engine::progression::{
+    calculate_creation_free_capability_points, get_path_rank_point_cost,
+};
 use crate::engine::stats::{parse_stat, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
 use crate::models::{CharacterRecord, StartingAgeCategory};
@@ -115,6 +120,11 @@ pub fn validate_wizard_step(
             }
 
             if record.is_hybrid.unwrap_or(false) {
+                if is_historical_mode(record, rules) {
+                    return err_step(
+                        "L'hybridation dès le niveau 1 est désactivée avec les Voies d'historique (accessible dès le niveau 2).",
+                    );
+                }
                 let sec_ok = record
                     .secondary_profile_id
                     .as_deref()
@@ -197,12 +207,53 @@ pub fn validate_wizard_step(
                 all_profile_paths.extend(get_profile_all_pool_path_ids(sp));
             }
 
+            let is_hist = is_historical_mode(record, rules);
             let selected_profile_count = record
                 .selected_path_ids
                 .iter()
                 .filter(|id| all_profile_paths.contains(id))
                 .count();
-            if selected_profile_count < 2 {
+            if is_hist {
+                if selected_profile_count < 1 {
+                    return err_step("Veuillez choisir 1 voie de profil pour continuer.");
+                }
+                if selected_profile_count > 1 {
+                    return err_step(
+                        "En mode Voies d'historique, une seule voie de profil peut être choisie à la création.",
+                    );
+                }
+                let geo_paths: Vec<&String> = record
+                    .selected_path_ids
+                    .iter()
+                    .filter(|id| is_historical_geo_path(id, rules))
+                    .collect();
+                if geo_paths.is_empty() {
+                    return err_step(
+                        "Veuillez choisir votre voie d'origine géographique pour continuer.",
+                    );
+                }
+                if geo_paths.len() > 1 {
+                    return err_step(
+                        "Vous ne pouvez choisir qu'une seule voie d'origine géographique.",
+                    );
+                }
+                if is_geo_path_forbidden_for_record(record, geo_paths[0]) {
+                    return err_step(
+                        "Les voies des Cités et des Campagnes sont interdites avec la Voie de l'elfe sylvain.",
+                    );
+                }
+                let pro_count = record
+                    .selected_path_ids
+                    .iter()
+                    .filter(|id| is_historical_pro_path(id, rules))
+                    .count();
+                if pro_count < 1 {
+                    return err_step("Veuillez choisir votre voie professionnelle pour continuer.");
+                }
+                if pro_count > 1 {
+                    return err_step("Vous ne pouvez choisir qu'une seule voie professionnelle.");
+                }
+            } else if selected_profile_count < 2 {
                 return err_step("Veuillez choisir 2 voies de profil pour continuer.");
             }
             if has_mutually_exclusive_paths(record) {
@@ -214,10 +265,10 @@ pub fn validate_wizard_step(
             let Some(third_path) = record
                 .selected_path_ids
                 .iter()
-                .find(|id| !all_profile_paths.contains(id))
+                .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
             else {
                 return err_step(
-                    "Veuillez choisir votre 3e voie (Peuple, Domaine ou Voie du Mage).",
+                    "Veuillez choisir votre voie de peuple (Peuple, Domaine ou Voie du Mage).",
                 );
             };
 
@@ -289,7 +340,7 @@ pub fn validate_wizard_step(
             );
 
             for acq in &record.acquired_abilities {
-                if acq.rank > max_creation_rank {
+                if !is_historical_path(&acq.path_id, rules) && acq.rank > max_creation_rank {
                     return err_step(format!(
                         "Le rang {} dépasse le maximum autorisé à la création (rang {}).",
                         acq.rank, max_creation_rank
@@ -312,7 +363,7 @@ pub fn validate_wizard_step(
                 let points_spent: i32 = record
                     .acquired_abilities
                     .iter()
-                    .map(|a| get_rank_point_cost(a.rank))
+                    .map(|a| get_path_rank_point_cost(&a.path_id, a.rank, rules))
                     .sum();
                 let expected_total = calculate_creation_free_capability_points(record, rules);
                 if points_spent < expected_total {
@@ -365,12 +416,81 @@ pub fn validate_wizard_step(
                 }
             }
 
-            if has_human_diversity_rank1(record)
-                && !is_human_diversity_valid(record.human_diversity.as_ref())
+            if record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == PATH_VOIE_DE_L_EXPERT && a.rank == 1)
+                && record
+                    .expert_profession
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .is_none()
             {
-                return err_step(
-                    "Veuillez choisir l'origine (et, si remplacé, le gagne-pain) pour la capacité Diversité.",
-                );
+                return err_step("Veuillez préciser le métier de votre Expert (rang 1).");
+            }
+            if record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == PATH_VOIE_DE_L_EXPERT && a.rank == 3)
+                && record
+                    .expert_special_talent
+                    .as_deref()
+                    .or_else(|| {
+                        record
+                            .path_rank_choices
+                            .get(&format!("{PATH_VOIE_DE_L_EXPERT}_3"))
+                            .map(String::as_str)
+                    })
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .is_none()
+            {
+                return err_step("Veuillez définir le Talent spécial de votre Expert (rang 3).");
+            }
+            if record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == PATH_VOIE_DE_L_ERUDIT && a.rank == 3)
+            {
+                let d1 = record
+                    .path_rank_choices
+                    .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"));
+                let d3 = record
+                    .path_rank_choices
+                    .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"));
+                if d1.is_some() && d1 == d3 {
+                    return err_step(
+                        "Le domaine secondaire d'Érudit (rang 3) doit être différent du domaine principal (rang 1).",
+                    );
+                }
+            }
+            if record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == PATH_VOIE_DE_L_HOMME_D_ARMES && a.rank == 2)
+            {
+                let chosen_armor = record
+                    .path_rank_choices
+                    .get(&format!("{PATH_VOIE_DE_L_HOMME_D_ARMES}_2"))
+                    .map(String::as_str)
+                    .unwrap_or("");
+                let eligible = get_eligible_seconde_peau_armor_ids(Some(&record.people_id), rules);
+                if !eligible.iter().any(|id| id == chosen_armor) {
+                    return err_step(
+                        "Veuillez choisir une armure de prédilection valide pour Seconde peau (rang 2).",
+                    );
+                }
+            }
+
+            if has_human_diversity_rank1(record)
+                && !is_human_diversity_valid_for_mode(record.human_diversity.as_ref(), is_hist)
+            {
+                return err_step(if is_hist {
+                    "Veuillez indiquer votre profession ou hobby (+5) pour la capacité Diversité."
+                } else {
+                    "Veuillez choisir l'origine (et, si remplacé, le gagne-pain) pour la capacité Diversité."
+                });
             }
 
             ok_step()

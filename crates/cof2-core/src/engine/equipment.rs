@@ -1,3 +1,4 @@
+use crate::engine::paths::PATH_VOIE_DE_L_HOMME_D_ARMES;
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, ComputedCharacterSheet,
     ComputedWeaponInfo, StatCode, WeaponCategory, WeaponModifierRule,
@@ -5,6 +6,7 @@ use crate::models::{
 use crate::rules::{PathStatic, RulesDatabase, WeaponStatic};
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -56,7 +58,7 @@ pub(crate) fn does_weapon_match_modifier_rule(
         .unwrap_or(false);
     let has_tags = rule.tags.as_ref().map(|v| !v.is_empty()).unwrap_or(false);
     if !has_weapon_ids && !has_tags {
-        return rule.category.is_some();
+        return rule.category.is_some() || rule.grant_proficiency == Some(true);
     }
     if let Some(ref ids) = rule.weapon_ids {
         if ids.iter().any(|id| id == &weapon.id) {
@@ -69,6 +71,74 @@ pub(crate) fn does_weapon_match_modifier_rule(
         }
     }
     false
+}
+
+pub fn get_eligible_seconde_peau_armor_ids(
+    people_id: Option<&str>,
+    rules: &RulesDatabase,
+) -> Vec<String> {
+    rules
+        .armors_order
+        .iter()
+        .filter_map(|id| rules.armors.get(id))
+        .filter(|a| {
+            if a.item_type != "armor" || a.id == "plaque-complete" {
+                return false;
+            }
+            if let Some(ref restricted) = a.restricted_to_people_ids {
+                if !restricted.is_empty() {
+                    let Some(pid) = people_id else {
+                        return false;
+                    };
+                    if !restricted.iter().any(|r| r == pid) {
+                        return false;
+                    }
+                }
+            }
+            true
+        })
+        .map(|a| a.id.clone())
+        .collect()
+}
+
+pub fn get_seconde_peau_armor_id(record: &CharacterRecord) -> Option<&str> {
+    let has_seconde_peau = record
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == PATH_VOIE_DE_L_HOMME_D_ARMES && a.rank == 2);
+    if !has_seconde_peau {
+        return None;
+    }
+    record
+        .path_rank_choices
+        .get(&format!("{PATH_VOIE_DE_L_HOMME_D_ARMES}_2"))
+        .map(String::as_str)
+        .filter(|s| !s.is_empty())
+}
+
+pub fn get_allowed_armor_ids_for_record(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> Vec<String> {
+    let mut allowed = get_allowed_armor_ids(
+        &record.profile_id,
+        record.secondary_profile_id.as_deref(),
+        Some(&record.people_id),
+        rules,
+    );
+    if let Some(sp_armor_id) = get_seconde_peau_armor_id(record) {
+        let eligible = get_eligible_seconde_peau_armor_ids(Some(&record.people_id), rules);
+        if eligible.iter().any(|id| id == sp_armor_id) && !allowed.iter().any(|id| id == sp_armor_id)
+        {
+            allowed = rules
+                .armors_order
+                .iter()
+                .filter(|id| allowed.contains(id) || id.as_str() == sp_armor_id)
+                .cloned()
+                .collect();
+        }
+    }
+    allowed
 }
 
 pub fn get_allowed_armor_ids(
@@ -373,6 +443,29 @@ pub fn check_weapon_proficiency(
     acquired_abilities: &[AcquiredAbility],
     rules: &RulesDatabase,
 ) -> WeaponProficiencyCheck {
+    check_weapon_proficiency_with_choices(
+        weapon_id,
+        profile_id,
+        people_id,
+        deity_or_domain_path_id,
+        secondary_profile_id,
+        acquired_abilities,
+        None,
+        rules,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn check_weapon_proficiency_with_choices(
+    weapon_id: &str,
+    profile_id: &str,
+    people_id: &str,
+    deity_or_domain_path_id: Option<&str>,
+    secondary_profile_id: Option<&str>,
+    acquired_abilities: &[AcquiredAbility],
+    path_rank_choices: Option<&HashMap<String, String>>,
+    rules: &RulesDatabase,
+) -> WeaponProficiencyCheck {
     let Some(weapon) = rules.weapons.get(weapon_id) else {
         return WeaponProficiencyCheck {
             allowed: false,
@@ -409,19 +502,52 @@ pub fn check_weapon_proficiency(
     }
 
     let has_path_weapon_prof = acquired_abilities.iter().any(|acq| {
-        rules
+        let Some(rank_obj) = rules
             .paths
             .get(&acq.path_id)
             .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
-            .and_then(|r| r.modifiers.as_ref())
-            .and_then(|m| m.weapon_modifiers.as_ref())
+        else {
+            return false;
+        };
+        let Some(ref mods) = rank_obj.modifiers else {
+            return false;
+        };
+
+        let direct_match = mods
+            .weapon_modifiers
+            .as_ref()
             .map(|wms| {
                 wms.iter().any(|wm| {
                     wm.grant_proficiency.unwrap_or(false)
                         && does_weapon_match_modifier_rule(weapon, wm)
                 })
             })
-            .unwrap_or(false)
+            .unwrap_or(false);
+        if direct_match {
+            return true;
+        }
+
+        if let (Some(choices_map), Some(choice_opts)) =
+            (path_rank_choices, mods.choice_options.as_ref())
+        {
+            let choice_key = format!("{}_{}", acq.path_id, acq.rank);
+            if let Some(chosen_id) = choices_map.get(&choice_key) {
+                if let Some(opt) = choice_opts.iter().find(|o| &o.id == chosen_id) {
+                    if let Some(opt_wms) = opt
+                        .modifiers
+                        .as_ref()
+                        .and_then(|m| m.weapon_modifiers.as_ref())
+                    {
+                        return opt_wms.iter().any(|wm| {
+                            wm.grant_proficiency.unwrap_or(false)
+                                && does_weapon_match_modifier_rule(weapon, wm)
+                        });
+                    }
+                }
+            }
+        }
+
+        false
     });
 
     let rule1 = check_profile_weapon_rule(weapon, profile_id, rules);
@@ -512,6 +638,36 @@ pub fn check_weapon_proficiency(
         reason: None,
         requires_two_hands,
     }
+}
+
+pub fn get_allowed_weapons_for_record(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> Vec<AllowedWeaponOption> {
+    rules
+        .weapons_order
+        .iter()
+        .filter_map(|wid| {
+            let check = check_weapon_proficiency_with_choices(
+                wid,
+                &record.profile_id,
+                &record.people_id,
+                None,
+                record.secondary_profile_id.as_deref(),
+                &record.acquired_abilities,
+                Some(&record.path_rank_choices),
+                rules,
+            );
+            if check.allowed {
+                Some(AllowedWeaponOption {
+                    weapon_id: wid.clone(),
+                    requires_two_hands: check.requires_two_hands,
+                })
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 pub fn get_allowed_weapons(
@@ -637,8 +793,7 @@ pub fn sanitize_character_equipment(
     rules: &RulesDatabase,
 ) -> CharacterRecord {
     let sec = record.secondary_profile_id.as_deref();
-    let allowed_armors =
-        get_allowed_armor_ids(&record.profile_id, sec, Some(&record.people_id), rules);
+    let allowed_armors = get_allowed_armor_ids_for_record(record, rules);
     let allowed_shields = get_allowed_shield_ids(&record.profile_id, sec, rules);
 
     let mut equipped_armor_id = record.equipped_armor_id.clone();
@@ -675,13 +830,14 @@ pub fn sanitize_character_equipment(
 
     let mut sanitized_weapons: Vec<CharacterWeaponInstance> = Vec::new();
     for w in &record.weapons {
-        let check = check_weapon_proficiency(
+        let check = check_weapon_proficiency_with_choices(
             &w.weapon_ref_id,
             &record.profile_id,
             &record.people_id,
             deity_context,
             sec,
             &record.acquired_abilities,
+            Some(&record.path_rank_choices),
             rules,
         );
         if check.allowed {
@@ -710,20 +866,9 @@ pub fn get_equipment_options(
 ) -> EquipmentOptionsResult {
     let sec = record.secondary_profile_id.as_deref();
     EquipmentOptionsResult {
-        allowed_armor_ids: get_allowed_armor_ids(
-            &record.profile_id,
-            sec,
-            Some(&record.people_id),
-            rules,
-        ),
+        allowed_armor_ids: get_allowed_armor_ids_for_record(record, rules),
         allowed_shield_ids: get_allowed_shield_ids(&record.profile_id, sec, rules),
-        allowed_weapons: get_allowed_weapons(
-            &record.profile_id,
-            &record.people_id,
-            sec,
-            &record.acquired_abilities,
-            rules,
-        ),
+        allowed_weapons: get_allowed_weapons_for_record(record, rules),
     }
 }
 

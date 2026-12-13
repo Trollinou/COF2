@@ -1,4 +1,6 @@
+use crate::engine::paths::is_historical_mode;
 use crate::models::{CharacterRecord, HumanDiversityChoice};
+use crate::rules::RulesDatabase;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -68,13 +70,31 @@ pub fn has_human_diversity_rank1(record: &CharacterRecord) -> bool {
     record.people_id == "humain"
 }
 
-/// Résout l'origine et les deux domaines effectifs (+3) pour « Diversité ».
+/// Résout l'origine et les deux domaines effectifs (+3), ou le bonus +5 en mode Historique.
 pub fn resolve_human_diversity(
     choice: Option<&HumanDiversityChoice>,
 ) -> Option<ResolvedHumanDiversity> {
     let choice = choice?;
     if choice.origin_id.is_empty() {
         return None;
+    }
+
+    if choice.origin_id == "historical" {
+        let trade = choice
+            .historical_trade_bonus
+            .as_deref()
+            .or(choice.replacement_trade.as_deref())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())?
+            .to_string();
+        return Some(ResolvedHumanDiversity {
+            origin_id: "historical".to_string(),
+            origin_label: "Profession / Hobby (Historique)".to_string(),
+            base_domains: [trade.clone(), String::new()],
+            effective_domains: [trade.clone(), String::new()],
+            replaced_domain_index: None,
+            replacement_trade: Some(trade),
+        });
     }
 
     let (origin_label, base_domains) = if choice.origin_id == "custom" {
@@ -140,10 +160,34 @@ pub fn resolve_human_diversity(
 
 /// Vérifie que le choix de Diversité est complet et valide.
 pub fn is_human_diversity_valid(choice: Option<&HumanDiversityChoice>) -> bool {
+    is_human_diversity_valid_for_mode(choice, false)
+}
+
+/// Vérifie que le choix de Diversité est complet et valide selon le mode (Classique ou Historique).
+pub fn is_human_diversity_valid_for_mode(
+    choice: Option<&HumanDiversityChoice>,
+    is_historical: bool,
+) -> bool {
     let Some(choice) = choice else {
         return false;
     };
     if choice.origin_id.is_empty() {
+        return false;
+    }
+
+    if is_historical {
+        if choice.origin_id != "historical" {
+            return false;
+        }
+        return choice
+            .historical_trade_bonus
+            .as_deref()
+            .or(choice.replacement_trade.as_deref())
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false);
+    }
+
+    if choice.origin_id == "historical" {
         return false;
     }
 
@@ -196,7 +240,26 @@ pub fn is_human_diversity_valid(choice: Option<&HumanDiversityChoice>) -> bool {
 
 /// Formate la note situationnelle associée au choix de Diversité.
 pub fn format_human_diversity_note(choice: Option<&HumanDiversityChoice>) -> Option<String> {
+    format_human_diversity_note_for_mode(choice, false)
+}
+
+/// Formate la note situationnelle associée au choix de Diversité selon le mode.
+pub fn format_human_diversity_note_for_mode(
+    choice: Option<&HumanDiversityChoice>,
+    is_historical: bool,
+) -> Option<String> {
     let resolved = resolve_human_diversity(choice)?;
+    if is_historical || resolved.origin_id == "historical" {
+        let trade = resolved
+            .replacement_trade
+            .as_deref()
+            .or_else(|| resolved.effective_domains.first().map(String::as_str))
+            .map(str::trim)
+            .filter(|s| !s.is_empty())?;
+        return Some(format!(
+            "Diversité (Historique) : +5 aux tests de {trade} (remplace le bonus d'origine)"
+        ));
+    }
     let formatted: Vec<String> = resolved
         .effective_domains
         .iter()
@@ -221,4 +284,11 @@ pub fn format_human_diversity_note(choice: Option<&HumanDiversityChoice>) -> Opt
             formatted.join(" et ")
         ))
     }
+}
+
+pub fn is_human_diversity_historical_mode(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> bool {
+    is_historical_mode(record, rules)
 }

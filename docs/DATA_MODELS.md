@@ -27,7 +27,7 @@ erDiagram
 | [`equipment.json`](file:///Users/etienne/Developments/COF2/src/data/equipment.json) | Hiérarchie d'armures, armures/boucliers, armes avec tags déclaratifs et kit de départ | `ArmorItem`, `WeaponItem`, `WeaponTag` |
 | [`peoples.json`](file:///Users/etienne/Developments/COF2/src/data/peoples.json) | Peuples jouables, modificateurs raciaux, référence `racialPathId` et contraintes morphologiques | `PeopleData`, `PeopleEquipmentRules` |
 | [`profiles.json`](file:///Users/etienne/Developments/COF2/src/data/profiles.json) | Profils de héros, dés de vie, règles de maîtrise d'équipement, pénalités d'armure de sort et voies associées | `ProfileData`, `ProfileEquipmentRule`, `ProfileWeaponRules` |
-| [`paths.json`](file:///Users/etienne/Developments/COF2/src/data/paths.json) | Toutes les voies (profil, peuple, domaine, prestige, générique), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
+| [`paths.json`](file:///Users/etienne/Developments/COF2/src/data/paths.json) | Toutes les voies (profil, peuple, domaine, prestige, générique, origine géographique, professionnelle), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
 | [`deities.json`](file:///Users/etienne/Developments/COF2/src/data/deities.json) | Registre des 52 divinités (Livre de Base & Atlas), armes sacrées, voies de domaine Compagnon et capacités divines | `DeityData`, `DivineAbilityDef` |
 | [`tables.json`](file:///Users/etienne/Developments/COF2/src/data/tables.json) | Tables aléatoires et référentiels d'aide à la création (idéaux, travers, coûts des caractéristiques) | `TablesData` |
 
@@ -242,7 +242,7 @@ Le fichier [`src/data/profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF
 
 ## 4. 🌟 `src/data/paths.json`
 
-Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/paths.json) regroupe les **214 voies** du jeu sous forme d'un tableau `PathData[]`.
+Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/paths.json) regroupe les **231 voies** du jeu sous forme d'un tableau `PathData[]`.
 
 ### 4.1. En-tête d'une Voie (`PathData`)
 
@@ -250,8 +250,8 @@ Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/s
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` commençant par `"voie-"` (ex: `"voie-du-bouclier"`, `"voie-du-domaine-arcanna"`). |
 | `name` | `string` | ✅ | Nom complet de la voie (ex: `"Voie du bouclier"`). |
-| `type` | `"profile" \| "racial" \| "domain" \| "prestige" \| "generic"` | ✅ | Catégorie mécanique de la voie :<br>• `"profile"` : Voie standard d'un profil (rangs 1 à 5)<br>• `"racial"` : Voie de peuple (rangs 1 à 5)<br>• `"domain"` : Voie de domaine divin de Prêtre (rangs 1 à 5)<br>• `"prestige"` : Voie de prestige de haut niveau (rangs 4 à 8, ou 3 à 7 pour Familier fantastique)<br>• `"generic"` : Voie transversale (ex: `"voie-du-mage"`) |
-| `source` | `"base" \| "compagnon" \| "atlas"` (`PathSource`) | ❌ | Ouvrage d'origine de la voie :<br>• `"base"` : Livre de Base (132 voies, dont `voie-du-mage` et les 54 voies de prestige du LDB)<br>• `"compagnon"` : Le Compagnon (77 voies activables par catégorie dans *Options > Compagnon* — *Peuples*, *Profils*, *Voies de prestige*, *Voies de domaines de prêtre* : 17 peuples + `voie-du-demi-elfe`, 5 profils, 32 domaines divins `voie-du-domaine-*`, 2 voies de prestige `voie-de-l-entite` et `voie-des-mutations`)<br>• `"atlas"` : Atlas d'Osgild (5 voies optionnelles : 4 voies d'Arcanes et `voie-de-la-corruption`) |
+| `type` | `"profile" \| "racial" \| "domain" \| "prestige" \| "generic" \| "historical_geo" \| "historical_pro"` | ✅ | Catégorie mécanique de la voie :<br>• `"profile"` : Voie standard d'un profil (rangs 1 à 5)<br>• `"racial"` : Voie de peuple (rangs 1 à 5)<br>• `"domain"` : Voie de domaine divin de Prêtre (rangs 1 à 5)<br>• `"prestige"` : Voie de prestige de haut niveau (rangs 4 à 8, ou 3 à 7 pour Familier fantastique)<br>• `"generic"` : Voie transversale (ex: `"voie-du-mage"`)<br>• `"historical_geo"` : Voie d'origine géographique de l'Atlas (rangs 1 à 5)<br>• `"historical_pro"` : Voie professionnelle de l'Atlas (rangs 1 à 5) |
+| `source` | `"base" \| "compagnon" \| "atlas"` (`PathSource`) | ❌ | Ouvrage d'origine de la voie :<br>• `"base"` : Livre de Base (132 voies, dont `voie-du-mage` et les 54 voies de prestige du LDB)<br>• `"compagnon"` : Le Compagnon (77 voies activables par catégorie dans *Options > Compagnon* — *Peuples*, *Profils*, *Voies de prestige*, *Voies de domaines de prêtre* : 17 peuples + `voie-du-demi-elfe`, 5 profils, 32 domaines divins `voie-du-domaine-*`, 2 voies de prestige `voie-de-l-entite` et `voie-des-mutations`)<br>• `"atlas"` : Atlas d'Osgild (22 voies optionnelles : 4 voies d'Arcanes, `voie-de-la-corruption`, 9 voies d'origine géographique et 8 voies professionnelles activées via `appOptions.atlasRules.historicalPaths`) |
 | `owner` | `string` | ❌ | Nom du profil, du peuple ou de la famille propriétaire. |
 | `familyRestriction` | `ProfileFamily \| "All"` | ❌ | Pour les voies de `"prestige"` : restreint l'accès à une famille de profils ou `"All"`. |
 | `prerequisites` | `PrestigePrerequisites` | ❌ | Prérequis déclaratifs pour les voies de `"prestige"` : `{ minLevel: number, allowedFamilies?: ProfileFamily[] \| 'All', minProfilePathsAtRank?: { count: number, rank: number } }`. |
@@ -371,8 +371,9 @@ Encode les capacités permettant au joueur de choisir une capacité issue d'un a
   "label": "Capacité de Barbare ou Guerrier (Rang 1)"
 }
 ```
-- `allowedProfiles` : tableau d'IDs de profils (`["magicien", "ensorceleur"]`) ou `"any"` (tous les profils).
-- `maxRank` : rang maximal autorisé pour la capacité empruntée (`1` ou `2`).
+- `allowedProfiles` *(optionnel)* : tableau d'IDs de profils (`["magicien", "ensorceleur"]`) ou `"any"` (tous les profils).
+- `allowedFamilies` *(optionnel)* : tableau de familles de profils (`["Aventuriers"]`) ou `"All"` (ex: *Voie du courtisan* R5).
+- `maxRank` : rang maximal autorisé pour la capacité empruntée (`1`, `2`, `3`, etc.).
 - `alternativeMaxRankNoArmor` *(optionnel)* : rang maximal autorisé si le personnage ne porte aucune armure (ex: `2` pour *Art mystique* du Moine).
 - `ignoreArmorPenalty` *(optionnel)* : `true` si le sort emprunté ignore le malus d'armure aux PM (ex: *Touche-à-tout* R6 et R7).
 - `maxFreeSpellArmorId` *(optionnel)* : identifiant de l'armure maximale permettant de lancer le sort emprunté sans pénalité d'armure (ex: `"cuir-renforce"`).
@@ -398,7 +399,7 @@ Permet de remplacer la caractéristique normalement utilisée pour l'attaque au 
 ```
 
 #### F. Choix Interactifs de Rang (`choiceOptions`)
-Permet à l'utilisateur de choisir entre plusieurs options sur sa fiche (ex: +1 INT ou +1 CHA) :
+Permet à l'utilisateur de choisir entre plusieurs options sur sa fiche (ex: +1 INT ou +1 CHA). Le champ `modifiers` est optionnel pour les choix purement descriptifs (ex: talent spécial de *Voie de l'expert* R3) :
 
 ```json
 "choiceOptions": [
@@ -441,6 +442,7 @@ Le rang 1 de `voie-de-l-humain` (**Diversité**) utilise un champ structuré dé
 - `originId` : identifiant de l'origine (`"montagnard"`, `"citadin"`, `"campagnard"`, `"riverain"`, `"sauvage"`, `"nomade"`, ou `"custom"` pour une origine définie avec le MJ).
 - `customOriginName`, `customDomain1`, `customDomain2` : renseignés lorsque `originId === "custom"`.
 - `replacedDomainIndex` (`0` ou `1`) et `replacementTrade` : permettent de remplacer l'un des deux domaines d'origine par une origine sociale ou un gagne-pain hors profil (jamais applicable aux tests de combat).
+- `historicalTradeBonus` *(mode Voies d'historique)* : intitulé du métier ou passe-temps bénéficiant du bonus unique `+5` lorsque `originId === "historical"`.
 - Résolu par `resolveHumanDiversity()` dans [`humanDiversity.ts`](file:///Users/etienne/Developments/COF2/src/utils/humanDiversity.ts) et reflété dynamiquement dans les `situationalNotes` côté Rust et TypeScript.
 
 ### 4.4. Compagnons, Familiers & Invocations (`companions: CompanionStatBlock[]`)
@@ -610,7 +612,7 @@ Le moteur Rust (`crates/cof2-core`) calcule automatiquement les langues de dépa
   - `max(0, INT)` + `1` (*Voie de la noblesse R1*, Chevalier) + `rang - 1` (*Voie du diplomate R2–R5*, Caravanier *Polyglotte*).
   - **Coût de l'Argotien (`argotienSlotCost`)** : `1` emplacement pour `voleur`, `barde` ou *Voie de l'assassin R1*, sinon `2` emplacements.
   - **Talents secondaires (`secondaryTalents: string[]`)** : option MJ permettant de remplacer 1 langue bonus par un talent secondaire / loisir (`+3` sur les tests concernés).
-- **Montée de niveau & Rollback** : `LevelProgressionStep` trace `languagesLearned` et `secondaryTalentsLearned` afin d'appliquer et d'annuler proprement les apprentissages par niveau.
+- **Montée de niveau & Rollback** : `LevelProgressionStep` trace `languagesLearned`, `secondaryTalentsLearned`, `pathRankChoices` et `externalAbilityChoices` afin d'appliquer et d'annuler proprement les apprentissages par niveau.
 
 ---
 
@@ -632,6 +634,15 @@ Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles
 | `divineAbility` | `DivineAbilityDef` | ✅ | Référence de la capacité divine de prêtre spécialiste : `{ sourcePathId: string \| null, rank: number, customRank?: ActionRank }` (utilise `customRank` pour les règles spéciales comme *Agag*). |
 
 - **Articulation Domaine vs Capacité divine :** Lorsque l'option *Compagnon > Voies de domaines de prêtre* est active et que `domainPathId` est renseigné, la divinité octroie sa *Voie de Domaine* (en remplacement de la voie de peuple). Sinon, le prêtre conserve sa voie de peuple et substitue une capacité de profil du rang correspondant (`CharacterRecord.divineAbilityReplacedPathId`) par `divineAbility` via `get_effective_rank` (`crates/cof2-core/src/engine/paths.rs`).
+
+---
+
+## 11. 🧭 Options Atlas : Voies d'historique & Malus d'armure
+
+Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](file:///Users/etienne/Developments/COF2/src/config/sourceBooks.ts)) est activée :
+- **`CharacterRecord`** persiste `useHistoricalPaths?: boolean | null`, `wildElfAlias?: boolean | null` (alias cosmétique *Elfe sauvage*), `expertProfession?: string | null`, `expertSpecialTalent?: string | null` et `humanDiversity.historicalTradeBonus?: string | null` (`originId === "historical"`).
+- **`LevelProgressionStep`** trace `externalAbilityChoices?: Partial<{ [key in string]: AcquiredAbility }>` pour permettre un rollback complet des capacités externes empruntées lors d'une montée de niveau (ex: *Voie du courtisan* R5).
+- **`ComputedCharacterSheet`** expose `isHistoricalMode?: boolean`, `baseArmorPenalty?: number` (DEF de l'armure portée selon les règles officielles) et `armorPenalty?: number` (malus effectif aux tests d'AGI/CON après réductions par *Seconde peau* et division par 2 arrondie à l'inférieur par *Campagnes R4*).
 
 
 

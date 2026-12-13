@@ -15,6 +15,7 @@ describe('sourceBooks config', () => {
       optionalPaths: false,
       variableStartingAge: false,
       evilDeities: false,
+      historicalPaths: false,
     });
     expect(DEFAULT_APP_OPTIONS.compagnonRules).toEqual({
       peoples: false,
@@ -35,11 +36,12 @@ describe('sourceBooks config', () => {
       parseAppOptions(
         JSON.stringify({
           enabledExtensions: ['compagnon', 'unknown-ext', 'compagnon', 123],
-          atlasRules: {
-            pointBuy: true,
-            optionalPaths: 'yes',
-            variableStartingAge: true,
-          },
+        atlasRules: {
+          pointBuy: true,
+          optionalPaths: 'yes',
+          variableStartingAge: true,
+          historicalPaths: true,
+        },
         }),
       ),
     ).toEqual({
@@ -48,6 +50,7 @@ describe('sourceBooks config', () => {
         optionalPaths: false,
         variableStartingAge: true,
         evilDeities: false,
+        historicalPaths: true,
       },
       compagnonRules: {
         peoples: true,
@@ -105,6 +108,7 @@ describe('sourceBooks config', () => {
         optionalPaths: false,
         variableStartingAge: true,
         evilDeities: false,
+        historicalPaths: false,
       },
       compagnonRules: {
         peoples: true,
@@ -115,7 +119,7 @@ describe('sourceBooks config', () => {
     };
     expect(countActiveOptions(partial)).toBe(3);
     expect(formatActiveSourcesSummary(partial)).toBe(
-      'Base + Atlas (2/4) + Compagnon (1/4)',
+      'Base + Atlas (2/5) + Compagnon (1/4)',
     );
 
     const withAllCompagnon = {
@@ -138,6 +142,7 @@ describe('sourceBooks config', () => {
         optionalPaths: true,
         variableStartingAge: true,
         evilDeities: true,
+        historicalPaths: true,
       },
       compagnonRules: {
         peoples: true,
@@ -146,7 +151,7 @@ describe('sourceBooks config', () => {
         priestDomains: true,
       },
     };
-    expect(countActiveOptions(withAll)).toBe(8);
+    expect(countActiveOptions(withAll)).toBe(9);
     expect(formatActiveSourcesSummary(withAll)).toBe(
       'Base + Atlas + Compagnon',
     );

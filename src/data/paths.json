@@ -20063,5 +20063,1652 @@
         "isPassive": false
       }
     ]
+  },
+  {
+    "id": "voie-des-campagnes",
+    "name": "VOIE DES CAMPAGNES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des campagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de prévision météorologique et pour dresser ou calmer des animaux domestiques.",
+        "modifiers": {
+          "situationalNotes": [
+            "Campagnes : +3 prévision météo et dresser/calmer animaux domestiques (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "C'est pas tout prêt",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +5 à tous les tests pour réparer quelque chose et pour travailler dur.",
+        "modifiers": {
+          "situationalNotes": [
+            "Campagnes : +5 tests pour réparer ou travailler dur"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Les outils sont des armes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +1 en attaque avec toutes les armes qui sont aussi des outils (haches, marteau, fléau, bâton, faux ou faucille, etc.).",
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "tags": ["outil"],
+              "attackBonus": 1,
+              "sourceName": "Les outils sont des armes",
+              "note": "+1 en attaque avec les armes-outils"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "C'est pas tout près",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage a l'habitude des longues journées de marche et d'être chargé comme une mule. Il augmente la distance parcourue lors d'une période de marche de plus de 2 km et divise par deux la pénalité d'armure (résultat arrondi à l'inférieur).",
+        "modifiers": {
+          "situationalNotes": [
+            "Marche : +2 km par période de marche ; malus d'armure divisé par 2 (arrondi inf.)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des campagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans les campagnes, l'ennemi le plus dangereux reste les bandes de chevaliers errants ou les armées démobilisées. Le personnage ajoute +1d4° DM contre les humanoïdes en armure métallique.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les humanoïdes en armure métallique"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-cites",
+    "name": "VOIE DES CITÉS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des villes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 en discrétion en ville et aux tests de commerce.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +3 discrétion en ville et commerce (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Survie en coupe-gorge",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne +3 aux tests de PER pour s'orienter et éviter les embuscades en ville et un bonus de +3 aux tests de CHA pour parlementer avec des gangs ou des gardes.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +3 PER (orientation/embuscades en ville) et +3 CHA (gangs/gardes)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Fendre la foule",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage n'est pas ralenti dans un lieu bondé et, s'il combat au milieu d'une foule (marché, exécution publique, festival, etc.), il gagne +2 en DEF et en attaque.",
+        "modifiers": {
+          "situationalNotes": [
+            "Pas ralenti en foule ; +2 DEF et +2 attaque en combat dans une foule"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Pistage urbain",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +5 aux tests destinés à réaliser une filature et est capable de pister quelqu'un en interrogeant des témoins (test de CHA difficulté 15 à 30 selon les conditions). De plus, il obtient un bonus de +5 aux tests de poursuite en milieu urbain.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +5 filature et poursuite en milieu urbain"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Expert en rixes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +1d4° DM lorsqu'il inflige des DM temporaires à une créature humanoïde.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM lors de DM temporaires contre un humanoïde"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-deserts",
+    "name": "VOIE DES DÉSERTS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des étendues désertiques",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en déserts.",
+        "modifiers": {
+          "situationalNotes": [
+            "Déserts : +3 discrétion et survie en désert (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "À boire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En réussissant un test de PER, le personnage peut savoir dans quelle direction se trouve le point d'eau le plus proche. La difficulté est de 10 s'il est à moins de 1 h de marche, 15 à moins d'une journée et 20 à plus d'une journée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Soleil de plomb",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage est habitué aux étés torrides, aux traversées de déserts et aux sécheresses. Il bénéficie d'une RD 3 contre tous les DM de feu et de chaleur.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Feu et chaleur"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Se mettre à l'abri",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage est toujours capable de trouver un abri pour échapper à la chaleur du jour, au froid de la nuit ou à un événement climatique (tempête, tornade). Il n'est jamais pris au dépourvu et il ne subit les éléments que s'il en a fait le choix.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des déserts",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM lorsqu'il combat des arthropodes géants (scorpions, scolopendre, fourmilion, etc.).",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les arthropodes géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-forets",
+    "name": "VOIE DES FORÊTS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des forêts",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en forêt.",
+        "modifiers": {
+          "situationalNotes": [
+            "Forêts : +3 discrétion et survie en forêt (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Nature généreuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque vous êtes en forêt, vous pouvez vous nourrir tout en vous déplaçant normalement. Si vous réussissez un test de PER (Survie), vous pouvez nourrir une personne de plus par tranche de 5 points de réussite au-dessus de 10.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Chasseur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM contre les animaux et les animaux géants.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les animaux et animaux géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Terrain de prédilection",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage peut se déplacer sans entrave dans la forêt, même dans les zones les plus denses, ce qui lui permet d'avancer comme s'il était en terrain dégagé. Il utilise le terrain à son avantage et gagne +2 en DEF lorsqu'il combat dans les bois.",
+        "modifiers": {
+          "situationalNotes": [
+            "Déplacement sans entrave en forêt ; +2 DEF dans les bois"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Passage par les arbres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans une forêt dense, vous pouvez vous déplacer d'arbre en arbre à la moitié de votre vitesse de déplacement normale. Vous n'avez pas besoin de test d'AGI pour grimper aux arbres.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-grottes",
+    "name": "VOIE DES GROTTES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des souterrains",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie sous terre.",
+        "modifiers": {
+          "situationalNotes": [
+            "Grottes : +3 discrétion et survie sous terre (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Sens de l'orientation",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne se perd jamais dans les souterrains et connaît instinctivement le chemin le plus direct vers la surface. De plus, il voit dans la pénombre comme en plein jour. S'il possède une vision dans le noir, il double sa portée.",
+        "modifiers": {
+          "situationalNotes": [
+            "Vision en pénombre comme en plein jour (ou portée vision dans le noir doublée)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Combat confiné",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +2 en attaque lorsqu'il combat sous terre ou dans un endroit étroit ou exigu (couloir, escalier...).",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 en attaque sous terre ou en lieu étroit/exigu"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Combat en aveugle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne subit pas de malus lorsqu'il combat au contact un ennemi qu'il ne voit pas. De plus, il est devenu expert dans le maniement de la torche enflammée : il inflige [1d6 + AGI] DM avec cette arme et lorsqu'il fait noir, il aveugle ses ennemis, leur infligeant une pénalité de -1 en attaque au contact (les animaux doublent cette pénalité).",
+        "modifiers": {
+          "situationalNotes": [
+            "Aucun malus au contact sans voir ; torche enflammée 1d6 + AGI DM (-1 atk ennemis dans le noir)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des souterrains",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM lorsqu'il combat des elfes des profondeurs, des orcs ou des goblinoïdes.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre elfes des profondeurs, orcs et goblinoïdes"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-marais",
+    "name": "VOIE DES MARAIS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des marais",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 en discrétion et aux tests de survie en marécages.",
+        "modifiers": {
+          "situationalNotes": [
+            "Marais : +3 discrétion et survie en marécages (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Résistance aux miasmes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 pour résister aux maladies et aux poisons.",
+        "modifiers": {
+          "situationalNotes": [
+            "+3 pour résister aux maladies et poisons"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Vision améliorée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage réduit les pénalités de vision dans le brouillard (le brouillard léger ne le pénalise pas et le brouillard dense devient du brouillard léger). De plus, il sait échapper aux sables mouvants (réussite automatique).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Résistance aux toxines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient une RD 3 contre les DM de poison et d'acide.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Poison et acide"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des marécages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux reptiles et amphibiens.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les reptiles et amphibiens"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-montagnes",
+    "name": "VOIE DES MONTAGNES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des montagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en montagne.",
+        "modifiers": {
+          "situationalNotes": [
+            "Montagnes : +3 discrétion et survie en montagne (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Grimpeur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 à tous les tests d'escalade et divise par deux tous les DM de chute.",
+        "modifiers": {
+          "situationalNotes": [
+            "Montagnes : +3 escalade ; DM de chute divisés par 2"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Résistance au froid",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne une RD 3 contre les DM de froid.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Froid"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Terrain de prédilection",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne +2 en attaque et en DEF lorsqu'il combat sur une forte déclivité. Cette capacité fonctionne aussi dans un escalier.",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 en attaque et DEF sur forte déclivité ou escalier"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Danger des montagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +2 en DEF contre les attaques des géants et +1d4° aux DM de ses attaques.",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 DEF et +1d4° DM contre les géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-plaines",
+    "name": "VOIE DES PLAINES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des plaines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests d'équitation et de survie en plaines.",
+        "modifiers": {
+          "situationalNotes": [
+            "Plaines : +3 équitation et survie en plaines (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Cavalier",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne un bonus de +1 en attaque lorsqu'il est monté. Monter et descendre de selle devient une action gratuite.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque monté ; monter/descendre en action gratuite"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Œil de faucon",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage possède une vue qui porte loin, il gagne un bonus de +5 sur tous les tests d'observation et de détection qui concernent des détails lointains (au moins 100 m de distance) et +10 m à la portée de ses attaques à distance.",
+        "modifiers": {
+          "situationalNotes": [
+            "+5 observation/détection lointaine (≥ 100 m) ; +10 m portée attaques à distance"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Engagement",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Dans la plaine on peut toujours attaquer à distance avant d'engager un corps à corps. Au premier round de combat, le personnage peut réaliser une attaque à distance gratuite (lancer ou tir) s'il utilise son tour pour se rapprocher et/ou porter une attaque au contact.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des plaines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux créatures volantes.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les créatures volantes"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-rivages",
+    "name": "VOIE DES RIVAGES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des rivages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de natation et de navigation.",
+        "modifiers": {
+          "situationalNotes": [
+            "Rivages : +3 natation et navigation (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Nature généreuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque vous êtes en bordure de rivière ou en mer, vous pouvez vous nourrir tout en vous déplaçant normalement. Si vous réussissez un test de PER (Survie), vous pouvez nourrir une personne de plus par tranche de 5 points de réussite au-dessus de 10.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Comme un poisson dans l'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne subit plus de pénalité lorsqu'il combat dans l'eau (il reste pénalisé par le type d'arme utilisée).",
+        "modifiers": {
+          "situationalNotes": [
+            "Aucune pénalité de combat dans l'eau (hors type d'arme)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Sens de l'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En mer vous connaissez toujours la direction de la terre la plus proche. Sur terre vous connaissez toujours la direction de l'étendue d'eau la plus proche.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des étendues d'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux créatures aquatiques.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les créatures aquatiques"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-du-courtisan",
+    "name": "VOIE DU COURTISAN",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Charmant",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le courtisan obtient un bonus égal à son rang + 2 pour tous ses tests de CHA visant à séduire, baratiner ou mentir.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Secrets et commérages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le courtisan obtient un bonus égal à son rang + 2 pour tous les tests visant à trouver ou obtenir des informations secrètes ou sensibles et aux tests de perception auditive. Une fois par aventure, il peut réussir à s'inviter à une réunion, une fête ou une cérémonie à laquelle il n'était pas invité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Le diable est dans les détails",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le courtisan est à l'affût du moindre détail. Il obtient un bonus égal à rang + 2 pour tous les tests de perception visuelle et pour ceux visant à percer un mensonge ou décoder le langage corporel d'une personne. Il se rappelle toujours précisément ce que les gens lui ont dit (le MJ devra lui répéter si le joueur en fait la demande).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "J'ai un ami...",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le courtisan connaît du monde, beaucoup de monde. Il est capable d'obtenir un rendez-vous ou une information avec bien des personnes, plus ou moins puissantes. Une fois par jour, en réussissant un test de CHA difficulté 10, il peut obtenir une entrevue avec une personne d'importance moyenne (le bras droit d'un maître de guilde, le chef de la pègre local, un patron d'une des plus grandes maisons de plaisir de la cité...). En réussissant un test de CHA difficulté 15, il est capable d'obtenir une entrevue avec les plus grands représentants des milieux qu'il fréquente.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Plus d'une corde à son arc",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le courtisan sait que, pour survivre, il ne peut pas seulement se reposer sur sa langue habile et ses relations. Il peut choisir une capacité de rang 1 à 3 de son choix dans n'importe quel profil de la famille des aventuriers.",
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedFamilies": ["Aventuriers"],
+            "maxRank": 3,
+            "label": "Capacité de profil Aventuriers (Rang 1 à 3)"
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-de-l-erudit",
+    "name": "VOIE DE L'ÉRUDIT",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Érudition",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'érudit sait parler, lire et écrire une langue supplémentaire par rang atteint dans la voie. Il gagne un bonus égal à son rang + 2 dans un domaine de son choix parmi histoire et géographie, occultisme et magie, sciences et techniques, plantes et créatures.",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "histoire-geographie",
+              "label": "Histoire et géographie",
+              "modifiers": {}
+            },
+            {
+              "id": "occultisme-magie",
+              "label": "Occultisme et magie",
+              "modifiers": {}
+            },
+            {
+              "id": "sciences-techniques",
+              "label": "Sciences et techniques",
+              "modifiers": {}
+            },
+            {
+              "id": "plantes-creatures",
+              "label": "Plantes et créatures",
+              "modifiers": {}
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Argumenter",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'érudit peut mettre sa logique et son éducation au service de sa force de persuasion. Il obtient un bonus égal à son rang + 2 aux tests de CHA visant à convaincre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Domaine secondaire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit un nouveau domaine d'érudition pour son personnage. Il obtient un bonus égal à +3 pour les tests en relation avec ce domaine (ce bonus est considéré comme un bonus de voie de peuple).",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "histoire-geographie",
+              "label": "Histoire et géographie",
+              "modifiers": {}
+            },
+            {
+              "id": "occultisme-magie",
+              "label": "Occultisme et magie",
+              "modifiers": {}
+            },
+            {
+              "id": "sciences-techniques",
+              "label": "Sciences et techniques",
+              "modifiers": {}
+            },
+            {
+              "id": "plantes-creatures",
+              "label": "Plantes et créatures",
+              "modifiers": {}
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Novice",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'érudit dispose d'un novice à son service (Initiative 10, Défense 11, PV = [10 + niveau], Att +1, DM 1d4°). Celui-ci est absolument loyal à son maître et tient les rôles de serviteur et d'assistant. Il s'occupe de son équipement, trie ses documents et en prend soin, panse les blessures, etc. Grâce au novice, les durées de recherche documentaire sont divisées par deux. De plus, le novice peut effectuer les premiers soins jusqu'à 3 fois par jour : l'érudit récupère au choix 1d4° PV ou 1 PM. Si le novice vient à mourir, l'érudit en prend un autre à son service lors de son passage au niveau suivant.",
+        "companions": [
+          {
+            "name": "Novice",
+            "category": "Assistant loyal",
+            "stats": {
+              "AGI": "0",
+              "CON": "0",
+              "FOR": "0",
+              "PER": "0",
+              "CHA": "0",
+              "INT": "0",
+              "VOL": "0"
+            },
+            "defense": "11",
+            "hp": "10 + Niveau",
+            "hpFormula": {
+              "base": 10,
+              "perLevel": 1
+            },
+            "initiative": "10",
+            "attacks": [
+              {
+                "name": "Attaque",
+                "attackBonus": "+1",
+                "damage": "1d4°"
+              }
+            ],
+            "notes": [
+              "Recherches documentaires ÷ 2 ; Premiers soins 3/jour (1d4° PV ou 1 PM)"
+            ]
+          }
+        ],
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Sommité",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'érudit augmente sa valeur d'INT de +1.",
+        "modifiers": {
+          "stats": {
+            "INT": 1
+          },
+          "situationalNotes": [
+            "Sommité : +1 INT"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-de-l-expert",
+    "name": "VOIE DE L'EXPERT",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Professionnel",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'expert gagne un bonus égal à son rang + 2 pour tous les tests liés à son métier. En travaillant une journée, il peut gagner un salaire égal au rang atteint multiplié par son niveau en pièces d'argent.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Expertise",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage a atteint un tel niveau de compétence qu'il mérite vraiment le titre d'expert en son domaine. Désormais, il bénéficie d'un *dé bonus* pour les tests en rapport avec son métier. Il lui faut deux fois moins de temps qu'à un professionnel ordinaire pour obtenir le même résultat lorsqu'il exerce son métier.",
+        "modifiers": {
+          "situationalNotes": [
+            "Expertise : dé bonus pour les tests liés au métier ; temps divisé par 2"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Talent spécial",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur et le MJ se mettent d'accord pour trouver une capacité spéciale en rapport avec la profession de l'expert (Boulanger, Forgeron, Peintre, Sculpteur, Marchand, Caravanier, etc.).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Maître en son domaine",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'expert est reconnu par ses pairs comme un maître en son domaine et il acquiert une influence sociale hors du commun. Grâce à son réseau de connaissances ou par l'intermédiaire de ses pairs, le personnage peut obtenir de nombreux avantages. La réussite à un test de CHA difficulté 10 lui suffit pour obtenir une entrevue avec n'importe quel personnage puissant à tout moment. Un test de difficulté 15 peut lui permettre d'obtenir un service, par exemple une lettre de recommandation, un renseignement réservé à l'élite, des billets pour un bal privé, ou même une escorte armée pour l'aider à se rendre dans un endroit dangereux.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Caractéristique d'expert",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En accord avec le MJ, choisissez une « caractéristique de métier » entre FOR, AGI, INT et CHA, qui doit être en rapport avec l'activité exercée. Le personnage augmente la valeur de cette caractéristique de +1.",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_for",
+              "label": "+1 en FOR",
+              "modifiers": {
+                "stats": {
+                  "FOR": 1
+                }
+              }
+            },
+            {
+              "id": "opt_agi",
+              "label": "+1 en AGI",
+              "modifiers": {
+                "stats": {
+                  "AGI": 1
+                }
+              }
+            },
+            {
+              "id": "opt_int",
+              "label": "+1 en INT",
+              "modifiers": {
+                "stats": {
+                  "INT": 1
+                }
+              }
+            },
+            {
+              "id": "opt_cha",
+              "label": "+1 en CHA",
+              "modifiers": {
+                "stats": {
+                  "CHA": 1
+                }
+              }
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-de-l-homme-du-peuple",
+    "name": "VOIE DE L'HOMME DU PEUPLE",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "La vie est dure",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne un bonus de +3 pour tous les tests concernant la résistance physique et l'endurance. Au rang 4, il gagne 1 DR supplémentaire.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "dr",
+              "atRank": {
+                "4": 1
+              }
+            }
+          ],
+          "situationalNotes": [
+            "La vie est dure : +3 résistance physique et endurance (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "J'ai un ami qui m'a dit...",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Attentif aux ragots, le personnage peut ajouter un bonus égal à rang + 2 pour ses tests d'INT visant à se souvenir d'une rumeur ou à connaître des détails sur une personne ou une personnalité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "On m'la fait pas à moi !",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'homme du peuple est méfiant et il est difficile de lui embrouiller l'esprit ou de le baratiner. Il gagne un bonus de +5 à tous les tests effectués pour résister à une illusion, au baratin, à une négociation ou à tout autre moyen d'influencer l'esprit (qu'il soit magique ou non).",
+        "modifiers": {
+          "situationalNotes": [
+            "+5 pour résister aux illusions, baratin, négociation et influence mentale"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Ni vu ni connu",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'homme du peuple se fond dans la foule sans aucun souci. En effectuant un test de CHA difficulté 10, il disparaît dans la foule et ne peut plus être retrouvé, sauf capacité particulière.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Résistance naturelle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Résistance naturelle : +1 CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-de-l-homme-d-armes",
+    "name": "VOIE DE L'HOMME D'ARMES",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Formation martiale",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Au choix, soit vous apprenez à utiliser toutes les armes quel que soit votre profil, soit vous gagnez un bonus de +3 aux tests destinés à ne pas être désarmé.",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "all-weapons",
+              "label": "Maîtrise de toutes les armes",
+              "modifiers": {
+                "weaponModifiers": [
+                  {
+                    "grantProficiency": true,
+                    "sourceName": "Formation martiale",
+                    "note": "Maîtrise de toutes les armes (hors contraintes morphologiques)"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "anti-disarm",
+              "label": "+3 contre le désarmement",
+              "modifiers": {
+                "situationalNotes": [
+                  "Formation martiale : +3 aux tests pour ne pas être désarmé"
+                ]
+              }
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Seconde peau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'homme d'armes a passé tant d'heures dans son armure qu'il n'y fait plus attention. Réduisez de 1 point la pénalité d'une armure de votre choix (armure de cuir, chemise de mailles, etc.), qui devient votre armure de prédilection (vous faites aussi l'acquisition de la maîtrise de cette armure).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Sentinelle infatigable",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'homme d'armes n'est pas pénalisé s'il prend un tour de garde en plein milieu de la nuit, il est habitué (cela ne l'empêche pas de récupérer 1 DR). De plus, il obtient un bonus de +3 à tous les tests de vigilance ou pour résister à la fatigue lorsqu'il est de garde.",
+        "modifiers": {
+          "situationalNotes": [
+            "Sentinelle infatigable : +3 vigilance/résistance fatigue de garde (1 DR récupéré malgré tour de garde)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Du rab à la cantoche",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si l'homme d'armes peut manger une double ration (payez double à l'auberge) et qu'il prend une récupération rapide, il obtient le résultat maximal au dé de récupération lorsqu'il dépense un DR.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Évaluer l'adversité",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "L'homme d'armes a appris à jauger lorsqu'il a affaire à plus forte partie. Faites un test opposé d'attaque au contact contre une créature en vue. En cas de réussite, le MJ vous informe de ses valeurs de DEF et d'attaque. Si vous combattez cette créature, vous obtenez un *dé bonus* sur un test d'attaque de votre choix.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ]
+  },
+  {
+    "id": "voie-du-misereux",
+    "name": "VOIE DU MISÉREUX",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Moins que rien",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage subit un *dé malus* aux tests d'interaction sociale avec les gens de la bonne société. Il gagne un bonus de +3 à tous les tests effectués pour résister aux privations (soif, faim) et pour passer inaperçu. Tous les misérables se ressemblent, non ? En ville, il récupère automatiquement 1 DR par nuit, même s'il dort dans la rue ou n'achète rien à manger.",
+        "modifiers": {
+          "situationalNotes": [
+            "Moins que rien : dé malus social (bonne société) ; +3 résistance privations et passer inaperçu ; 1 DR/nuit en ville"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Roi de la débrouille",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le miséreux doit être capable de saisir toutes les occasions favorables qui s'offrent à lui, sans jamais se laisser surprendre par les événements. Il gagne un bonus de +3 en Init. et à tous les tests de métiers physiques.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "Roi de la débrouille : +3 aux tests de métiers physiques"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Solidarité des démunis",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les démunis et les miséreux se reconnaissent instinctivement et font parfois preuve d'un grand sens du sacrifice. Lorsqu'un autre miséreux a la possibilité d'aider le personnage, lancez 1d6. De 1 à 3, le PNJ apporte son aide totale et inconditionnelle (sans attendre de rémunération et sans se méfier du danger). Cependant, le MJ lance également 1d6 en secret : sur un 6, le PNJ fomente en réalité un sale coup afin de se faire un peu d'argent...",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Corvéable à merci",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le miséreux exécute généralement les tâches et les métiers les plus ingrats et éreintants. Il gagne 3 PV supplémentaires et un bonus de +3 à tous les tests de CON et de FOR.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "hp",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "Corvéable à merci : +3 aux tests de CON et FOR"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "L'énergie du désespoir",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque son total de PV est réduit de moitié, le miséreux obtient un *dé bonus* pour tous ses tests de FOR, AGI ou CON. De plus, lorsqu'il tombe à 0 PV, il reste conscient et peut encore accomplir une action de mouvement par tour (sauf s'il est mort évidemment !). S'il subit à nouveau des DM, il sombre dans l'inconscience.",
+        "modifiers": {
+          "situationalNotes": [
+            "À ≤ 50 % PV : dé bonus FOR/AGI/CON ; à 0 PV : reste conscient (1 action de mouvement/tour)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-du-nanti",
+    "name": "VOIE DU NANTI",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Plein aux as",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage n'est jamais à court de liquidité et obtient chaque jour 10 pa par rang atteint dans la voie pour ses dépenses courantes. S'il n'est pas dépensé, cet argent n'est pas comptabilisé dans les économies du personnage.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "On ne prête qu'aux riches",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si le personnage souhaite faire l'acquisition d'un objet ou d'un bien de grande valeur et qu'il n'a pas l'argent nécessaire sur lui, on lui fait crédit sans problème : il a un mois devant lui pour payer. Ensuite, il peut faire un test de CHA difficulté 15 pour prolonger ce délai d'un mois supplémentaire, et peut renouveler ce test plusieurs mois d'affilée si nécessaire. Mais attention, lorsque le couperet tombe, ça peut faire mal...",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Pot-de-vin",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En y mettant le prix, le personnage arrive généralement à obtenir ce qu'il veut. Lorsqu'il rate un test de CHA, il peut obtenir un bonus de +1 autant de fois qu'il paie 10 pa (pour un montant maximal de 100 pa) afin de transformer son échec en réussite. Cet argent ne peut pas provenir de la capacité *Plein aux as*.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Garde du corps",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Tant de richesse finit par attirer la convoitise, et le nanti doit à présent être protégé par un garde. Celui-ci offre un bonus de +2 en DEF à son employeur lorsqu'il est à son contact. Le garde est totalement loyal au personnage. S'il vient à mourir, il est possible d'en engager un nouveau en dépensant 500 pa lors du passage au niveau suivant.",
+        "modifiers": {
+          "situationalNotes": [
+            "Garde du corps : +2 DEF lorsqu'il est à votre contact"
+          ]
+        },
+        "companions": [
+          {
+            "name": "Garde du corps",
+            "category": "Protecteur loyal (+2 DEF au contact)",
+            "stats": {
+              "AGI": "+0",
+              "CON": "+2",
+              "FOR": "+2",
+              "PER": "+0",
+              "CHA": "+0",
+              "INT": "+0",
+              "VOL": "+1"
+            },
+            "defense": "16",
+            "hp": "Niveau × 4",
+            "hpFormula": {
+              "perLevel": 4
+            },
+            "initiative": "Init. du PJ",
+            "initiativeFormula": {
+              "heroStatRef": "initiative"
+            },
+            "attacks": [
+              {
+                "name": "Attaque",
+                "attackBonus": "+Niveau",
+                "attackFormula": {
+                  "perLevel": 1
+                },
+                "damage": "1d4°+2"
+              }
+            ],
+            "notes": [
+              "Offre +2 DEF au contact ; remplaçable pour 500 pa au passage de niveau."
+            ]
+          }
+        ],
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Au-dessus des lois",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'argent permet bien des excentricités, parfois même ignorer la loi. Lorsque le personnage commet une action illégale, il peut faire un test de CHA pour échapper à la justice, avec une difficulté de 10 pour un délit, 15 pour un crime et 20 pour un acte odieux. Si l'action contrarie un puissant, la difficulté augmente de 5. Si la victime du crime ou du délit est un personnage important, cette capacité est inefficace. Si le personnage utilise cette capacité plusieurs fois dans la même semaine, la difficulté du test de CHA augmente de 10 à chaque fois. Il n'est pas possible d'utiliser *Pot-de-vin* pour améliorer le résultat de ce test.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ]
+  },
+  {
+    "id": "voie-du-nomade",
+    "name": "VOIE DU NOMADE",
+    "type": "historical_pro",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Sens de l'orientation",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 pour s'orienter ainsi que pour prédire la météo dans les prochaines 24 h.",
+        "modifiers": {
+          "situationalNotes": [
+            "Sens de l'orientation : +3 orientation et prévision météo (24 h) (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Voyageur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne un bonus de +3 aux tests de récupération lorsqu'il dort à la belle étoile et au test de PER (Survie) pour déterminer les événements (voir les règles de voyage, COF, page 233).",
+        "modifiers": {
+          "situationalNotes": [
+            "Voyageur : +3 récupération à la belle étoile et PER (Survie) événements de voyage"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Chasseur-cueilleur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage peut se nourrir tout en progressant à un rythme de déplacement normal. S'il réussit un test de PER (Survie) dont la difficulté dépend de la dangerosité de la région (voir les règles de voyage, COF, page 233), il peut nourrir une autre personne en plus de lui.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Je suis déjà venu",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque le personnage arrive dans une localité, le joueur peut dépenser au choix 1 DR ou 1 PC pour y être déjà venu. Dans ce cas, le MJ lui indique les lieux les plus connus et lui fournit un contact de confiance dans la place. De plus, lorsqu'il fait du commerce dans cette localité, il réduit d'un niveau la rareté des objets qu'il recherche (par exemple, un objet très rare devient seulement rare). La dépense du DR ou du PC est valable pour toute l'aventure en cours.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Attentif",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les routes sont parfois dangereuses et éviter les combats est la meilleure façon de survivre au voyage. Le personnage gagne +1 en PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Attentif : +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
   }
 ]

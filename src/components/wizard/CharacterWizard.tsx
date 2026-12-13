@@ -154,6 +154,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           setProfileSearch={setProfileSearch}
           filteredProfiles={filteredProfiles}
           isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
+          isHistoricalPathsEnabled={appOptions.atlasRules.historicalPaths}
           enabledProfilesCount={enabledProfilesCount}
           availableHybridProfiles={availableHybridProfiles}
           onOpenOptions={onOpenOptions}
@@ -190,9 +191,11 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           togglePathPreview={togglePathPreview}
           toggleProfilePath={toggleProfilePath}
           isCompagnonPeoplesEnabled={appOptions.compagnonRules.peoples}
+          isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
           isCompagnonPriestDomainsEnabled={appOptions.compagnonRules.priestDomains}
           isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
           isAtlasEvilDeitiesEnabled={appOptions.atlasRules.evilDeities}
+          isHistoricalPathsEnabled={appOptions.atlasRules.historicalPaths}
           onOpenOptions={onOpenOptions}
         />
       )}

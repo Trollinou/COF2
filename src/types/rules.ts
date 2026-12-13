@@ -98,7 +98,8 @@ export interface ScalingBonusRule {
 }
 
 export interface ExternalAbilityGrantRule {
-  allowedProfiles: string[] | 'any';
+  allowedProfiles?: string[] | 'any';
+  allowedFamilies?: ProfileFamily[] | 'All';
   maxRank: number;
   alternativeMaxRankNoArmor?: number;
   ignoreArmorPenalty?: boolean;
@@ -112,7 +113,7 @@ export interface ExternalAbilityGrantRule {
 export interface RankChoiceOption {
   id: string;
   label: string;
-  modifiers: RankModifiers;
+  modifiers?: RankModifiers;
 }
 
 export interface RankModifiers {

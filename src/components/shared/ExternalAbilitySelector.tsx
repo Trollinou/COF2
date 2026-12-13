@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, AlertTriangle } from 'lucide-react';
 import { commands, type ResolvedExternalGrant } from '../../bindings';
 import { CharacterSheet, ActionRank, AbilityRef } from '../../types/cof2';
-import { getPathById, PROFILES } from '../../engine/compendium';
+import { isBookSourceEnabled } from '../../config/sourceBooks';
+import {
+  getPathById,
+  getProfileEffectiveFamily,
+  PROFILES,
+} from '../../engine/compendium';
 import { ActionBadges } from '../sheet/ActionBadges';
 
 interface ExternalAbilitySelectorProps {
@@ -12,6 +17,7 @@ interface ExternalAbilitySelectorProps {
   externalGrants?: ResolvedExternalGrant[];
   updateCharacter?: (partial: Partial<CharacterSheet>) => void;
   readOnly?: boolean;
+  isCompagnonProfilesEnabled?: boolean;
 }
 
 const refKey = (a: AbilityRef) => `${a.pathId}_${a.rank}`;
@@ -29,6 +35,7 @@ export const ExternalAbilitySelector: React.FC<ExternalAbilitySelectorProps> = (
   externalGrants,
   updateCharacter,
   readOnly = false,
+  isCompagnonProfilesEnabled = true,
 }) => {
   const grantRule = rank.modifiers?.grantExternalAbility;
   const choiceKey = `${pathId}_${rank.rank}`;
@@ -72,9 +79,18 @@ export const ExternalAbilitySelector: React.FC<ExternalAbilitySelectorProps> = (
     'bg-stone-950 border border-stone-700 rounded px-2 py-1 text-xs text-stone-200 focus:border-indigo-500 outline-none';
 
   const renderFreeSelectors = () => {
-    const eligibleProfiles = PROFILES.filter(p =>
-      grantRule.allowedProfiles === 'any' ? true : grantRule.allowedProfiles.includes(p.id)
-    );
+    const eligibleProfiles = PROFILES.filter((p) => {
+      if (!isBookSourceEnabled(p.source, isCompagnonProfilesEnabled)) {
+        return false;
+      }
+      if (grantRule.allowedFamilies) {
+        if (grantRule.allowedFamilies === 'All') return true;
+        const effFam = getProfileEffectiveFamily(p);
+        return Boolean(effFam && grantRule.allowedFamilies.includes(effFam));
+      }
+      if (grantRule.allowedProfiles === 'any') return true;
+      return Boolean(grantRule.allowedProfiles?.includes(p.id));
+    });
     const eligiblePaths = Array.from(new Set(eligibleProfiles.flatMap(p => p.paths)))
       .map(pid => getPathById(pid))
       .filter((p): p is NonNullable<typeof p> => Boolean(p));

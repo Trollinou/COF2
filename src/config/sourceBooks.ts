@@ -6,7 +6,8 @@ export type AtlasRuleId =
   | 'pointBuy'
   | 'optionalPaths'
   | 'variableStartingAge'
-  | 'evilDeities';
+  | 'evilDeities'
+  | 'historicalPaths';
 
 export type CompagnonRuleId =
   | 'peoples'
@@ -64,6 +65,12 @@ export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
     description:
       "Débloque les 21 divinités maléfiques ou discrètes de l'Atlas pour les prêtres spécialistes (Étape 4).",
   },
+  {
+    id: 'historicalPaths',
+    label: "Voies d'historique",
+    description:
+      "Remplace une voie de profil à la création par une voie d'origine géographique et une voie professionnelle (1 PC/rang, sans limite de rang).",
+  },
 ] as const;
 
 export interface CompagnonRuleMeta {
@@ -110,6 +117,7 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
     optionalPaths: false,
     variableStartingAge: false,
     evilDeities: false,
+    historicalPaths: false,
   },
   compagnonRules: {
     peoples: false,
@@ -172,6 +180,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
         optionalPaths: rawAtlas.optionalPaths === true,
         variableStartingAge: rawAtlas.variableStartingAge === true,
         evilDeities: rawAtlas.evilDeities === true,
+        historicalPaths: rawAtlas.historicalPaths === true,
       },
       compagnonRules,
     };

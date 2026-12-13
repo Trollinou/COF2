@@ -5,6 +5,8 @@ import {
   getPathById,
   getProfileById,
   getReplacedRacialPath,
+  isHistoricalGeoPath,
+  isHistoricalProPath,
   isRacialReplacementPath,
 } from '../../../engine/compendium';
 import type { CharacterSheet, ComputedCharacterStats } from '../../../types/cof2';
@@ -82,11 +84,15 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                         ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
                         : pathData.id === 'voie-du-mage'
                           ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                          : pathData.type === 'domain'
-                            ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                            : pathData.type === 'racial'
-                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                              : 'bg-stone-800 text-stone-400'
+                          : isHistoricalGeoPath(pathData)
+                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                            : isHistoricalProPath(pathData)
+                              ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
+                              : pathData.type === 'domain'
+                                ? 'bg-amber-950 text-amber-300 border border-amber-800'
+                                : pathData.type === 'racial'
+                                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                                  : 'bg-stone-800 text-stone-400'
                   }`}
                 >
                   {pathData.type === 'prestige'
@@ -95,11 +101,15 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                       ? 'Voie Hybride'
                       : pathData.id === 'voie-du-mage'
                         ? 'Voie du Mage'
-                        : pathData.type === 'domain'
-                          ? 'Voie de Domaine'
-                          : pathData.type === 'racial'
-                            ? 'Voie de Peuple'
-                            : 'Voie de Profil'}
+                        : isHistoricalGeoPath(pathData)
+                          ? 'Origine Géographique'
+                          : isHistoricalProPath(pathData)
+                            ? 'Voie Professionnelle'
+                            : pathData.type === 'domain'
+                              ? 'Voie de Domaine'
+                              : pathData.type === 'racial'
+                                ? 'Voie de Peuple'
+                                : 'Voie de Profil'}
                 </span>
                 {pathData.type === 'domain' && pathData.deity && (
                   <span className="text-[11px] text-stone-400">

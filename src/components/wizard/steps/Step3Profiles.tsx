@@ -27,6 +27,7 @@ interface Step3ProfilesProps {
   setProfileSearch: (search: string) => void;
   filteredProfiles: ProfileData[];
   isCompagnonProfilesEnabled: boolean;
+  isHistoricalPathsEnabled?: boolean;
   enabledProfilesCount: number;
   availableHybridProfiles: ProfileData[];
   onOpenOptions: () => void;
@@ -43,6 +44,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
   setProfileSearch,
   filteredProfiles,
   isCompagnonProfilesEnabled,
+  isHistoricalPathsEnabled = false,
   enabledProfilesCount,
   availableHybridProfiles,
   onOpenOptions,
@@ -101,11 +103,19 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
             </button>
             <button
               type="button"
+              disabled={isHistoricalPathsEnabled}
               onClick={() => handleToggleHybrid(true)}
+              title={
+                isHistoricalPathsEnabled
+                  ? "L'hybridation dès le niveau 1 est désactivée en mode Voies d'historique (disponible dès le niveau 2)"
+                  : undefined
+              }
               className={`px-3 py-1 rounded font-medium transition flex items-center space-x-1.5 ${
-                isHybrid
-                  ? 'bg-amber-600 text-stone-950 font-bold shadow'
-                  : 'text-stone-400 hover:text-stone-200'
+                isHistoricalPathsEnabled
+                  ? 'text-stone-600 cursor-not-allowed opacity-50'
+                  : isHybrid
+                    ? 'bg-amber-600 text-stone-950 font-bold shadow'
+                    : 'text-stone-400 hover:text-stone-200'
               }`}
             >
               <Shuffle className="w-3.5 h-3.5" />
@@ -114,7 +124,12 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
           </div>
         </div>
 
-        {isHybrid && (
+        {isHistoricalPathsEnabled && (
+          <span className="text-[11px] text-emerald-300/90 bg-emerald-950/50 px-2.5 py-1 rounded border border-emerald-800/60">
+            Voies d&apos;historique (Atlas) : 1 seule voie de profil au niv. 1 (hybridation disponible dès le niv. 2).
+          </span>
+        )}
+        {!isHistoricalPathsEnabled && isHybrid && (
           <span className="text-[11px] text-amber-300/90 bg-amber-950/60 px-2.5 py-1 rounded border border-amber-900/60">
             Règles COF2 chap. 9 : 1 Profil Principal + 1 Profil Secondaire
           </span>

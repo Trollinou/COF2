@@ -265,6 +265,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                     isHybrid={isHybrid}
                     onRemoveHybrid={handleRemoveHybridPath}
                     canRemoveHybrid={canRemoveHybrid}
+                    isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
                     replacedRacial={replacedRacial}
                     expanded={Boolean(expandedPaths[pathId])}
                     onToggleExpand={() => toggleExpand(pathId)}

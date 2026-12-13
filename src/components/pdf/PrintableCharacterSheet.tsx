@@ -93,6 +93,8 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
 
   const getPathCategoryLabel = (path: PathData): string => {
     if (path.type === 'prestige') return 'VOIE DE PRESTIGE';
+    if (path.type === 'historical_geo') return "ORIGINE GÉOGRAPHIQUE";
+    if (path.type === 'historical_pro') return 'VOIE PROFESSIONNELLE';
     if (secondaryProfile && secondaryProfile.paths.includes(path.id)) {
       return `VOIE HYBRIDE (${secondaryProfile.name.toUpperCase()})`;
     }

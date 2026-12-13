@@ -1,3 +1,4 @@
+use crate::engine::paths::PATH_VOIE_DE_L_ERUDIT;
 use crate::models::{CharacterRecord, LanguageSummary, LiteracyStatus};
 use crate::rules::PeopleStatic;
 
@@ -34,6 +35,13 @@ pub(crate) fn compute_languages_info(
     } else {
         0
     };
+    let erudit_max_rank = record
+        .acquired_abilities
+        .iter()
+        .filter(|a| a.path_id == PATH_VOIE_DE_L_ERUDIT)
+        .map(|a| a.rank)
+        .max()
+        .unwrap_or(0);
 
     let is_voleur_or_barde = record.profile_id == "voleur"
         || record.profile_id == "barde"
@@ -66,8 +74,10 @@ pub(crate) fn compute_languages_info(
         automatic_languages.push("Argotien".to_string());
     }
 
-    let bonus_language_slots =
-        stat_int.max(0) + if has_noblesse_r1 { 1 } else { 0 } + polyglotte_bonus;
+    let bonus_language_slots = stat_int.max(0)
+        + if has_noblesse_r1 { 1 } else { 0 }
+        + polyglotte_bonus
+        + i32::from(erudit_max_rank);
 
     let lang_slots: i32 = record
         .languages
@@ -87,7 +97,7 @@ pub(crate) fn compute_languages_info(
         .sum();
     let used_bonus_slots = lang_slots + record.secondary_talents.len() as i32;
 
-    let literacy = if stat_int > 0 || has_noblesse_r1 {
+    let literacy = if stat_int > 0 || has_noblesse_r1 || erudit_max_rank >= 1 {
         LiteracyStatus::Literate
     } else if stat_int == 0 {
         LiteracyStatus::Hesitant

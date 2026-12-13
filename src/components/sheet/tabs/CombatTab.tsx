@@ -116,6 +116,17 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 <span className="text-[10px] text-stone-400 block mt-1">
                   Limite profil : {profileRule.summaryArmor}
                 </span>
+                {(stats.baseArmorPenalty ?? 0) > 0 && (
+                  <p className="text-[11px] text-sky-300/90 bg-sky-950/30 border border-sky-800/50 rounded px-2 py-1 mt-1.5">
+                    Malus d&apos;armure (tests AGI/CON) : <strong>-{stats.armorPenalty ?? 0}</strong>
+                    {(stats.armorPenalty ?? 0) < (stats.baseArmorPenalty ?? 0) && (
+                      <span className="text-emerald-300">
+                        {' '}
+                        (réduit depuis -{stats.baseArmorPenalty ?? 0})
+                      </span>
+                    )}
+                  </p>
+                )}
                 {equippedArmor?.notes && (
                   <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded px-2 py-1 mt-1.5">
                     {equippedArmor.notes}

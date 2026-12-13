@@ -9,6 +9,7 @@ import type {
   PeopleData,
   StatCode,
 } from '../../types/cof2';
+import { getEffectivePathRank } from '../../engine/compendium';
 import { HUMAN_DIVERSITY_PATH_ID } from '../../utils/uiConstants';
 import { ActionBadges } from '../sheet/ActionBadges';
 import { PrintableVitalsColumn } from './PrintableVitalsColumn';
@@ -147,6 +148,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
 
           <div className="p-1 flex-1 flex flex-col justify-between divide-y divide-stone-200 overflow-hidden">
             {racialPath?.ranks.map((r) => {
+              const effRank =
+                getEffectivePathRank(character, racialPath.id, r.rank).rankData ?? r;
               const isAcquired = character.acquiredAbilities.some(
                 (a) => a.pathId === racialPath.id && a.rank === r.rank,
               );
@@ -180,20 +183,18 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                   </span>
                   <div className="flex-1">
                     <strong className="text-stone-900">
-                      {r.rank}. {r.title}
+                      {r.rank}. {effRank.title}
                     </strong>{' '}
-                    <ActionBadges rank={r} variant="print" />
-                    <span className="text-stone-700"> : {r.description}</span>
+                    <ActionBadges rank={effRank} variant="print" />
+                    <span className="text-stone-700"> : {effRank.description}</span>
                     {racialPath.id === HUMAN_DIVERSITY_PATH_ID &&
                       r.rank === 1 &&
                       resolvedDiversity && (
                         <span className="text-amber-900 font-semibold">
                           {' '}
-                          [{resolvedDiversity.originLabel} :{' '}
-                          {resolvedDiversity.effectiveDomains
-                            .filter(Boolean)
-                            .join(', ')}{' '}
-                          (+3)]
+                          {resolvedDiversity.originId === 'historical'
+                            ? `[${resolvedDiversity.replacementTrade || resolvedDiversity.effectiveDomains[0]} (+5)]`
+                            : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(', ')} (+3)]`}
                         </span>
                       )}
                     {displayedCompanions.length > 0 && (
@@ -386,7 +387,13 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         <div className="p-1.5 text-[8px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
           <div>
             <span className="font-bold">Armure :</span>{' '}
-            {armor ? `${armor.name} (DEF +${armor.def})` : 'Aucune'}
+            {armor
+              ? `${armor.name} (DEF +${armor.def}${
+                  (stats.baseArmorPenalty ?? 0) > 0
+                    ? `, malus -${stats.armorPenalty ?? 0}`
+                    : ''
+                })`
+              : 'Aucune'}
             {shield ? `, ${shield.name} (DEF +${shield.def})` : ''}.{' '}
             <span className="font-bold">Sac :</span>{' '}
             {character.inventory && character.inventory.length > 0

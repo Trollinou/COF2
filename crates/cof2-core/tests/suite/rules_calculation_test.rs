@@ -44,6 +44,10 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         notes: "".into(),
         deity: None,
         divine_ability_replaced_path_id: None,
+        use_historical_paths: None,
+        wild_elf_alias: None,
+        expert_profession: None,
+        expert_special_talent: None,
         people_id: people_id.into(),
         profile_id: profile_id.into(),
         profile_family: None,
@@ -147,6 +151,7 @@ fn test_level_up_progression_history_and_rollback() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-11T13:00:00Z".into(),
     };
 
@@ -175,6 +180,7 @@ fn test_level_up_progression_history_and_rollback() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-11T13:05:00Z".into(),
     };
 
@@ -353,6 +359,7 @@ fn test_languages_rules_int_paths_and_rollback() {
         languages_learned: vec!["Runique".into()],
         secondary_talents_learned: vec!["Calligraphie".into()],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-14T12:00:00Z".into(),
     };
     let sheet2 = RulesEngine::apply_level_up(&mut carav, step2, &rules).unwrap();
@@ -378,6 +385,7 @@ fn test_human_diversity_situational_notes() {
         custom_domain_2: None,
         replaced_domain_index: Some(1),
         replacement_trade: Some("Forgeron".into()),
+        historical_trade_bonus: None,
     });
 
     let sheet = RulesEngine::compute_sheet(&human, &rules).unwrap();
@@ -574,6 +582,7 @@ fn test_validation_errors_and_advanced_rollback() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-15T12:00:00Z".into(),
     };
     assert!(matches!(
@@ -594,6 +603,7 @@ fn test_validation_errors_and_advanced_rollback() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-15T12:00:00Z".into(),
     };
     assert!(matches!(
@@ -621,6 +631,7 @@ fn test_validation_errors_and_advanced_rollback() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-11-15T12:05:00Z".into(),
     };
 
@@ -991,6 +1002,7 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         languages_learned: vec![],
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
         timestamp: "2026-12-11T13:00:00Z".into(),
     };
     RulesEngine::apply_level_up(&mut ven, step2, &rules).unwrap();
@@ -1026,6 +1038,7 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         custom_domain_2: None,
         replaced_domain_index: None,
         replacement_trade: None,
+        historical_trade_bonus: None,
     });
     let res_mage = validate_wizard_step(4, &ven_mage, &rules);
     assert!(res_mage.valid, "reason: {:?}", res_mage.reason);

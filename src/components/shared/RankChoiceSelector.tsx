@@ -10,6 +10,7 @@ interface RankChoiceSelectorProps {
   readOnly?: boolean;
   requireExplicitChoice?: boolean;
   variant?: 'amber' | 'emerald';
+  disabledOptionIds?: string[];
 }
 
 export const RankChoiceSelector: React.FC<RankChoiceSelectorProps> = ({
@@ -20,6 +21,7 @@ export const RankChoiceSelector: React.FC<RankChoiceSelectorProps> = ({
   readOnly = false,
   requireExplicitChoice = false,
   variant = 'amber',
+  disabledOptionIds = [],
 }) => {
   const options = rank.modifiers?.choiceOptions;
   if (!options || options.length === 0) return null;
@@ -66,13 +68,18 @@ export const RankChoiceSelector: React.FC<RankChoiceSelectorProps> = ({
       <div className="flex flex-wrap gap-1.5">
         {options.map(opt => {
           const isChosen = chosenId === opt.id;
+          const isDisabled = !isChosen && disabledOptionIds.includes(opt.id);
           return (
             <button
               key={opt.id}
               type="button"
+              disabled={isDisabled}
+              title={isDisabled ? 'Déjà choisi au rang 1' : undefined}
               onClick={() => onChangeChoice?.(choiceKey, opt.id)}
               className={`px-2.5 py-1 rounded text-xs transition border ${
-                isChosen
+                isDisabled
+                  ? 'bg-stone-950/40 text-stone-600 border-stone-800/50 cursor-not-allowed line-through'
+                  : isChosen
                   ? isEmerald
                     ? 'bg-emerald-600 text-stone-950 font-bold border-emerald-500 shadow'
                     : 'bg-amber-600 text-stone-950 font-bold border-amber-500 shadow'

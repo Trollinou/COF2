@@ -1,6 +1,8 @@
 use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord};
-use crate::rules::{AllowedProfilesRule, ExternalAbilityGrantRuleStatic, RulesDatabase};
+use crate::rules::{
+    AllowedFamiliesRule, AllowedProfilesRule, ExternalAbilityGrantRuleStatic, RulesDatabase,
+};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashSet;
@@ -36,20 +38,40 @@ fn list_replacement_options(
         }
     } else {
         let mut path_ids: HashSet<String> = HashSet::new();
-        match &rule.allowed_profiles {
-            AllowedProfilesRule::Keyword(kw) if kw == "any" => {
-                for p in rules.profiles.values() {
-                    path_ids.extend(p.paths.iter().cloned());
-                }
-            }
-            AllowedProfilesRule::List(list) => {
-                for pid in list {
-                    if let Some(p) = rules.profiles.get(pid) {
+        if let Some(ref allowed_profiles) = rule.allowed_profiles {
+            match allowed_profiles {
+                AllowedProfilesRule::Keyword(kw) if kw == "any" => {
+                    for p in rules.profiles.values() {
                         path_ids.extend(p.paths.iter().cloned());
                     }
                 }
+                AllowedProfilesRule::List(list) => {
+                    for pid in list {
+                        if let Some(p) = rules.profiles.get(pid) {
+                            path_ids.extend(p.paths.iter().cloned());
+                        }
+                    }
+                }
+                _ => {}
             }
-            _ => {}
+        }
+        if let Some(ref allowed_families) = rule.allowed_families {
+            match allowed_families {
+                AllowedFamiliesRule::Keyword(kw) if kw == "All" || kw == "any" => {
+                    for p in rules.profiles.values() {
+                        path_ids.extend(p.paths.iter().cloned());
+                    }
+                }
+                AllowedFamiliesRule::List(families) => {
+                    for p in rules.profiles.values() {
+                        let eff_family = rules.effective_family(p, None);
+                        if families.contains(&eff_family) {
+                            path_ids.extend(p.paths.iter().cloned());
+                        }
+                    }
+                }
+                _ => {}
+            }
         }
 
         for pid in path_ids {

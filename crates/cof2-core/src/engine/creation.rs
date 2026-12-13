@@ -4,7 +4,9 @@ use crate::engine::age::{
 use crate::engine::equipment::{get_default_equipment_for_profile, sanitize_character_equipment};
 use crate::engine::paths::{
     can_use_voie_du_mage, get_profile_all_pool_path_ids, get_specialist_divine_ability_deity,
-    has_conflicting_path, has_mage_creation_bonus, is_domain_path, is_racial_replacement_path,
+    has_conflicting_path, has_mage_creation_bonus, is_domain_path, is_geo_path_forbidden_for_record,
+    is_historical_geo_path, is_historical_mode, is_historical_path, is_historical_pro_path,
+    is_racial_replacement_path,
 };
 use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, parse_stat, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
@@ -162,6 +164,10 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         notes: String::new(),
         deity: None,
         divine_ability_replaced_path_id: None,
+        use_historical_paths: None,
+        wild_elf_alias: None,
+        expert_profession: None,
+        expert_special_talent: None,
         people_id,
         profile_id,
         profile_family: None,
@@ -271,6 +277,10 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         notes: String::new(),
         deity: None,
         divine_ability_replaced_path_id: None,
+        use_historical_paths: None,
+        wild_elf_alias: None,
+        expert_profession: None,
+        expert_special_talent: None,
         people_id: String::new(),
         profile_id: String::new(),
         profile_family: None,
@@ -367,10 +377,10 @@ pub fn apply_racial_defaults(
 
     let mut all_profile_paths: Vec<String> = Vec::new();
     if let Some(p) = profile {
-        all_profile_paths.extend(p.paths.iter().cloned());
+        all_profile_paths.extend(get_profile_all_pool_path_ids(p));
     }
     if let Some(sp) = sec_profile {
-        all_profile_paths.extend(sp.paths.iter().cloned());
+        all_profile_paths.extend(get_profile_all_pool_path_ids(sp));
     }
 
     let current_profile_paths: Vec<String> = record
@@ -380,15 +390,39 @@ pub fn apply_racial_defaults(
         .cloned()
         .collect();
 
+    let mut temp_for_check = record.clone();
+    temp_for_check.people_id = people_id.to_string();
+    if !racial_path_id.is_empty() {
+        temp_for_check.selected_path_ids = vec![racial_path_id.clone()];
+    } else {
+        temp_for_check.selected_path_ids.clear();
+    }
+    let preserved_historical_paths: Vec<String> = record
+        .selected_path_ids
+        .iter()
+        .filter(|id| {
+            is_historical_path(id, rules) && !is_geo_path_forbidden_for_record(&temp_for_check, id)
+        })
+        .cloned()
+        .collect();
+
     let (updated_paths, updated_acquired) = if preserve_empty_choices {
         let mut paths = current_profile_paths.clone();
         if !racial_path_id.is_empty() {
             paths.push(racial_path_id.clone());
         }
+        for hp in &preserved_historical_paths {
+            if !paths.contains(hp) {
+                paths.push(hp.clone());
+            }
+        }
         let mut acq: Vec<AcquiredAbility> = record
             .acquired_abilities
             .iter()
-            .filter(|a| current_profile_paths.contains(&a.path_id))
+            .filter(|a| {
+                current_profile_paths.contains(&a.path_id)
+                    || preserved_historical_paths.contains(&a.path_id)
+            })
             .cloned()
             .collect();
         if !racial_path_id.is_empty() {
@@ -493,6 +527,9 @@ pub fn apply_racial_defaults(
 
     let mut updated = record.clone();
     updated.people_id = people_id.to_string();
+    if people_id != "elfe-sylvain" {
+        updated.wild_elf_alias = None;
+    }
     updated.sex = next_sex;
     updated.equipped_armor_id = next_armor_id;
     updated.age = preserved_age.unwrap_or_else(|| {
@@ -670,13 +707,23 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
     let is_mage = can_use_voie_du_mage(record, rules);
 
     let mut updated = record.clone();
+    let is_hist = is_historical_mode(&updated, rules);
 
-    // 1. Nettoyer toute voie de remplacement (domaine ou voie-du-mage) devenue invalide
+    if is_hist {
+        updated.is_hybrid = None;
+        updated.secondary_profile_id = None;
+    }
+
+    // 1. Nettoyer toute voie de remplacement (domaine ou voie-du-mage) devenue invalide,
+    // ainsi que les voies d'historique interdites ou désactivées
     let invalid_replacements: Vec<String> = updated
         .selected_path_ids
         .iter()
         .filter(|id| {
-            (is_domain_path(id, rules) && !is_priest) || (id.as_str() == "voie-du-mage" && !is_mage)
+            (is_domain_path(id, rules) && !is_priest)
+                || (id.as_str() == "voie-du-mage" && !is_mage)
+                || (!is_hist && is_historical_path(id, rules))
+                || (is_hist && is_geo_path_forbidden_for_record(&updated, id))
         })
         .cloned()
         .collect();
@@ -688,6 +735,43 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
             updated.divine_ability_replaced_path_id = None;
         }
         updated.acquired_abilities.retain(|a| &a.path_id != invalid_id);
+    }
+
+    if !is_hist {
+        updated
+            .acquired_abilities
+            .retain(|a| !is_historical_path(&a.path_id, rules));
+    } else {
+        // Garder au plus 1 voie de profil, 1 voie géo et 1 voie pro
+        let mut seen_profile = false;
+        let mut seen_geo = false;
+        let mut seen_pro = false;
+        let mut kept_ids = Vec::new();
+        for id in &updated.selected_path_ids {
+            if all_profile_paths.contains(id) {
+                if !seen_profile {
+                    seen_profile = true;
+                    kept_ids.push(id.clone());
+                }
+            } else if is_historical_geo_path(id, rules) {
+                if !seen_geo && !is_geo_path_forbidden_for_record(&updated, id) {
+                    seen_geo = true;
+                    kept_ids.push(id.clone());
+                }
+            } else if is_historical_pro_path(id, rules) {
+                if !seen_pro {
+                    seen_pro = true;
+                    kept_ids.push(id.clone());
+                }
+            } else {
+                kept_ids.push(id.clone());
+            }
+        }
+        updated.selected_path_ids = kept_ids;
+        updated.acquired_abilities.retain(|a| {
+            updated.selected_path_ids.contains(&a.path_id)
+                || is_racial_replacement_path(&a.path_id, rules)
+        });
     }
 
     if !is_priest {
@@ -704,11 +788,11 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         }
     }
 
-    // 2. Auto-appliquer la voie raciale si aucune 3e voie n'est présente et que le profil ne la remplace pas
+    // 2. Auto-appliquer la voie raciale si aucune voie raciale/remplacement n'est présente et que le profil ne la remplace pas
     let existing_third_path = updated
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id))
+        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
         .cloned();
     let has_selectable_cultural = people
         .selectable_racial_paths
@@ -741,7 +825,7 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
     let max_allowed_rank = age_creation_max_rank(updated.starting_age_category).max(mage_max);
     updated
         .acquired_abilities
-        .retain(|a| a.rank <= max_allowed_rank);
+        .retain(|a| is_historical_path(&a.path_id, rules) || a.rank <= max_allowed_rank);
 
     if updated.starting_age_category != Some(StartingAgeCategory::TresJeune) {
         updated.very_young_bonus = None;
@@ -761,22 +845,55 @@ pub fn select_profile_with_defaults(
     }
 
     let mut temp = record.clone();
+    let is_hist = is_historical_mode(&temp, rules);
     temp.profile_id = profile_id.to_string();
     temp.profile_family = None;
+    if is_hist {
+        temp.is_hybrid = None;
+        temp.secondary_profile_id = None;
+    }
 
     let all_profile_paths = collect_profile_and_secondary_paths(&temp, rules, false);
     let existing_third = record
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id))
+        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
         .cloned();
+    let existing_historical: Vec<String> = if is_hist {
+        record
+            .selected_path_ids
+            .iter()
+            .filter(|id| is_historical_path(id, rules) && !is_geo_path_forbidden_for_record(&temp, id))
+            .cloned()
+            .collect()
+    } else {
+        Vec::new()
+    };
 
     let is_priest =
-        profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre");
+        profile_id == "pretre" || temp.secondary_profile_id.as_deref() == Some("pretre");
     let is_mage = can_use_voie_du_mage(&temp, rules);
 
     let mut next_selected_paths = Vec::new();
     let mut next_acquired = Vec::new();
+
+    for hp in &existing_historical {
+        next_selected_paths.push(hp.clone());
+        let preserved_ranks: Vec<AcquiredAbility> = record
+            .acquired_abilities
+            .iter()
+            .filter(|a| &a.path_id == hp)
+            .cloned()
+            .collect();
+        if preserved_ranks.is_empty() {
+            next_acquired.push(AcquiredAbility {
+                path_id: hp.clone(),
+                rank: 1,
+            });
+        } else {
+            next_acquired.extend(preserved_ranks);
+        }
+    }
 
     if !is_priest && !is_mage {
         let has_selectable_cultural = rules
@@ -814,7 +931,11 @@ pub fn select_profile_with_defaults(
     temp.divine_ability_replaced_path_id = None;
     temp.selected_path_ids = next_selected_paths;
     temp.acquired_abilities = next_acquired;
-    temp.path_rank_choices = HashMap::new();
+    temp.path_rank_choices.retain(|k, _| {
+        existing_historical
+            .iter()
+            .any(|hp| k.starts_with(&format!("{hp}_")))
+    });
     temp.equipped_armor_id = default_eq.armor_id;
     temp.equipped_shield_id = default_eq.shield_id;
     temp.weapons = default_eq.weapons;
@@ -842,6 +963,7 @@ pub fn toggle_wizard_profile_path(
     }
 
     let all_profile_paths = collect_profile_and_secondary_paths(record, rules, true);
+    let is_hist = is_historical_mode(record, rules);
     let current_profile_paths: Vec<String> = record
         .selected_path_ids
         .iter()
@@ -849,10 +971,17 @@ pub fn toggle_wizard_profile_path(
         .cloned()
         .collect();
 
+    let existing_historical: Vec<String> = record
+        .selected_path_ids
+        .iter()
+        .filter(|id| is_historical_path(id, rules))
+        .cloned()
+        .collect();
+
     let existing_third = record
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id))
+        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
         .cloned();
 
     let is_special_third = existing_third
@@ -875,6 +1004,8 @@ pub fn toggle_wizard_profile_path(
             .into_iter()
             .filter(|id| id != path_id)
             .collect()
+    } else if is_hist {
+        vec![path_id.to_string()]
     } else if current_profile_paths.len() == 2 {
         vec![current_profile_paths[0].clone(), path_id.to_string()]
     } else {
@@ -887,12 +1018,18 @@ pub fn toggle_wizard_profile_path(
     if !third_path.is_empty() {
         next_selected.push(third_path.clone());
     }
+    for hp in &existing_historical {
+        if !next_selected.contains(hp) {
+            next_selected.push(hp.clone());
+        }
+    }
 
     let mut next_acquired: Vec<AcquiredAbility> = record
         .acquired_abilities
         .iter()
         .filter(|a| {
             new_profile_paths.contains(&a.path_id)
+                || existing_historical.contains(&a.path_id)
                 || (!third_path.is_empty()
                     && (a.path_id == third_path
                         || (is_special_third && a.path_id == racial_path)))
@@ -911,6 +1048,9 @@ pub fn toggle_wizard_profile_path(
 
     for pid in &new_profile_paths {
         ensure_rank1(&mut next_acquired, pid);
+    }
+    for hp in &existing_historical {
+        ensure_rank1(&mut next_acquired, hp);
     }
     ensure_rank1(&mut next_acquired, &third_path);
     if is_special_third {

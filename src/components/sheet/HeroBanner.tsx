@@ -1,6 +1,9 @@
 import React from 'react';
 import { CharacterSheet, ComputedCharacterStats, PeopleData, ProfileData } from '../../types/cof2';
-import { getProfileById } from '../../engine/compendium';
+import {
+  getEffectivePeopleDisplayName,
+  getProfileById,
+} from '../../engine/compendium';
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
@@ -51,7 +54,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-sm text-stone-400">
-            <span className="text-amber-300 font-medium">{people?.name || 'Peuple inconnu'}</span>
+            <span className="text-amber-300 font-medium">
+              {getEffectivePeopleDisplayName(character, people) || 'Peuple inconnu'}
+            </span>
             <span>•</span>
             <span className="text-amber-100 font-medium">
               {profile?.name || 'Profil inconnu'}
@@ -64,6 +69,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             ) : (
               <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded text-xs border border-stone-700">
                 {character.profileFamily || profile?.family || '—'}
+              </span>
+            )}
+            {stats.isHistoricalMode && (
+              <span className="bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded text-xs border border-emerald-800 font-medium">
+                Historique
               </span>
             )}
             {character.startingAgeCategory && (

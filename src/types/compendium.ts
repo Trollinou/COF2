@@ -97,7 +97,14 @@ export interface PathData {
   id: string;
   name: string;
   ranks: ActionRank[];
-  type: 'profile' | 'racial' | 'generic' | 'prestige' | 'domain';
+  type:
+    | 'profile'
+    | 'racial'
+    | 'generic'
+    | 'prestige'
+    | 'domain'
+    | 'historical_geo'
+    | 'historical_pro';
   source?: PathSource;
   owner?: string;
   familyRestriction?: ProfileFamily | 'All';

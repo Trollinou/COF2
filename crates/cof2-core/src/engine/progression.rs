@@ -2,7 +2,8 @@ use crate::engine::creation::get_racial_path_id;
 use crate::engine::paths::{
     get_conflicting_path_id, get_effective_rank, get_profile_all_pool_path_ids,
     get_specialist_divine_ability_deity, has_conflicting_path, has_mage_creation_bonus,
-    has_mutually_exclusive_paths, is_divine_ability_slot,
+    has_mutually_exclusive_paths, is_divine_ability_slot, is_historical_mode, is_historical_path,
+    PATH_VOIE_DE_L_ERUDIT,
 };
 use crate::engine::RulesEngine;
 use crate::models::{
@@ -42,6 +43,81 @@ pub(crate) fn apply_level_up(
             return Err(RuleError::RankNotFound(
                 ability.path_id.clone(),
                 ability.rank,
+            ));
+        }
+        if is_historical_path(&ability.path_id, rules)
+            && !record
+                .selected_path_ids
+                .iter()
+                .any(|id| id == &ability.path_id)
+            && !record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == ability.path_id)
+        {
+            return Err(RuleError::Custom(
+                "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
+                    .to_string(),
+            ));
+        }
+    }
+
+    for path_id in &step.selected_path_ids {
+        if is_historical_path(path_id, rules)
+            && !record.selected_path_ids.iter().any(|id| id == path_id)
+            && !record
+                .acquired_abilities
+                .iter()
+                .any(|a| &a.path_id == path_id)
+        {
+            return Err(RuleError::Custom(
+                "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
+                    .to_string(),
+            ));
+        }
+    }
+
+    {
+        let mut active_non_racial: HashSet<&str> = record
+            .acquired_abilities
+            .iter()
+            .map(|a| a.path_id.as_str())
+            .filter(|pid| !is_racial_or_replacement_path(pid, &record.people_id, rules))
+            .collect();
+        for ability in &step.abilities_learned {
+            if !is_racial_or_replacement_path(&ability.path_id, &record.people_id, rules) {
+                active_non_racial.insert(ability.path_id.as_str());
+            }
+        }
+        if active_non_racial.len() > 6 {
+            return Err(RuleError::Custom(
+                "Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622)."
+                    .to_string(),
+            ));
+        }
+    }
+
+    let erudit_r1 = step
+        .path_rank_choices
+        .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
+        .or_else(|| {
+            record
+                .path_rank_choices
+                .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
+        });
+    let erudit_r3 = step
+        .path_rank_choices
+        .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
+        .or_else(|| {
+            record
+                .path_rank_choices
+                .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
+        });
+    if let (Some(d1), Some(d3)) = (erudit_r1, erudit_r3) {
+        if !d1.is_empty() && d1 == d3 {
+            return Err(RuleError::Custom(
+                "Le domaine secondaire d'Érudit (rang 3) doit être différent du domaine principal (rang 1)."
+                    .to_string(),
             ));
         }
     }
@@ -142,6 +218,10 @@ pub(crate) fn apply_level_up(
         record.path_rank_choices.insert(k.clone(), v.clone());
     }
 
+    for (k, v) in &step.external_ability_choices {
+        record.external_ability_choices.insert(k.clone(), v.clone());
+    }
+
     for (stat, bonus) in &step.manual_stat_bonuses {
         record.manual_stat_bonuses.add(*stat, *bonus);
     }
@@ -200,6 +280,7 @@ pub(crate) fn rollback_to_level(
     let mut abilities_to_remove = Vec::new();
     let mut paths_from_reverted_steps = Vec::new();
     let mut choices_to_remove = Vec::new();
+    let mut external_choices_to_remove = Vec::new();
     let mut languages_to_remove = Vec::new();
     let mut talents_to_remove = Vec::new();
     let mut stat_bonuses_to_revert: HashMap<StatCode, i32> = HashMap::new();
@@ -213,6 +294,7 @@ pub(crate) fn rollback_to_level(
         abilities_to_remove.extend(step.abilities_learned.iter().cloned());
         paths_from_reverted_steps.extend(step.selected_path_ids.iter().cloned());
         choices_to_remove.extend(step.path_rank_choices.keys().cloned());
+        external_choices_to_remove.extend(step.external_ability_choices.keys().cloned());
         languages_to_remove.extend(step.languages_learned.iter().cloned());
         talents_to_remove.extend(step.secondary_talents_learned.iter().cloned());
         if step.divine_ability_replaced_path_id.is_some() {
@@ -235,6 +317,10 @@ pub(crate) fn rollback_to_level(
 
     for k in choices_to_remove {
         record.path_rank_choices.remove(&k);
+    }
+
+    for k in external_choices_to_remove {
+        record.external_ability_choices.remove(&k);
     }
 
     // Ne retirer que les langues/talents non présents dans les étapes conservées
@@ -380,7 +466,18 @@ pub fn calculate_creation_free_capability_points(
         0
     };
     let age_bonus = crate::engine::age::age_creation_capability_points(record.starting_age_category);
-    (if has_domain_r1 && has_racial_r1 { 4 } else { 3 }) + mage_bonus + age_bonus
+    let base_points = if is_historical_mode(record, rules) {
+        if has_domain_r1 && has_racial_r1 {
+            5
+        } else {
+            4
+        }
+    } else if has_domain_r1 && has_racial_r1 {
+        4
+    } else {
+        3
+    };
+    base_points + mage_bonus + age_bonus
 }
 
 pub fn calculate_capability_points(
@@ -392,7 +489,7 @@ pub fn calculate_capability_points(
 
     let mut points_spent = 0;
     for acq in &record.acquired_abilities {
-        points_spent += if acq.rank <= 2 { 1 } else { 2 };
+        points_spent += get_path_rank_point_cost(&acq.path_id, acq.rank, rules);
     }
 
     let base_free_points = calculate_creation_free_capability_points(record, rules);
@@ -420,6 +517,21 @@ pub fn get_rank_point_cost(rank: u8) -> i32 {
     } else {
         2
     }
+}
+
+pub fn get_path_rank_point_cost(path_id: &str, rank: u8, rules: &RulesDatabase) -> i32 {
+    if is_historical_path(path_id, rules) {
+        1
+    } else {
+        get_rank_point_cost(rank)
+    }
+}
+
+pub fn get_path_rank_level_requirement(path_id: &str, rank: u8, rules: &RulesDatabase) -> u8 {
+    if is_historical_path(path_id, rules) {
+        return 1;
+    }
+    get_rank_level_requirement(is_prestige_path(path_id, rules), rank, Some(path_id))
 }
 
 pub fn get_rank_level_requirement(is_prestige: bool, rank: u8, path_id: Option<&str>) -> u8 {
@@ -479,6 +591,17 @@ pub fn check_prestige_path_prerequisites(
         return EligibilityCheck {
             eligible: false,
             reason: Some("Cette voie n'est pas une voie de prestige.".to_string()),
+        };
+    }
+
+    let already_started = record.acquired_abilities.iter().any(|a| a.path_id == path_id);
+    if !already_started && get_non_racial_active_paths_count(record, rules) >= 6 {
+        return EligibilityCheck {
+            eligible: false,
+            reason: Some(
+                "Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622)."
+                    .to_string(),
+            ),
         };
     }
 
@@ -653,12 +776,16 @@ pub fn get_accessible_path_ids_for_level_up(
         }
     }
 
+    let at_six_cap = get_non_racial_active_paths_count(record, rules) >= 6;
     ordered_ids
         .into_iter()
         .filter(|id| {
             rules.paths.contains_key(id)
                 && (!has_conflicting_path(record, id)
                     || record.acquired_abilities.iter().any(|a| &a.path_id == id))
+                && (!at_six_cap
+                    || record.acquired_abilities.iter().any(|a| &a.path_id == id)
+                    || is_racial_or_replacement_path(id, &record.people_id, rules))
         })
         .collect()
 }
@@ -795,6 +922,9 @@ pub fn calculate_level_up_hp_gain(
     let profile_fam_label = family_label(&rules.effective_family(profile, record.profile_family.as_ref()));
 
     let get_path_hp = |path_id: &str| -> (i32, &'static str) {
+        if is_historical_path(path_id, rules) {
+            return (4, "Historique");
+        }
         if is_racial_or_replacement_path(path_id, &record.people_id, rules) {
             return (profile_hp, profile_fam_label);
         }

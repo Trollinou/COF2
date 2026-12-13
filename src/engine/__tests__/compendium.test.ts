@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEITIES,
+  HISTORICAL_GEO_PATHS,
+  HISTORICAL_PRO_PATHS,
   getAvailableDeities,
   getConflictingPathId,
   getDeityByName,
   getEffectivePathRank,
+  getEffectivePeopleDisplayName,
+  getEligibleSecondePeauArmors,
   getPathConflictReason,
   getSpecialistDivineAbilityInfo,
+  isGeoPathForbidden,
   resolveDeityDivineAbility,
 } from '../compendium';
 
@@ -100,5 +105,44 @@ describe('compendium deities & specialist divine abilities', () => {
 
     const nonReplaced = getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1);
     expect(nonReplaced.isDivineAbility).toBe(false);
+  });
+});
+
+describe('compendium historical paths (Atlas)', () => {
+  it('loads 9 geographical paths and 8 professional paths', () => {
+    expect(HISTORICAL_GEO_PATHS).toHaveLength(9);
+    expect(HISTORICAL_PRO_PATHS).toHaveLength(8);
+  });
+
+  it('forbids Cités and Campagnes for wood elf or half-elf with wood elf path', () => {
+    const elf = { peopleId: 'elfe-sylvain', selectedPathIds: [] };
+    expect(isGeoPathForbidden(elf, 'voie-des-cites')).toBe(true);
+    expect(isGeoPathForbidden(elf, 'voie-des-campagnes')).toBe(true);
+    expect(isGeoPathForbidden(elf, 'voie-des-forets')).toBe(false);
+
+    const halfElfWithWood = {
+      peopleId: 'demi-elfe',
+      selectedPathIds: ['voie-de-l-elfe-sylvain'],
+    };
+    expect(isGeoPathForbidden(halfElfWithWood, 'voie-des-cites')).toBe(true);
+  });
+
+  it('adapts Lumière des étoiles (+5) and Elfe sauvage alias and Seconde peau armors', () => {
+    const wildElf = {
+      peopleId: 'elfe-sylvain',
+      profileId: 'rodeur',
+      useHistoricalPaths: true,
+      wildElfAlias: true,
+      selectedPathIds: ['voie-de-l-elfe-sylvain', 'voie-des-marais'],
+    };
+    expect(getEffectivePeopleDisplayName(wildElf, null)).toBe('Elfe sauvage');
+    const eff = getEffectivePathRank(wildElf, 'voie-de-l-elfe-sylvain', 1);
+    expect(eff.rankData?.description).toContain('+5');
+    expect(eff.rankData?.description).toContain('en marécages');
+
+    const armors = getEligibleSecondePeauArmors('humain');
+    expect(armors.some((a) => a.id === 'chemise-mailles')).toBe(true);
+    expect(armors.some((a) => a.id === 'plaque-complete')).toBe(false);
+    expect(armors.some((a) => a.id === 'cotte-ecorce')).toBe(false);
   });
 });

@@ -2,12 +2,14 @@ import React from 'react';
 import type { ResolvedExternalGrant } from '../../bindings';
 import {
   getEffectivePathRank,
+  isHistoricalGeoPath,
+  isHistoricalProPath,
   type SpecialistDivineAbilityInfo,
 } from '../../engine/compendium';
 import { PathData, CharacterSheet, ActionRank } from '../../types/cof2';
 import {
-  getRankLevelRequirement,
-  getRankPointCost,
+  getPathRankLevelRequirement,
+  getPathRankPointCost,
 } from '../../utils/uiConstants';
 import {
   ChevronDown,
@@ -20,6 +22,7 @@ import {
 import { ActionBadges } from '../sheet/ActionBadges';
 import { CompanionCard } from '../sheet/CompanionCard';
 import { ExternalAbilitySelector } from '../shared/ExternalAbilitySelector';
+import { HistoricalRankExtrasSelector } from '../shared/HistoricalRankExtrasSelector';
 import { RankChoiceSelector } from '../shared/RankChoiceSelector';
 
 interface LevelUpPathCardProps {
@@ -42,6 +45,7 @@ interface LevelUpPathCardProps {
   isHybrid?: boolean;
   onRemoveHybrid?: (pathId: string) => void;
   canRemoveHybrid?: boolean;
+  isCompagnonProfilesEnabled?: boolean;
   replacedRacial?: { path: PathData; rank1: ActionRank } | null;
   expanded?: boolean;
   onToggleExpand?: () => void;
@@ -67,6 +71,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
   isHybrid = false,
   onRemoveHybrid,
   canRemoveHybrid = false,
+  isCompagnonProfilesEnabled = false,
   replacedRacial,
   expanded = false,
   onToggleExpand,
@@ -117,6 +122,10 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                 ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
                 : pathData.id === 'voie-du-mage'
                 ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                : isHistoricalGeoPath(pathData)
+                ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                : isHistoricalProPath(pathData)
+                ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
                 : pathData.type === 'domain'
                 ? 'bg-amber-950 text-amber-300 border border-amber-800'
                 : pathData.type === 'racial'
@@ -130,6 +139,10 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
               ? 'Voie Hybride'
               : pathData.id === 'voie-du-mage'
               ? 'Voie du Mage'
+              : isHistoricalGeoPath(pathData)
+              ? 'Origine Géographique'
+              : isHistoricalProPath(pathData)
+              ? 'Voie Professionnelle'
               : pathData.type === 'domain'
               ? 'Voie de Domaine'
               : pathData.type === 'racial'
@@ -213,8 +226,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
             const isSelectedNow = acquired.some(
               a => a.pathId === pathData.id && a.rank === r.rank
             );
-            const cost = getRankPointCost(r.rank);
-            const reqLevel = getRankLevelRequirement(isPrestige, r.rank, pathData.id);
+            const cost = getPathRankPointCost(pathData.id, r.rank);
+            const reqLevel = getPathRankLevelRequirement(pathData.id, r.rank);
             const levelBlocked = newLevel < reqLevel;
             const prevMissing = r.rank > minRank && !acquired.some(
               a => a.pathId === pathData.id && a.rank === r.rank - 1
@@ -321,8 +334,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
             const isSelectedNow = acquired.some(
               a => a.pathId === pathData.id && a.rank === r.rank
             );
-            const cost = getRankPointCost(r.rank);
-            const reqLevel = getRankLevelRequirement(isPrestige, r.rank, pathData.id);
+            const cost = getPathRankPointCost(pathData.id, r.rank);
+            const reqLevel = getPathRankLevelRequirement(pathData.id, r.rank);
             const levelBlocked = newLevel < reqLevel;
             const prevMissing = r.rank > minRank && !acquired.some(
               a => a.pathId === pathData.id && a.rank === r.rank - 1
@@ -506,11 +519,30 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                       rank={displayRank}
                       externalGrants={externalGrants}
                       updateCharacter={onUpdateExternalChoices}
+                      isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
                     />
                     <RankChoiceSelector
                       character={activeChar}
                       pathId={pathData.id}
                       rank={displayRank}
+                      onChangeChoice={onChangeRankChoice}
+                      readOnly={isPrior}
+                      disabledOptionIds={
+                        pathData.id === 'voie-de-l-erudit' && r.rank === 3
+                          ? [activeChar.pathRankChoices?.['voie-de-l-erudit_1']].filter(
+                              (x): x is string => Boolean(x),
+                            )
+                          : []
+                      }
+                    />
+                    <HistoricalRankExtrasSelector
+                      character={activeChar}
+                      pathId={pathData.id}
+                      rankNumber={r.rank}
+                      readOnly={isPrior}
+                      onChangeSpecialTalent={(val) =>
+                        onChangeRankChoice?.('voie-de-l-expert_3', val)
+                      }
                       onChangeChoice={onChangeRankChoice}
                     />
                   </>

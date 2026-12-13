@@ -1,3 +1,4 @@
+import { getPathById, isHistoricalPath } from "../engine/compendium";
 import type { LiteracyStatus } from "../types/cof2";
 
 export const WIZARD_STEPS = [
@@ -120,6 +121,18 @@ export const HUMAN_TRADE_SUGGESTIONS: string[] = [
 
 export function getRankPointCost(rank: number): number {
   return rank <= 2 ? 1 : 2;
+}
+
+export function getPathRankPointCost(pathId: string, rank: number): number {
+  return isHistoricalPath(pathId) ? 1 : getRankPointCost(rank);
+}
+
+export function getPathRankLevelRequirement(pathId: string, rank: number): number {
+  if (isHistoricalPath(pathId)) {
+    return 1;
+  }
+  const path = getPathById(pathId);
+  return getRankLevelRequirement(path?.type === "prestige", rank, pathId);
 }
 
 export function getRankLevelRequirement(

@@ -5,6 +5,120 @@ use std::collections::HashSet;
 
 pub const PATH_VOIE_DES_SOINS: &str = "voie-des-soins";
 pub const PATH_VOIE_DE_LA_CORRUPTION: &str = "voie-de-la-corruption";
+pub const PATH_VOIE_DES_CITES: &str = "voie-des-cites";
+pub const PATH_VOIE_DES_CAMPAGNES: &str = "voie-des-campagnes";
+pub const PATH_VOIE_DES_FORETS: &str = "voie-des-forets";
+pub const PATH_VOIE_DES_MONTAGNES: &str = "voie-des-montagnes";
+pub const PATH_VOIE_DES_PLAINES: &str = "voie-des-plaines";
+pub const PATH_VOIE_DE_L_ELFE_SYLVAIN: &str = "voie-de-l-elfe-sylvain";
+pub const PATH_VOIE_DU_COURTISAN: &str = "voie-du-courtisan";
+pub const PATH_VOIE_DE_L_ERUDIT: &str = "voie-de-l-erudit";
+pub const PATH_VOIE_DE_L_EXPERT: &str = "voie-de-l-expert";
+pub const PATH_VOIE_DE_L_HOMME_DU_PEUPLE: &str = "voie-de-l-homme-du-peuple";
+pub const PATH_VOIE_DE_L_HOMME_D_ARMES: &str = "voie-de-l-homme-d-armes";
+pub const PATH_VOIE_DU_MISEREUX: &str = "voie-du-misereux";
+pub const PATH_VOIE_DU_NANTI: &str = "voie-du-nanti";
+pub const PATH_VOIE_DU_NOMADE: &str = "voie-du-nomade";
+
+pub fn is_historical_geo_path(path_id: &str, rules: &RulesDatabase) -> bool {
+    rules
+        .paths
+        .get(path_id)
+        .and_then(|p| p.path_type.as_deref())
+        == Some("historical_geo")
+}
+
+pub fn is_historical_pro_path(path_id: &str, rules: &RulesDatabase) -> bool {
+    rules
+        .paths
+        .get(path_id)
+        .and_then(|p| p.path_type.as_deref())
+        == Some("historical_pro")
+}
+
+pub fn is_historical_path(path_id: &str, rules: &RulesDatabase) -> bool {
+    is_historical_geo_path(path_id, rules) || is_historical_pro_path(path_id, rules)
+}
+
+pub fn is_historical_mode(record: &CharacterRecord, rules: &RulesDatabase) -> bool {
+    record.use_historical_paths == Some(true)
+        || record
+            .selected_path_ids
+            .iter()
+            .any(|id| is_historical_path(id, rules))
+        || record
+            .acquired_abilities
+            .iter()
+            .any(|a| is_historical_path(&a.path_id, rules))
+}
+
+pub fn has_wood_elf_racial_path(record: &CharacterRecord) -> bool {
+    record.people_id == "elfe-sylvain"
+        || record
+            .selected_path_ids
+            .iter()
+            .any(|id| id == PATH_VOIE_DE_L_ELFE_SYLVAIN)
+        || record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == PATH_VOIE_DE_L_ELFE_SYLVAIN)
+}
+
+pub fn is_geo_path_forbidden_for_record(record: &CharacterRecord, path_id: &str) -> bool {
+    has_wood_elf_racial_path(record)
+        && (path_id == PATH_VOIE_DES_CITES || path_id == PATH_VOIE_DES_CAMPAGNES)
+}
+
+pub fn get_selected_geo_path_id<'a>(
+    record: &'a CharacterRecord,
+    rules: &RulesDatabase,
+) -> Option<&'a str> {
+    record
+        .selected_path_ids
+        .iter()
+        .map(String::as_str)
+        .find(|id| is_historical_geo_path(id, rules))
+        .or_else(|| {
+            record
+                .acquired_abilities
+                .iter()
+                .map(|a| a.path_id.as_str())
+                .find(|id| is_historical_geo_path(id, rules))
+        })
+}
+
+pub fn get_selected_pro_path_id<'a>(
+    record: &'a CharacterRecord,
+    rules: &RulesDatabase,
+) -> Option<&'a str> {
+    record
+        .selected_path_ids
+        .iter()
+        .map(String::as_str)
+        .find(|id| is_historical_pro_path(id, rules))
+        .or_else(|| {
+            record
+                .acquired_abilities
+                .iter()
+                .map(|a| a.path_id.as_str())
+                .find(|id| is_historical_pro_path(id, rules))
+        })
+}
+
+pub fn get_geo_terrain_label(geo_path_id: &str) -> &'static str {
+    match geo_path_id {
+        "voie-des-campagnes" => "dans les campagnes",
+        "voie-des-cites" => "en ville",
+        "voie-des-deserts" => "en désert",
+        "voie-des-forets" => "en forêt",
+        "voie-des-grottes" => "sous terre",
+        "voie-des-marais" => "en marécages",
+        "voie-des-montagnes" => "en montagne",
+        "voie-des-plaines" => "en plaines",
+        "voie-des-rivages" => "sur les rivages",
+        _ => "dans son milieu d'origine",
+    }
+}
 
 /// Retourne la voie mutuellement exclusive d'une voie donnée, le cas échéant.
 pub fn get_conflicting_path_id(path_id: &str) -> Option<&'static str> {

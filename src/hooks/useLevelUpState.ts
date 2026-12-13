@@ -11,6 +11,7 @@ import {
   getProfileById,
   getProfileHpPerLevel,
   getSpecialistDivineAbilityInfo,
+  isRacialReplacementPath,
   PROFILES,
 } from '../engine/compendium';
 import { applyLevelUpAsync, rollbackLevelAsync } from '../engine/rustBridge';
@@ -22,8 +23,8 @@ import type {
   ProfileFamily,
 } from '../types/cof2';
 import {
-  getRankLevelRequirement,
-  getRankPointCost,
+  getPathRankLevelRequirement,
+  getPathRankPointCost,
   isSameLanguage,
 } from '../utils/uiConstants';
 import { useComputedSheet } from './useComputedSheet';
@@ -315,8 +316,8 @@ export function useLevelUpState({
     const pathData = getPathById(pathId);
     const isPrestige = pathData?.type === 'prestige';
     const minRank = isPrestige ? pathData?.ranks[0]?.rank || 4 : 1;
-    const reqLevel = getRankLevelRequirement(isPrestige, rank, pathId);
-    const cost = getRankPointCost(rank);
+    const reqLevel = getPathRankLevelRequirement(pathId, rank);
+    const cost = getPathRankPointCost(pathId, rank);
 
     if (isNewlyAcquired) {
       const toRemove = acquired.filter(
@@ -324,7 +325,7 @@ export function useLevelUpState({
       );
       let refundedPoints = 0;
       for (const a of toRemove) {
-        refundedPoints += getRankPointCost(a.rank);
+        refundedPoints += getPathRankPointCost(a.pathId, a.rank);
       }
       setAcquired((prev) =>
         prev.filter((a) => !(a.pathId === pathId && a.rank >= rank)),
@@ -345,6 +346,26 @@ export function useLevelUpState({
       if (conflictReason) {
         alert(conflictReason);
         return;
+      }
+      const isNewNonRacial =
+        !acquired.some((a) => a.pathId === pathId) &&
+        pathData?.type !== 'racial' &&
+        !isRacialReplacementPath(pathId);
+      if (isNewNonRacial) {
+        const activeNonRacial = new Set(
+          acquired
+            .map((a) => a.pathId)
+            .filter((pid) => {
+              const p = getPathById(pid);
+              return p && p.type !== 'racial' && !isRacialReplacementPath(pid);
+            }),
+        );
+        if (activeNonRacial.size >= 6) {
+          alert(
+            'Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622).',
+          );
+          return;
+        }
       }
       if (newLevel < reqLevel) {
         alert(`Le rang ${rank} requiert le niveau ${reqLevel} !`);
@@ -402,6 +423,15 @@ export function useLevelUpState({
         ? draftDivineReplacedPathId
         : null;
 
+    const newExternalChoices: Partial<Record<string, AbilityRef>> = {};
+    for (const [k, v] of Object.entries(draftExternalChoices)) {
+      if (!v) continue;
+      const old = character.externalAbilityChoices?.[k];
+      if (!old || old.pathId !== v.pathId || old.rank !== v.rank) {
+        newExternalChoices[k] = v;
+      }
+    }
+
     const step: LevelProgressionStep = {
       level: newLevel,
       hpGain: levelUpHpResult.hpGain,
@@ -411,6 +441,7 @@ export function useLevelUpState({
       languagesLearned,
       secondaryTalentsLearned: talentsLearned,
       divineAbilityReplacedPathId: newlyAssignedDivinePathId,
+      externalAbilityChoices: newExternalChoices,
       timestamp: new Date().toISOString(),
     };
 

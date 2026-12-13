@@ -56,6 +56,7 @@ export function useAppOptions() {
         optionalPaths: enabled,
         variableStartingAge: enabled,
         evilDeities: enabled,
+        historicalPaths: enabled,
       },
     }));
   }, []);

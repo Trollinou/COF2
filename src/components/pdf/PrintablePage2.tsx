@@ -51,6 +51,8 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
               {learnedPaths.map(path => {
                 const badgeLabel = getPathCategoryLabel(path);
                 const isPrestige = path.type === 'prestige';
+                const isGeo = path.type === 'historical_geo';
+                const isPro = path.type === 'historical_pro';
                 const isHybrid = secondaryProfile && secondaryProfile.paths.includes(path.id);
 
                 return (
@@ -61,7 +63,15 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                     {/* Path Card Banner */}
                     <div
                       className={`text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate flex-shrink-0 ${
-                        isPrestige ? 'bg-purple-900' : isHybrid ? 'bg-amber-900' : 'bg-amber-800'
+                        isPrestige
+                          ? 'bg-purple-900'
+                          : isGeo
+                            ? 'bg-emerald-800'
+                            : isPro
+                              ? 'bg-indigo-800'
+                              : isHybrid
+                                ? 'bg-amber-900'
+                                : 'bg-amber-800'
                       }`}
                     >
                       <div className="leading-tight">{path.name}</div>

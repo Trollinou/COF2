@@ -179,6 +179,26 @@ export function useWizardState(
     update({ coins: { ...character.coins, pa: d1 + d2 } });
   };
 
+  // Synchronise le mode Voies d'historique (Atlas) avec les options globales
+  useEffect(() => {
+    const desired = appOptions.atlasRules.historicalPaths;
+    if (Boolean(character.useHistoricalPaths) === desired) return;
+    let cancelled = false;
+    const nextChar: CharacterSheet = {
+      ...character,
+      useHistoricalPaths: desired,
+      updatedAt: new Date().toISOString(),
+    };
+    commands.sanitizeWizardPathsCharacter(nextChar).then((sanitized) => {
+      if (!cancelled) {
+        onChange(sanitized);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appOptions.atlasRules.historicalPaths, character.useHistoricalPaths]);
+
   // Maintain coherence of paths & rank-2 abilities via Rust engine
   useEffect(() => {
     if (!selectedProfile || !selectedPeople) return;
@@ -200,7 +220,10 @@ export function useWizardState(
 
   // Handle Profile Selection via Rust engine
   const handleSelectProfile = async (profileId: string) => {
-    const updated = await commands.selectProfileWithDefaultsCharacter(character, profileId);
+    const updated = await commands.selectProfileWithDefaultsCharacter(
+      { ...character, useHistoricalPaths: appOptions.atlasRules.historicalPaths },
+      profileId,
+    );
     onChange(updated);
   };
 
@@ -252,7 +275,7 @@ export function useWizardState(
   // Handle People Selection without pre-selecting stat choices or Demi-elfe cultural path
   const handleSelectPeople = async (peopleId: string) => {
     const updatedRecord = await commands.applyRacialDefaultsCharacter(
-      character,
+      { ...character, useHistoricalPaths: appOptions.atlasRules.historicalPaths },
       peopleId,
       null,
       true,

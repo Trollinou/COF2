@@ -155,6 +155,9 @@ impl RulesEngine {
             external_grants: Vec::new(),
             resolved_human_diversity: None,
             armor_spell_costs: HashMap::new(),
+            armor_penalty: combat_summary.armor_penalty,
+            base_armor_penalty: combat_summary.base_armor_penalty,
+            is_historical_mode: paths::is_historical_mode(record, rules),
         };
         sheet.companions = companion::resolve_character_companions(record, &sheet, rules);
         sheet.computed_weapons = equipment::compute_weapons_info(&sheet, rules);

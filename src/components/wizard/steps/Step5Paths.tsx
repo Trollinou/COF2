@@ -10,9 +10,15 @@ import {
   getProfileAllPoolPathIds,
   getProfileById,
   getRacialPathId,
+  getSelectedGeoPathId,
+  getSelectedProPathId,
   getSpecialistDivineAbilityInfo,
   hasMageCreationBonus,
   isDomainPath,
+  isHistoricalGeoPath,
+  isHistoricalMode,
+  isHistoricalPath,
+  isHistoricalProPath,
 } from '../../../engine/compendium';
 import type {
   CharacterSheet,
@@ -24,6 +30,7 @@ import type {
 import { SourceBadge } from '../../shared/SourceBadge';
 import { AgeBonusCapabilitiesPanel } from './AgeBonusCapabilitiesPanel';
 import { MageBonusRank2Panel } from './MageBonusRank2Panel';
+import { Step5HistoricalSection } from './Step5HistoricalSection';
 import { Step5ReplacementSection } from './Step5ReplacementSection';
 import { WizardProfilePathCard } from './WizardProfilePathCard';
 
@@ -37,9 +44,11 @@ interface Step5PathsProps {
   togglePathPreview: (pathId: string) => void;
   toggleProfilePath: (pathId: string) => void;
   isCompagnonPeoplesEnabled?: boolean;
+  isCompagnonProfilesEnabled?: boolean;
   isCompagnonPriestDomainsEnabled?: boolean;
   isAtlasOptionalPathsEnabled?: boolean;
   isAtlasEvilDeitiesEnabled?: boolean;
+  isHistoricalPathsEnabled?: boolean;
   onOpenOptions?: () => void;
 }
 
@@ -53,11 +62,15 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   togglePathPreview,
   toggleProfilePath,
   isCompagnonPeoplesEnabled = false,
+  isCompagnonProfilesEnabled = false,
   isCompagnonPriestDomainsEnabled = false,
   isAtlasOptionalPathsEnabled = false,
   isAtlasEvilDeitiesEnabled = false,
+  isHistoricalPathsEnabled = false,
   onOpenOptions,
 }) => {
+  const isHist = isHistoricalPathsEnabled || isHistoricalMode(character);
+  const requiredProfilePaths = isHist ? 1 : 2;
   const secondaryProfile =
     character.isHybrid && character.secondaryProfileId
       ? getProfileById(character.secondaryProfileId)
@@ -116,8 +129,14 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   };
 
   const explicitThirdPathId =
-    character.selectedPathIds.find((id) => !allProfilePathIds.includes(id)) ||
-    '';
+    character.selectedPathIds.find(
+      (id) => !allProfilePathIds.includes(id) && !isHistoricalPath(id),
+    ) || '';
+  const selectedGeoPathId = getSelectedGeoPathId(character) || '';
+  const selectedProPathId = getSelectedProPathId(character) || '';
+  const preservedHistoricalIds = character.selectedPathIds.filter((id) =>
+    isHistoricalPath(id),
+  );
   const currentThirdPathId = explicitThirdPathId;
   const isDomainActive = isDomainPath(currentThirdPathId);
   const isVoieDuMageActive = currentThirdPathId === 'voie-du-mage';
@@ -157,10 +176,11 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     const dPath = getDomainPathForDeity(deityName);
     if (!dPath) return;
 
-    const nextSelected = [...selectedProfilePaths, dPath.id];
+    const nextSelected = [...selectedProfilePaths, dPath.id, ...preservedHistoricalIds];
     const nextAcquired = character.acquiredAbilities.filter(
       (a) =>
         selectedProfilePaths.includes(a.pathId) ||
+        isHistoricalPath(a.pathId) ||
         a.pathId === defaultRacialPathId,
     );
     if (
@@ -204,10 +224,13 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           : '';
 
     const nextSelected = rId
-      ? [...selectedProfilePaths, rId]
-      : [...selectedProfilePaths];
+      ? [...selectedProfilePaths, rId, ...preservedHistoricalIds]
+      : [...selectedProfilePaths, ...preservedHistoricalIds];
     const nextAcquired = character.acquiredAbilities.filter(
-      (a) => selectedProfilePaths.includes(a.pathId) || (rId && a.pathId === rId),
+      (a) =>
+        selectedProfilePaths.includes(a.pathId) ||
+        isHistoricalPath(a.pathId) ||
+        (rId && a.pathId === rId),
     );
     if (rId && !nextAcquired.some((a) => a.pathId === rId && a.rank === 1)) {
       nextAcquired.push({ pathId: rId, rank: 1 });
@@ -251,10 +274,11 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
 
   const handleSelectVoieDuMage = () => {
     setDomainPending(false);
-    const nextSelected = [...selectedProfilePaths, 'voie-du-mage'];
+    const nextSelected = [...selectedProfilePaths, 'voie-du-mage', ...preservedHistoricalIds];
     const nextAcquired = character.acquiredAbilities.filter(
       (a) =>
         selectedProfilePaths.includes(a.pathId) ||
+        isHistoricalPath(a.pathId) ||
         a.pathId === defaultRacialPathId,
     );
     if (
@@ -284,9 +308,12 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     const rId = targetRacialId || defaultRacialPathId;
     if (!rId) return;
 
-    const nextSelected = [...selectedProfilePaths, rId];
+    const nextSelected = [...selectedProfilePaths, rId, ...preservedHistoricalIds];
     const nextAcquired = character.acquiredAbilities.filter(
-      (a) => selectedProfilePaths.includes(a.pathId) || a.pathId === rId,
+      (a) =>
+        selectedProfilePaths.includes(a.pathId) ||
+        isHistoricalPath(a.pathId) ||
+        a.pathId === rId,
     );
     if (!nextAcquired.some((a) => a.pathId === rId && a.rank === 1)) {
       nextAcquired.push({ pathId: rId, rank: 1 });
@@ -298,6 +325,45 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
       divineAbilityReplacedPathId: undefined,
       selectedPathIds: nextSelected,
       acquiredAbilities: nextAcquired,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleSelectHistoricalPath = (pathId: string, kind: 'geo' | 'pro') => {
+    const isSameKind =
+      kind === 'geo' ? isHistoricalGeoPath : isHistoricalProPath;
+    const oldIds = character.selectedPathIds.filter((id) => isSameKind(id));
+    const nextSelected = [
+      ...character.selectedPathIds.filter((id) => !isSameKind(id)),
+      pathId,
+    ];
+    const nextAcquired = character.acquiredAbilities.filter(
+      (a) => !isSameKind(a.pathId),
+    );
+    nextAcquired.push({ pathId, rank: 1 });
+
+    const nextChoices = { ...character.pathRankChoices };
+    for (const oldId of oldIds) {
+      for (const k of Object.keys(nextChoices)) {
+        if (k.startsWith(`${oldId}_`)) {
+          delete nextChoices[k];
+        }
+      }
+    }
+
+    onChange({
+      ...character,
+      selectedPathIds: nextSelected,
+      acquiredAbilities: nextAcquired,
+      pathRankChoices: nextChoices,
+      expertProfession:
+        kind === 'pro' && pathId !== 'voie-de-l-expert'
+          ? undefined
+          : character.expertProfession,
+      expertSpecialTalent:
+        kind === 'pro' && pathId !== 'voie-de-l-expert'
+          ? undefined
+          : character.expertSpecialTalent,
       updatedAt: new Date().toISOString(),
     });
   };
@@ -350,13 +416,21 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     );
   };
 
-  const baseSelectedProfilePaths = selectedProfilePaths.slice(0, 2);
-  const ageBonusExtraPathsCount = Math.max(0, selectedProfilePaths.length - 2);
+  const baseSelectedProfilePaths = selectedProfilePaths.slice(
+    0,
+    requiredProfilePaths,
+  );
+  const ageBonusExtraPathsCount = Math.max(
+    0,
+    selectedProfilePaths.length - requiredProfilePaths,
+  );
   const ageEligiblePathIds = Array.from(
     new Set([
       ...selectedProfile.paths,
       ...visibleOptionalPaths,
       ...visibleSecondaryPaths,
+      ...(selectedGeoPathId ? [selectedGeoPathId] : []),
+      ...(selectedProPathId ? [selectedProPathId] : []),
       ...(currentThirdPathId ? [currentThirdPathId] : []),
     ]),
   ).filter(
@@ -372,8 +446,16 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           Étape 4 : Voies & Capacités de Départ (Niveau 1)
         </h3>
         <p className="text-xs text-stone-400">
-          Consultez le contenu détaillé des 5 voies de votre profil et choisissez les{' '}
-          <strong>2 voies de départ</strong> pour votre héros. Le rang 1 de chaque voie choisie ainsi que votre voie de peuple sont immédiatement acquis !
+          {isHist ? (
+            <>
+              En mode <strong>Voies d&apos;historique (Atlas)</strong>, votre héros démarre au rang 1 avec sa voie de peuple, <strong>1 voie d&apos;origine géographique</strong>, <strong>1 voie professionnelle</strong> et <strong>1 voie de profil</strong>.
+            </>
+          ) : (
+            <>
+              Consultez le contenu détaillé des 5 voies de votre profil et choisissez les{' '}
+              <strong>2 voies de départ</strong> pour votre héros. Le rang 1 de chaque voie choisie ainsi que votre voie de peuple sont immédiatement acquis !
+            </>
+          )}
         </p>
       </div>
 
@@ -412,28 +494,43 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
         onOpenOptions={onOpenOptions}
       />
 
+      {/* Historical Paths Section (Atlas) */}
+      {isHist && (
+        <Step5HistoricalSection
+          character={character}
+          selectedGeoPathId={selectedGeoPathId}
+          selectedProPathId={selectedProPathId}
+          expandedPaths={expandedPaths}
+          togglePathPreview={togglePathPreview}
+          onSelectGeoPath={(id) => handleSelectHistoricalPath(id, 'geo')}
+          onSelectProPath={(id) => handleSelectHistoricalPath(id, 'pro')}
+          handleRankChoice={handleRankChoice}
+          handleUpdatePartial={handleUpdatePartial}
+        />
+      )}
+
       {/* Counter Bar */}
       <div className="flex items-center justify-between bg-stone-950 p-3.5 rounded-xl border border-stone-800">
         <div className="flex items-center space-x-3 text-xs text-stone-300">
           <span>Voies de profil sélectionnées :</span>
           <strong
             className={`font-mono text-sm px-2 py-0.5 rounded ${
-              selectedProfilePaths.length >= 2
+              selectedProfilePaths.length >= requiredProfilePaths
                 ? 'bg-amber-950/80 text-amber-300 border border-amber-800/80'
                 : 'bg-stone-800 text-stone-300 border border-stone-700'
             }`}
           >
-            {Math.min(selectedProfilePaths.length, 2)} / 2
+            {Math.min(selectedProfilePaths.length, requiredProfilePaths)} / {requiredProfilePaths}
           </strong>
           {ageBonusExtraPathsCount > 0 && (
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800">
               +{ageBonusExtraPathsCount} via Âge
             </span>
           )}
-          {selectedProfilePaths.length < 2 && (
+          {selectedProfilePaths.length < requiredProfilePaths && (
             <span className="text-amber-400 font-medium">
-              (Choisissez encore {2 - selectedProfilePaths.length} voie
-              {2 - selectedProfilePaths.length > 1 ? 's' : ''})
+              (Choisissez encore {requiredProfilePaths - selectedProfilePaths.length} voie
+              {requiredProfilePaths - selectedProfilePaths.length > 1 ? 's' : ''})
             </span>
           )}
         </div>
@@ -547,6 +644,10 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
         baseSelectedProfilePaths={baseSelectedProfilePaths}
         currentThirdPathId={currentThirdPathId}
         hasMageBonus={hasMageBonus}
+        isHistoricalModeActive={isHist}
+        selectedGeoPathId={selectedGeoPathId}
+        selectedProPathId={selectedProPathId}
+        isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
         expandedPaths={expandedPaths}
         togglePathPreview={togglePathPreview}
         handleRankChoice={handleRankChoice}

@@ -1,4 +1,5 @@
 use crate::engine::creation::{default_character_record, generate_character_id_and_timestamp};
+use crate::engine::paths::is_historical_path;
 use crate::engine::stats::{compute_racial_stat_modifiers, parse_stat, ALL_STAT_CODES};
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, HumanDiversityChoice,
@@ -236,6 +237,7 @@ pub fn validate_and_migrate_record(data: Value, rules: &RulesDatabase) -> Valida
                     custom_domain_2: trim_opt("customDomain2"),
                     replaced_domain_index,
                     replacement_trade: trim_opt("replacementTrade"),
+                    historical_trade_bonus: trim_opt("historicalTradeBonus"),
                 });
             }
         }
@@ -422,6 +424,29 @@ pub fn validate_and_migrate_record(data: Value, rules: &RulesDatabase) -> Valida
             .map(ToString::to_string),
         divine_ability_replaced_path_id: raw
             .get("divineAbilityReplacedPathId")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .map(ToString::to_string),
+        use_historical_paths: raw
+            .get("useHistoricalPaths")
+            .and_then(|v| v.as_bool())
+            .or_else(|| {
+                let has_hist = selected_path_ids
+                    .iter()
+                    .any(|id| is_historical_path(id, rules))
+                    || acquired_abilities
+                        .iter()
+                        .any(|a| is_historical_path(&a.path_id, rules));
+                has_hist.then_some(true)
+            }),
+        wild_elf_alias: raw.get("wildElfAlias").and_then(|v| v.as_bool()),
+        expert_profession: raw
+            .get("expertProfession")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .map(ToString::to_string),
+        expert_special_talent: raw
+            .get("expertSpecialTalent")
             .and_then(|v| v.as_str())
             .filter(|s| !s.trim().is_empty())
             .map(ToString::to_string),

@@ -1,6 +1,12 @@
 use crate::engine::bonuses::{evaluate_single_bonus, EvaluatedBonuses};
-use crate::engine::diversity::{format_human_diversity_note, has_human_diversity_rank1};
-use crate::engine::paths::get_specialist_divine_ability_deity;
+use crate::engine::diversity::{format_human_diversity_note_for_mode, has_human_diversity_rank1};
+use crate::engine::equipment::get_seconde_peau_armor_id;
+use crate::engine::paths::{
+    get_geo_terrain_label, get_selected_geo_path_id, get_selected_pro_path_id,
+    get_specialist_divine_ability_deity, has_wood_elf_racial_path, is_historical_mode,
+    PATH_VOIE_DES_CAMPAGNES, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT,
+    PATH_VOIE_DE_L_HOMME_DU_PEUPLE, PATH_VOIE_DU_COURTISAN, PATH_VOIE_DU_NANTI,
+};
 use crate::engine::stats::CollectedSubstitution;
 use crate::models::{
     AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance,
@@ -25,6 +31,8 @@ pub(crate) struct CombatSummary {
     pub distance_attack_stat_source: Option<String>,
     pub updated_weapons: Vec<CharacterWeaponInstance>,
     pub situational_notes: Vec<String>,
+    pub armor_penalty: i32,
+    pub base_armor_penalty: i32,
 }
 
 fn push_unique_note(notes: &mut Vec<String>, note: String) {
@@ -215,8 +223,26 @@ pub(crate) fn compute_combat(
     }
 
     if has_human_diversity_rank1(record) {
-        if let Some(note) = format_human_diversity_note(record.human_diversity.as_ref()) {
+        let is_hist = is_historical_mode(record, rules);
+        if let Some(note) = format_human_diversity_note_for_mode(record.human_diversity.as_ref(), is_hist) {
             push_unique_note(&mut situational_notes, note);
+        }
+    }
+
+    let base_armor_penalty = armor.map_or(0, |a| a.def.max(0));
+    let mut armor_penalty = base_armor_penalty;
+    if armor_penalty > 0 {
+        if let Some(sp_id) = get_seconde_peau_armor_id(record) {
+            if record.equipped_armor_id.as_deref() == Some(sp_id) {
+                armor_penalty = (armor_penalty - 1).max(0);
+            }
+        }
+        if record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == PATH_VOIE_DES_CAMPAGNES && a.rank == 4)
+        {
+            armor_penalty /= 2;
         }
     }
 
@@ -327,6 +353,8 @@ pub(crate) fn compute_combat(
         distance_attack_stat_source,
         updated_weapons,
         situational_notes,
+        armor_penalty,
+        base_armor_penalty,
     }
 }
 
@@ -475,6 +503,206 @@ pub(crate) fn enrich_situational_notes(
             ));
         }
         push_unique_note(&mut notes, label);
+    }
+
+    // 5. Pénalité d'armure effective et règles des Voies d'historique
+    if sheet.base_armor_penalty > 0 {
+        let armor_name = armor.map(|a| a.name.as_str()).unwrap_or("Armure");
+        if sheet.armor_penalty < sheet.base_armor_penalty {
+            push_unique_note(
+                &mut notes,
+                format!(
+                    "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON (réduit depuis -{})",
+                    sheet.armor_penalty, sheet.base_armor_penalty
+                ),
+            );
+        } else {
+            push_unique_note(
+                &mut notes,
+                format!(
+                    "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON",
+                    sheet.armor_penalty
+                ),
+            );
+        }
+    }
+
+    if get_selected_pro_path_id(record, rules).is_some()
+        && record.acquired_abilities.iter().any(|a| {
+            rules
+                .paths
+                .get(&a.path_id)
+                .and_then(|p| p.path_type.as_deref())
+                == Some("historical_pro")
+        })
+    {
+        push_unique_note(
+            &mut notes,
+            "Bonus communautaire : +3 aux tests d'interaction sociale avec un membre de votre communauté"
+                .to_string(),
+        );
+    }
+
+    if has_wood_elf_racial_path(record) {
+        if let Some(geo_id) = get_selected_geo_path_id(record, rules) {
+            let terrain = get_geo_terrain_label(geo_id);
+            push_unique_note(
+                &mut notes,
+                format!(
+                    "Lumière des étoiles (Elfe sauvage) : +5 aux tests de survie {terrain} (remplace forêt +3)"
+                ),
+            );
+        }
+    }
+
+    let max_rank_of = |path_id: &str| -> u8 {
+        record
+            .acquired_abilities
+            .iter()
+            .filter(|a| a.path_id == path_id)
+            .map(|a| a.rank)
+            .max()
+            .unwrap_or(0)
+    };
+    let has_rank = |path_id: &str, rank: u8| -> bool {
+        record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == path_id && a.rank == rank)
+    };
+
+    let courtisan_rank = max_rank_of(PATH_VOIE_DU_COURTISAN);
+    if courtisan_rank >= 1 {
+        let bonus = i32::from(courtisan_rank) + 2;
+        push_unique_note(
+            &mut notes,
+            format!("Charmant : +{bonus} CHA pour séduire, baratiner ou mentir (bonus type profil)"),
+        );
+    }
+    if has_rank(PATH_VOIE_DU_COURTISAN, 2) {
+        let bonus = i32::from(courtisan_rank) + 2;
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Secrets et commérages : +{bonus} infos secrètes et perception auditive (bonus type profil)"
+            ),
+        );
+    }
+    if has_rank(PATH_VOIE_DU_COURTISAN, 3) {
+        let bonus = i32::from(courtisan_rank) + 2;
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Le diable est dans les détails : +{bonus} perception visuelle et détection de mensonge (bonus type profil)"
+            ),
+        );
+    }
+
+    let erudit_rank = max_rank_of(PATH_VOIE_DE_L_ERUDIT);
+    fn erudit_domain_label(id: &str) -> &str {
+        match id {
+            "histoire-geographie" => "Histoire et géographie",
+            "occultisme-magie" => "Occultisme et magie",
+            "sciences-techniques" => "Sciences et techniques",
+            "plantes-creatures" => "Plantes et créatures",
+            other => other,
+        }
+    }
+    if erudit_rank >= 1 {
+        let bonus = i32::from(erudit_rank) + 2;
+        let dom = record
+            .path_rank_choices
+            .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
+            .map(|s| erudit_domain_label(s))
+            .unwrap_or("domaine choisi");
+        push_unique_note(
+            &mut notes,
+            format!("Érudition ({dom}) : +{bonus} aux tests liés au domaine (bonus type profil)"),
+        );
+    }
+    if has_rank(PATH_VOIE_DE_L_ERUDIT, 2) {
+        let bonus = i32::from(erudit_rank) + 2;
+        push_unique_note(
+            &mut notes,
+            format!("Argumenter : +{bonus} aux tests de CHA pour convaincre (bonus type profil)"),
+        );
+    }
+    if has_rank(PATH_VOIE_DE_L_ERUDIT, 3) {
+        let dom2 = record
+            .path_rank_choices
+            .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
+            .map(|s| erudit_domain_label(s))
+            .unwrap_or("domaine secondaire");
+        push_unique_note(
+            &mut notes,
+            format!("Domaine secondaire ({dom2}) : +3 aux tests liés au domaine (bonus type peuple)"),
+        );
+    }
+
+    let expert_rank = max_rank_of(PATH_VOIE_DE_L_EXPERT);
+    if expert_rank >= 1 {
+        let bonus = i32::from(expert_rank) + 2;
+        let salary = i32::from(expert_rank) * i32::from(record.level.max(1));
+        let job = record
+            .expert_profession
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("métier choisi");
+        push_unique_note(
+            &mut notes,
+            format!(
+                "Professionnel ({job}) : +{bonus} aux tests liés au métier (bonus type profil) ; salaire {salary} pa/jour"
+            ),
+        );
+    }
+    if has_rank(PATH_VOIE_DE_L_EXPERT, 3) {
+        if let Some(talent) = record
+            .expert_special_talent
+            .as_deref()
+            .or_else(|| {
+                record
+                    .path_rank_choices
+                    .get(&format!("{PATH_VOIE_DE_L_EXPERT}_3"))
+                    .map(String::as_str)
+            })
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            push_unique_note(&mut notes, format!("Talent spécial : {talent}"));
+        }
+    }
+
+    let peuple_rank = max_rank_of(PATH_VOIE_DE_L_HOMME_DU_PEUPLE);
+    if has_rank(PATH_VOIE_DE_L_HOMME_DU_PEUPLE, 2) {
+        let bonus = i32::from(peuple_rank) + 2;
+        push_unique_note(
+            &mut notes,
+            format!(
+                "J'ai un ami qui m'a dit... : +{bonus} INT pour rumeurs et personnalités (bonus type profil)"
+            ),
+        );
+    }
+
+    if let Some(sp_armor_id) = get_seconde_peau_armor_id(record) {
+        let sp_name = rules
+            .armors
+            .get(sp_armor_id)
+            .map(|a| a.name.as_str())
+            .unwrap_or(sp_armor_id);
+        push_unique_note(
+            &mut notes,
+            format!("Seconde peau : maîtrise et -1 malus avec {sp_name}"),
+        );
+    }
+
+    let nanti_rank = max_rank_of(PATH_VOIE_DU_NANTI);
+    if nanti_rank >= 1 {
+        let pa = i32::from(nanti_rank) * 10;
+        push_unique_note(
+            &mut notes,
+            format!("Plein aux as : {pa} pa/jour pour dépenses courantes"),
+        );
     }
 
     sheet.situational_notes = notes;

@@ -7,6 +7,7 @@ import {
   getPathById,
   getPathConflictReason,
   getSpecialistDivineAbilityInfo,
+  isHistoricalPath,
 } from '../../../engine/compendium';
 import type { CharacterSheet, PathData } from '../../../types/cof2';
 import {
@@ -14,8 +15,10 @@ import {
   getAgeCreationBonusPoints,
   getAgeCreationMaxRank,
 } from '../../../utils/ageCategories';
+import { getPathRankPointCost } from '../../../utils/uiConstants';
 import { ActionBadges } from '../../sheet/ActionBadges';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
+import { HistoricalRankExtrasSelector } from '../../shared/HistoricalRankExtrasSelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { SourceBadge } from '../../shared/SourceBadge';
 
@@ -27,6 +30,10 @@ interface AgeBonusCapabilitiesPanelProps {
   baseSelectedProfilePaths: string[];
   currentThirdPathId: string;
   hasMageBonus: boolean;
+  isHistoricalModeActive?: boolean;
+  selectedGeoPathId?: string;
+  selectedProPathId?: string;
+  isCompagnonProfilesEnabled?: boolean;
   expandedPaths: Record<string, boolean>;
   togglePathPreview: (pathId: string) => void;
   handleRankChoice: (choiceKey: string, optionId: string) => void;
@@ -43,6 +50,10 @@ export const AgeBonusCapabilitiesPanel: React.FC<
   baseSelectedProfilePaths,
   currentThirdPathId,
   hasMageBonus,
+  isHistoricalModeActive = false,
+  selectedGeoPathId = '',
+  selectedProPathId = '',
+  isCompagnonProfilesEnabled = false,
   expandedPaths,
   togglePathPreview,
   handleRankChoice,
@@ -65,21 +76,28 @@ export const AgeBonusCapabilitiesPanel: React.FC<
     const hasRacialR1 = character.acquiredAbilities.some(
       (a) => a.rank === 1 && getPathById(a.pathId)?.type === 'racial',
     );
-    const baseFreeRank1 = hasDomainOrMageR1 && hasRacialR1 ? 4 : 3;
+    const baseFreeRank1 = isHistoricalModeActive
+      ? (hasDomainOrMageR1 && hasRacialR1 ? 5 : 4)
+      : (hasDomainOrMageR1 && hasRacialR1 ? 4 : 3);
     const mageFree = hasMageBonus ? 1 : 0;
     const totalExpected = baseFreeRank1 + mageFree + ageBonusPoints;
     const totalSpent = character.acquiredAbilities.reduce(
-      (sum, a) => sum + (a.rank <= 2 ? 1 : 2),
+      (sum, a) => sum + getPathRankPointCost(a.pathId, a.rank),
       0,
     );
-    const missingProfileR1 = Math.max(0, 2 - baseSelectedProfilePaths.length);
+    const reqProfileCount = isHistoricalModeActive ? 1 : 2;
+    const missingProfileR1 = Math.max(0, reqProfileCount - baseSelectedProfilePaths.length);
     const missingThirdR1 = currentThirdPathId ? 0 : 1;
+    const missingGeoR1 = isHistoricalModeActive && !selectedGeoPathId ? 1 : 0;
+    const missingProR1 = isHistoricalModeActive && !selectedProPathId ? 1 : 0;
     const missingMageR2 = hasMageBonus && !mageRank2 ? 1 : 0;
     const remaining =
       totalExpected -
       totalSpent -
       missingProfileR1 -
       missingThirdR1 -
+      missingGeoR1 -
+      missingProR1 -
       missingMageR2;
     const ageSpent = ageBonusPoints - remaining;
     return { totalExpected, totalSpent, remaining, ageSpent };
@@ -90,6 +108,9 @@ export const AgeBonusCapabilitiesPanel: React.FC<
     baseSelectedProfilePaths.length,
     currentThirdPathId,
     ageBonusPoints,
+    isHistoricalModeActive,
+    selectedGeoPathId,
+    selectedProPathId,
   ]);
 
   if (ageBonusPoints <= 0) {
@@ -107,7 +128,9 @@ export const AgeBonusCapabilitiesPanel: React.FC<
     const isFixedBaseRank1 =
       rank === 1 &&
       (baseSelectedProfilePaths.includes(pathId) ||
-        pathId === currentThirdPathId);
+        pathId === currentThirdPathId ||
+        (isHistoricalModeActive &&
+          (pathId === selectedGeoPathId || pathId === selectedProPathId)));
     const isMageFixedRank2 =
       rank === 2 && mageRank2?.pathId === pathId;
 
@@ -139,7 +162,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
       return;
     }
 
-    const cost = rank <= 2 ? 1 : 2;
+    const cost = getPathRankPointCost(pathId, rank);
     if (budget.remaining < cost) return;
     const activeIds = new Set([
       ...character.selectedPathIds,
@@ -203,7 +226,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
       </div>
 
       <p className="text-xs text-stone-300 leading-relaxed">
-        Dépensez vos <strong>+{ageBonusPoints} points de capacité</strong> au barème standard (1 pt pour rang 1–2, 2 pts pour rang 3) dans vos voies ou pour ouvrir une voie supplémentaire du profil.
+        Dépensez vos <strong>+{ageBonusPoints} points de capacité</strong> au barème standard (1 pt pour rang 1–2, 2 pts pour rang 3{isHistoricalModeActive ? ', ou 1 pt quel que soit le rang jusqu’au rang 5 dans vos voies d’historique' : ''}) dans vos voies ou pour ouvrir une voie supplémentaire du profil.
         {maxRank >= 3 && (
           <span className="text-sky-300">
             {' '}
@@ -216,6 +239,8 @@ export const AgeBonusCapabilitiesPanel: React.FC<
         {eligiblePaths.map((pathData) => {
           const isOpened = character.selectedPathIds.includes(pathData.id);
           const isThird = pathData.id === currentThirdPathId;
+          const isHistPath = isHistoricalPath(pathData);
+          const pathMaxRank = isHistPath ? 5 : maxRank;
           const isExpanded = expandedPaths[`age_${pathData.id}`] ?? false;
 
           return (
@@ -252,7 +277,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                   onClick={() => togglePathPreview(`age_${pathData.id}`)}
                   className="text-[11px] text-stone-400 hover:text-sky-300 flex items-center gap-1 transition"
                 >
-                  <span>{isExpanded ? 'Masquer détails' : `Voir rangs 1–${maxRank}`}</span>
+                  <span>{isExpanded ? 'Masquer détails' : `Voir rangs 1–${pathMaxRank}`}</span>
                   {isExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />
                   ) : (
@@ -261,8 +286,8 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {Array.from({ length: maxRank }, (_, i) => i + 1).map((rank) => {
+              <div className={`grid grid-cols-1 ${pathMaxRank >= 5 ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-3'} gap-2`}>
+                {Array.from({ length: pathMaxRank }, (_, i) => i + 1).map((rank) => {
                   const effective = getEffectivePathRank(
                     character,
                     pathData.id,
@@ -277,7 +302,10 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                   const isFixedBase =
                     rank === 1 &&
                     (baseSelectedProfilePaths.includes(pathData.id) ||
-                      isThird);
+                      isThird ||
+                      (isHistoricalModeActive &&
+                        (pathData.id === selectedGeoPathId ||
+                          pathData.id === selectedProPathId)));
                   const isMageFixed =
                     rank === 2 && mageRank2?.pathId === pathData.id;
                   const willAutoDivine =
@@ -293,7 +321,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                     character.acquiredAbilities.some(
                       (a) => a.pathId === pathData.id && a.rank === rank - 1,
                     );
-                  const cost = rank <= 2 ? 1 : 2;
+                  const cost = getPathRankPointCost(pathData.id, rank);
                   const canAdd =
                     !isAcquired && hasPrev && budget.remaining >= cost;
                   const locked = isFixedBase || isMageFixed;
@@ -359,7 +387,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                 .filter(
                   (r) =>
                     r.rank >= 2 &&
-                    r.rank <= maxRank &&
+                    r.rank <= pathMaxRank &&
                     character.acquiredAbilities.some(
                       (a) => a.pathId === pathData.id && a.rank === r.rank,
                     ),
@@ -368,6 +396,12 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                   const effectiveRank =
                     getEffectivePathRank(character, pathData.id, r.rank)
                       .rankData ?? r;
+                  const disabledOpts =
+                    pathData.id === 'voie-de-l-erudit' && r.rank === 3
+                      ? [character.pathRankChoices?.['voie-de-l-erudit_1']].filter(
+                          (x): x is string => Boolean(x),
+                        )
+                      : [];
                   return (
                     <div key={`sel_${r.rank}`} className="space-y-2">
                       <ExternalAbilitySelector
@@ -376,6 +410,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                         rank={effectiveRank}
                         externalGrants={externalGrants}
                         updateCharacter={handleUpdatePartial}
+                        isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
                       />
                       <RankChoiceSelector
                         character={character}
@@ -383,6 +418,16 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                         rank={effectiveRank}
                         onChangeChoice={handleRankChoice}
                         requireExplicitChoice
+                        disabledOptionIds={disabledOpts}
+                      />
+                      <HistoricalRankExtrasSelector
+                        character={character}
+                        pathId={pathData.id}
+                        rankNumber={r.rank}
+                        onChangeSpecialTalent={(val) =>
+                          handleUpdatePartial({ expertSpecialTalent: val })
+                        }
+                        onChangeChoice={handleRankChoice}
                       />
                     </div>
                   );
@@ -391,7 +436,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
               {isExpanded && (
                 <div className="space-y-1.5 pt-2 border-t border-stone-800/80">
                   {pathData.ranks
-                    .filter((r) => r.rank <= maxRank)
+                    .filter((r) => r.rank <= pathMaxRank)
                     .map((r) => {
                       const effective = getEffectivePathRank(
                         character,

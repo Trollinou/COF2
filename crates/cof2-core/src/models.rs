@@ -220,6 +220,8 @@ pub struct HumanDiversityChoice {
     pub replaced_domain_index: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replacement_trade: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub historical_trade_bonus: Option<String>,
 }
 
 /// Mémorisation détaillée des apprentissages et choix effectués à un niveau précis
@@ -242,6 +244,8 @@ pub struct LevelProgressionStep {
     pub secondary_talents_learned: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub divine_ability_replaced_path_id: Option<String>,
+    #[serde(default)]
+    pub external_ability_choices: HashMap<String, AcquiredAbility>,
     #[serde(default)]
     pub timestamp: String,
 }
@@ -277,6 +281,15 @@ pub struct CharacterRecord {
     pub deity: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub divine_ability_replaced_path_id: Option<String>,
+
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub use_historical_paths: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wild_elf_alias: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expert_profession: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expert_special_talent: Option<String>,
 
     pub people_id: String,
     pub profile_id: String,
@@ -456,4 +469,10 @@ pub struct ComputedCharacterSheet {
     pub resolved_human_diversity: Option<ResolvedHumanDiversity>,
     #[serde(default)]
     pub armor_spell_costs: HashMap<String, i32>,
+    #[serde(default)]
+    pub armor_penalty: i32,
+    #[serde(default)]
+    pub base_armor_penalty: i32,
+    #[serde(default)]
+    pub is_historical_mode: bool,
 }

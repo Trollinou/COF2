@@ -40,6 +40,12 @@ export const PROFILES_MAP = new Map<string, ProfileData>(
   PROFILES.map((p) => [p.id, p]),
 );
 export const PATHS_MAP = new Map<string, PathData>(PATHS.map((p) => [p.id, p]));
+export const HISTORICAL_GEO_PATHS: PathData[] = PATHS.filter(
+  (p) => p.type === "historical_geo",
+);
+export const HISTORICAL_PRO_PATHS: PathData[] = PATHS.filter(
+  (p) => p.type === "historical_pro",
+);
 export const ARMORS_MAP = new Map<string, ArmorItem>(
   ARMORS.map((a) => [a.id, a]),
 );
@@ -223,12 +229,15 @@ export interface EffectivePathRank {
 
 export function getEffectivePathRank(
   char: {
+    peopleId?: string;
     profileId: string;
     isHybrid?: boolean | null;
     secondaryProfileId?: string | null;
     deity?: string | null;
     divineAbilityReplacedPathId?: string | null;
     selectedPathIds?: string[];
+    acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+    useHistoricalPaths?: boolean | null;
   },
   pathId: string,
   rankNumber: number,
@@ -247,6 +256,22 @@ export function getEffectivePathRank(
       divineDeityName: divineInfo.deity.name,
       divineSourcePathName: divineInfo.sourcePathName,
       replacedOriginalTitle: originalRank?.title,
+    };
+  }
+  if (
+    pathId === "voie-de-l-elfe-sylvain" &&
+    rankNumber === 1 &&
+    originalRank &&
+    isHistoricalMode(char)
+  ) {
+    const geoId = getSelectedGeoPathId(char);
+    const terrain = geoId ? getHistoricalGeoTerrainLabel(geoId) : "dans son milieu d'origine";
+    return {
+      rankData: {
+        ...originalRank,
+        description: `Pour un elfe sauvage, l'obscurité de la nuit sous la lumière des étoiles est considérée comme de la pénombre. De plus, l'elfe bénéficie d'un bonus de +5 à tous les tests de survie ${terrain} (remplace le bonus de +3 en survie en forêt grâce à la voie d'origine géographique).`,
+      },
+      isDivineAbility: false,
     };
   }
   return {
@@ -508,5 +533,174 @@ function createEmptyStatRecord(): Record<StatCode, number> {
     VOL: 0,
     CHA: 0,
   };
+}
+
+// ---------------------------------------------------------
+// Historical Paths Helpers (Atlas)
+// ---------------------------------------------------------
+export function isHistoricalGeoPath(pathOrId: PathData | string): boolean {
+  const path = typeof pathOrId === "string" ? getPathById(pathOrId) : pathOrId;
+  return path?.type === "historical_geo";
+}
+
+export function isHistoricalProPath(pathOrId: PathData | string): boolean {
+  const path = typeof pathOrId === "string" ? getPathById(pathOrId) : pathOrId;
+  return path?.type === "historical_pro";
+}
+
+export function isHistoricalPath(pathOrId: PathData | string): boolean {
+  return isHistoricalGeoPath(pathOrId) || isHistoricalProPath(pathOrId);
+}
+
+export function isHistoricalMode(char: {
+  useHistoricalPaths?: boolean | null;
+  selectedPathIds?: string[];
+  acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+}): boolean {
+  return (
+    char.useHistoricalPaths === true ||
+    (char.selectedPathIds || []).some((id) => isHistoricalPath(id)) ||
+    (char.acquiredAbilities || []).some((a) => isHistoricalPath(a.pathId))
+  );
+}
+
+export function hasWoodElfRacialPath(char: {
+  peopleId?: string;
+  selectedPathIds?: string[];
+  acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+}): boolean {
+  return (
+    char.peopleId === "elfe-sylvain" ||
+    (char.selectedPathIds || []).includes("voie-de-l-elfe-sylvain") ||
+    (char.acquiredAbilities || []).some(
+      (a) => a.pathId === "voie-de-l-elfe-sylvain",
+    )
+  );
+}
+
+export function isGeoPathForbidden(
+  char: {
+    peopleId?: string;
+    selectedPathIds?: string[];
+    acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+  },
+  pathId: string,
+): boolean {
+  return (
+    hasWoodElfRacialPath(char) &&
+    (pathId === "voie-des-cites" || pathId === "voie-des-campagnes")
+  );
+}
+
+export function getSelectedGeoPathId(char: {
+  selectedPathIds?: string[];
+  acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+}): string | undefined {
+  return (
+    (char.selectedPathIds || []).find((id) => isHistoricalGeoPath(id)) ||
+    (char.acquiredAbilities || []).find((a) => isHistoricalGeoPath(a.pathId))
+      ?.pathId
+  );
+}
+
+export function getSelectedProPathId(char: {
+  selectedPathIds?: string[];
+  acquiredAbilities?: Array<{ pathId: string; rank: number }>;
+}): string | undefined {
+  return (
+    (char.selectedPathIds || []).find((id) => isHistoricalProPath(id)) ||
+    (char.acquiredAbilities || []).find((a) => isHistoricalProPath(a.pathId))
+      ?.pathId
+  );
+}
+
+export function getHistoricalGeoTerrainLabel(geoPathId: string): string {
+  switch (geoPathId) {
+    case "voie-des-campagnes":
+      return "dans les campagnes";
+    case "voie-des-cites":
+      return "en ville";
+    case "voie-des-deserts":
+      return "en désert";
+    case "voie-des-forets":
+      return "en forêt";
+    case "voie-des-grottes":
+      return "sous terre";
+    case "voie-des-marais":
+      return "en marécages";
+    case "voie-des-montagnes":
+      return "en montagne";
+    case "voie-des-plaines":
+      return "en plaines";
+    case "voie-des-rivages":
+      return "sur les rivages";
+    default:
+      return "dans son milieu d'origine";
+  }
+}
+
+export interface ExpertProfessionPreset {
+  id: string;
+  label: string;
+  talentSummary: string;
+}
+
+export const EXPERT_PROFESSION_PRESETS: readonly ExpertProfessionPreset[] = [
+  {
+    id: "Boulanger",
+    label: "Boulanger",
+    talentSummary:
+      "Boulanger : fabrique 1 pain de voyage/rang par aventure (1 pain/jour rend 1 DR).",
+  },
+  {
+    id: "Forgeron",
+    label: "Forgeron",
+    talentSummary:
+      "Forgeron : affûte une arme à chaque récupération rapide (+1 plage de critique jusqu'à la fin du prochain combat).",
+  },
+  {
+    id: "Peintre",
+    label: "Peintre",
+    talentSummary:
+      "Peintre : 1/jour peint une illusion silencieuse sur une surface solide (1 L par m²).",
+  },
+  {
+    id: "Sculpteur",
+    label: "Sculpteur",
+    talentSummary:
+      "Sculpteur : 1/combat lance un ciseau/marteau à 10 m en action gratuite [1d4° + AGI DM].",
+  },
+  {
+    id: "Marchand",
+    label: "Marchand",
+    talentSummary:
+      "Marchand : obtient 1 objet exotique ou peu courant au choix par aventure.",
+  },
+  {
+    id: "Caravanier",
+    label: "Caravanier",
+    talentSummary:
+      "Caravanier : effectue une période de marche forcée sans pénalité chaque jour.",
+  },
+] as const;
+
+export function getEligibleSecondePeauArmors(peopleId?: string): ArmorItem[] {
+  return ARMORS.filter((a) => {
+    if (a.type !== "armor" || a.id === "plaque-complete") return false;
+    if (a.restrictedToPeopleIds && a.restrictedToPeopleIds.length > 0) {
+      return Boolean(peopleId && a.restrictedToPeopleIds.includes(peopleId));
+    }
+    return true;
+  });
+}
+
+export function getEffectivePeopleDisplayName(
+  char: { peopleId: string; wildElfAlias?: boolean | null },
+  people?: PeopleData | null,
+): string {
+  if (char.peopleId === "elfe-sylvain" && char.wildElfAlias) {
+    return "Elfe sauvage";
+  }
+  return people?.name || char.peopleId;
 }
 

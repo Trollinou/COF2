@@ -5,7 +5,10 @@ import {
   formatHeightWithUnit,
   formatWeightWithUnit,
 } from '../../utils/measurements';
-import { STAT_NAMES } from '../../engine/compendium';
+import {
+  getEffectivePeopleDisplayName,
+  STAT_NAMES,
+} from '../../engine/compendium';
 import type {
   CharacterSheet,
   ComputedCharacterStats,
@@ -140,7 +143,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
               Peuple :
             </span>
             <span className="font-semibold text-stone-900 min-w-0 truncate">
-              {people?.name || '—'}
+              {getEffectivePeopleDisplayName(character, people) || '—'}
             </span>
           </div>
           <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">

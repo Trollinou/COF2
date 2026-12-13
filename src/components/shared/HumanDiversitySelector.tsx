@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { commands, type ResolvedHumanDiversity } from '../../bindings';
+import { isHistoricalMode } from '../../engine/compendium';
 import { CharacterSheet, HumanDiversityChoice } from '../../types/cof2';
 import {
   HUMAN_DIVERSITY_PATH_ID,
@@ -16,6 +17,7 @@ interface HumanDiversitySelectorProps {
   onChange?: (choice: HumanDiversityChoice) => void;
   readOnly?: boolean;
   variant?: 'amber' | 'emerald';
+  isHistorical?: boolean;
 }
 
 export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
@@ -26,7 +28,9 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
   onChange,
   readOnly = false,
   variant = 'amber',
+  isHistorical,
 }) => {
+  const historicalMode = isHistorical ?? isHistoricalMode(character);
   const choice = character.humanDiversity;
   const [fallbackResolved, setFallbackResolved] = useState<ResolvedHumanDiversity | null>(null);
 
@@ -65,6 +69,22 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
 
   if (readOnly) {
     if (!resolved) return null;
+    if (resolved.originId === 'historical') {
+      const trade = resolved.replacementTrade || resolved.effectiveDomains[0] || '';
+      return (
+        <div className={containerClass}>
+          <div className={headerClass}>
+            <Sparkles className={`w-3.5 h-3.5 ${isEmerald ? 'text-emerald-400' : 'text-amber-400'}`} />
+            <span>Bonus d&apos;historique (Humain) :</span>
+            {trade && (
+              <span className="px-2 py-0.5 rounded text-xs font-bold border bg-indigo-950/60 text-indigo-200 border-indigo-700/60">
+                {trade} (+5)
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className={containerClass}>
         <div className={headerClass}>
@@ -105,6 +125,58 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
   }
 
   const currentOriginId = choice?.originId || '';
+
+  if (historicalMode) {
+    const tradeVal =
+      choice?.originId === 'historical'
+        ? (choice.historicalTradeBonus ?? choice.replacementTrade ?? '')
+        : '';
+    const updateHistoricalTrade = (value: string) => {
+      if (!onChange) return;
+      onChange({
+        originId: 'historical',
+        historicalTradeBonus: value,
+      });
+    };
+    return (
+      <div className={containerClass}>
+        <div className={headerClass}>
+          <Sparkles className={`w-3.5 h-3.5 ${isEmerald ? 'text-emerald-400' : 'text-amber-400'}`} />
+          <span>Profession ou hobby au choix (+5, remplace le bonus d&apos;origine) :</span>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {HUMAN_TRADE_SUGGESTIONS.map((trade) => {
+            const isSelected = tradeVal.trim().toLowerCase() === trade.toLowerCase();
+            return (
+              <button
+                key={trade}
+                type="button"
+                onClick={() => updateHistoricalTrade(trade)}
+                className={`px-2 py-0.5 rounded text-[10px] transition border ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white font-semibold border-indigo-500'
+                    : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-indigo-700'
+                }`}
+              >
+                {trade}
+              </button>
+            );
+          })}
+        </div>
+        <input
+          type="text"
+          value={tradeVal}
+          onChange={(e) => updateHistoricalTrade(e.target.value)}
+          placeholder="Saisir une profession ou un hobby (+5)..."
+          className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-xs text-stone-200 focus:border-indigo-500 focus:outline-none"
+        />
+        <p className="text-[10px] text-stone-400">
+          Doit être en accord avec votre voie professionnelle si vous en possédez une.
+        </p>
+      </div>
+    );
+  }
+
   const isCustomOrigin = currentOriginId === 'custom';
   const replacedIdx =
     choice?.replacedDomainIndex === 0 || choice?.replacedDomainIndex === 1

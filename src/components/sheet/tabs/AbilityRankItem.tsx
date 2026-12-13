@@ -8,6 +8,7 @@ import type {
   RankModifiers,
 } from '../../../types/cof2';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
+import { HistoricalRankExtrasSelector } from '../../shared/HistoricalRankExtrasSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { ActionBadges } from '../ActionBadges';
@@ -229,6 +230,12 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
             pathId={pathId}
             rankNumber={rank.rank}
             resolvedDiversity={stats.resolvedHumanDiversity ?? null}
+            readOnly
+          />
+          <HistoricalRankExtrasSelector
+            character={character}
+            pathId={pathId}
+            rankNumber={rank.rank}
             readOnly
           />
         </>

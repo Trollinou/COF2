@@ -326,7 +326,10 @@ pub struct AbilityRefStatic {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalAbilityGrantRuleStatic {
-    pub allowed_profiles: AllowedProfilesRule,
+    #[serde(default)]
+    pub allowed_profiles: Option<AllowedProfilesRule>,
+    #[serde(default)]
+    pub allowed_families: Option<AllowedFamiliesRule>,
     pub max_rank: u8,
     pub default_ability: Option<AbilityRefStatic>,
     pub replacement_abilities: Option<Vec<AbilityRefStatic>>,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { commands, type ResolvedExternalGrant } from '../../../bindings';
 import type { CharacterSheet, HumanDiversityChoice, PeopleData, PathData } from '../../../types/cof2';
-import { getPathById } from '../../../engine/compendium';
+import { getEffectivePathRank, getPathById, isHistoricalMode } from '../../../engine/compendium';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ActionBadges } from '../../sheet/ActionBadges';
 import { CompanionCard } from '../../sheet/CompanionCard';
@@ -39,6 +39,10 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
   handleUpdatePartial,
   isCompagnonPeoplesEnabled = false,
 }) => {
+  const isHist = isHistoricalMode(character);
+  const rank1Effective = currentThirdPath
+    ? getEffectivePathRank(character, currentThirdPath.id, 1).rankData ?? currentThirdPath.ranks[0]
+    : undefined;
   const visibleSelectableRacialPaths = selectedPeople.selectableRacialPaths?.filter(
     (pid) =>
       pid !== 'voie-du-demi-elfe' ||
@@ -184,8 +188,21 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
                       </span>
                     </div>
                     <p className="text-xs text-stone-300 pl-7 leading-relaxed">
-                      {currentThirdPath.ranks[0]?.description}
+                      {rank1Effective?.description}
                     </p>
+                    {isHist && character.peopleId === 'elfe-sylvain' && currentThirdPath.id === 'voie-de-l-elfe-sylvain' && (
+                      <label className="mt-2.5 ml-7 flex items-center gap-2 text-xs text-emerald-200 bg-emerald-950/40 border border-emerald-800/60 rounded-lg px-3 py-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(character.wildElfAlias)}
+                          onChange={(e) => handleUpdatePartial({ wildElfAlias: e.target.checked })}
+                          className="rounded border-emerald-700 bg-stone-950 text-emerald-500 focus:ring-emerald-500"
+                        />
+                        <span>
+                          Rebaptiser ce personnage en <strong>Elfe sauvage</strong> sur la fiche et l&apos;export PDF
+                        </span>
+                      </label>
+                    )}
                     {currentThirdPath.ranks[0] && (
                       <>
                         <ExternalAbilitySelector
@@ -207,6 +224,7 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
                           pathId={currentThirdPath.id}
                           rankNumber={1}
                           onChange={handleHumanDiversityChange}
+                          isHistorical={isHist}
                         />
                       </>
                     )}
