@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Shuffle } from 'lucide-react';
 import {
   canUseVoieDuMage,
@@ -30,11 +31,11 @@ import type {
 import { SourceBadge } from '../../shared/SourceBadge';
 import { AgeBonusCapabilitiesPanel } from './AgeBonusCapabilitiesPanel';
 import { MageBonusRank2Panel } from './MageBonusRank2Panel';
-import { Step5HistoricalSection } from './Step5HistoricalSection';
-import { Step5ReplacementSection } from './Step5ReplacementSection';
+import { Step4HistoricalSection } from './Step4HistoricalSection';
+import { Step4ReplacementSection } from './Step4ReplacementSection';
 import { WizardProfilePathCard } from './WizardProfilePathCard';
 
-interface Step5PathsProps {
+interface Step4PathsProps {
   character: CharacterSheet;
   computed?: ComputedCharacterStats | null;
   onChange: (updated: CharacterSheet) => void;
@@ -52,7 +53,7 @@ interface Step5PathsProps {
   onOpenOptions?: () => void;
 }
 
-export const Step5Paths: React.FC<Step5PathsProps> = ({
+export const Step4Paths: React.FC<Step4PathsProps> = ({
   character,
   computed,
   onChange,
@@ -460,7 +461,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
       </div>
 
       {/* Racial / Domain / Voie du Mage Path Section (Top of Step 4 for all profiles) */}
-      <Step5ReplacementSection
+      <Step4ReplacementSection
         character={character}
         externalGrants={computed?.externalGrants}
         onChange={onChange}
@@ -496,7 +497,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
 
       {/* Historical Paths Section (Atlas) */}
       {isHist && (
-        <Step5HistoricalSection
+        <Step4HistoricalSection
           character={character}
           selectedGeoPathId={selectedGeoPathId}
           selectedProPathId={selectedProPathId}

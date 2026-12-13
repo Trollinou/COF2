@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { commands, type PointBuyEvaluation } from '../../../bindings';
-import { CharacterSheet, StatCode, ProfileData, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
+import type { CharacterSheet, StatCode, ProfileData, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
 import { STAT_NAMES } from '../../../engine/compendium';
 import { POINT_BUY_COSTS, POINT_BUY_MAX_WEAK_STATS } from '../../../utils/uiConstants';
 import tablesData from '../../../data/tables.json';
@@ -11,7 +12,7 @@ import {
 } from '../../../utils/ageCategories';
 import { SourceBadge } from '../../shared/SourceBadge';
 
-interface Step4StatsProps {
+interface Step3StatsProps {
   character: CharacterSheet;
   selectedProfile: ProfileData;
   selectedPeople: PeopleData;
@@ -26,7 +27,7 @@ interface Step4StatsProps {
   onOpenOptions?: () => void;
 }
 
-export const Step4Stats: React.FC<Step4StatsProps> = ({
+export const Step3Stats: React.FC<Step3StatsProps> = ({
   character, selectedProfile, selectedPeople, computed, arrayPreset, setArrayPreset,
   handleAutoAssignStats, handleSetStatValue, handleSelectArrayPreset, handleResetPointBuy,
   isPointBuyEnabled = false,

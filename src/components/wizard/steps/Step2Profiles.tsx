@@ -1,5 +1,5 @@
-import React from 'react';
-import { CharacterSheet, ProfileData, ProfileFamily } from '../../../types/cof2';
+import type React from 'react';
+import type { CharacterSheet, ProfileData, ProfileFamily } from '../../../types/cof2';
 import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import {
   getProfileById,
@@ -14,9 +14,9 @@ import {
   Shuffle,
 } from 'lucide-react';
 import { SourceBadge } from '../../shared/SourceBadge';
-import { Step3ProfileDetailPanel } from './Step3ProfileDetailPanel';
+import { Step2ProfileDetailPanel } from './Step2ProfileDetailPanel';
 
-interface Step3ProfilesProps {
+interface Step2ProfilesProps {
   character: CharacterSheet;
   update: (partial: Partial<CharacterSheet>) => void;
   selectedProfile?: ProfileData;
@@ -33,7 +33,7 @@ interface Step3ProfilesProps {
   onOpenOptions: () => void;
 }
 
-export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
+export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
   character,
   update,
   selectedProfile,
@@ -217,7 +217,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
                       : 'text-stone-400 hover:text-stone-200'
                   }`}
                 >
-                  {fam === 'all' ? `Tous (${enabledProfilesCount})` : fam.slice(0, 5) + '.'}
+                  {fam === 'all' ? `Tous (${enabledProfilesCount})` : `${fam.slice(0, 5)}.`}
                 </button>
               ))}
             </div>
@@ -310,7 +310,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
         </div>
 
         {/* DROITE : DÉTAIL DU PROFIL SÉLECTIONNÉ */}
-        <Step3ProfileDetailPanel
+        <Step2ProfileDetailPanel
           character={character}
           selectedProfile={selectedProfile}
           isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}

@@ -40,10 +40,10 @@ COF2/
 │   ├── bindings.ts            # Définitions TypeScript et fonctions IPC générées par tauri-specta
 │   ├── config/                # Registre déclaratif des extensions et règles optionnelles (sourceBooks.ts)
 │   ├── data/                  # Données statiques JSON (peoples, profiles, paths, deities, equipment, tables)
-│   ├── engine/                # Pont Rust/Tauri (rustBridge.ts) et lecture statique du compendium (compendium.ts)
-│   ├── hooks/                 # Hooks React (useComputedSheet.ts, useWizardState.ts, useLevelUpState.ts, useAppOptions.ts, useMediaQuery.ts)
+│   ├── engine/                # Pont Rust/Tauri (rustBridge.ts) et compendium modulaire (compendium/{data,historical,profiles,deities}.ts + barrel compendium.ts)
+│   ├── hooks/                 # Hooks React (useComputedSheet.ts, useAppLifecycle.ts, useToast.ts, useWizardState.ts + wizard/, useLevelUpState.ts + levelUp/, useAppOptions.ts, useMediaQuery.ts)
 │   ├── types/                 # Définitions TypeScript (cof2.ts -> rules.ts, compendium.ts, character.ts)
-│   ├── utils/                 # Utilitaires (fileBridge Tauri v2, validation, formatage)
+│   ├── utils/                 # Utilitaires (fileBridge Tauri v2, useCharacterHistory, weaponFactory, ageCategories, measurements, uiConstants)
 │   ├── components/            # Composants React 19
 │   │   ├── Navbar.tsx         # Barre supérieure d'actions
 │   │   ├── ErrorBoundary.tsx  # Capture d'erreurs d'exécution
@@ -145,7 +145,8 @@ COF2/
 ### E. Frontend React 19 ("Dumb UI")
 
 1. **Interface Déclarative Pure** :
-   - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via `useComputedSheet` (`src/hooks/useComputedSheet.ts`), `rustBridge.ts` (`src/engine/rustBridge.ts`) et `src/bindings.ts` (application Desktop Tauri standalone exclusive, sans repli Web TS).
+   - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via `useComputedSheet` (`src/hooks/useComputedSheet.ts`, doté d'un cache LRU partagé alimenté via `seedComputedSheetCache` lors des chargements et montées de niveau), `rustBridge.ts` (`src/engine/rustBridge.ts`) et `src/bindings.ts` (application Desktop Tauri standalone exclusive, sans repli Web TS).
+   - Le suivi des modifications non sauvegardées (`isDirty`) s'effectue en $O(1)$ via `useCharacterHistory` (`src/utils/useCharacterHistory.ts`, action `MARK_SAVED`).
 2. **Modularité & Mémoïsation** :
    - Fichiers sous **300 à 400 lignes maximum**.
    - Découpage par étape de wizard (`Step1Peoples.tsx`, etc.) et par onglet de fiche (`CombatTab.tsx`, `AbilitiesTab.tsx`, etc.).

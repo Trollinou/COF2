@@ -1,5 +1,5 @@
-import React from 'react';
-import { CharacterSheet } from '../../../types/cof2';
+import type React from 'react';
+import type { CharacterSheet } from '../../../types/cof2';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface InventoryTabProps {
@@ -74,7 +74,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           <button
             onClick={() => {
               const newItem = {
-                id: 'item_' + Date.now(),
+                id: `item_${Date.now()}`,
                 name: 'Nouvel objet',
                 quantity: 1,
               };

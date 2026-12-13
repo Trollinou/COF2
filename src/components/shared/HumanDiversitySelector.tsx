@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { commands, type ResolvedHumanDiversity } from '../../bindings';
 import { isHistoricalMode } from '../../engine/compendium';
-import { CharacterSheet, HumanDiversityChoice } from '../../types/cof2';
+import type { CharacterSheet, HumanDiversityChoice } from '../../types/cof2';
 import {
   HUMAN_DIVERSITY_PATH_ID,
   HUMAN_ORIGINS,

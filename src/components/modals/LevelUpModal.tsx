@@ -1,5 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   ChevronUp,
@@ -69,6 +70,10 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     talentsLearned,
     allExpanded,
     availableHybridPaths,
+    feedbackMessage,
+    clearFeedback,
+    isConfirmingRollback,
+    isSubmitting,
     setDraftPathRankChoices,
     setDraftExternalChoices,
     toggleExpand,
@@ -79,7 +84,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     handleRemoveHybridPath,
     toggleAbility,
     handleConfirm,
-    handleRollback,
+    requestRollback,
+    cancelRollback,
+    confirmRollback,
     handleAddLanguage,
     handleRemoveLanguage,
     handleAddTalent,
@@ -127,6 +134,26 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
+          {feedbackMessage && (
+            <div
+              role="alert"
+              className="flex items-start justify-between gap-3 rounded-xl border border-amber-700/80 bg-amber-950/70 px-4 py-3 text-xs text-amber-200 shadow"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>{feedbackMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={clearFeedback}
+                className="text-amber-300 hover:text-amber-100 p-0.5 rounded"
+                aria-label="Fermer l'alerte"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Gains Summary */}
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-stone-950 p-4 rounded-xl border border-red-900/40 flex items-center space-x-3">
@@ -295,9 +322,13 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-stone-950 border-t border-stone-800 flex items-center justify-between">
+        <div className="p-4 bg-stone-950 border-t border-stone-800 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-stone-400">
-            {pointsToSpend > 0 ? (
+            {isConfirmingRollback ? (
+              <span className="text-rose-300 font-medium">
+                Confirmer la rétrogradation au niveau {character.level - 1} ? Les gains du niveau {character.level} seront révoqués.
+              </span>
+            ) : pointsToSpend > 0 ? (
               <span className="text-amber-400">
                 Il vous reste {pointsToSpend} point(s) de capacité à allouer.
               </span>
@@ -309,29 +340,57 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           </div>
 
           <div className="flex items-center space-x-2">
-            {character.level > 1 && (
+            {character.level > 1 && !isConfirmingRollback && (
               <button
                 type="button"
-                onClick={handleRollback}
-                className="px-3 py-2 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/80 text-rose-300 text-xs font-semibold transition mr-2"
+                disabled={isSubmitting}
+                onClick={requestRollback}
+                className="px-3 py-2 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 disabled:opacity-50 border border-rose-800/80 text-rose-300 text-xs font-semibold transition mr-2"
                 title="Annule les apprentissages du niveau actuel et rétrograde le héros au niveau précédent"
               >
                 Rétrograder au Niv. {character.level - 1}
               </button>
             )}
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-semibold"
-            >
-              Annuler
-            </button>
-            <button
-              onClick={handleConfirm}
-              className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center space-x-1.5"
-            >
-              <Check className="w-4 h-4" />
-              <span>Valider le Niveau {newLevel}</span>
-            </button>
+            {isConfirmingRollback ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={cancelRollback}
+                  className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-50 text-stone-300 text-xs font-semibold"
+                >
+                  Annuler la rétrogradation
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={confirmRollback}
+                  className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-bold shadow transition"
+                >
+                  {isSubmitting ? 'Rétrogradation...' : `Confirmer Niv. ${character.level - 1}`}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-50 text-stone-300 text-xs font-semibold"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={handleConfirm}
+                  className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow transition flex items-center space-x-1.5"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{isSubmitting ? 'Validation...' : `Valider le Niveau ${newLevel}`}</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

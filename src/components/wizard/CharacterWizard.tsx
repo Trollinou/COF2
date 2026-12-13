@@ -1,4 +1,5 @@
-import React from 'react';
+import { useMemo } from 'react';
+import type React from 'react';
 import type { CharacterSheet } from '../../types/cof2';
 import { ChevronRight, ChevronLeft, CheckCircle2, Lock, Settings } from 'lucide-react';
 import {
@@ -7,11 +8,11 @@ import {
 } from '../../config/sourceBooks';
 import { useWizardState } from '../../hooks/useWizardState';
 import { Step1Peoples } from './steps/Step1Peoples';
-import { Step2Identity } from './steps/Step2Identity';
-import { Step3Profiles } from './steps/Step3Profiles';
-import { Step4Stats } from './steps/Step4Stats';
-import { Step5Paths } from './steps/Step5Paths';
-import { Step6Equipment } from './steps/Step6Equipment';
+import { Step2Profiles } from './steps/Step2Profiles';
+import { Step3Stats } from './steps/Step3Stats';
+import { Step4Paths } from './steps/Step4Paths';
+import { Step5Equipment } from './steps/Step5Equipment';
+import { Step6Identity } from './steps/Step6Identity';
 import { Step7Summary } from './steps/Step7Summary';
 import { WIZARD_STEPS } from '../../utils/uiConstants';
 
@@ -70,6 +71,11 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     currentStepValidation,
   } = useWizardState(character, onChange, onFinish, appOptions);
 
+  const activeSourcesSummary = useMemo(
+    () => formatActiveSourcesSummary(appOptions),
+    [appOptions],
+  );
+
   return (
     <div className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1800px] mx-auto px-4 py-8 space-y-6">
       {/* Wizard Progress Stepper */}
@@ -86,7 +92,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950 hover:bg-stone-800 border border-stone-700 hover:border-amber-600/70 text-[11px] text-stone-300 hover:text-amber-200 transition"
             >
               <Settings className="w-3 h-3 text-amber-400" />
-              <span>Sources : {formatActiveSourcesSummary(appOptions)}</span>
+              <span>Sources : {activeSourcesSummary}</span>
             </button>
             <span className="text-xs font-mono text-stone-400">
               Étape {currentStep} sur {totalSteps}
@@ -143,7 +149,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
 
       {/* Step 2: Profiles */}
       {currentStep === 2 && (
-        <Step3Profiles
+        <Step2Profiles
           character={character}
           update={update}
           selectedProfile={selectedProfile}
@@ -162,26 +168,32 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
       )}
 
       {/* Step 3: Stats */}
-      {currentStep === 3 && selectedPeople && selectedProfile && computed && (
-        <Step4Stats
-          character={character}
-          selectedProfile={selectedProfile}
-          selectedPeople={selectedPeople}
-          computed={computed}
-          arrayPreset={arrayPreset}
-          setArrayPreset={setArrayPreset}
-          handleAutoAssignStats={handleAutoAssignStats}
-          handleSetStatValue={handleSetStatValue}
-          handleSelectArrayPreset={handleSelectArrayPreset}
-          handleResetPointBuy={handleResetPointBuy}
-          isPointBuyEnabled={appOptions.atlasRules.pointBuy}
-          onOpenOptions={onOpenOptions}
-        />
+      {currentStep === 3 && selectedPeople && selectedProfile && (
+        computed ? (
+          <Step3Stats
+            character={character}
+            selectedProfile={selectedProfile}
+            selectedPeople={selectedPeople}
+            computed={computed}
+            arrayPreset={arrayPreset}
+            setArrayPreset={setArrayPreset}
+            handleAutoAssignStats={handleAutoAssignStats}
+            handleSetStatValue={handleSetStatValue}
+            handleSelectArrayPreset={handleSelectArrayPreset}
+            handleResetPointBuy={handleResetPointBuy}
+            isPointBuyEnabled={appOptions.atlasRules.pointBuy}
+            onOpenOptions={onOpenOptions}
+          />
+        ) : (
+          <div className="p-8 text-center text-stone-400 text-sm">
+            Calcul des caractéristiques...
+          </div>
+        )
       )}
 
       {/* Step 4: Paths */}
       {currentStep === 4 && selectedPeople && selectedProfile && (
-        <Step5Paths
+        <Step4Paths
           character={character}
           computed={computed}
           onChange={onChange}
@@ -202,7 +214,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
 
       {/* Step 5: Equipment */}
       {currentStep === 5 && selectedPeople && selectedProfile && (
-        <Step6Equipment
+        <Step5Equipment
           character={character}
           computed={computed}
           update={update}
@@ -215,28 +227,40 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
       )}
 
       {/* Step 6: Identity & Languages */}
-      {currentStep === 6 && selectedPeople && computed && (
-        <Step2Identity
-          character={character}
-          computed={computed}
-          update={update}
-          selectedPeople={selectedPeople}
-          isVariableAgeEnabled={appOptions.atlasRules.variableStartingAge}
-          suggestRandomName={suggestRandomName}
-          rollIdeal={rollIdeal}
-          rollFlaw={rollFlaw}
-        />
+      {currentStep === 6 && selectedPeople && (
+        computed ? (
+          <Step6Identity
+            character={character}
+            computed={computed}
+            update={update}
+            selectedPeople={selectedPeople}
+            isVariableAgeEnabled={appOptions.atlasRules.variableStartingAge}
+            suggestRandomName={suggestRandomName}
+            rollIdeal={rollIdeal}
+            rollFlaw={rollFlaw}
+          />
+        ) : (
+          <div className="p-8 text-center text-stone-400 text-sm">
+            Calcul de l&apos;identité et des langues...
+          </div>
+        )
       )}
 
       {/* Step 7: Summary (Read-only) */}
-      {currentStep === 7 && computed && (
-        <Step7Summary
-          character={character}
-          computed={computed}
-          selectedPeople={selectedPeople}
-          selectedProfile={selectedProfile}
-          handleFinishWizard={handleFinishWizard}
-        />
+      {currentStep === 7 && (
+        computed ? (
+          <Step7Summary
+            character={character}
+            computed={computed}
+            selectedPeople={selectedPeople}
+            selectedProfile={selectedProfile}
+            handleFinishWizard={handleFinishWizard}
+          />
+        ) : (
+          <div className="p-8 text-center text-stone-400 text-sm">
+            Génération du bilan...
+          </div>
+        )
       )}
 
       {/* Stepper Navigation Buttons */}

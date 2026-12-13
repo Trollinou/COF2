@@ -1,5 +1,5 @@
-import React from 'react';
-import { CharacterSheet, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
+import type React from 'react';
+import type { CharacterSheet, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
 import { User, Sparkles, Dices } from 'lucide-react';
 import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
 import { SourceBadge } from '../../shared/SourceBadge';
@@ -14,7 +14,7 @@ import {
 } from '../../../utils/measurements';
 import { isSameLanguage } from '../../../utils/uiConstants';
 
-interface Step2IdentityProps {
+interface Step6IdentityProps {
   character: CharacterSheet;
   computed: ComputedCharacterStats;
   update: (partial: Partial<CharacterSheet>) => void;
@@ -25,7 +25,7 @@ interface Step2IdentityProps {
   rollFlaw: () => void;
 }
 
-export const Step2Identity: React.FC<Step2IdentityProps> = ({
+export const Step6Identity: React.FC<Step6IdentityProps> = ({
   character,
   computed,
   update,

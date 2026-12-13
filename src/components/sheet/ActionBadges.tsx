@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { Zap } from 'lucide-react';
-import { ActionRank } from '../../types/cof2';
+import type { ActionRank } from '../../types/cof2';
 
 interface ActionBadgesProps {
   rank: Pick<ActionRank, 'actionType' | 'isSpell'> & Partial<Pick<ActionRank, 'isLimited' | 'isAttack' | 'isMovement' | 'isFreeAction' | 'isPassive'>>;

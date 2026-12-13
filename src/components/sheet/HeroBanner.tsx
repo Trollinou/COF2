@@ -1,5 +1,5 @@
-import React from 'react';
-import { CharacterSheet, ComputedCharacterStats, PeopleData, ProfileData } from '../../types/cof2';
+import type React from 'react';
+import type { CharacterSheet, ComputedCharacterStats, PeopleData, ProfileData } from '../../types/cof2';
 import {
   getEffectivePeopleDisplayName,
   getProfileById,

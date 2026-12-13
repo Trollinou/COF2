@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { commands } from '../../bindings';
-import { CharacterSheet, PathData, ProfileFamily } from '../../types/cof2';
+import type { CharacterSheet, PathData, ProfileFamily } from '../../types/cof2';
 import {
   getPathById,
   getProfileById,

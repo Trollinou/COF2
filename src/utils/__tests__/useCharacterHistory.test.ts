@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { characterHistoryReducer, HistoryState } from '../useCharacterHistory';
+import { characterHistoryReducer, type HistoryState } from '../useCharacterHistory';
 import type { CharacterSheet } from '../../types/cof2';
 
 function createDefaultCharacter(): CharacterSheet {
@@ -136,5 +136,31 @@ describe('characterHistoryReducer', () => {
     state = characterHistoryReducer(state, { type: 'SET', payload: leveled, timestamp: 1500 });
     expect(state.past).toHaveLength(2);
     expect(state.present.level).toBe(2);
+  });
+
+  it('tracks MARK_SAVED and caps history at 30 past entries', () => {
+    const char1 = createDefaultCharacter();
+    let state: HistoryState = {
+      past: [],
+      present: char1,
+      future: [],
+      savedPresent: char1,
+    };
+
+    expect(state.present === state.savedPresent).toBe(true);
+
+    for (let i = 1; i <= 35; i += 1) {
+      state = characterHistoryReducer(state, {
+        type: 'SET',
+        payload: { ...char1, name: `Hero ${i}` },
+        timestamp: i * 1000,
+      });
+    }
+
+    expect(state.past).toHaveLength(30);
+    expect(state.present !== state.savedPresent).toBe(true);
+
+    state = characterHistoryReducer(state, { type: 'MARK_SAVED' });
+    expect(state.present === state.savedPresent).toBe(true);
   });
 });

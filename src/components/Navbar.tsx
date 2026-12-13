@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   FileDown,
   FolderOpen,
@@ -11,7 +11,7 @@ import {
   Redo2,
   Settings,
 } from 'lucide-react';
-import { CharacterSheet } from '../types/cof2';
+import type { CharacterSheet } from '../types/cof2';
 import appLogo from '../assets/icon.png';
 
 interface NavbarProps {

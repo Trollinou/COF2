@@ -3,6 +3,7 @@ import peoplesData from '../../data/peoples.json';
 import profilesData from '../../data/profiles.json';
 import {
   DEITIES,
+  DOMAIN_PATHS,
   HISTORICAL_GEO_PATHS,
   HISTORICAL_PRO_PATHS,
   PEOPLES,
@@ -10,12 +11,15 @@ import {
   getAvailableDeities,
   getConflictingPathId,
   getDeityByName,
+  getDomainPaths,
   getEffectivePathRank,
   getEffectivePeopleDisplayName,
   getEligibleSecondePeauArmors,
   getPathConflictReason,
+  getProfileById,
   getSpecialistDivineAbilityInfo,
   isGeoPathForbidden,
+  isPathInProfilePool,
   resolveDeityDivineAbility,
 } from '../compendium';
 
@@ -190,5 +194,51 @@ describe('compendium alphabetical ordering', () => {
     expect(indexOf('caravanier')).toBeLessThan(indexOf('chamane'));
     expect(indexOf('chamane')).toBeLessThan(indexOf('chevalier'));
     expect(indexOf('pretre')).toBeLessThan(indexOf('primaliste'));
+  });
+});
+
+describe('compendium pool & precomputed optimizations', () => {
+  it('includes both core and optional paths in isPathInProfilePool', () => {
+    const profileWithOptional = PROFILES.find(
+      (p) => (p.optionalPaths?.length ?? 0) > 0,
+    );
+    expect(profileWithOptional).toBeDefined();
+    if (!profileWithOptional) return;
+
+    const corePathId = profileWithOptional.paths[0];
+    const optionalPathId = profileWithOptional.optionalPaths?.[0] as string;
+    expect(isPathInProfilePool(profileWithOptional, corePathId)).toBe(true);
+    expect(isPathInProfilePool(profileWithOptional, optionalPathId)).toBe(true);
+    expect(isPathInProfilePool(profileWithOptional, 'voie-inexistante')).toBe(
+      false,
+    );
+    expect(isPathInProfilePool(undefined, corePathId)).toBe(false);
+    expect(getProfileById(profileWithOptional.id)).toBe(profileWithOptional);
+  });
+
+  it('returns precomputed DOMAIN_PATHS from getDomainPaths()', () => {
+    expect(getDomainPaths()).toBe(DOMAIN_PATHS);
+    expect(DOMAIN_PATHS.length).toBeGreaterThan(0);
+    expect(DOMAIN_PATHS.every((p) => p.type === 'domain')).toBe(true);
+  });
+
+  it('produces identical results when precomputedDivineInfo is passed to getEffectivePathRank', () => {
+    const specialistChar = {
+      profileId: 'pretre',
+      deity: 'Méphistère',
+      divineAbilityReplacedPathId: 'voie-de-la-priere',
+      selectedPathIds: [
+        'voie-de-la-foi',
+        'voie-de-la-priere',
+        'voie-de-l-humain',
+      ],
+    };
+    const info = getSpecialistDivineAbilityInfo(specialistChar);
+    expect(
+      getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1, info),
+    ).toEqual(getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1));
+    expect(
+      getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1, info),
+    ).toEqual(getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1));
   });
 });

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { AlertTriangle, Sparkles, Target } from 'lucide-react';
 import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import {
@@ -12,7 +12,7 @@ import {
 import type { CharacterSheet, ProfileData } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
 
-interface Step3ProfileDetailPanelProps {
+interface Step2ProfileDetailPanelProps {
   character: CharacterSheet;
   selectedProfile?: ProfileData;
   isCompagnonProfilesEnabled: boolean;
@@ -20,7 +20,7 @@ interface Step3ProfileDetailPanelProps {
   update: (partial: Partial<CharacterSheet>) => void;
 }
 
-export const Step3ProfileDetailPanel: React.FC<Step3ProfileDetailPanelProps> = ({
+export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = ({
   character,
   selectedProfile,
   isCompagnonProfilesEnabled,

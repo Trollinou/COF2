@@ -1,5 +1,5 @@
-import React from 'react';
-import { CharacterSheet, ComputedCharacterStats, StatCode } from '../../types/cof2';
+import type React from 'react';
+import type { CharacterSheet, ComputedCharacterStats, StatCode } from '../../types/cof2';
 import { STAT_NAMES } from '../../engine/compendium';
 import {
   getAgeCategoryLabel,

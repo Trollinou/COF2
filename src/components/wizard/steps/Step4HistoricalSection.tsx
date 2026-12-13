@@ -13,7 +13,7 @@ import { HistoricalRankExtrasSelector } from '../../shared/HistoricalRankExtrasS
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { SourceBadge } from '../../shared/SourceBadge';
 
-interface Step5HistoricalSectionProps {
+interface Step4HistoricalSectionProps {
   character: CharacterSheet;
   selectedGeoPathId: string;
   selectedProPathId: string;
@@ -25,7 +25,7 @@ interface Step5HistoricalSectionProps {
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
 }
 
-export const Step5HistoricalSection: React.FC<Step5HistoricalSectionProps> = ({
+export const Step4HistoricalSection: React.FC<Step4HistoricalSectionProps> = ({
   character,
   selectedGeoPathId,
   selectedProPathId,

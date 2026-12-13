@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { commands, type ResolvedExternalGrant } from '../../../bindings';
 import type { CharacterSheet, HumanDiversityChoice, PeopleData, PathData } from '../../../types/cof2';
 import { getEffectivePathRank, getPathById, isHistoricalMode } from '../../../engine/compendium';
@@ -10,7 +10,7 @@ import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
 import { SourceBadge } from '../../shared/SourceBadge';
 
-interface Step5RacialSectionProps {
+interface Step4RacialSectionProps {
   character: CharacterSheet;
   externalGrants?: ResolvedExternalGrant[];
   onChange: (updated: CharacterSheet) => void;
@@ -25,7 +25,7 @@ interface Step5RacialSectionProps {
   isCompagnonPeoplesEnabled?: boolean;
 }
 
-export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
+export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
   character,
   externalGrants,
   onChange,

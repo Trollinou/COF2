@@ -1,13 +1,12 @@
-import React, { useState, useMemo } from 'react';
-import {
-  CharacterSheet,
-  CharacterWeaponInstance,
-} from '../../types/cof2';
+import type React from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import type { CharacterSheet } from '../../types/cof2';
 import {
   getPeopleById,
   getProfileById,
-  WEAPONS,
+  getWeaponById,
 } from '../../engine/compendium';
+import { createWeaponInstance } from '../../utils/weaponFactory';
 import { useComputedSheet } from '../../hooks/useComputedSheet';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { HeroBanner } from './HeroBanner';
@@ -43,12 +42,29 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   const [activeTab, setActiveTab] = useState<'combat' | 'abilities' | 'inventory' | 'bio'>('combat');
   const [centerTab, setCenterTab] = useState<'combat' | 'inventory' | 'bio'>('combat');
 
-  const togglePathExpand = (pathId: string) => {
-    setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));
-  };
+  const latestCharacterRef = useRef(character);
+  latestCharacterRef.current = character;
 
-  // Auto-clamp resources if max changed or invalid
-  React.useEffect(() => {
+  const updateCharacter = useCallback(
+    (partial: Partial<CharacterSheet>, record = true) => {
+      onChange(
+        {
+          ...latestCharacterRef.current,
+          ...partial,
+          updatedAt: new Date().toISOString(),
+        },
+        record,
+      );
+    },
+    [onChange],
+  );
+
+  const togglePathExpand = useCallback((pathId: string) => {
+    setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));
+  }, []);
+
+  // Auto-clamp resources if max changed or current value exceeds max
+  useEffect(() => {
     if (!stats) return;
     let needsUpdate = false;
     const patch: Partial<CharacterSheet> = {};
@@ -71,7 +87,78 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     if (needsUpdate) {
       updateCharacter(patch, false);
     }
-  }, [stats?.maxDr, stats?.maxHp, stats?.maxPc, stats?.maxPm]);
+  }, [
+    stats,
+    character.currentDr,
+    character.currentHp,
+    character.currentPc,
+    character.currentPm,
+    updateCharacter,
+  ]);
+
+  // Live resource adjustments
+  const adjustHp = useCallback(
+    (amount: number) => {
+      if (!stats) return;
+      const cur = latestCharacterRef.current;
+      const current = cur.currentHp !== undefined ? Math.min(cur.currentHp, stats.maxHp) : stats.maxHp;
+      updateCharacter({ currentHp: Math.min(stats.maxHp, Math.max(0, current + amount)) });
+    },
+    [stats, updateCharacter],
+  );
+
+  const adjustDr = useCallback(
+    (amount: number) => {
+      if (!stats) return;
+      const cur = latestCharacterRef.current;
+      const current = cur.currentDr !== undefined ? Math.min(cur.currentDr, stats.maxDr) : stats.maxDr;
+      updateCharacter({ currentDr: Math.min(stats.maxDr, Math.max(0, current + amount)) });
+    },
+    [stats, updateCharacter],
+  );
+
+  const adjustPc = useCallback(
+    (amount: number) => {
+      if (!stats) return;
+      const cur = latestCharacterRef.current;
+      const current = cur.currentPc !== undefined ? Math.min(cur.currentPc, stats.maxPc) : stats.maxPc;
+      updateCharacter({ currentPc: Math.min(stats.maxPc, Math.max(0, current + amount)) });
+    },
+    [stats, updateCharacter],
+  );
+
+  const adjustPm = useCallback(
+    (amount: number) => {
+      if (!stats) return;
+      const cur = latestCharacterRef.current;
+      const current = cur.currentPm !== undefined ? Math.min(cur.currentPm, stats.maxPm) : stats.maxPm;
+      updateCharacter({ currentPm: Math.min(stats.maxPm, Math.max(0, current + amount)) });
+    },
+    [stats, updateCharacter],
+  );
+
+  // Add weapon from library with rule validation
+  const addWeapon = useCallback(
+    (weaponRefId: string) => {
+      const ref = getWeaponById(weaponRefId);
+      if (!ref) return;
+      const allowedOption = equipmentOptions?.allowedWeapons.find(w => w.weaponId === ref.id);
+      if (!allowedOption) return;
+
+      const newW = createWeaponInstance(ref, allowedOption.requiresTwoHands);
+      updateCharacter({ weapons: [...latestCharacterRef.current.weapons, newW] });
+    },
+    [equipmentOptions, updateCharacter],
+  );
+
+  const removeWeapon = useCallback(
+    (id: string) => {
+      updateCharacter({
+        weapons: latestCharacterRef.current.weapons.filter(w => w.id !== id),
+      });
+    },
+    [updateCharacter],
+  );
 
   if (!stats) {
     return (
@@ -81,66 +168,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     );
   }
 
-  const updateCharacter = (partial: Partial<CharacterSheet>, record = true) => {
-    onChange(
-      {
-        ...character,
-        ...partial,
-        updatedAt: new Date().toISOString(),
-      },
-      record,
-    );
-  };
-
-  // Live resource adjustments
-  const adjustHp = (amount: number) => {
-    const current = character.currentHp !== undefined ? Math.min(character.currentHp, stats.maxHp) : stats.maxHp;
-    const next = Math.min(stats.maxHp, Math.max(0, current + amount));
-    updateCharacter({ currentHp: next });
-  };
-
-  const adjustDr = (amount: number) => {
-    const current = character.currentDr !== undefined ? Math.min(character.currentDr, stats.maxDr) : stats.maxDr;
-    const next = Math.min(stats.maxDr, Math.max(0, current + amount));
-    updateCharacter({ currentDr: next });
-  };
-
-  const adjustPc = (amount: number) => {
-    const current = character.currentPc !== undefined ? Math.min(character.currentPc, stats.maxPc) : stats.maxPc;
-    const next = Math.min(stats.maxPc, Math.max(0, current + amount));
-    updateCharacter({ currentPc: next });
-  };
-
-  const adjustPm = (amount: number) => {
-    const current = character.currentPm !== undefined ? Math.min(character.currentPm, stats.maxPm) : stats.maxPm;
-    const next = Math.min(stats.maxPm, Math.max(0, current + amount));
-    updateCharacter({ currentPm: next });
-  };
-
-  // Add weapon from library with rule validation
-  const addWeapon = (weaponRefId: string) => {
-    const ref = WEAPONS.find(w => w.id === weaponRefId);
-    if (!ref) return;
-    const allowedOption = equipmentOptions?.allowedWeapons.find(w => w.weaponId === ref.id);
-    if (!allowedOption) return;
-
-    const newW: CharacterWeaponInstance = {
-      id: 'w_' + Date.now(),
-      weaponRefId: ref.id,
-      name: ref.name,
-      damage: ref.damage,
-      range: ref.range,
-      category: ref.category as 'contact' | 'distance',
-      bonusAttack: 0,
-      bonusDamage: 0,
-      requiresTwoHands: allowedOption.requiresTwoHands,
-    };
-    updateCharacter({ weapons: [...character.weapons, newW] });
-  };
-
-  const removeWeapon = (id: string) => {
-    updateCharacter({ weapons: character.weapons.filter(w => w.id !== id) });
-  };
+  const visibleCenterTab = is2xl ? centerTab : activeTab;
 
   const handleSelectTab = (tab: 'combat' | 'abilities' | 'inventory' | 'bio') => {
     setActiveTab(tab);
@@ -247,7 +275,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           )}
 
           {/* Tab 1: Combat (Armes & Armures) */}
-          <div className={activeTab === 'combat' ? 'block' : centerTab === 'combat' ? 'hidden 2xl:block' : 'hidden'}>
+          {visibleCenterTab === 'combat' && (
             <CombatTab
               character={character}
               stats={stats}
@@ -257,25 +285,25 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
               addWeapon={addWeapon}
               removeWeapon={removeWeapon}
             />
-          </div>
+          )}
 
           {/* Tab 3: Inventory */}
-          <div className={activeTab === 'inventory' ? 'block' : centerTab === 'inventory' ? 'hidden 2xl:block' : 'hidden'}>
+          {visibleCenterTab === 'inventory' && (
             <InventoryTab
               character={character}
               updateCharacter={updateCharacter}
             />
-          </div>
+          )}
 
           {/* Tab 4: Bio */}
-          <div className={activeTab === 'bio' ? 'block' : centerTab === 'bio' ? 'hidden 2xl:block' : 'hidden'}>
+          {visibleCenterTab === 'bio' && (
             <BioTab
               character={character}
               stats={stats}
               people={people}
               updateCharacter={updateCharacter}
             />
-          </div>
+          )}
         </div>
 
         {/* COLUMN 3: Voies & Capacités (Permanently displayed on 2xl+) */}

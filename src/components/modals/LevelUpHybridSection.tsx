@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { isBookSourceEnabled } from '../../config/sourceBooks';
 import type { CharacterSheet, PathData } from '../../types/cof2';
 import { PROFILES } from '../../engine/compendium';

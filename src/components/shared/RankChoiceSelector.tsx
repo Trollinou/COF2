@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { Sparkles } from 'lucide-react';
-import { ActionRank, CharacterSheet } from '../../types/cof2';
+import type { ActionRank, CharacterSheet } from '../../types/cof2';
 
 interface RankChoiceSelectorProps {
   character: CharacterSheet;

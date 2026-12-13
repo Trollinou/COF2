@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { ResolvedExternalGrant } from '../../../bindings';
 import type {
   CharacterSheet,
@@ -19,9 +19,9 @@ import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
 import { PriestSpecialistPanel } from './PriestSpecialistPanel';
-import { Step5RacialSection } from './Step5RacialSection';
+import { Step4RacialSection } from './Step4RacialSection';
 
-interface Step5ReplacementSectionProps {
+interface Step4ReplacementSectionProps {
   character: CharacterSheet;
   externalGrants?: ResolvedExternalGrant[];
   onChange: (updated: CharacterSheet) => void;
@@ -55,7 +55,7 @@ interface Step5ReplacementSectionProps {
   onOpenOptions?: () => void;
 }
 
-export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = ({
+export const Step4ReplacementSection: React.FC<Step4ReplacementSectionProps> = ({
   character, externalGrants, onChange, selectedPeople, isPriest, isMage,
   isRacialActive, isDomainActive, isVoieDuMageActive, isReplacementActive,
   domainPending, setDomainPending, currentThirdPath, currentThirdPathId,
@@ -450,7 +450,7 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
             )}
           </div>
         ) : (
-          <Step5RacialSection
+          <Step4RacialSection
             character={character}
             externalGrants={externalGrants}
             onChange={onChange}

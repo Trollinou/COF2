@@ -54,6 +54,13 @@
 
 ### Modifié
 
+- **Optimisation, fiabilisation et découpage modulaire du frontend React (`src/`, `biome.json`)** :
+  - **Cache IPC LRU & empreinte mécanique (`src/hooks/useComputedSheet.ts`, `src/engine/rustBridge.ts`, `src/utils/fileBridge.ts`)** : ajout d'un cache LRU partagé (`MAX_COMPUTED_CACHE = 8`) et de `seedComputedSheetCache` alimenté directement par `loadCharacterFile`, `applyLevelUpAsync` et `rollbackLevelAsync`, dépendances explicites dans `useMemo` (ignorant les champs narratifs) et garde d'identité `activeStats.record.id === character.id`.
+  - **Suivi `isDirty` en $O(1)$ (`src/utils/useCharacterHistory.ts`, `src/App.tsx`)** : remplacement de la comparaison par `JSON.stringify` (`serializeComparable`) par `savedPresent` + action `MARK_SAVED`, correction du plafond exact de 30 entrées (`slice(-(MAX_HISTORY - 1))`) et extension du filtre clavier (`SELECT`, `contentEditable`).
+  - **Compendium & hot paths (`src/engine/compendium/`, `AbilitiesTab.tsx`, `CharacterSheetView.tsx`, `useWizardState.ts`, `src/utils/weaponFactory.ts`)** : précalculs `O(1)` (`DOMAIN_PATHS`, `PROTECTIVE_DEITIES`, `EVIL_DEITIES`, `PATH_RANKS_MAP`, `Set` dans `getMageCreationRank2Ability`, lookup unique dans `isHistoricalPath`, paramètre `precomputedDivineInfo` dans `getEffectivePathRank`, suppression du code mort `createEmptyStatRecord`), `acquiredSet` dans `AbilitiesTab.tsx`, rendu conditionnel de l'onglet actif dans `CharacterSheetView.tsx`, validation wizard debouncée (`80 ms`), factorisation de `createWeaponInstance` (`crypto.randomUUID()`) et de `formatIpcError` dans `rustBridge.ts`.
+  - **Découpage modulaire (< 400 lignes) & réalignement Wizard** : scission de `src/engine/compendium.ts` en `compendium/{data,historical,profiles,deities}.ts` (avec barrel rétrocompatible), extraction de `hooks/levelUp/{useLevelUpContext,useLevelUpLanguages,levelUpHelpers}.ts`, `hooks/wizard/{useWizardValidation,wizardHelpers}.ts`, `hooks/{useAppLifecycle,useToast}.ts`, et renommage des étapes du Wizard (`Step2Profiles` à `Step6Identity`) pour correspondre à l'ordre réel du parcours.
+  - **Migration Biome & tests (`biome.json`, `src/**/__tests__/`)** : migration vers `"preset": "recommended"` (override `noImportantStyles` ciblé sur `src/index.css` pour `@media print`) atteignant **0 erreur / 0 avertissement** sur 93 fichiers, et ajout de 7 tests unitaires (`useComputedSheet.test.ts`, `useCharacterHistory.test.ts`, `compendium.test.ts` — 41 tests Vitest au total).
+
 - **Tri alphabétique français des peuples et des profils (`src/engine/compendium.ts`, `src/engine/__tests__/compendium.test.ts`)** :
   - Tri dynamique de `PEOPLES` et `PROFILES` au chargement via `localeCompare('fr', { sensitivity: 'base' })`, indépendamment de l'ouvrage d'origine (`base` / `compagnon`) et de la famille, appliqué à tous les sélecteurs de l'application (`Step1Peoples`, `Step3Profiles`, hybridation, `ExternalAbilitySelector`) tout en conservant les fichiers `src/data/peoples.json` et `src/data/profiles.json` groupés par ouvrage.
   - Ajout des tests unitaires vérifiant l'ordre alphabétique français et l'intégrité des tableaux dans `src/engine/__tests__/compendium.test.ts`.
@@ -88,6 +95,12 @@
   - Extension de la couverture de tests (`3` tests unitaires dans `src/lib.rs` et `15` tests d'intégration dans `tests/suite/storage_atomic_test.rs`, couvrant `load_raw_json`, BOM UTF-8, rejet de répertoire, dossiers imbriqués, rotation `.bak` sur 3 sauvegardes et écritures concurrentes avec backup, sans écriture dans le CWD).
 
 ### Corrigé
+
+- **Fiabilité & UX du frontend (`src/hooks/`, `src/components/`, `src/App.tsx`)** :
+  - Ajout des champs mécaniques manquants à `getMechanicalFingerprint` dans `useComputedSheet.ts` (`divineAbilityReplacedPathId`, `useHistoricalPaths`, `startingAgeCategory`, `veryYoungBonus`, `age`, `wildElfAlias`, `expertProfession`, `expertSpecialTalent`).
+  - Correction de la classification des voies optionnelles (Atlas) via `isPathInProfilePool` dans `AbilitiesTab.tsx` et `PrintableCharacterSheet.tsx`.
+  - Remplacement du `setTimeout(..., 150)` de l'export PDF par un déclenchement déterministe `autoPrint` (double `requestAnimationFrame` une fois `stats` prêt), ajout de la gestion d'erreurs à l'hydratation / création / écoute `menu-action`, et ajout de `key={character.id}` sur `CharacterSheetView`.
+  - Réordonnancement et correction des dépendances du `useEffect` d'auto-clamp dans `CharacterSheetView.tsx`, correction de la branche morte `detectStatArrayPreset` et des closures périmées de `sanitizeWizardPathsCharacter` dans `useWizardValidation.ts`, et remplacement des 10 appels bloquants `alert()` / `window.confirm()` dans `LevelUpModal.tsx` / `useLevelUpState.ts` par un bandeau d'alerte inline et une confirmation de rétrogradation en 2 temps avec verrou `isSubmitting`.
 
 - **Atomicité du `.bak` et sécurité de lecture dans `cof2-storage` (`crates/cof2-storage/src/lib.rs`)** :
   - Suppression du TOCTOU (`try_exists()` + `fs::copy()`) dans `save_atomic_with_backup` au profit d'une ouverture directe suivie d'une copie atomique via `NamedTempFile` (`io::copy` $\to$ `sync_all()` $\to$ `persist_with_retry` $\to$ `sync_parent_dir`).

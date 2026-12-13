@@ -5,15 +5,16 @@ import {
   type IpcError,
   type LevelProgressionStep,
 } from "../bindings";
+import { seedComputedSheetCache } from "../hooks/useComputedSheet";
 
 /**
  * Formate une erreur IPC structurée (`IpcError`) en message lisible.
  */
-export function formatIpcError(err: IpcError): string {
+export function formatIpcError(err: IpcError, fallback = "Erreur IPC"): string {
   if (err.kind === "Cancelled") {
     return "Annulé";
   }
-  return err.message;
+  return err.message || fallback;
 }
 
 /**
@@ -38,6 +39,7 @@ export async function applyLevelUpAsync(
 ): Promise<CharacterRecord> {
   const res = await commands.applyLevelUpCharacter(char, step);
   if (res.status === "ok") {
+    seedComputedSheetCache(res.data);
     return res.data.record;
   }
   throw new Error(formatIpcError(res.error));
@@ -52,6 +54,7 @@ export async function rollbackLevelAsync(
 ): Promise<CharacterRecord> {
   const res = await commands.rollbackCharacterLevel(char, targetLevel);
   if (res.status === "ok") {
+    seedComputedSheetCache(res.data);
     return res.data.record;
   }
   throw new Error(formatIpcError(res.error));

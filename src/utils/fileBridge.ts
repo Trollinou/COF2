@@ -1,12 +1,7 @@
-import { commands, type IpcError } from "../bindings";
+import { commands } from "../bindings";
+import { formatIpcError } from "../engine/rustBridge";
+import { seedComputedSheetCache } from "../hooks/useComputedSheet";
 import type { CharacterSheet } from "../types/cof2";
-
-function formatIpcError(error: IpcError, fallback: string): string {
-  if (error.kind === "Cancelled") {
-    return "Annulé";
-  }
-  return error.message || fallback;
-}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
@@ -29,7 +24,7 @@ export function sanitizeFilename(
   name?: string,
   fallback = "personnage",
 ): string {
-  if (!name || !name.trim()) return fallback;
+  if (!name?.trim()) return fallback;
 
   const cleaned = name
     .trim()
@@ -79,6 +74,7 @@ export async function loadCharacterFile(): Promise<{
         message: formatIpcError(res.error, "Erreur lors du chargement"),
       };
     }
+    seedComputedSheetCache(res.data);
     return { success: true, character: res.data.record };
   } catch (err: unknown) {
     return {
@@ -89,7 +85,7 @@ export async function loadCharacterFile(): Promise<{
 }
 
 export async function triggerPrintOrExportPdf(
-  _char: CharacterSheet,
+  _char?: CharacterSheet,
 ): Promise<{ success: boolean; message?: string }> {
   try {
     const res = await commands.printCharacterSheet();
@@ -101,7 +97,14 @@ export async function triggerPrintOrExportPdf(
       message: "Boîte de dialogue d'impression ouverte",
     };
   } catch {
-    window.print();
-    return { success: true, message: "Impression lancée" };
+    try {
+      window.print();
+      return { success: true, message: "Impression lancée" };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        message: getErrorMessage(err, "Erreur lors de l'impression"),
+      };
+    }
   }
 }

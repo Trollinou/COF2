@@ -1,12 +1,15 @@
-import React from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, Shield, Sparkles } from 'lucide-react';
 import {
   getEffectivePathRank,
   getPathById,
   getProfileById,
   getReplacedRacialPath,
+  getSpecialistDivineAbilityInfo,
   isHistoricalGeoPath,
   isHistoricalProPath,
+  isPathInProfilePool,
   isRacialReplacementPath,
 } from '../../../engine/compendium';
 import type { CharacterSheet, ComputedCharacterStats } from '../../../types/cof2';
@@ -28,7 +31,36 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
   togglePathExpand,
 }) => {
   const armorSpellCosts = stats.armorSpellCosts ?? {};
-  const mainProfile = getProfileById(character.profileId);
+  const mainProfile = useMemo(
+    () => getProfileById(character.profileId),
+    [character.profileId],
+  );
+  const acquiredSet = useMemo(
+    () =>
+      new Set(
+        character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`),
+      ),
+    [character.acquiredAbilities],
+  );
+  const replacedRacial = useMemo(
+    () => getReplacedRacialPath(character),
+    [
+      character.peopleId, 
+      character.selectedPathIds, 
+      character.acquiredAbilities, character
+    ],
+  );
+  const specialistInfo = useMemo(
+    () => getSpecialistDivineAbilityInfo(character),
+    [
+      character.profileId, 
+      character.isHybrid, 
+      character.secondaryProfileId, 
+      character.deity, 
+      character.divineAbilityReplacedPathId, 
+      character.selectedPathIds, character
+    ],
+  );
 
   return (
     <div className="space-y-4">
@@ -49,13 +81,13 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
         const pathData = getPathById(pathId);
         if (!pathData) return null;
         const isExpanded = !!expandedPaths[pathId];
-        const replacedRacial = isRacialReplacementPath(pathId)
-          ? getReplacedRacialPath(character)
+        const pathReplacedRacial = isRacialReplacementPath(pathId)
+          ? replacedRacial
           : null;
         const isHybrid =
           pathData.type === 'profile' &&
-          mainProfile &&
-          !mainProfile.paths.includes(pathData.id);
+          mainProfile !== undefined &&
+          !isPathInProfilePool(mainProfile, pathData.id);
 
         return (
           <div
@@ -63,9 +95,11 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
             className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow"
           >
             {/* Path Header */}
-            <div
+            <button
+              type="button"
+              aria-expanded={isExpanded}
               onClick={() => togglePathExpand(pathId)}
-              className="flex items-center justify-between p-3.5 bg-stone-950/80 cursor-pointer hover:bg-stone-800/50 transition border-b border-stone-800/80"
+              className="w-full text-left flex items-center justify-between p-3.5 bg-stone-950/80 cursor-pointer hover:bg-stone-800/50 transition border-b border-stone-800/80"
             >
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                 {isExpanded ? (
@@ -116,10 +150,10 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                     ({pathData.deity} — {pathData.domainTitle})
                   </span>
                 )}
-                {replacedRacial && (
+                {pathReplacedRacial && (
                   <span className="text-[10px] bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800/80 flex items-center space-x-1 font-medium">
                     <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-                    <span>+ Peuple : {replacedRacial.rank1.title}</span>
+                    <span>+ Peuple : {pathReplacedRacial.rank1.title}</span>
                   </span>
                 )}
               </div>
@@ -127,9 +161,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
               {/* Rank Indicators */}
               <div className="flex items-center space-x-1">
                 {pathData.ranks.map((r) => {
-                  const acquired = character.acquiredAbilities.some(
-                    (a) => a.pathId === pathId && a.rank === r.rank,
-                  );
+                  const acquired = acquiredSet.has(`${pathId}:${r.rank}`);
                   return (
                     <span
                       key={r.rank}
@@ -146,19 +178,18 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                   );
                 })}
               </div>
-            </div>
+            </button>
 
             {/* Path Ranks List */}
             {isExpanded && (
               <div className="divide-y divide-stone-800/60 p-2 space-y-2">
                 {pathData.ranks.map((rank) => {
-                  const isAcquired = character.acquiredAbilities.some(
-                    (a) => a.pathId === pathId && a.rank === rank.rank,
-                  );
+                  const isAcquired = acquiredSet.has(`${pathId}:${rank.rank}`);
                   const effective = getEffectivePathRank(
                     character,
                     pathId,
                     rank.rank,
+                    specialistInfo,
                   );
                   return (
                     <AbilityRankItem
@@ -171,7 +202,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                       }
                       character={character}
                       stats={stats}
-                      replacedRacial={rank.rank === 1 ? replacedRacial : null}
+                      replacedRacial={rank.rank === 1 ? pathReplacedRacial : null}
                       divineBadge={
                         effective.isDivineAbility && effective.divineDeityName
                           ? {

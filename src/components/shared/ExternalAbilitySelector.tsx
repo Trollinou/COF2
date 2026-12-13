@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, AlertTriangle } from 'lucide-react';
 import { commands, type ResolvedExternalGrant } from '../../bindings';
-import { CharacterSheet, ActionRank, AbilityRef } from '../../types/cof2';
+import type { CharacterSheet, ActionRank, AbilityRef } from '../../types/cof2';
 import { isBookSourceEnabled } from '../../config/sourceBooks';
 import {
   getPathById,
@@ -180,7 +181,7 @@ export const ExternalAbilitySelector: React.FC<ExternalAbilitySelectorProps> = (
   const needsChoice = !resolved.ability;
 
   function defaultAbilityLabel(): string {
-    const d = grantRule!.defaultAbility;
+    const d = grantRule?.defaultAbility;
     if (!d) return 'cette capacité';
     const p = getPathById(d.pathId);
     const r = p?.ranks.find(x => x.rank === d.rank);

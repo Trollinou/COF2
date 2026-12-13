@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { BookOpen } from 'lucide-react';
 import type { ResolvedExternalGrant, ResolvedHumanDiversity } from '../../../bindings';
 import {

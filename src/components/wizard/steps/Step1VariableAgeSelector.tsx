@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { AlertTriangle, Clock } from 'lucide-react';
 import type {
   CharacterSheet,

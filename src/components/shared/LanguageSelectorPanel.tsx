@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { BookOpen, Plus, X, Sparkles } from 'lucide-react';
 import type { LiteracyStatus } from '../../types/cof2';
 import {

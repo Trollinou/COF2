@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { CharacterSheet, PathData } from '../../types/cof2';
 import {
   getPeopleById,
   getProfileById,
   getPathById,
   getArmorById,
+  isPathInProfilePool,
   isRacialReplacementPath,
   getReplacedRacialPath,
   getRacialPathId,
@@ -17,13 +19,43 @@ import { PrintablePage2 } from './PrintablePage2';
 interface PrintableCharacterSheetProps {
   character: CharacterSheet;
   onPrint: () => void;
+  autoPrint?: boolean;
+  onAutoPrintComplete?: () => void;
 }
 
 export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = ({
   character,
   onPrint,
+  autoPrint = false,
+  onAutoPrintComplete,
 }) => {
   const stats = useComputedSheet(character);
+  const autoPrintTriggeredRef = useRef(false);
+  const onPrintRef = useRef(onPrint);
+  onPrintRef.current = onPrint;
+  const onAutoPrintCompleteRef = useRef(onAutoPrintComplete);
+  onAutoPrintCompleteRef.current = onAutoPrintComplete;
+
+  useEffect(() => {
+    if (!autoPrint) {
+      autoPrintTriggeredRef.current = false;
+      return;
+    }
+    if (!stats || autoPrintTriggeredRef.current) return;
+    autoPrintTriggeredRef.current = true;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        onPrintRef.current();
+        onAutoPrintCompleteRef.current?.();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [autoPrint, stats]);
   const people = useMemo(() => getPeopleById(character.peopleId), [character.peopleId]);
   const profile = useMemo(() => getProfileById(character.profileId), [character.profileId]);
   const secondaryProfile = useMemo(() => {
@@ -60,7 +92,10 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
     return getPathById(defaultRacialId);
   }, [character.selectedPathIds, character.peopleId]);
 
-  const replacedRacial = useMemo(() => getReplacedRacialPath(character), [character]);
+  const replacedRacial = useMemo(
+    () => getReplacedRacialPath(character),
+    [character.peopleId, character.selectedPathIds, character.acquiredAbilities, character],
+  );
 
   // Determine ONLY the non-racial paths actually learned/chosen by the character for Page 2.
   const learnedPaths = useMemo(() => {
@@ -95,10 +130,10 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
     if (path.type === 'prestige') return 'VOIE DE PRESTIGE';
     if (path.type === 'historical_geo') return "ORIGINE GÉOGRAPHIQUE";
     if (path.type === 'historical_pro') return 'VOIE PROFESSIONNELLE';
-    if (secondaryProfile && secondaryProfile.paths.includes(path.id)) {
+    if (secondaryProfile && isPathInProfilePool(secondaryProfile, path.id)) {
       return `VOIE HYBRIDE (${secondaryProfile.name.toUpperCase()})`;
     }
-    if (profile && profile.paths.includes(path.id)) {
+    if (profile && isPathInProfilePool(profile, path.id)) {
       return `VOIE DE PROFIL (${profile.name.toUpperCase()})`;
     }
     if (path.type === 'domain') return 'VOIE DE DOMAINE';

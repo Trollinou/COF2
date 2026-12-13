@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { CheckCircle2, ChevronRight, Search } from 'lucide-react';
 import type { CharacterSheet, PeopleData } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';

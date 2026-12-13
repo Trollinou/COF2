@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import type { ResolvedExternalGrant } from '../../../bindings';
 import type { ActionRank, CharacterSheet, PathData } from '../../../types/cof2';

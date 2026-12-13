@@ -1,96 +1,64 @@
-import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { listen } from '@tauri-apps/api/event';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import { commands } from './bindings';
-import { CharacterSheet } from './types/cof2';
-import { useCharacterHistory } from './utils/useCharacterHistory';
-import { useAppOptions } from './hooks/useAppOptions';
-import { countActiveOptions } from './config/sourceBooks';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
-import { CharacterSheetView } from './components/sheet/CharacterSheetView';
-import { UnsavedChangesModal } from './components/modals/UnsavedChangesModal';
 import { OptionsModal } from './components/modals/OptionsModal';
+import { UnsavedChangesModal } from './components/modals/UnsavedChangesModal';
+import { CharacterSheetView } from './components/sheet/CharacterSheetView';
+import { countActiveOptions } from './config/sourceBooks';
 import {
-  saveCharacterFile,
+  PLACEHOLDER_CHARACTER,
+  useAppLifecycle,
+} from './hooks/useAppLifecycle';
+import { useAppOptions } from './hooks/useAppOptions';
+import { useToast } from './hooks/useToast';
+import {
   loadCharacterFile,
+  saveCharacterFile,
   triggerPrintOrExportPdf,
 } from './utils/fileBridge';
+import { useCharacterHistory } from './utils/useCharacterHistory';
 
 const CharacterWizard = lazy(() =>
-  import('./components/wizard/CharacterWizard').then(m => ({ default: m.CharacterWizard }))
+  import('./components/wizard/CharacterWizard').then((m) => ({
+    default: m.CharacterWizard,
+  })),
 );
 const PrintableCharacterSheet = lazy(() =>
-  import('./components/pdf/PrintableCharacterSheet').then(m => ({ default: m.PrintableCharacterSheet }))
+  import('./components/pdf/PrintableCharacterSheet').then((m) => ({
+    default: m.PrintableCharacterSheet,
+  })),
 );
 const LevelUpModal = lazy(() =>
-  import('./components/modals/LevelUpModal').then(m => ({ default: m.LevelUpModal }))
+  import('./components/modals/LevelUpModal').then((m) => ({
+    default: m.LevelUpModal,
+  })),
 );
-
-const STORAGE_KEY = 'cof2_active_character';
-
-function serializeComparable(c: CharacterSheet): string {
-  return JSON.stringify({ ...c, updatedAt: '' });
-}
-
-const PLACEHOLDER_CHARACTER: CharacterSheet = {
-  id: 'init',
-  version: '1.0.0',
-  updatedAt: '',
-  creationCompleted: true,
-  name: '',
-  playerName: '',
-  sex: '',
-  age: '',
-  height: '',
-  weight: '',
-  physicalTraits: '',
-  languages: [],
-  secondaryTalents: [],
-  background: '',
-  ideal: '',
-  flaw: '',
-  notes: '',
-  peopleId: 'humain',
-  profileId: 'arquebusier',
-  level: 1,
-  baseStats: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
-  racialStatChoices: [],
-  racialStatModifiers: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
-  manualStatBonuses: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
-  selectedPathIds: [],
-  acquiredAbilities: [],
-  pathRankChoices: {},
-  externalAbilityChoices: {},
-  progressionHistory: [],
-  currentHp: 0,
-  maxHpBonus: 0,
-  levelUpHpGains: [],
-  currentDr: 0,
-  currentPc: 0,
-  currentPm: 0,
-  weapons: [],
-  inventory: [],
-  coins: { pa: 0, pc: 0, po: 0 },
-};
 
 export function App() {
   const {
     character,
     setCharacter,
     resetCharacter,
+    markSaved,
     undo,
     redo,
     canUndo,
     canRedo,
+    isDirty,
   } = useCharacterHistory(PLACEHOLDER_CHARACTER);
 
-  const [isHydrated, setIsHydrated] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'sheet' | 'wizard' | 'pdf'>('sheet');
-  const [savedSnapshot, setSavedSnapshot] = useState<string>('');
-  const [pendingAction, setPendingAction] = useState<'new' | 'load' | null>(null);
+  const [activeTab, setActiveTab] = useState<'sheet' | 'wizard' | 'pdf'>(
+    'sheet',
+  );
+  const [pendingAction, setPendingAction] = useState<'new' | 'load' | null>(
+    null,
+  );
+  const [pendingAutoPrint, setPendingAutoPrint] = useState<boolean>(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState<boolean>(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState<boolean>(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const { toastMessage, showToast } = useToast();
   const {
     options: appOptions,
     toggleAtlasRule,
@@ -100,91 +68,32 @@ export function App() {
     resetOptions,
   } = useAppOptions();
 
-  useEffect(() => {
-    let cancelled = false;
-    async function hydrate() {
-      let initial: CharacterSheet | null = null;
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const res = await commands.validateCharacter(saved);
-          if (res.status === 'ok') {
-            initial = res.data.character;
-          }
-        }
-      } catch {
-        // fallback below
-      }
-      if (!initial) {
-        initial = await commands.createDefaultCharacter();
-      }
-      if (!cancelled && initial) {
-        resetCharacter(initial);
-        setSavedSnapshot(serializeComparable(initial));
-        setActiveTab(initial.creationCompleted === false ? 'wizard' : 'sheet');
-        setIsHydrated(true);
-      }
-    }
-    hydrate();
-    return () => {
-      cancelled = true;
-    };
-  }, [resetCharacter]);
-
   const isCreationCompleted = character.creationCompleted !== false;
-  const comparableCharacter = useMemo(() => serializeComparable(character), [character]);
-  const isDirty = comparableCharacter !== savedSnapshot;
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Debounced auto-save to localStorage
-  useEffect(() => {
-    if (!isHydrated) return;
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(character));
-      } catch (e) {
-        console.warn('LocalStorage save failed', e);
-      }
-    }, 400);
-
-    return () => clearTimeout(timer);
-  }, [isHydrated, character]);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) {
-        clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
-
-  const showToast = (msg: string) => {
-    if (toastTimerRef.current !== null) {
-      clearTimeout(toastTimerRef.current);
+  const executeNewCharacter = useCallback(async () => {
+    try {
+      const fresh = await commands.createBlankWizardCharacter();
+      resetCharacter(fresh);
+      setActiveTab('wizard');
+      showToast("Nouveau personnage initialisé dans l'Assistant !");
+    } catch (err) {
+      showToast(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Erreur lors de la création du personnage.',
+      );
     }
-    setToastMessage(msg);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 3500);
-  };
+  }, [resetCharacter, showToast]);
 
-  const executeNewCharacter = async () => {
-    const fresh = await commands.createBlankWizardCharacter();
-    resetCharacter(fresh);
-    setSavedSnapshot(serializeComparable(fresh));
-    setActiveTab('wizard');
-    showToast('Nouveau personnage initialisé dans l\'Assistant !');
-  };
-
-  const executeLoad = async () => {
+  const executeLoad = useCallback(async () => {
     const res = await loadCharacterFile();
     if (res.character) {
       resetCharacter(res.character);
-      setSavedSnapshot(serializeComparable(res.character));
       if (res.character.creationCompleted === false) {
         setActiveTab('wizard');
-        showToast(`Personnage "${res.character.name || 'Sans nom'}" repris dans l'Assistant !`);
+        showToast(
+          `Personnage "${res.character.name || 'Sans nom'}" repris dans l'Assistant !`,
+        );
       } else {
         setActiveTab('sheet');
         showToast(`Personnage "${res.character.name}" chargé avec succès !`);
@@ -192,95 +101,89 @@ export function App() {
     } else if (res.message && res.message !== 'Annulé') {
       showToast(res.message);
     }
-  };
+  }, [resetCharacter, showToast]);
 
-  const handleNewCharacter = () => {
+  const handleNewCharacter = useCallback(() => {
     if (isDirty) {
       setPendingAction('new');
       return;
     }
-    executeNewCharacter();
-  };
+    void executeNewCharacter();
+  }, [isDirty, executeNewCharacter]);
 
-  const handleSave = async (): Promise<boolean> => {
+  const handleSave = useCallback(async (): Promise<boolean> => {
     const res = await saveCharacterFile(character);
     if (res.success) {
-      setSavedSnapshot(serializeComparable(character));
+      markSaved();
     }
     if (res.message) showToast(res.message);
     return res.success;
-  };
+  }, [character, markSaved, showToast]);
 
-  const handleLoad = async () => {
+  const handleLoad = useCallback(async () => {
     if (isDirty) {
       setPendingAction('load');
       return;
     }
     await executeLoad();
-  };
+  }, [isDirty, executeLoad]);
 
-  const handleOpenLevelUp = () => {
+  const handleOpenLevelUp = useCallback(() => {
     if (!isCreationCompleted) {
-      showToast("Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau.");
+      showToast(
+        "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau.",
+      );
       return;
     }
     setIsLevelUpOpen(true);
-  };
+  }, [isCreationCompleted, showToast]);
 
-  const handleExportPdf = async () => {
+  const handleExportPdf = useCallback(() => {
     if (!isCreationCompleted) {
-      showToast("Validez l'étape 7 (Bilan) de l'Assistant pour accéder à l'impression PDF.");
+      showToast(
+        "Validez l'étape 7 (Bilan) de l'Assistant pour accéder à l'impression PDF.",
+      );
       return;
     }
-    // Switch to PDF tab preview if not already, then trigger print/export
+    setPendingAutoPrint(true);
     setActiveTab('pdf');
-    setTimeout(async () => {
-      const res = await triggerPrintOrExportPdf(character);
-      if (res.message) showToast(res.message);
-    }, 150);
-  };
+  }, [isCreationCompleted, showToast]);
 
-  const menuHandlersRef = useRef({
-    new: handleNewCharacter,
-    load: handleLoad,
-    save: handleSave,
-    print: handleExportPdf,
-    options: () => setIsOptionsOpen(true),
-  });
-  menuHandlersRef.current = {
-    new: handleNewCharacter,
-    load: handleLoad,
-    save: handleSave,
-    print: handleExportPdf,
-    options: () => setIsOptionsOpen(true),
-  };
-
-  // Listen to native Tauri menu bar events (Nouveau, Charger, Sauvegarder, Imprimer, Options)
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    let disposed = false;
-
-    listen<'new' | 'load' | 'save' | 'print' | 'options'>('menu-action', (event) => {
-      const handler = menuHandlersRef.current[event.payload];
-      if (handler) handler();
-    }).then((fn) => {
-      if (disposed) {
-        fn();
-      } else {
-        unlisten = fn;
-      }
-    });
-
-    return () => {
-      disposed = true;
-      if (unlisten) unlisten();
-    };
+  const handleOpenOptions = useCallback(() => {
+    setIsOptionsOpen(true);
   }, []);
+
+  const activeOptionsCount = useMemo(
+    () => countActiveOptions(appOptions),
+    [appOptions],
+  );
+
+  const { isHydrated, hydrationError } = useAppLifecycle({
+    character,
+    resetCharacter,
+    onInitialTab: setActiveTab,
+    menuHandlers: {
+      new: handleNewCharacter,
+      load: handleLoad,
+      save: handleSave,
+      print: handleExportPdf,
+      options: handleOpenOptions,
+    },
+  });
 
   if (!isHydrated) {
     return (
       <div className="min-h-screen bg-stone-950 text-stone-300 flex items-center justify-center font-sans">
-        Chargement du Grimoire d'Osgild...
+        Chargement du Grimoire d&apos;Osgild...
+      </div>
+    );
+  }
+
+  if (hydrationError) {
+    return (
+      <div className="min-h-screen bg-stone-950 text-rose-300 flex flex-col items-center justify-center font-sans gap-2 px-6 text-center">
+        <p className="font-semibold">Erreur de démarrage du Grimoire d&apos;Osgild</p>
+        <p className="text-sm text-stone-400">{hydrationError}</p>
       </div>
     );
   }
@@ -288,20 +191,20 @@ export function App() {
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col font-sans">
-        {/* Toast Notification */}
         {toastMessage && (
           <div className="no-print fixed bottom-5 right-5 z-50 bg-amber-500 text-stone-950 font-semibold px-4 py-2.5 rounded-lg shadow-xl border border-amber-400 animate-in fade-in slide-in-from-bottom-2 duration-200">
             {toastMessage}
           </div>
         )}
 
-        {/* Navigation Header */}
         <Navbar
           character={character}
           activeTab={activeTab}
           setActiveTab={(tab) => {
             if (!isCreationCompleted && tab !== 'wizard') {
-              showToast("Validez l'étape 7 (Bilan) de l'Assistant pour accéder à la fiche.");
+              showToast(
+                "Validez l'étape 7 (Bilan) de l'Assistant pour accéder à la fiche.",
+              );
               return;
             }
             setActiveTab(tab);
@@ -311,8 +214,8 @@ export function App() {
           onLoad={handleLoad}
           onExportPdf={handleExportPdf}
           onOpenLevelUp={handleOpenLevelUp}
-          onOpenOptions={() => setIsOptionsOpen(true)}
-          activeOptionsCount={countActiveOptions(appOptions)}
+          onOpenOptions={handleOpenOptions}
+          activeOptionsCount={activeOptionsCount}
           canUndo={canUndo}
           canRedo={canRedo}
           onUndo={undo}
@@ -321,7 +224,6 @@ export function App() {
           isDirty={isDirty}
         />
 
-        {/* Main View Area */}
         <main className="flex-1 pb-16">
           <Suspense
             fallback={
@@ -332,6 +234,7 @@ export function App() {
           >
             {activeTab === 'sheet' && (
               <CharacterSheetView
+                key={character.id}
                 character={character}
                 onChange={setCharacter}
               />
@@ -343,7 +246,7 @@ export function App() {
                 character={character}
                 onChange={setCharacter}
                 appOptions={appOptions}
-                onOpenOptions={() => setIsOptionsOpen(true)}
+                onOpenOptions={handleOpenOptions}
                 onFinish={() => {
                   setActiveTab('sheet');
                   showToast('Personnage créé avec succès ! Fiche de jeu prête.');
@@ -354,65 +257,75 @@ export function App() {
             {activeTab === 'pdf' && (
               <PrintableCharacterSheet
                 character={character}
-                onPrint={() => triggerPrintOrExportPdf(character)}
+                autoPrint={pendingAutoPrint}
+                onAutoPrintComplete={() => setPendingAutoPrint(false)}
+                onPrint={async () => {
+                  const res = await triggerPrintOrExportPdf(character);
+                  if (res.message) showToast(res.message);
+                }}
               />
             )}
           </Suspense>
         </main>
 
-        {/* Level Up Progression Modal */}
         {isLevelUpOpen && (
           <Suspense fallback={null}>
             <LevelUpModal
               character={character}
               isOpen={isLevelUpOpen}
               isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
-              isCompagnonPrestigePathsEnabled={appOptions.compagnonRules.prestigePaths}
+              isCompagnonPrestigePathsEnabled={
+                appOptions.compagnonRules.prestigePaths
+              }
               isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
               onClose={() => setIsLevelUpOpen(false)}
               onApply={(updated) => {
                 setCharacter(updated);
-                showToast(`Félicitations ! Vous êtes désormais Niveau ${updated.level} !`);
+                showToast(
+                  `Félicitations ! Vous êtes désormais Niveau ${updated.level} !`,
+                );
               }}
             />
           </Suspense>
         )}
-        {/* Options & Extensions Modal */}
-        <OptionsModal
-          isOpen={isOptionsOpen}
-          onClose={() => setIsOptionsOpen(false)}
-          options={appOptions}
-          onToggleAtlasRule={toggleAtlasRule}
-          onToggleCompagnonRule={toggleCompagnonRule}
-          onSetAllAtlasRules={setAllAtlasRules}
-          onSetAllCompagnonRules={setAllCompagnonRules}
-          onReset={resetOptions}
-        />
 
-        {/* Unsaved Changes Confirmation Modal */}
-        <UnsavedChangesModal
-          isOpen={pendingAction !== null}
-          characterName={character.name}
-          pendingAction={pendingAction}
-          onCancel={() => setPendingAction(null)}
-          onDiscardAndContinue={async () => {
-            const action = pendingAction;
-            setPendingAction(null);
-            if (action === 'new') executeNewCharacter();
-            if (action === 'load') await executeLoad();
-          }}
-          onSaveAndContinue={async () => {
-            const action = pendingAction;
-            const saved = await handleSave();
-            if (!saved) return;
-            setPendingAction(null);
-            if (action === 'new') executeNewCharacter();
-            if (action === 'load') await executeLoad();
-          }}
-        />
+        {isOptionsOpen && (
+          <OptionsModal
+            isOpen={isOptionsOpen}
+            onClose={() => setIsOptionsOpen(false)}
+            options={appOptions}
+            onToggleAtlasRule={toggleAtlasRule}
+            onToggleCompagnonRule={toggleCompagnonRule}
+            onSetAllAtlasRules={setAllAtlasRules}
+            onSetAllCompagnonRules={setAllCompagnonRules}
+            onReset={resetOptions}
+          />
+        )}
+
+        {pendingAction !== null && (
+          <UnsavedChangesModal
+            isOpen={true}
+            characterName={character.name}
+            pendingAction={pendingAction}
+            onCancel={() => setPendingAction(null)}
+            onDiscardAndContinue={async () => {
+              const action = pendingAction;
+              setPendingAction(null);
+              if (action === 'new') void executeNewCharacter();
+              if (action === 'load') await executeLoad();
+            }}
+            onSaveAndContinue={async () => {
+              const action = pendingAction;
+              const saved = await handleSave();
+              if (!saved) return;
+              setPendingAction(null);
+              if (action === 'new') void executeNewCharacter();
+              if (action === 'load') await executeLoad();
+            }}
+          />
+        )}
       </div>
     </ErrorBoundary>
   );
 }
 export default App;
-

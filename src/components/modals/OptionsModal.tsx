@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import type React from 'react';
+import { useEffect } from 'react';
 import { BookOpen, RotateCcw, Settings, Sparkles, X } from 'lucide-react';
 import {
   ATLAS_RULES,

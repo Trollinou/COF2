@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { AlertTriangle, FileDown, Trash2, X } from 'lucide-react';
 
 interface UnsavedChangesModalProps {

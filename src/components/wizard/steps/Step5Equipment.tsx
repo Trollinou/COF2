@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { commands, type EquipmentOptionsResult } from '../../../bindings';
-import {
+import type {
   ArmorItem,
   CharacterSheet,
   ComputedCharacterStats,
@@ -11,7 +12,7 @@ import {
 import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from '../../../engine/compendium';
 import { Shield, Swords, Crosshair, AlertTriangle, Trash2, Dices } from 'lucide-react';
 
-interface Step6EquipmentProps {
+interface Step5EquipmentProps {
   character: CharacterSheet;
   computed?: ComputedCharacterStats | null;
   update: (partial: Partial<CharacterSheet>) => void;
@@ -22,7 +23,7 @@ interface Step6EquipmentProps {
   rollPurse: () => void;
 }
 
-export const Step6Equipment: React.FC<Step6EquipmentProps> = ({
+export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
   character,
   computed,
   update,

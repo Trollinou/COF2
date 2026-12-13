@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { getExtensionMeta } from '../../config/sourceBooks';
 import type { BookSource } from '../../types/cof2';
 

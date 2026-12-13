@@ -1,5 +1,5 @@
-import React from 'react';
-import { ComputedCharacterStats } from '../../types/cof2';
+import type React from 'react';
+import type { ComputedCharacterStats } from '../../types/cof2';
 import { Shield, Zap, Swords, Crosshair, Wand2 } from 'lucide-react';
 
 interface CombatDefensesCardProps {

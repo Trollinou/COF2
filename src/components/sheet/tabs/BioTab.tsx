@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
@@ -11,7 +11,7 @@ import {
 } from '../../../utils/measurements';
 import { SourceBadge } from '../../shared/SourceBadge';
 import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
-import {
+import type {
   CharacterSheet,
   ComputedCharacterStats,
   PeopleData,

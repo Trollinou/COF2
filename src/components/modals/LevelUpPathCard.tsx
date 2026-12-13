@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { ResolvedExternalGrant } from '../../bindings';
 import {
   getEffectivePathRank,
@@ -6,7 +6,7 @@ import {
   isHistoricalProPath,
   type SpecialistDivineAbilityInfo,
 } from '../../engine/compendium';
-import { PathData, CharacterSheet, ActionRank } from '../../types/cof2';
+import type { PathData, CharacterSheet, ActionRank } from '../../types/cof2';
 import {
   getPathRankLevelRequirement,
   getPathRankPointCost,

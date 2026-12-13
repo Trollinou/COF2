@@ -86,7 +86,10 @@ Les installateurs natifs seront générés automatiquement :
   - `src/bindings.ts` : Contrats et fonctions IPC typées générées par `tauri-specta`.
   - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `deities.json`, `equipment.json`, `tables.json`).
   - `src/config/` : Registre déclaratif des extensions et règles optionnelles (`sourceBooks.ts`).
-  - `src/components/wizard/` : Assistant guidé pas-à-pas.
+  - `src/engine/` : Pont IPC Rust (`rustBridge.ts`) et compendium modulaire (`compendium/{data,historical,profiles,deities}.ts` via `compendium.ts`).
+  - `src/hooks/` : Hooks métier et cycle de vie (`useComputedSheet.ts`, `useAppLifecycle.ts`, `useWizardState.ts` / `wizard/`, `useLevelUpState.ts` / `levelUp/`, `useAppOptions.ts`).
+  - `src/utils/` : Pont fichiers Tauri (`fileBridge.ts`), historique undo/redo & `isDirty` $O(1)$ (`useCharacterHistory.ts`), fabrique d'armes (`weaponFactory.ts`), mensurations et âges.
+  - `src/components/wizard/` : Assistant guidé pas-à-pas (`Step1Peoples` à `Step7Summary`).
   - `src/components/sheet/` : Fiche de personnage interactive.
   - `src/components/pdf/` : Gabarit A4 imprimable et exportable en PDF.
   - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), confirmation de sauvegarde (`UnsavedChangesModal`) et préférences d'extensions/règles (`OptionsModal`).

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { getEffectivePathRank } from '../../engine/compendium';
 import type { CharacterSheet, PathData, ProfileData } from '../../types/cof2';
 import { ActionBadges } from '../sheet/ActionBadges';
@@ -53,7 +53,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                 const isPrestige = path.type === 'prestige';
                 const isGeo = path.type === 'historical_geo';
                 const isPro = path.type === 'historical_pro';
-                const isHybrid = secondaryProfile && secondaryProfile.paths.includes(path.id);
+                const isHybrid = secondaryProfile?.paths.includes(path.id);
 
                 return (
                   <div
