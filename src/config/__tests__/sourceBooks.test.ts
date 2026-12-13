@@ -4,24 +4,29 @@ import {
   countActiveOptions,
   formatActiveSourcesSummary,
   getExtensionMeta,
-  isSourceEnabled,
+  isBookSourceEnabled,
   parseAppOptions,
 } from '../sourceBooks';
 
 describe('sourceBooks config', () => {
-  it('defaults to Livre de Base only (all extensions and Atlas rules disabled)', () => {
-    expect(DEFAULT_APP_OPTIONS.enabledExtensions).toEqual([]);
+  it('defaults to Livre de Base only (all Atlas and Compagnon rules disabled)', () => {
     expect(DEFAULT_APP_OPTIONS.atlasRules).toEqual({
       pointBuy: false,
       optionalPaths: false,
       variableStartingAge: false,
       evilDeities: false,
     });
+    expect(DEFAULT_APP_OPTIONS.compagnonRules).toEqual({
+      peoples: false,
+      profiles: false,
+      prestigePaths: false,
+      priestDomains: false,
+    });
     expect(countActiveOptions(DEFAULT_APP_OPTIONS)).toBe(0);
     expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe('Livre de Base');
   });
 
-  it('parses valid, invalid, partial, and unknown option payloads safely', () => {
+  it('parses valid, invalid, partial payloads and migrates legacy enabledExtensions safely', () => {
     expect(parseAppOptions(null)).toEqual(DEFAULT_APP_OPTIONS);
     expect(parseAppOptions('not-json')).toEqual(DEFAULT_APP_OPTIONS);
     expect(parseAppOptions('42')).toEqual(DEFAULT_APP_OPTIONS);
@@ -38,60 +43,112 @@ describe('sourceBooks config', () => {
         }),
       ),
     ).toEqual({
-      enabledExtensions: ['compagnon'],
       atlasRules: {
         pointBuy: true,
         optionalPaths: false,
         variableStartingAge: true,
         evilDeities: false,
       },
+      compagnonRules: {
+        peoples: true,
+        profiles: true,
+        prestigePaths: true,
+        priestDomains: true,
+      },
+    });
+
+    expect(
+      parseAppOptions(
+        JSON.stringify({
+          enabledExtensions: [],
+          atlasRules: {},
+        }),
+      ),
+    ).toEqual(DEFAULT_APP_OPTIONS);
+
+    expect(
+      parseAppOptions(
+        JSON.stringify({
+          enabledExtensions: ['compagnon'],
+          compagnonRules: {
+            peoples: true,
+            profiles: false,
+            prestigePaths: 'yes',
+            priestDomains: true,
+          },
+        }),
+      ),
+    ).toEqual({
+      atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
+      compagnonRules: {
+        peoples: true,
+        profiles: false,
+        prestigePaths: false,
+        priestDomains: true,
+      },
     });
   });
 
   it('checks source activation and metadata correctly', () => {
-    expect(isSourceEnabled('base', [])).toBe(true);
-    expect(isSourceEnabled('compagnon', [])).toBe(false);
-    expect(isSourceEnabled('compagnon', ['compagnon'])).toBe(true);
+    expect(isBookSourceEnabled('base', false)).toBe(true);
+    expect(isBookSourceEnabled('compagnon', false)).toBe(false);
+    expect(isBookSourceEnabled('compagnon', true)).toBe(true);
 
     expect(getExtensionMeta('base')).toBeUndefined();
     expect(getExtensionMeta('compagnon')?.label).toBe('Compagnon');
   });
 
-  it('formats active sources summary and counts active options', () => {
-    const withCompagnon = {
-      enabledExtensions: ['compagnon'] as const,
+  it('formats active sources summary in Base -> Atlas -> Compagnon order', () => {
+    const partial = {
       atlasRules: {
-        pointBuy: false,
+        pointBuy: true,
         optionalPaths: false,
-        variableStartingAge: false,
+        variableStartingAge: true,
         evilDeities: false,
       },
+      compagnonRules: {
+        peoples: true,
+        profiles: false,
+        prestigePaths: false,
+        priestDomains: false,
+      },
     };
-    expect(
-      countActiveOptions({
-        enabledExtensions: [...withCompagnon.enabledExtensions],
-        atlasRules: withCompagnon.atlasRules,
-      }),
-    ).toBe(1);
-    expect(
-      formatActiveSourcesSummary({
-        enabledExtensions: [...withCompagnon.enabledExtensions],
-        atlasRules: withCompagnon.atlasRules,
-      }),
-    ).toBe('Base + Compagnon');
+    expect(countActiveOptions(partial)).toBe(3);
+    expect(formatActiveSourcesSummary(partial)).toBe(
+      'Base + Atlas (2/4) + Compagnon (1/4)',
+    );
+
+    const withAllCompagnon = {
+      atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
+      compagnonRules: {
+        peoples: true,
+        profiles: true,
+        prestigePaths: true,
+        priestDomains: true,
+      },
+    };
+    expect(countActiveOptions(withAllCompagnon)).toBe(4);
+    expect(formatActiveSourcesSummary(withAllCompagnon)).toBe(
+      'Base + Compagnon',
+    );
 
     const withAll = {
-      enabledExtensions: ['compagnon' as const],
       atlasRules: {
         pointBuy: true,
         optionalPaths: true,
         variableStartingAge: true,
         evilDeities: true,
       },
+      compagnonRules: {
+        peoples: true,
+        profiles: true,
+        prestigePaths: true,
+        priestDomains: true,
+      },
     };
-    expect(countActiveOptions(withAll)).toBe(5);
+    expect(countActiveOptions(withAll)).toBe(8);
     expect(formatActiveSourcesSummary(withAll)).toBe(
-      'Base + Compagnon + Atlas (4)',
+      'Base + Atlas + Compagnon',
     );
   });
 });

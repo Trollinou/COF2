@@ -1,10 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { commands } from '../../../bindings';
-import {
-  type ExtensionSource,
-  isSourceEnabled,
-} from '../../../config/sourceBooks';
+import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import { STAT_NAMES, getPathById } from '../../../engine/compendium';
 import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
@@ -13,7 +10,7 @@ import { Step1VariableAgeSelector } from './Step1VariableAgeSelector';
 interface Step1PeopleDetailPanelProps {
   character: CharacterSheet;
   selectedPeople?: PeopleData;
-  enabledExtensions: readonly ExtensionSource[];
+  isCompagnonPeoplesEnabled: boolean;
   isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   update: (partial: Partial<CharacterSheet>) => void;
@@ -23,7 +20,7 @@ interface Step1PeopleDetailPanelProps {
 export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   character,
   selectedPeople,
-  enabledExtensions,
+  isCompagnonPeoplesEnabled,
   isVariableAgeEnabled,
   onOpenOptions,
   update,
@@ -49,15 +46,14 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
     (c) => c.value < 0,
   );
 
-  const isPeopleSourceDisabled = !isSourceEnabled(
+  const isPeopleSourceDisabled = !isBookSourceEnabled(
     selectedPeople.source,
-    enabledExtensions,
+    isCompagnonPeoplesEnabled,
   );
-  const isCompagnonEnabled = enabledExtensions.includes('compagnon');
   const visibleRacialPaths = selectedPeople.selectableRacialPaths?.filter(
     (pathId) =>
       pathId !== 'voie-du-demi-elfe' ||
-      isCompagnonEnabled ||
+      isCompagnonPeoplesEnabled ||
       character.selectedPathIds.includes(pathId),
   );
 
@@ -170,7 +166,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                 Héritage culturel du Demi-elfe (Voie de Peuple) :
               </span>
               <span className="text-[11px] text-stone-400">
-                {isCompagnonEnabled ? 'Règles COF2 & Compagnon' : 'Règles COF2'}
+                {isCompagnonPeoplesEnabled ? 'Règles COF2 & Compagnon' : 'Règles COF2'}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

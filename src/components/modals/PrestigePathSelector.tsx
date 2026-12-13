@@ -13,14 +13,17 @@ import {
   CheckCircle2,
   Info,
 } from 'lucide-react';
+import { isBookSourceEnabled } from '../../config/sourceBooks';
 import { ActionBadges } from '../sheet/ActionBadges';
 import { CompanionCard } from '../sheet/CompanionCard';
+import { SourceBadge } from '../shared/SourceBadge';
 
 interface PrestigePathSelectorProps {
   character: CharacterSheet;
   newLevel: number;
   acquired: Array<{ pathId: string; rank: number }>;
   selectedPrestigeId: string;
+  isCompagnonPrestigePathsEnabled?: boolean;
   onPrestigeIdChange: (pathId: string) => void;
   onAdoptPrestigePath: () => void;
 }
@@ -30,6 +33,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
   newLevel,
   acquired,
   selectedPrestigeId,
+  isCompagnonPrestigePathsEnabled = false,
   onPrestigeIdChange,
   onAdoptPrestigePath,
 }) => {
@@ -73,13 +77,20 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
     };
   }, [character, newLevel, acquired]);
 
-  const selectedCandidate = useMemo(() => {
-    return prestigeCandidates.find(c => c.path.id === selectedPrestigeId);
-  }, [prestigeCandidates, selectedPrestigeId]);
+  const visibleCandidates = useMemo(() => {
+    return prestigeCandidates.filter((c) =>
+      isBookSourceEnabled(
+        c.path.source === 'compagnon' ? 'compagnon' : 'base',
+        isCompagnonPrestigePathsEnabled,
+      ),
+    );
+  }, [prestigeCandidates, isCompagnonPrestigePathsEnabled]);
 
-  const previewPath = useMemo(() => {
-    return selectedPrestigeId ? getPathById(selectedPrestigeId) : null;
-  }, [selectedPrestigeId]);
+  const selectedCandidate = useMemo(() => {
+    return visibleCandidates.find((c) => c.path.id === selectedPrestigeId);
+  }, [visibleCandidates, selectedPrestigeId]);
+
+  const previewPath = selectedCandidate?.path ?? null;
 
   return (
     <div className="bg-gradient-to-r from-purple-950/40 via-stone-950 to-purple-950/40 border border-purple-800/60 rounded-xl p-4 space-y-3">
@@ -108,20 +119,22 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
         >
           <option value="">-- Choisir une voie de prestige pour consultation --</option>
           <optgroup label={`Voies de votre famille (${effectiveFamily}) & Génériques éligibles`}>
-            {prestigeCandidates
+            {visibleCandidates
               .filter(c => c.eligible)
               .map(c => (
                 <option key={c.path.id} value={c.path.id}>
-                  {c.path.name} ({c.path.owner || 'Prestige'})
+                  {c.path.name}
+                  {c.path.source === 'compagnon' ? ' [Compagnon]' : ''} ({c.path.owner || 'Prestige'})
                 </option>
               ))}
           </optgroup>
           <optgroup label="Autres voies de prestige (prérequis manquants)">
-            {prestigeCandidates
+            {visibleCandidates
               .filter(c => !c.eligible)
               .map(c => (
                 <option key={c.path.id} value={c.path.id}>
-                  {c.path.name} ({c.path.owner || 'Prestige'}) [Non éligible]
+                  {c.path.name}
+                  {c.path.source === 'compagnon' ? ' [Compagnon]' : ''} ({c.path.owner || 'Prestige'}) [Non éligible]
                 </option>
               ))}
           </optgroup>
@@ -143,8 +156,11 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
         <div className="mt-3 p-3.5 bg-stone-900/80 border border-purple-800/50 rounded-xl space-y-3">
           <div className="flex items-center justify-between border-b border-purple-900/40 pb-2">
             <div>
-              <div className="font-serif font-bold text-sm text-purple-200">
-                {previewPath.name}
+              <div className="font-serif font-bold text-sm text-purple-200 flex items-center gap-2">
+                <span>{previewPath.name}</span>
+                {previewPath.source && (
+                  <SourceBadge source={previewPath.source} size="md" />
+                )}
               </div>
               <div className="text-[11px] text-purple-400">
                 Famille : {previewPath.owner || 'Prestige'}

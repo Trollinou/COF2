@@ -116,7 +116,7 @@ Le fichier [`src/data/peoples.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` (ex: `"elfe-sylvain"`, `"ame-forgee"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Elfe sylvain"`). |
-| `source` | `"base" \| "compagnon"` | ✅ | Indique si le peuple provient du Livre de Base (`"base"`) ou du Compagnon (`"compagnon"`). Pilote le filtrage via la fenêtre *Options* et l'affichage du badge `Compagnon` (aucun badge pour `"base"`). |
+| `source` | `"base" \| "compagnon"` | ✅ | Indique si le peuple provient du Livre de Base (`"base"`) ou du Compagnon (`"compagnon"`). Pilote le filtrage via *Options > Compagnon > Peuples* et l'affichage du badge `Compagnon` (aucun badge pour `"base"`). |
 | `description` | `string` | ✅ | Texte d'ambiance / lore du peuple. |
 | `stats` | `Partial<Record<StatCode, number>>` | ❌ | Modificateurs raciaux **fixes** de caractéristiques (sans répétition).<br>• Ex (Elfe haut) : `{ "FOR": -1 }`<br>• Ex (Minotaure) : `{ "FOR": 2, "VOL": 1, "INT": -2, "CHA": -2 }`<br>• Ex (Fée) : `{ "AGI": 1, "CHA": 1, "CON": -1, "FOR": -2 }` |
 | `statChoices` | `RacialStatChoice[]` | ❌ | Choix raciaux de caractéristiques de type **« OU »** (`{ value: number, options: (StatCode \| 'ANY_LOWEST')[] }`).<br>• Choix bonus (+1) : `[{ "value": 1, "options": ["INT", "CHA"] }]`<br>• Choix bonus & malus : `[{ "value": 1, "options": ["PER", "CHA"] }, { "value": -1, "options": ["FOR", "CON"] }]`<br>• Humain : `[{ "value": 1, "options": ["ANY_LOWEST"] }]` |
@@ -184,7 +184,7 @@ Le fichier [`src/data/profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` sans accent (ex: `"pretre"`, `"rodeur"`, `"forgesort"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Prêtre"`, `"Rôdeur"`). |
-| `source` | `"base" \| "compagnon"` | ✅ | Source du profil (`"base"` ou `"compagnon"`). Pilote le filtrage via la fenêtre *Options*, le badge `Compagnon` et le suffixe `[Compagnon]` dans les menus d'hybridation. |
+| `source` | `"base" \| "compagnon"` | ✅ | Source du profil (`"base"` ou `"compagnon"`). Pilote le filtrage via *Options > Compagnon > Profils*, le badge `Compagnon` et le suffixe `[Compagnon]` dans les menus d'hybridation. |
 | `family` | `"Combattants" \| "Aventuriers" \| "Mystiques" \| "Mages" \| null` | ✅ | Famille de profil déterminant les PV/DR/PC par défaut, les bonus de création Mage et l'éligibilité aux voies de prestige (`null` pour le **Psionique**, qui choisit sa famille à la création). |
 | `isFamilySelectable` | `boolean` | ❌ | `true` uniquement pour le **Psionique** qui choisit sa famille à la création. |
 | `hpPerLevel` | `number` | ❌ | Surcharge optionnelle des PV gagnés par niveau (sinon hérités de `tables.json#profileFamilies`) : ex. `4` pour le **Primaliste** et le **Psionique**. |
@@ -251,7 +251,7 @@ Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/s
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` commençant par `"voie-"` (ex: `"voie-du-bouclier"`, `"voie-du-domaine-arcanna"`). |
 | `name` | `string` | ✅ | Nom complet de la voie (ex: `"Voie du bouclier"`). |
 | `type` | `"profile" \| "racial" \| "domain" \| "prestige" \| "generic"` | ✅ | Catégorie mécanique de la voie :<br>• `"profile"` : Voie standard d'un profil (rangs 1 à 5)<br>• `"racial"` : Voie de peuple (rangs 1 à 5)<br>• `"domain"` : Voie de domaine divin de Prêtre (rangs 1 à 5)<br>• `"prestige"` : Voie de prestige de haut niveau (rangs 4 à 8, ou 3 à 7 pour Familier fantastique)<br>• `"generic"` : Voie transversale (ex: `"voie-du-mage"`) |
-| `source` | `"base" \| "compagnon" \| "atlas"` (`PathSource`) | ❌ | Ouvrage d'origine de la voie :<br>• `"base"` : Livre de Base (132 voies, dont `voie-du-mage` et les 54 voies de prestige du LDB)<br>• `"compagnon"` : Le Compagnon (77 voies : 17 peuples + `voie-du-demi-elfe`, 5 profils, 32 domaines divins `voie-du-domaine-*`, 2 voies de prestige `voie-de-l-entite` et `voie-des-mutations`)<br>• `"atlas"` : Atlas d'Osgild (5 voies optionnelles : 4 voies d'Arcanes et `voie-de-la-corruption`) |
+| `source` | `"base" \| "compagnon" \| "atlas"` (`PathSource`) | ❌ | Ouvrage d'origine de la voie :<br>• `"base"` : Livre de Base (132 voies, dont `voie-du-mage` et les 54 voies de prestige du LDB)<br>• `"compagnon"` : Le Compagnon (77 voies activables par catégorie dans *Options > Compagnon* — *Peuples*, *Profils*, *Voies de prestige*, *Voies de domaines de prêtre* : 17 peuples + `voie-du-demi-elfe`, 5 profils, 32 domaines divins `voie-du-domaine-*`, 2 voies de prestige `voie-de-l-entite` et `voie-des-mutations`)<br>• `"atlas"` : Atlas d'Osgild (5 voies optionnelles : 4 voies d'Arcanes et `voie-de-la-corruption`) |
 | `owner` | `string` | ❌ | Nom du profil, du peuple ou de la famille propriétaire. |
 | `familyRestriction` | `ProfileFamily \| "All"` | ❌ | Pour les voies de `"prestige"` : restreint l'accès à une famille de profils ou `"All"`. |
 | `prerequisites` | `PrestigePrerequisites` | ❌ | Prérequis déclaratifs pour les voies de `"prestige"` : `{ minLevel: number, allowedFamilies?: ProfileFamily[] \| 'All', minProfilePathsAtRank?: { count: number, rank: number } }`. |
@@ -631,7 +631,7 @@ Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles
 | `domainPathId` | `string \| null` | ✅ | Identifiant de la `Voie de Domaine` du Compagnon (`voie-du-domaine-*`), ou `null` pour les divinités sans voie de domaine dédiée. |
 | `divineAbility` | `DivineAbilityDef` | ✅ | Référence de la capacité divine de prêtre spécialiste : `{ sourcePathId: string \| null, rank: number, customRank?: ActionRank }` (utilise `customRank` pour les règles spéciales comme *Agag*). |
 
-- **Articulation Domaine vs Capacité divine :** Lorsque le *Compagnon* est actif et que `domainPathId` est renseigné, la divinité octroie sa *Voie de Domaine* (en remplacement de la voie de peuple). Sinon, le prêtre conserve sa voie de peuple et substitue une capacité de profil du rang correspondant (`CharacterRecord.divineAbilityReplacedPathId`) par `divineAbility` via `get_effective_rank` (`crates/cof2-core/src/engine/paths.rs`).
+- **Articulation Domaine vs Capacité divine :** Lorsque l'option *Compagnon > Voies de domaines de prêtre* est active et que `domainPathId` est renseigné, la divinité octroie sa *Voie de Domaine* (en remplacement de la voie de peuple). Sinon, le prêtre conserve sa voie de peuple et substitue une capacité de profil du rang correspondant (`CharacterRecord.divineAbilityReplacedPathId`) par `divineAbility` via `get_effective_rank` (`crates/cof2-core/src/engine/paths.rs`).
 
 
 

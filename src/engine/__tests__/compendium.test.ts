@@ -54,27 +54,27 @@ describe('compendium deities & specialist divine abilities', () => {
 
   it('filters evil deities by Atlas option while preserving Méphistère under Compagnon or existing selection', () => {
     const baseOnly = getAvailableDeities({
-      isCompagnonEnabled: false,
+      isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
     });
     expect(baseOnly.protective).toHaveLength(31);
     expect(baseOnly.evil).toHaveLength(0);
 
     const compagnonOnly = getAvailableDeities({
-      isCompagnonEnabled: true,
+      isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: false,
     });
     expect(compagnonOnly.evil.map((d) => d.name)).toEqual(['Méphistère']);
 
     const withCurrentAtlas = getAvailableDeities({
-      isCompagnonEnabled: false,
+      isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
       currentDeityName: 'Khalima',
     });
     expect(withCurrentAtlas.evil.map((d) => d.name)).toEqual(['Khalima']);
 
     const allEnabled = getAvailableDeities({
-      isCompagnonEnabled: true,
+      isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: true,
     });
     expect(allEnabled.evil).toHaveLength(21);

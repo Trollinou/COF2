@@ -1,6 +1,5 @@
 import React from 'react';
 import { CheckCircle2, ChevronRight, Search } from 'lucide-react';
-import type { ExtensionSource } from '../../../config/sourceBooks';
 import type { CharacterSheet, PeopleData } from '../../../types/cof2';
 import { SourceBadge } from '../../shared/SourceBadge';
 import { Step1PeopleDetailPanel } from './Step1PeopleDetailPanel';
@@ -11,7 +10,7 @@ interface Step1PeoplesProps {
   onChange: (updated: CharacterSheet) => void;
   selectedPeople?: PeopleData;
   handleSelectPeople: (peopleId: string) => void;
-  enabledExtensions: readonly ExtensionSource[];
+  isCompagnonPeoplesEnabled: boolean;
   isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   peopleSearch: string;
@@ -48,7 +47,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   onChange,
   selectedPeople,
   handleSelectPeople,
-  enabledExtensions,
+  isCompagnonPeoplesEnabled,
   isVariableAgeEnabled,
   onOpenOptions,
   peopleSearch,
@@ -160,7 +159,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
         <Step1PeopleDetailPanel
           character={character}
           selectedPeople={selectedPeople}
-          enabledExtensions={enabledExtensions}
+          isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
           isVariableAgeEnabled={isVariableAgeEnabled}
           onOpenOptions={onOpenOptions}
           update={update}

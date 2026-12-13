@@ -22,7 +22,7 @@ interface Step5RacialSectionProps {
   handleRankChoice: (choiceKey: string, optionId: string) => void;
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
-  isCompagnonEnabled?: boolean;
+  isCompagnonPeoplesEnabled?: boolean;
 }
 
 export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
@@ -37,12 +37,12 @@ export const Step5RacialSection: React.FC<Step5RacialSectionProps> = ({
   handleRankChoice,
   handleHumanDiversityChange,
   handleUpdatePartial,
-  isCompagnonEnabled = false,
+  isCompagnonPeoplesEnabled = false,
 }) => {
   const visibleSelectableRacialPaths = selectedPeople.selectableRacialPaths?.filter(
     (pid) =>
       pid !== 'voie-du-demi-elfe' ||
-      isCompagnonEnabled ||
+      isCompagnonPeoplesEnabled ||
       currentThirdPathId === pid,
   );
 

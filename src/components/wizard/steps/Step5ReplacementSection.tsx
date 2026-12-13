@@ -49,7 +49,8 @@ interface Step5ReplacementSectionProps {
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   selectedProfilePaths: string[];
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
-  isCompagnonEnabled?: boolean;
+  isCompagnonPeoplesEnabled?: boolean;
+  isCompagnonPriestDomainsEnabled?: boolean;
   isAtlasEvilDeitiesEnabled?: boolean;
   onOpenOptions?: () => void;
 }
@@ -61,12 +62,13 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
   defaultRacialPath, currentDeityInfo, specialistInfo, expandedPaths, togglePathPreview,
   handleSelectRacial, handleSelectDeity, handleSelectDivineReplacedPath, handleSelectVoieDuMage, handleRankChoice,
   handleHumanDiversityChange, selectedProfilePaths, handleUpdatePartial,
-  isCompagnonEnabled = false,
+  isCompagnonPeoplesEnabled = false,
+  isCompagnonPriestDomainsEnabled = false,
   isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
 }) => {
   const { protective, evil } = getAvailableDeities({
-    isCompagnonEnabled,
+    isCompagnonPriestDomainsEnabled,
     isEvilDeitiesEnabled: isAtlasEvilDeitiesEnabled,
     currentDeityName: character.deity,
   });
@@ -103,10 +105,10 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
               <div className="font-serif font-bold text-xs text-amber-300 uppercase tracking-wider flex items-center flex-wrap gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 <span>Sacerdoce : Généraliste ou Spécialiste</span>
-                {isCompagnonEnabled && <SourceBadge source="compagnon" />}
+                {isCompagnonPriestDomainsEnabled && <SourceBadge source="compagnon" />}
               </div>
               <p className="text-[11px] text-stone-400 mt-0.5">
-                {isCompagnonEnabled
+                {isCompagnonPriestDomainsEnabled
                   ? 'Un prêtre généraliste conserve sa voie de peuple ; un prêtre spécialiste voué à une divinité obtient sa Voie de Domaine (ou sa Capacité divine pour les dieux sans domaine).'
                   : 'Un prêtre généraliste suit les règles de base ; un prêtre spécialiste se voue à un dieu (arme sacrée maîtrisée + capacité divine remplaçant une capacité de profil).'}
               </p>
@@ -201,12 +203,12 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
         {(isPriest || isMage) && !currentThirdPathId && !domainPending && (
           <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-700/60 text-xs text-amber-200 text-center">
             Veuillez choisir ci-dessus votre 3e voie : <strong>Voie de Peuple ({selectedPeople.name})</strong>
-            {isPriest ? (isCompagnonEnabled ? ' ou Voie de Domaine / Spécialiste' : ' ou Prêtre spécialiste') : ''}
+            {isPriest ? (isCompagnonPriestDomainsEnabled ? ' ou Voie de Domaine / Spécialiste' : ' ou Prêtre spécialiste') : ''}
             {isMage ? ' ou Voie du Mage' : ''}.
           </div>
         )}
 
-        {isDomainActive && !isCompagnonEnabled && (
+        {isDomainActive && !isCompagnonPriestDomainsEnabled && (
           <div className="bg-amber-950/40 border border-amber-700/70 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 text-amber-200">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
@@ -460,7 +462,7 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
             handleRankChoice={handleRankChoice}
             handleHumanDiversityChange={handleHumanDiversityChange}
             handleUpdatePartial={handleUpdatePartial}
-            isCompagnonEnabled={isCompagnonEnabled}
+            isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
           />
         )}
       </div>

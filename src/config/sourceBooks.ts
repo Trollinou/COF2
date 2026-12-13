@@ -8,6 +8,12 @@ export type AtlasRuleId =
   | 'variableStartingAge'
   | 'evilDeities';
 
+export type CompagnonRuleId =
+  | 'peoples'
+  | 'profiles'
+  | 'prestigePaths'
+  | 'priestDomains';
+
 export interface ExtensionBookMeta {
   id: ExtensionSource;
   label: string;
@@ -60,85 +66,125 @@ export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
   },
 ] as const;
 
+export interface CompagnonRuleMeta {
+  id: CompagnonRuleId;
+  label: string;
+  description: string;
+}
+
+export const COMPAGNON_RULES: readonly CompagnonRuleMeta[] = [
+  {
+    id: 'peoples',
+    label: 'Peuples',
+    description:
+      "Débloque les 17 peuples du Compagnon (Étape 1) ainsi que la voie propre du Demi-elfe (Étape 4).",
+  },
+  {
+    id: 'profiles',
+    label: 'Profils',
+    description:
+      'Débloque les 5 profils du Compagnon (Caravanier, Chamane, Parangon, Primaliste, Psionique) à la création et en hybridation.',
+  },
+  {
+    id: 'prestigePaths',
+    label: 'Voies de prestige',
+    description:
+      "Débloque les voies de prestige issues du Compagnon (Voie de l'entité, Voie des mutations) lors des montées de niveau.",
+  },
+  {
+    id: 'priestDomains',
+    label: 'Voies de domaines de prêtre',
+    description:
+      "Débloque les Voies de Domaine du Prêtre spécialiste (31 divinités de base et Méphistère) à l'Étape 4.",
+  },
+] as const;
+
 export interface AppOptions {
-  enabledExtensions: ExtensionSource[];
   atlasRules: Record<AtlasRuleId, boolean>;
+  compagnonRules: Record<CompagnonRuleId, boolean>;
 }
 
 export const DEFAULT_APP_OPTIONS: AppOptions = {
-  enabledExtensions: [],
   atlasRules: {
     pointBuy: false,
     optionalPaths: false,
     variableStartingAge: false,
     evilDeities: false,
   },
+  compagnonRules: {
+    peoples: false,
+    profiles: false,
+    prestigePaths: false,
+    priestDomains: false,
+  },
 };
 
 export const APP_OPTIONS_STORAGE_KEY = 'cof2_app_options';
 
-const VALID_EXTENSION_IDS = new Set<string>(EXTENSION_BOOKS.map((b) => b.id));
-
 export function parseAppOptions(raw: string | null): AppOptions {
+  const createDefault = (): AppOptions => ({
+    atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
+    compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
+  });
+
   if (!raw) {
-    return {
-      enabledExtensions: [],
-      atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
-    };
+    return createDefault();
   }
 
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') {
-      return {
-        enabledExtensions: [],
-        atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
-      };
+      return createDefault();
     }
 
     const record = parsed as Record<string, unknown>;
-    const rawExtensions = Array.isArray(record.enabledExtensions)
-      ? record.enabledExtensions
-      : [];
-    const seen = new Set<ExtensionSource>();
-    const enabledExtensions: ExtensionSource[] = [];
-    for (const item of rawExtensions) {
-      if (typeof item === 'string' && VALID_EXTENSION_IDS.has(item)) {
-        const ext = item as ExtensionSource;
-        if (!seen.has(ext)) {
-          seen.add(ext);
-          enabledExtensions.push(ext);
-        }
-      }
-    }
-
     const rawAtlas =
       record.atlasRules && typeof record.atlasRules === 'object'
         ? (record.atlasRules as Record<string, unknown>)
         : {};
 
+    let compagnonRules: Record<CompagnonRuleId, boolean>;
+    if (record.compagnonRules && typeof record.compagnonRules === 'object') {
+      const rawCompagnon = record.compagnonRules as Record<string, unknown>;
+      compagnonRules = {
+        peoples: rawCompagnon.peoples === true,
+        profiles: rawCompagnon.profiles === true,
+        prestigePaths: rawCompagnon.prestigePaths === true,
+        priestDomains: rawCompagnon.priestDomains === true,
+      };
+    } else if (
+      Array.isArray(record.enabledExtensions) &&
+      record.enabledExtensions.includes('compagnon')
+    ) {
+      compagnonRules = {
+        peoples: true,
+        profiles: true,
+        prestigePaths: true,
+        priestDomains: true,
+      };
+    } else {
+      compagnonRules = { ...DEFAULT_APP_OPTIONS.compagnonRules };
+    }
+
     return {
-      enabledExtensions,
       atlasRules: {
         pointBuy: rawAtlas.pointBuy === true,
         optionalPaths: rawAtlas.optionalPaths === true,
         variableStartingAge: rawAtlas.variableStartingAge === true,
         evilDeities: rawAtlas.evilDeities === true,
       },
+      compagnonRules,
     };
   } catch {
-    return {
-      enabledExtensions: [],
-      atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
-    };
+    return createDefault();
   }
 }
 
-export function isSourceEnabled(
+export function isBookSourceEnabled(
   source: BookSource,
-  enabledExtensions: readonly ExtensionSource[],
+  isCompagnonOptionEnabled: boolean,
 ): boolean {
-  return source === 'base' || enabledExtensions.includes(source);
+  return source === 'base' || isCompagnonOptionEnabled;
 }
 
 export function getExtensionMeta(
@@ -150,24 +196,37 @@ export function getExtensionMeta(
 
 export function countActiveOptions(options: AppOptions): number {
   const atlasCount = Object.values(options.atlasRules).filter(Boolean).length;
-  return options.enabledExtensions.length + atlasCount;
+  const compagnonCount = Object.values(options.compagnonRules).filter(
+    Boolean,
+  ).length;
+  return atlasCount + compagnonCount;
 }
 
 export function formatActiveSourcesSummary(options: AppOptions): string {
   const activeAtlasCount = Object.values(options.atlasRules).filter(
     Boolean,
   ).length;
-  if (options.enabledExtensions.length === 0 && activeAtlasCount === 0) {
+  const activeCompagnonCount = Object.values(options.compagnonRules).filter(
+    Boolean,
+  ).length;
+  if (activeAtlasCount === 0 && activeCompagnonCount === 0) {
     return 'Livre de Base';
   }
 
-  const extLabels = options.enabledExtensions
-    .map((id) => getExtensionMeta(id)?.label)
-    .filter((label): label is string => Boolean(label));
-
-  const parts = ['Base', ...extLabels];
+  const parts = ['Base'];
   if (activeAtlasCount > 0) {
-    parts.push(`Atlas (${activeAtlasCount})`);
+    parts.push(
+      activeAtlasCount === ATLAS_RULES.length
+        ? 'Atlas'
+        : `Atlas (${activeAtlasCount}/${ATLAS_RULES.length})`,
+    );
+  }
+  if (activeCompagnonCount > 0) {
+    parts.push(
+      activeCompagnonCount === COMPAGNON_RULES.length
+        ? 'Compagnon'
+        : `Compagnon (${activeCompagnonCount}/${COMPAGNON_RULES.length})`,
+    );
   }
   return parts.join(' + ');
 }

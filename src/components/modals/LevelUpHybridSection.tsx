@@ -1,12 +1,12 @@
 import React from 'react';
-import { type ExtensionSource, isSourceEnabled } from '../../config/sourceBooks';
+import { isBookSourceEnabled } from '../../config/sourceBooks';
 import type { CharacterSheet, PathData } from '../../types/cof2';
 import { PROFILES } from '../../engine/compendium';
 import { AlertCircle, Plus, Shuffle } from 'lucide-react';
 
 interface LevelUpHybridSectionProps {
   character: CharacterSheet;
-  enabledExtensions?: readonly ExtensionSource[];
+  isCompagnonProfilesEnabled?: boolean;
   nonRacialCount: number;
   hybridEligibility: { eligible: boolean; reason?: string };
   selectedHybridProfileId: string;
@@ -19,7 +19,7 @@ interface LevelUpHybridSectionProps {
 
 export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
   character,
-  enabledExtensions = [],
+  isCompagnonProfilesEnabled = false,
   nonRacialCount,
   hybridEligibility,
   selectedHybridProfileId,
@@ -67,7 +67,7 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
                     {PROFILES.filter(
                       p =>
                         p.id !== character.profileId &&
-                        (isSourceEnabled(p.source, enabledExtensions) ||
+                        (isBookSourceEnabled(p.source, isCompagnonProfilesEnabled) ||
                           p.id === selectedHybridProfileId),
                     ).map(p => (
                       <option key={p.id} value={p.id}>

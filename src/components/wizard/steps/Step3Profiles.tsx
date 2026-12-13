@@ -1,9 +1,6 @@
 import React from 'react';
 import { CharacterSheet, ProfileData, ProfileFamily } from '../../../types/cof2';
-import {
-  type ExtensionSource,
-  isSourceEnabled,
-} from '../../../config/sourceBooks';
+import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import {
   getProfileById,
   getProfileHd,
@@ -29,7 +26,7 @@ interface Step3ProfilesProps {
   profileSearch: string;
   setProfileSearch: (search: string) => void;
   filteredProfiles: ProfileData[];
-  enabledExtensions: readonly ExtensionSource[];
+  isCompagnonProfilesEnabled: boolean;
   enabledProfilesCount: number;
   availableHybridProfiles: ProfileData[];
   onOpenOptions: () => void;
@@ -45,7 +42,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
   profileSearch,
   setProfileSearch,
   filteredProfiles,
-  enabledExtensions,
+  isCompagnonProfilesEnabled,
   enabledProfilesCount,
   availableHybridProfiles,
   onOpenOptions,
@@ -55,7 +52,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
   const isSecondarySourceDisabled = Boolean(
     isHybrid &&
       secondaryProfile &&
-      !isSourceEnabled(secondaryProfile.source, enabledExtensions),
+      !isBookSourceEnabled(secondaryProfile.source, isCompagnonProfilesEnabled),
   );
 
   const handleToggleHybrid = (enable: boolean) => {
@@ -301,7 +298,7 @@ export const Step3Profiles: React.FC<Step3ProfilesProps> = ({
         <Step3ProfileDetailPanel
           character={character}
           selectedProfile={selectedProfile}
-          enabledExtensions={enabledExtensions}
+          isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
           onOpenOptions={onOpenOptions}
           update={update}
         />

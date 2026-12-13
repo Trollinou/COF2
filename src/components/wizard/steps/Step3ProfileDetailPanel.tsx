@@ -1,9 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Sparkles, Target } from 'lucide-react';
-import {
-  type ExtensionSource,
-  isSourceEnabled,
-} from '../../../config/sourceBooks';
+import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import {
   STAT_NAMES,
   getPathById,
@@ -18,7 +15,7 @@ import { SourceBadge } from '../../shared/SourceBadge';
 interface Step3ProfileDetailPanelProps {
   character: CharacterSheet;
   selectedProfile?: ProfileData;
-  enabledExtensions: readonly ExtensionSource[];
+  isCompagnonProfilesEnabled: boolean;
   onOpenOptions: () => void;
   update: (partial: Partial<CharacterSheet>) => void;
 }
@@ -26,7 +23,7 @@ interface Step3ProfileDetailPanelProps {
 export const Step3ProfileDetailPanel: React.FC<Step3ProfileDetailPanelProps> = ({
   character,
   selectedProfile,
-  enabledExtensions,
+  isCompagnonProfilesEnabled,
   onOpenOptions,
   update,
 }) => {
@@ -43,9 +40,9 @@ export const Step3ProfileDetailPanel: React.FC<Step3ProfileDetailPanelProps> = (
     );
   }
 
-  const isProfileSourceDisabled = !isSourceEnabled(
+  const isProfileSourceDisabled = !isBookSourceEnabled(
     selectedProfile.source,
-    enabledExtensions,
+    isCompagnonProfilesEnabled,
   );
 
   return (

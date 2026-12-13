@@ -15,7 +15,7 @@ import {
   computeSheetAsync,
 } from '../engine/rustBridge';
 import { useComputedSheet } from './useComputedSheet';
-import { isSourceEnabled, type AppOptions } from '../config/sourceBooks';
+import { isBookSourceEnabled, type AppOptions } from '../config/sourceBooks';
 import { computePeopleAgeBrackets } from '../utils/ageCategories';
 import tablesData from '../data/tables.json';
 
@@ -77,9 +77,9 @@ export function useWizardState(
 
   const enabledPeoples = useMemo(() => {
     return PEOPLES.filter(
-      p => isSourceEnabled(p.source, appOptions.enabledExtensions) || p.id === character.peopleId,
+      p => isBookSourceEnabled(p.source, appOptions.compagnonRules.peoples) || p.id === character.peopleId,
     );
-  }, [appOptions.enabledExtensions, character.peopleId]);
+  }, [appOptions.compagnonRules.peoples, character.peopleId]);
 
   const filteredPeoples = useMemo(() => {
     return enabledPeoples.filter(p => {
@@ -93,9 +93,9 @@ export function useWizardState(
 
   const enabledProfiles = useMemo(() => {
     return PROFILES.filter(
-      p => isSourceEnabled(p.source, appOptions.enabledExtensions) || p.id === character.profileId,
+      p => isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) || p.id === character.profileId,
     );
-  }, [appOptions.enabledExtensions, character.profileId]);
+  }, [appOptions.compagnonRules.profiles, character.profileId]);
 
   const filteredProfiles = useMemo(() => {
     return enabledProfiles.filter(p => {
@@ -114,10 +114,10 @@ export function useWizardState(
     return PROFILES.filter(
       p =>
         p.id !== character.profileId &&
-        (isSourceEnabled(p.source, appOptions.enabledExtensions) ||
+        (isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
           p.id === character.secondaryProfileId),
     );
-  }, [appOptions.enabledExtensions, character.profileId, character.secondaryProfileId]);
+  }, [appOptions.compagnonRules.profiles, character.profileId, character.secondaryProfileId]);
 
   const togglePathPreview = (pathId: string) => {
     setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));

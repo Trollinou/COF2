@@ -45,6 +45,11 @@
 
 ### Modifié
 
+- **Découpage granulaire des options Compagnon & réorganisation du panneau Options (`src/config/sourceBooks.ts`, `src/hooks/useAppOptions.ts`, `src/components/modals/OptionsModal.tsx`, `src/components/modals/PrestigePathSelector.tsx`, `src/components/modals/LevelUpModal.tsx`, `src/components/modals/LevelUpHybridSection.tsx`, `src/components/wizard/`, `src/engine/compendium.ts`)** :
+  - Réorganisation de `OptionsModal.tsx` : carte *Livre de Base (COF2) — Toujours actif* en tête, section **Atlas & Règles Optionnelles**, puis section **Compagnon** placée après Atlas, chacune équipée d'un bouton *Tout activer / Tout désactiver*.
+  - Remplacement du flag global Compagnon par 4 options indépendantes dans `AppOptions.compagnonRules` : `peoples` (17 peuples du Compagnon + voie propre du Demi-elfe), `profiles` (5 profils du Compagnon à la création et en hybridation), `prestigePaths` (voies de prestige `compagnon` — *Voie de l'entité* et *Voie des mutations* — filtrées dans `PrestigePathSelector.tsx` avec badge `Compagnon`, les 54 voies de prestige du Livre de Base restant toujours actives) et `priestDomains` (Voies de Domaine du Prêtre spécialiste + Méphistère dans `getAvailableDeities`).
+  - Migration rétrocompatible automatique du `localStorage` (`enabledExtensions: ['compagnon']` → 4 options Compagnon activées), format compact `Base + Atlas [(n/4)] + Compagnon [(m/4)]` dans l'en-tête du Wizard, et mise à jour des tests unitaires (`sourceBooks.test.ts`, `compendium.test.ts`).
+
 - **Réorganisation de l'Étape 4 du Wizard (`Step5Paths.tsx`, `Step5ReplacementSection.tsx`)** : remontée du bloc de choix de 3e voie (*Voie de peuple / Prêtre généraliste ou spécialiste / Voie du Mage*) en tout début de l'Étape 4 pour tous les profils.
 - **Voies optionnelles du Prêtre (`src/data/profiles.json`)** : retrait des 6 voies de Sorcier de `pretre.optionalPaths` pour ne conserver que `"voie-de-la-corruption"`.
 - **Assistant de création (`useWizardState.ts`, `Step1Peoples.tsx`, `Step1PeopleDetailPanel.tsx`, `Step3Profiles.tsx`, `Step3ProfileDetailPanel.tsx`, `Step4Stats.tsx`, `Step5Paths.tsx`, `Step5ReplacementSection.tsx`, `Step5RacialSection.tsx`)** :

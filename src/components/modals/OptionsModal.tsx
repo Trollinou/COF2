@@ -4,8 +4,8 @@ import {
   ATLAS_RULES,
   type AppOptions,
   type AtlasRuleId,
-  EXTENSION_BOOKS,
-  type ExtensionSource,
+  COMPAGNON_RULES,
+  type CompagnonRuleId,
   countActiveOptions,
 } from '../../config/sourceBooks';
 import { SourceBadge } from '../shared/SourceBadge';
@@ -14,8 +14,10 @@ interface OptionsModalProps {
   isOpen: boolean;
   onClose: () => void;
   options: AppOptions;
-  onToggleExtension: (ext: ExtensionSource) => void;
   onToggleAtlasRule: (rule: AtlasRuleId) => void;
+  onToggleCompagnonRule: (rule: CompagnonRuleId) => void;
+  onSetAllAtlasRules: (enabled: boolean) => void;
+  onSetAllCompagnonRules: (enabled: boolean) => void;
   onReset: () => void;
 }
 
@@ -23,8 +25,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   isOpen,
   onClose,
   options,
-  onToggleExtension,
   onToggleAtlasRule,
+  onToggleCompagnonRule,
+  onSetAllAtlasRules,
+  onSetAllCompagnonRules,
   onReset,
 }) => {
   useEffect(() => {
@@ -41,6 +45,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   if (!isOpen) return null;
 
   const activeCount = countActiveOptions(options);
+  const allAtlasEnabled = ATLAS_RULES.every((r) => options.atlasRules[r.id]);
+  const allCompagnonEnabled = COMPAGNON_RULES.every(
+    (r) => options.compagnonRules[r.id],
+  );
 
   return (
     <div
@@ -84,68 +92,22 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-6 flex-1">
-          {/* Section 1: Extensions */}
-          <section className="space-y-3">
-            <div className="flex items-center gap-2 border-b border-stone-800 pb-2">
-              <BookOpen className="w-4 h-4 text-amber-400" />
-              <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
-                Extensions
-              </h4>
-            </div>
-
-            {/* Core book (always active) */}
-            <div className="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="font-serif font-bold text-sm text-stone-100">
-                  Livre de Base (COF2)
-                </div>
-                <p className="text-xs text-stone-400">
-                  8 peuples, 14 profils (dont l'option Profil Hybride) et règles fondamentales.
-                </p>
+          {/* Core book (always active) */}
+          <div className="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="font-serif font-bold text-sm text-stone-100">
+                Livre de Base (COF2)
               </div>
-              <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
-                Toujours actif
-              </span>
+              <p className="text-xs text-stone-400">
+                8 peuples, 14 profils (dont l'option Profil Hybride) et règles fondamentales.
+              </p>
             </div>
+            <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
+              Toujours actif
+            </span>
+          </div>
 
-            {/* Toggleable extensions */}
-            <div className="space-y-2">
-              {EXTENSION_BOOKS.map((ext) => {
-                const checked = options.enabledExtensions.includes(ext.id);
-                return (
-                  <label
-                    key={ext.id}
-                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
-                      checked
-                        ? 'bg-amber-950/30 border-amber-600/70 shadow-sm'
-                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
-                    }`}
-                  >
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-sm text-stone-100">
-                          {ext.label}
-                        </span>
-                        <SourceBadge source={ext.id} size="md" />
-                      </div>
-                      <p className="text-xs text-stone-300">{ext.description}</p>
-                      <p className="text-[11px] text-stone-400 font-mono">
-                        Inclus : {ext.contentSummary}
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => onToggleExtension(ext.id)}
-                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer shrink-0"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Section 2: Atlas & Optional Rules */}
+          {/* Section 1: Atlas & Optional Rules */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
               <div className="flex items-center gap-2">
@@ -154,9 +116,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   Atlas &amp; Règles Optionnelles
                 </h4>
               </div>
-              <span className="text-[11px] text-stone-400">
-                Activation individuelle par règle
-              </span>
+              <button
+                type="button"
+                onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
+                className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
+              >
+                {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
+              </button>
             </div>
 
             <div className="space-y-2">
@@ -187,6 +153,59 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       checked={checked}
                       onChange={() => onToggleAtlasRule(rule.id)}
                       className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Section 2: Compagnon */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-amber-400" />
+                <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
+                  Compagnon
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
+                className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
+              >
+                {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {COMPAGNON_RULES.map((rule) => {
+                const checked = options.compagnonRules[rule.id];
+                return (
+                  <label
+                    key={rule.id}
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
+                      checked
+                        ? 'bg-amber-950/30 border-amber-600/70 shadow-sm'
+                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                    }`}
+                  >
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-serif font-bold text-sm text-stone-100">
+                          {rule.label}
+                        </span>
+                        <SourceBadge source="compagnon" size="md" />
+                      </div>
+                      <p className="text-xs text-stone-400 leading-relaxed">
+                        {rule.description}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => onToggleCompagnonRule(rule.id)}
+                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer shrink-0"
                     />
                   </label>
                 );

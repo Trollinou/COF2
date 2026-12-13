@@ -93,8 +93,10 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const {
     options: appOptions,
-    toggleExtension,
     toggleAtlasRule,
+    toggleCompagnonRule,
+    setAllAtlasRules,
+    setAllCompagnonRules,
     resetOptions,
   } = useAppOptions();
 
@@ -364,7 +366,8 @@ export function App() {
             <LevelUpModal
               character={character}
               isOpen={isLevelUpOpen}
-              enabledExtensions={appOptions.enabledExtensions}
+              isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
+              isCompagnonPrestigePathsEnabled={appOptions.compagnonRules.prestigePaths}
               isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
               onClose={() => setIsLevelUpOpen(false)}
               onApply={(updated) => {
@@ -379,8 +382,10 @@ export function App() {
           isOpen={isOptionsOpen}
           onClose={() => setIsOptionsOpen(false)}
           options={appOptions}
-          onToggleExtension={toggleExtension}
           onToggleAtlasRule={toggleAtlasRule}
+          onToggleCompagnonRule={toggleCompagnonRule}
+          onSetAllAtlasRules={setAllAtlasRules}
+          onSetAllCompagnonRules={setAllCompagnonRules}
           onReset={resetOptions}
         />
 

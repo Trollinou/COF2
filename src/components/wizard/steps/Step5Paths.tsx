@@ -36,7 +36,8 @@ interface Step5PathsProps {
   expandedPaths: Record<string, boolean>;
   togglePathPreview: (pathId: string) => void;
   toggleProfilePath: (pathId: string) => void;
-  isCompagnonEnabled?: boolean;
+  isCompagnonPeoplesEnabled?: boolean;
+  isCompagnonPriestDomainsEnabled?: boolean;
   isAtlasOptionalPathsEnabled?: boolean;
   isAtlasEvilDeitiesEnabled?: boolean;
   onOpenOptions?: () => void;
@@ -51,7 +52,8 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   expandedPaths,
   togglePathPreview,
   toggleProfilePath,
-  isCompagnonEnabled = false,
+  isCompagnonPeoplesEnabled = false,
+  isCompagnonPriestDomainsEnabled = false,
   isAtlasOptionalPathsEnabled = false,
   isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
@@ -138,7 +140,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   useEffect(() => {
     if (
       isPriest &&
-      !isCompagnonEnabled &&
+      !isCompagnonPriestDomainsEnabled &&
       !isMage &&
       !currentThirdPathId &&
       !domainPending &&
@@ -189,7 +191,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     const deity = getDeityByName(deityName);
     if (!deity) return;
 
-    if (isCompagnonEnabled && deity.domainPathId) {
+    if (isCompagnonPriestDomainsEnabled && deity.domainPathId) {
       handleSelectDomain(deity.name);
       return;
     }
@@ -404,7 +406,8 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
         handleHumanDiversityChange={handleHumanDiversityChange}
         selectedProfilePaths={selectedProfilePaths}
         handleUpdatePartial={handleUpdatePartial}
-        isCompagnonEnabled={isCompagnonEnabled}
+        isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
+        isCompagnonPriestDomainsEnabled={isCompagnonPriestDomainsEnabled}
         isAtlasEvilDeitiesEnabled={isAtlasEvilDeitiesEnabled}
         onOpenOptions={onOpenOptions}
       />

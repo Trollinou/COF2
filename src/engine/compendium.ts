@@ -121,7 +121,7 @@ export function getDomainPathForDeity(deityName: string): PathData | undefined {
 }
 
 export function getAvailableDeities(options: {
-  isCompagnonEnabled: boolean;
+  isCompagnonPriestDomainsEnabled: boolean;
   isEvilDeitiesEnabled: boolean;
   currentDeityName?: string | null;
 }): { protective: DeityData[]; evil: DeityData[] } {
@@ -131,7 +131,7 @@ export function getAvailableDeities(options: {
     (d) =>
       d.alignmentGroup === "evil" &&
       (options.isEvilDeitiesEnabled ||
-        (options.isCompagnonEnabled && Boolean(d.domainPathId)) ||
+        (options.isCompagnonPriestDomainsEnabled && Boolean(d.domainPathId)) ||
         (currentLower.length > 0 && d.name.toLowerCase() === currentLower)),
   );
   return { protective, evil };

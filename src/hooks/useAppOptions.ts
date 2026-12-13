@@ -3,8 +3,8 @@ import {
   APP_OPTIONS_STORAGE_KEY,
   type AppOptions,
   type AtlasRuleId,
+  type CompagnonRuleId,
   DEFAULT_APP_OPTIONS,
-  type ExtensionSource,
   parseAppOptions,
 } from '../config/sourceBooks';
 
@@ -14,8 +14,8 @@ export function useAppOptions() {
       return parseAppOptions(localStorage.getItem(APP_OPTIONS_STORAGE_KEY));
     } catch {
       return {
-        enabledExtensions: [],
         atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
+        compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
       };
     }
   });
@@ -28,18 +28,6 @@ export function useAppOptions() {
     }
   }, [options]);
 
-  const toggleExtension = useCallback((ext: ExtensionSource) => {
-    setOptions((prev) => {
-      const exists = prev.enabledExtensions.includes(ext);
-      return {
-        ...prev,
-        enabledExtensions: exists
-          ? prev.enabledExtensions.filter((e) => e !== ext)
-          : [...prev.enabledExtensions, ext],
-      };
-    });
-  }, []);
-
   const toggleAtlasRule = useCallback((rule: AtlasRuleId) => {
     setOptions((prev) => ({
       ...prev,
@@ -50,29 +38,65 @@ export function useAppOptions() {
     }));
   }, []);
 
-  const isExtensionEnabled = useCallback(
-    (ext: ExtensionSource) => options.enabledExtensions.includes(ext),
-    [options.enabledExtensions],
-  );
+  const toggleCompagnonRule = useCallback((rule: CompagnonRuleId) => {
+    setOptions((prev) => ({
+      ...prev,
+      compagnonRules: {
+        ...prev.compagnonRules,
+        [rule]: !prev.compagnonRules[rule],
+      },
+    }));
+  }, []);
+
+  const setAllAtlasRules = useCallback((enabled: boolean) => {
+    setOptions((prev) => ({
+      ...prev,
+      atlasRules: {
+        pointBuy: enabled,
+        optionalPaths: enabled,
+        variableStartingAge: enabled,
+        evilDeities: enabled,
+      },
+    }));
+  }, []);
+
+  const setAllCompagnonRules = useCallback((enabled: boolean) => {
+    setOptions((prev) => ({
+      ...prev,
+      compagnonRules: {
+        peoples: enabled,
+        profiles: enabled,
+        prestigePaths: enabled,
+        priestDomains: enabled,
+      },
+    }));
+  }, []);
 
   const isAtlasRuleEnabled = useCallback(
     (rule: AtlasRuleId) => options.atlasRules[rule],
     [options.atlasRules],
   );
 
+  const isCompagnonRuleEnabled = useCallback(
+    (rule: CompagnonRuleId) => options.compagnonRules[rule],
+    [options.compagnonRules],
+  );
+
   const resetOptions = useCallback(() => {
     setOptions({
-      enabledExtensions: [],
       atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
+      compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
     });
   }, []);
 
   return {
     options,
-    toggleExtension,
     toggleAtlasRule,
-    isExtensionEnabled,
+    toggleCompagnonRule,
+    setAllAtlasRules,
+    setAllCompagnonRules,
     isAtlasRuleEnabled,
+    isCompagnonRuleEnabled,
     resetOptions,
   };
 }

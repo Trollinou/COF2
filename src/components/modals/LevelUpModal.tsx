@@ -15,7 +15,6 @@ import {
   isPathInProfilePool,
   isRacialReplacementPath,
 } from '../../engine/compendium';
-import type { ExtensionSource } from '../../config/sourceBooks';
 import { useLevelUpState } from '../../hooks/useLevelUpState';
 import type { CharacterSheet } from '../../types/cof2';
 import { LanguageSelectorPanel } from '../shared/LanguageSelectorPanel';
@@ -26,7 +25,8 @@ import { PrestigePathSelector } from './PrestigePathSelector';
 interface LevelUpModalProps {
   character: CharacterSheet;
   isOpen: boolean;
-  enabledExtensions?: readonly ExtensionSource[];
+  isCompagnonProfilesEnabled?: boolean;
+  isCompagnonPrestigePathsEnabled?: boolean;
   isAtlasOptionalPathsEnabled?: boolean;
   onClose: () => void;
   onApply: (updated: CharacterSheet) => void;
@@ -35,7 +35,8 @@ interface LevelUpModalProps {
 export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   character,
   isOpen,
-  enabledExtensions = [],
+  isCompagnonProfilesEnabled = false,
+  isCompagnonPrestigePathsEnabled = false,
   isAtlasOptionalPathsEnabled = false,
   onClose,
   onApply,
@@ -162,6 +163,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
               newLevel={newLevel}
               acquired={acquired}
               selectedPrestigeId={selectedPrestigeId}
+              isCompagnonPrestigePathsEnabled={isCompagnonPrestigePathsEnabled}
               onPrestigeIdChange={setSelectedPrestigeId}
               onAdoptPrestigePath={handleAddPrestigePath}
             />
@@ -169,7 +171,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
 
           <LevelUpHybridSection
             character={character}
-            enabledExtensions={enabledExtensions}
+            isCompagnonProfilesEnabled={isCompagnonProfilesEnabled}
             nonRacialCount={nonRacialCount}
             hybridEligibility={hybridEligibility}
             selectedHybridProfileId={selectedHybridProfileId}
