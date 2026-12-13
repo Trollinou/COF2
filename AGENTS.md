@@ -153,11 +153,15 @@ COF2/
 
 1. **Interface Déclarative Pure** :
    - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via `useComputedSheet` (`src/hooks/useComputedSheet.ts`, doté d'un cache LRU partagé alimenté via `seedComputedSheetCache` lors des chargements et montées de niveau), `rustBridge.ts` (`src/engine/rustBridge.ts`) et `src/bindings.ts` (application Desktop Tauri standalone exclusive, sans repli Web TS).
+   - **Synchronisation `CharacterRecord` ↔ `useComputedSheet`** : tout nouveau champ mécanique ajouté sur `CharacterRecord` doit être ajouté à `MechanicalFingerprintInput` / `serializeMechanicalFields` et aux dépendances destructurées de `useMemo` dans `src/hooks/useComputedSheet.ts` (ne jamais utiliser `eslint-disable`, ignoré par Biome). Toute commande IPC renvoyant un `ComputedCharacterSheet` complet doit pré-alimenter le cache via `seedComputedSheetCache` (avec garde `sheet?.record` pour les mocks de tests).
    - Le suivi des modifications non sauvegardées (`isDirty`) s'effectue en $O(1)$ via `useCharacterHistory` (`src/utils/useCharacterHistory.ts`, action `MARK_SAVED`).
+   - **Voies de profil & Atlas** : toujours utiliser `isPathInProfilePool(profile, pathId)` (jamais `profile.paths.includes(pathId)` seul) afin d'inclure les `optionalPaths`.
+   - **UX Desktop Tauri & Impression** : interdiction d'`alert()` et `window.confirm()` bloquants dans la WebView (utiliser un bandeau inline ou une confirmation UI dédiée) ; déclencher l'impression PDF de façon déterministe (double `requestAnimationFrame` une fois `stats` prêt, jamais de `setTimeout` fixe).
 2. **Modularité & Mémoïsation** :
    - Fichiers sous **300 à 400 lignes maximum**.
    - Découpage par étape de wizard (`Step1Peoples.tsx`, etc.) et par onglet de fiche (`CombatTab.tsx`, `AbilitiesTab.tsx`, etc.).
    - Utilisation systématique de `useMemo` pour les sélections dérivées.
+   - **Biome v2 (`npm run lint` = 0 avertissement)** : ne jamais exécuter `biome lint --write --unsafe` sur `src/index.css` (les `!important` de `@media print` sont intentionnels et encadrés par l'override dédié dans `biome.json`).
 3. **Gabarit A4 et Impression (`@media print`)** :
    - Respect strict du format 210mm x 297mm en 2 pages pour la fiche officielle.
    - Classe utilitaire `no-print` sur tous les contrôles d'interface interactive.
