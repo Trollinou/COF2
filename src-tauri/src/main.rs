@@ -17,33 +17,56 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use cof2_desktop_lib::commands::{sanitize_default_filename, IpcError};
-    use cof2_desktop_lib::{resolve_bindings_path, specta_builder};
-    use cof2_storage::StorageError;
+    use cof2_core::RulesDatabase;
+    use cof2_desktop_lib::commands::{sanitize_default_filename, validate_character_json, IpcError};
+    use cof2_desktop_lib::{render_bindings, resolve_bindings_path, specta_builder};
+    use cof2_storage::{StorageError, MAX_CHARACTER_FILE_BYTES};
 
     #[test]
     fn export_typescript_bindings() {
-        specta_builder()
-            .export(
-                specta_typescript::Typescript::default(),
-                resolve_bindings_path(),
-            )
-            .expect("Failed to export typescript bindings");
+        let rendered = render_bindings(&specta_builder())
+            .expect("Failed to render TypeScript bindings")
+            .replace("\r\n", "\n");
+        let target = resolve_bindings_path();
+        let existing = std::fs::read_to_string(&target)
+            .expect("Failed to read src/bindings.ts")
+            .replace("\r\n", "\n");
+        assert_eq!(
+            existing, rendered,
+            "src/bindings.ts est désynchronisé ; exécutez `cargo run -p cof2-desktop -- --export-bindings`"
+        );
     }
 
     #[test]
     fn sanitize_default_filename_strips_traversal_and_falls_back() {
-        assert_eq!(sanitize_default_filename("../../etc/passwd"), "passwd");
+        assert_eq!(sanitize_default_filename("../../etc/passwd"), "passwd.cof2");
+        assert_eq!(
+            sanitize_default_filename("..\\..\\etc\\passwd"),
+            "passwd.cof2"
+        );
         assert_eq!(
             sanitize_default_filename("/tmp/malicious/hero_niv3.cof2"),
             "hero_niv3.cof2"
         );
+        assert_eq!(sanitize_default_filename("hero.json"), "hero.json");
+        assert_eq!(sanitize_default_filename("hero:<>|?*.cof2"), "hero.cof2");
+        assert_eq!(sanitize_default_filename("CON"), "personnage.cof2");
+        assert_eq!(sanitize_default_filename("nul.cof2"), "personnage.cof2");
         assert_eq!(sanitize_default_filename("   "), "personnage.cof2");
         assert_eq!(sanitize_default_filename(".."), "personnage.cof2");
+        assert_eq!(sanitize_default_filename("..."), "personnage.cof2");
         assert_eq!(
             sanitize_default_filename("Éléonore_niv2.cof2"),
             "Éléonore_niv2.cof2"
         );
+    }
+
+    #[test]
+    fn validate_character_rejects_oversized_payload() {
+        let rules = RulesDatabase::global().expect("rules should load");
+        let oversized = " ".repeat((MAX_CHARACTER_FILE_BYTES as usize) + 1);
+        let result = validate_character_json(&oversized, rules);
+        assert!(matches!(result, Err(IpcError::FileTooLarge(_))));
     }
 
     #[test]

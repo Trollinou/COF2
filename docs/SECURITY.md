@@ -27,14 +27,15 @@ Conformément aux bonnes pratiques de sécurité Tauri v2 :
 
 1. **Isolation IPC & Bac à Sable (`src-tauri/tauri.conf.json`)** :
    - `withGlobalTauri: false` : Aucune API globale Tauri n'est exposée sur `window` ; la WebView communique exclusivement via les imports explicites et typés (`src/bindings.ts` généré par `tauri-specta`).
-   - **Politique CSP stricte (Air-Gapped)** : `connect-src 'none'`, `img-src 'self' data:`, `font-src 'self'` — aucun trafic réseau sortant et aucune dépendance externe ne sont autorisés.
+   - **Politique CSP stricte (Air-Gapped)** : `connect-src 'none'`, `img-src 'self' data:`, `font-src 'self'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'` — aucun trafic réseau sortant et aucune dépendance externe ne sont autorisés.
 
 2. **Permissions Minimales (`src-tauri/capabilities/default.json`)** :
-   - Les capacités accordées à la fenêtre principale sont restreintes au strict nécessaire (`core:default`, `core:webview:allow-print`), sans accès direct au système de fichiers depuis le frontend JavaScript.
+   - Les capacités accordées à la fenêtre principale sont restreintes au strict nécessaire (`core:event:allow-listen`, `core:event:allow-unlisten`, `core:webview:allow-print`), sans `core:default` ni accès direct au système de fichiers depuis le frontend JavaScript.
 
-3. **Dialogues Natifs & Protection des Chemins (`src-tauri/src/commands.rs`)** :
+3. **Dialogues Natifs & Protection des Chemins (`src-tauri/src/commands/{io,progression}.rs`)** :
    - Les opérations d'ouverture et de sauvegarde (`save_character_file`, `load_character_file`) ouvrent leurs sélecteurs de fichiers natifs côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette ni ne manipule jamais de chemins disque arbitraires.
-   - `sanitize_default_filename` et `validate_character_extension` neutralisent toute injection de chemin (`../`, chemins absolus) et vérifient l'extension (`.cof2` / `.json`) avant toute opération disque.
+   - `sanitize_default_filename` (filtrage cross-platform des séparateurs `/` et `\`, des caractères interdits/de contrôle, des noms réservés Windows, et normalisation de l'extension `.cof2`/`.json`) et `validate_character_extension` (appliquée directement sur `&Path`) neutralisent toute injection de chemin avant toute opération disque.
+   - `validate_character` applique un plafond strict de **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) avant la désérialisation JSON.
 
 ---
 
@@ -82,9 +83,9 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
    - Rejet explicite des chemins qui ne pointent pas vers un fichier régulier (`!metadata.is_file()` $\to$ `ErrorKind::InvalidInput`).
    - Plafonnement strict à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) via contrôle des métadonnées puis lecture binaire bornée (`Read::take(MAX_CHARACTER_FILE_BYTES + 1)`) et vérification de taille sur octets bruts avant tout décodage UTF-8 (avec retrait du BOM UTF-8 et désérialisation directe via `serde_json::from_slice`).
    - Validation post-désérialisation (`validate_loaded_record`) vérifiant l'intégrité minimale (`id` non vide, `level >= 1`).
-3. **Dialogues Natifs & Erreurs IPC Typées (`src-tauri/src/commands.rs`)** :
+3. **Dialogues Natifs & Erreurs IPC Typées (`src-tauri/src/commands/{io,progression}.rs`)** :
    - Les commandes `save_character_file` et `load_character_file` ouvrent directement les sélecteurs de fichiers natifs côté Rust (`tauri_plugin_dialog::DialogExt`), empêchant la WebView de fournir un chemin disque arbitraire en lecture ou en écriture.
-   - Le paramètre `default_filename` transmis à `save_character_file` est assaini via `Path::file_name()` (`sanitize_default_filename`) pour neutraliser toute tentative de *Path Traversal*.
-   - L'extension du fichier sélectionné (`.cof2` ou `.json`) est vérifiée via `validate_character_extension` avant tout accès disque.
+   - Le paramètre `default_filename` transmis à `save_character_file` est assaini via `sanitize_default_filename` (séparateurs `/` et `\`, caractères interdits/de contrôle, noms réservés Windows, extension `.cof2`/`.json`) pour neutraliser toute tentative de *Path Traversal*.
+   - L'extension du fichier sélectionné (`.cof2` ou `.json`) est vérifiée directement sur `&Path` via `validate_character_extension` avant tout accès disque, et `validate_character` rejette tout payload dépassant `MAX_CHARACTER_FILE_BYTES`.
    - Les erreurs IPC retournées à la WebView utilisent l'enum typé `IpcError` (`tauri-specta`), évitant l'exposition de traces internes brutes.
-   - La CSP Tauri (`src-tauri/tauri.conf.json`) applique en complément `connect-src 'none'`, `img-src 'self' data:` et `font-src 'self'`.
+   - La CSP Tauri (`src-tauri/tauri.conf.json`) applique en complément `connect-src 'none'`, `img-src 'self' data:`, `font-src 'self'`, `base-uri 'none'`, `form-action 'none'` et `frame-ancestors 'none'`.

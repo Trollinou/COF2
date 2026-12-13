@@ -33,8 +33,9 @@ COF2/
 │       └── tests/             # Tests de persistance atomique
 ├── src-tauri/                 # Shell Desktop Tauri v2 (air-gapped, connect-src 'none')
 │   ├── capabilities/          # Permissions granulaires (default.json)
-│   ├── src/                   # Commandes IPC (commands.rs), builder tauri-specta (lib.rs, main.rs)
-│   ├── tauri.conf.json        # Configuration Tauri v2 (sécurité CSP, fenêtres, bundle OS)
+│   ├── src/                   # Commandes IPC (commands/{mod,wizard,progression,io}.rs), builder tauri-specta (lib.rs, main.rs)
+│   ├── tauri.conf.json        # Configuration Tauri v2 (sécurité CSP, fenêtres, bundle macOS/Linux)
+│   ├── tauri.windows.conf.json # Surcharge Windows NSIS (productName 100 % ASCII, cible nsis)
 │   └── Info.plist             # Déclaration des langues et localisation macOS (fr_FR)
 ├── src/
 │   ├── bindings.ts            # Définitions TypeScript et fonctions IPC générées par tauri-specta
@@ -119,7 +120,7 @@ COF2/
    - Lors de la sauvegarde d'un fichier `.cof2`, sérialiser en streaming via `BufWriter` + `serde_json::to_writer_pretty` dans un fichier temporaire unique (`tempfile::NamedTempFile::new_in` avec `O_EXCL` et nettoyage RAII en cas d'erreur), forcer la synchronisation disque (`sync_all()`), puis persister atomiquement (`persist_with_retry` : retry borné sous `#[cfg(windows)]` jusqu'à 6 tentatives avec backoff exponentiel sur `PermissionDenied` et codes NTFS `5 | 32 | 33`, persistance directe sans latence sur Unix) suivi de `sync_parent_dir`.
    - Lors d'un écrasement depuis l'application desktop (`save_atomic_with_backup`), ouvrir directement le fichier cible (`File::open`, sans `try_exists()` TOCTOU), vérifier `metadata.is_file()`, puis créer de manière atomique la copie de secours `<nom>.cof2.bak` via `NamedTempFile` + `sync_all()` + `persist_with_retry` + `sync_parent_dir` avant d'écrire la nouvelle version.
 2. **Sécurité I/O & Validation** :
-   - Validation d'extension (`.cof2` / `.json`) côté Rust (`validate_character_extension`) avant toute opération disque dans `src-tauri/src/commands.rs`.
+   - Validation d'extension (`.cof2` / `.json`) côté Rust (`validate_character_extension`) avant toute opération disque dans `src-tauri/src/commands/io.rs`, et plafonnement à `MAX_CHARACTER_FILE_BYTES` dans `validate_character` (`src-tauri/src/commands/progression.rs`).
    - Lecture sécurisée (`read_checked_bytes`) avec ouverture directe sans check TOCTOU (`exists()`), rejet des fichiers non réguliers (`!metadata.is_file()`), plafonnement à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) contrôlé sur octets bruts avant tout décodage UTF-8, retrait du BOM UTF-8 (`strip_utf8_bom`) et désérialisation directe par `serde_json::from_slice`.
 3. **Aucune Dépendance Réseau** :
    - La persistance s'effectue exclusivement sur le système de fichiers local.
@@ -129,16 +130,17 @@ COF2/
 ### D. Shell Desktop Tauri v2 & Localisation Système (`src-tauri`)
 
 1. **Sécurité Air-Gapped & Bac à Sable** :
-   - Maintenir une politique CSP étanche : `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none';`.
+   - Maintenir une politique CSP étanche : `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none';`.
+   - Capacités minimales dans `src-tauri/capabilities/default.json` (`core:event:allow-listen`, `core:event:allow-unlisten`, `core:webview:allow-print`), sans `core:default` ni accès disque JS.
    - Télémétrie désactivée, aucun updater réseau non sollicité.
 2. **Contrats Typés Stricts (`tauri-specta`) & Dialogues Côté Rust** :
-   - Toutes les commandes IPC Rust (`compute_character`, `apply_level_up_character`, `rollback_character_level`, `save_character_file`, `load_character_file`, `print_character_sheet`, commandes wizard) doivent être annotées avec `#[specta::specta]` pour régénérer automatiquement `src/bindings.ts` (ou via `cargo run -p cof2-desktop -- --export-bindings` depuis `src-tauri/`) et retourner des erreurs typées (`IpcError`).
+   - Toutes les commandes IPC Rust (`compute_character`, `apply_level_up_character`, `rollback_character_level`, `save_character_file`, `load_character_file`, `print_character_sheet`, commandes wizard) doivent être annotées avec `#[specta::specta]` pour exporter `src/bindings.ts` en mémoire via `export_str` (ou via `cargo run -p cof2-desktop -- --export-bindings`) et retourner des erreurs typées (`IpcError`). Le test `export_typescript_bindings` vérifie cette synchronisation en lecture seule pendant `cargo test`.
    - Les types partagés (`CharacterRecord`, `ComputedCharacterSheet`, `StatBlock`, `WeaponCategory`, `EnergyType`) sont ré-exportés directement depuis `src/bindings.ts` sans double définition ni couche de conversion manuelle.
    - Les dialogues de fichiers natifs (`save_character_file`, `load_character_file`) sont pilotés côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette jamais de chemins disque arbitraires.
 3. **Impression Native & Localisation OS (macOS & Windows)** :
    - L'impression délègue à la méthode native `window.print()` (`tauri::WebviewWindow`) avec la permission `"core:webview:allow-print"`.
    - **macOS** : `src-tauri/Info.plist` déclare obligatoirement `CFBundleDevelopmentRegion = fr_FR`, `CFBundleLocalizations = ["fr", "fr_FR", "en"]` et `CFBundleAllowMixedLocalizations = true`. Initialisation de `AppleLanguages` pour le mode dev.
-   - **Windows** : Injection de `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--lang=fr-FR"` et configuration de `languages` dans `nsis` et `wix` dans `tauri.conf.json`.
+   - **Windows** : Injection de `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--lang=fr-FR"`, `mainBinaryName: "cof2-desktop"` dans `tauri.conf.json`, et surcharge dédiée `src-tauri/tauri.windows.conf.json` (`productName: "Le Grimoire Osgild"`, cible `nsis` et `languages`).
 
 ---
 

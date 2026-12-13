@@ -4,7 +4,8 @@
   "description": "Permissions par défaut pour Le Grimoire d'Osgild",
   "windows": ["main"],
   "permissions": [
-    "core:default",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
     "core:webview:allow-print"
   ]
 }
