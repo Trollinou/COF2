@@ -1,5 +1,9 @@
 use crate::engine::creation::get_racial_path_id;
-use crate::engine::paths::{get_profile_all_pool_path_ids, has_mage_creation_bonus};
+use crate::engine::paths::{
+    get_conflicting_path_id, get_effective_rank, get_profile_all_pool_path_ids,
+    get_specialist_divine_ability_deity, has_conflicting_path, has_mage_creation_bonus,
+    has_mutually_exclusive_paths, is_divine_ability_slot,
+};
 use crate::engine::RulesEngine;
 use crate::models::{
     AcquiredAbility, CharacterRecord, ComputedCharacterSheet, LevelProgressionStep, ProfileFamily,
@@ -38,6 +42,80 @@ pub(crate) fn apply_level_up(
             return Err(RuleError::RankNotFound(
                 ability.path_id.clone(),
                 ability.rank,
+            ));
+        }
+    }
+
+    let step_touches_exclusive_path = step
+        .abilities_learned
+        .iter()
+        .any(|a| get_conflicting_path_id(&a.path_id).is_some())
+        || step
+            .selected_path_ids
+            .iter()
+            .any(|id| get_conflicting_path_id(id).is_some());
+    if step_touches_exclusive_path {
+        let mut simulated = record.clone();
+        for ability in &step.abilities_learned {
+            if !simulated
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == ability.path_id && a.rank == ability.rank)
+            {
+                simulated.acquired_abilities.push(ability.clone());
+            }
+        }
+        for path_id in &step.selected_path_ids {
+            if !simulated.selected_path_ids.contains(path_id) {
+                simulated.selected_path_ids.push(path_id.clone());
+            }
+        }
+        if has_mutually_exclusive_paths(&simulated) {
+            return Err(RuleError::Custom(
+                "La Voie des soins et la Voie de la corruption sont mutuellement exclusives."
+                    .to_string(),
+            ));
+        }
+    }
+
+    if let Some(divine_deity) = get_specialist_divine_ability_deity(record, rules) {
+        let divine_rank = divine_deity.divine_ability.rank;
+        let learned_divine_rank_profile_paths: Vec<&str> = step
+            .abilities_learned
+            .iter()
+            .filter(|a| {
+                a.rank == divine_rank
+                    && rules
+                        .paths
+                        .get(&a.path_id)
+                        .and_then(|p| p.path_type.as_deref())
+                        == Some("profile")
+            })
+            .map(|a| a.path_id.as_str())
+            .collect();
+
+        if record.divine_ability_replaced_path_id.is_none() {
+            if !learned_divine_rank_profile_paths.is_empty() {
+                let valid = step
+                    .divine_ability_replaced_path_id
+                    .as_deref()
+                    .is_some_and(|pid| learned_divine_rank_profile_paths.contains(&pid));
+                if !valid {
+                    return Err(RuleError::Custom(format!(
+                        "Votre capacité divine (rang {divine_rank}) doit remplacer la première capacité de rang {divine_rank} acquise sur une voie de profil."
+                    )));
+                }
+            } else if step.divine_ability_replaced_path_id.is_some() {
+                return Err(RuleError::Custom(
+                    "Impossible de désigner une voie remplacée par la capacité divine sans acquérir le rang correspondant."
+                        .to_string(),
+                ));
+            }
+        } else if step.divine_ability_replaced_path_id.is_some()
+            && step.divine_ability_replaced_path_id != record.divine_ability_replaced_path_id
+        {
+            return Err(RuleError::Custom(
+                "La capacité divine a déjà remplacé une capacité de profil.".to_string(),
             ));
         }
     }
@@ -87,6 +165,12 @@ pub(crate) fn apply_level_up(
         }
     }
 
+    if record.divine_ability_replaced_path_id.is_none() {
+        if let Some(ref pid) = step.divine_ability_replaced_path_id {
+            record.divine_ability_replaced_path_id = Some(pid.clone());
+        }
+    }
+
     record.progression_history.push(step);
     record.level = next_level;
 
@@ -119,6 +203,7 @@ pub(crate) fn rollback_to_level(
     let mut languages_to_remove = Vec::new();
     let mut talents_to_remove = Vec::new();
     let mut stat_bonuses_to_revert: HashMap<StatCode, i32> = HashMap::new();
+    let mut reverted_divine_replacement = false;
 
     for step in record
         .progression_history
@@ -130,9 +215,16 @@ pub(crate) fn rollback_to_level(
         choices_to_remove.extend(step.path_rank_choices.keys().cloned());
         languages_to_remove.extend(step.languages_learned.iter().cloned());
         talents_to_remove.extend(step.secondary_talents_learned.iter().cloned());
+        if step.divine_ability_replaced_path_id.is_some() {
+            reverted_divine_replacement = true;
+        }
         for (stat, bonus) in &step.manual_stat_bonuses {
             *stat_bonuses_to_revert.entry(*stat).or_insert(0) += bonus;
         }
+    }
+
+    if reverted_divine_replacement {
+        record.divine_ability_replaced_path_id = None;
     }
 
     record.acquired_abilities.retain(|ab| {
@@ -563,7 +655,11 @@ pub fn get_accessible_path_ids_for_level_up(
 
     ordered_ids
         .into_iter()
-        .filter(|id| rules.paths.contains_key(id))
+        .filter(|id| {
+            rules.paths.contains_key(id)
+                && (!has_conflicting_path(record, id)
+                    || record.acquired_abilities.iter().any(|a| &a.path_id == id))
+        })
         .collect()
 }
 
@@ -801,6 +897,9 @@ pub fn calculate_armor_spell_mana_cost(
     rank: u8,
     rules: &RulesDatabase,
 ) -> i32 {
+    if is_divine_ability_slot(record, path_id, rank, rules) {
+        return 0;
+    }
     let Some(pth) = rules.paths.get(path_id) else {
         return 0;
     };
@@ -862,7 +961,10 @@ pub fn compute_armor_spell_costs(
             continue;
         };
         for r in &pth.ranks {
-            if r.is_spell {
+            let is_effective_spell = get_effective_rank(record, path_id, r.rank, rules)
+                .map(|er| er.is_spell)
+                .unwrap_or(r.is_spell);
+            if is_effective_spell {
                 let cost = calculate_armor_spell_mana_cost(record, path_id, r.rank, rules);
                 if cost > 0 {
                     costs.insert(format!("{path_id}_{}", r.rank), cost);

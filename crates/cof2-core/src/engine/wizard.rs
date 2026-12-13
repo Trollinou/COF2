@@ -6,7 +6,8 @@ use crate::engine::creation::evaluate_point_buy_stats;
 use crate::engine::diversity::{has_human_diversity_rank1, is_human_diversity_valid};
 use crate::engine::grants::resolve_external_grants;
 use crate::engine::paths::{
-    get_mage_creation_rank2_ability, get_profile_all_pool_path_ids, has_mage_creation_bonus,
+    get_effective_rank, get_mage_creation_rank2_ability, get_profile_all_pool_path_ids,
+    get_specialist_divine_ability_deity, has_mage_creation_bonus, has_mutually_exclusive_paths,
     is_domain_path,
 };
 use crate::engine::progression::{calculate_creation_free_capability_points, get_rank_point_cost};
@@ -204,6 +205,11 @@ pub fn validate_wizard_step(
             if selected_profile_count < 2 {
                 return err_step("Veuillez choisir 2 voies de profil pour continuer.");
             }
+            if has_mutually_exclusive_paths(record) {
+                return err_step(
+                    "La Voie des soins et la Voie de la corruption sont mutuellement exclusives.",
+                );
+            }
 
             let Some(third_path) = record
                 .selected_path_ids
@@ -224,6 +230,45 @@ pub fn validate_wizard_step(
                     .is_none()
             {
                 return err_step("Veuillez choisir votre divinité pour la voie de Domaine.");
+            }
+
+            if let Some(divine_deity) = get_specialist_divine_ability_deity(record, rules) {
+                let divine_rank = divine_deity.divine_ability.rank;
+                if divine_rank == 1 {
+                    let valid_replaced = record
+                        .divine_ability_replaced_path_id
+                        .as_deref()
+                        .is_some_and(|pid| {
+                            all_profile_paths.iter().any(|p| p == pid)
+                                && record.selected_path_ids.iter().any(|s| s == pid)
+                        });
+                    if !valid_replaced {
+                        return err_step(
+                            "Veuillez choisir quelle voie de profil voit son rang 1 remplacé par votre capacité divine.",
+                        );
+                    }
+                } else {
+                    let acquired_target_rank_paths: Vec<&str> = record
+                        .acquired_abilities
+                        .iter()
+                        .filter(|a| {
+                            a.rank == divine_rank
+                                && all_profile_paths.iter().any(|p| p == &a.path_id)
+                        })
+                        .map(|a| a.path_id.as_str())
+                        .collect();
+                    if !acquired_target_rank_paths.is_empty() {
+                        let valid_replaced = record
+                            .divine_ability_replaced_path_id
+                            .as_deref()
+                            .is_some_and(|pid| acquired_target_rank_paths.contains(&pid));
+                        if !valid_replaced {
+                            return err_step(format!(
+                                "Votre capacité divine (rang {divine_rank}) doit remplacer la première capacité de rang {divine_rank} acquise sur une voie de profil."
+                            ));
+                        }
+                    }
+                }
             }
 
             if has_mage_creation_bonus(record, rules)
@@ -285,10 +330,7 @@ pub fn validate_wizard_step(
 
             let external_grants = resolve_external_grants(record, rules);
             for acq in &record.acquired_abilities {
-                let Some(rank_obj) = rules
-                    .paths
-                    .get(&acq.path_id)
-                    .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
+                let Some(rank_obj) = get_effective_rank(record, &acq.path_id, acq.rank, rules)
                 else {
                     continue;
                 };

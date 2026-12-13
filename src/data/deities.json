@@ -1,0 +1,794 @@
+[
+  {
+    "id": "arcanna",
+    "name": "Arcanna",
+    "domainTitle": "Déesse de la magie blanche",
+    "symbolDesc": "Une étoile",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-arcanna",
+    "divineAbility": {
+      "sourcePathId": "voie-du-mage",
+      "rank": 2
+    }
+  },
+  {
+    "id": "arshran",
+    "name": "Arshran",
+    "domainTitle": "Dieu du feu et des forgerons",
+    "symbolDesc": "Une enclume",
+    "sacredWeapon": "marteau",
+    "sacredWeaponIds": ["marteau-guerre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-arshran",
+    "divineAbility": {
+      "sourcePathId": "voie-du-metal",
+      "rank": 1
+    }
+  },
+  {
+    "id": "arwendee",
+    "name": "Arwendée",
+    "domainTitle": "Déesse de la chasse et des archers",
+    "symbolDesc": "Une flèche",
+    "sacredWeapon": "arcs courts et longs",
+    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-arwendee",
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-archer",
+      "rank": 1
+    }
+  },
+  {
+    "id": "aurilla",
+    "name": "Aurilla",
+    "domainTitle": "Déesse de la chance et des aventuriers",
+    "symbolDesc": "Un dé",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": ["epee-courte"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-aurilla",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-seduction",
+      "rank": 1
+    }
+  },
+  {
+    "id": "axender",
+    "name": "Axënder",
+    "domainTitle": "Dieu du devoir et de l'honneur",
+    "symbolDesc": "Un heaume",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": ["epee-longue"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-axender",
+    "divineAbility": {
+      "sourcePathId": "voie-du-meneur-d-hommes",
+      "rank": 1
+    }
+  },
+  {
+    "id": "basile-le-gourmand",
+    "name": "Basile le Gourmand",
+    "domainTitle": "Dieu de la gourmandise et de la cuisine",
+    "symbolDesc": "Un chou",
+    "sacredWeapon": "gourdin (en réalité un rouleau à pâtisserie)",
+    "sacredWeaponIds": ["gourdin"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-basile-le-gourmand",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-survie",
+      "rank": 2
+    }
+  },
+  {
+    "id": "ceres",
+    "name": "Céres",
+    "domainTitle": "Dieu de l'agriculture et du travail",
+    "symbolDesc": "Un épi de blé",
+    "sacredWeapon": "faux et fléau",
+    "sacredWeaponIds": ["faux", "fleau"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-ceres",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-resistance",
+      "rank": 1
+    }
+  },
+  {
+    "id": "denora",
+    "name": "Dénora",
+    "domainTitle": "Déesse de la compassion et de la guérison",
+    "symbolDesc": "Une main qui soigne",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-denora",
+    "divineAbility": {
+      "sourcePathId": "voie-du-protecteur",
+      "rank": 1
+    }
+  },
+  {
+    "id": "ellona",
+    "name": "Ellona",
+    "domainTitle": "Déesse de la perception et de la vérité",
+    "symbolDesc": "Un œil",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": ["arc-court"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-ellona",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-divination",
+      "rank": 2
+    }
+  },
+  {
+    "id": "forthur",
+    "name": "Forthur",
+    "domainTitle": "Dieu du courage et des exploits",
+    "symbolDesc": "Un poing",
+    "sacredWeapon": "épée à deux mains",
+    "sacredWeaponIds": ["epee-deux-mains"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-forthur",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-brute",
+      "rank": 2
+    }
+  },
+  {
+    "id": "gaelm",
+    "name": "Gaëlm",
+    "domainTitle": "Dieu des arts et des artistes",
+    "symbolDesc": "Une lyre",
+    "sacredWeapon": "rapière",
+    "sacredWeaponIds": ["rapiere"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-gaelm",
+    "divineAbility": {
+      "sourcePathId": "voie-du-musicien",
+      "rank": 2
+    }
+  },
+  {
+    "id": "gorom",
+    "name": "Gorom",
+    "domainTitle": "Dieu de la pierre et des architectes",
+    "symbolDesc": "Un marteau",
+    "sacredWeapon": "marteau",
+    "sacredWeaponIds": ["marteau-guerre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-gorom",
+    "divineAbility": {
+      "sourcePathId": "voie-du-pagne",
+      "rank": 2
+    }
+  },
+  {
+    "id": "guardal",
+    "name": "Guardal",
+    "domainTitle": "Dieu de la loyauté et des gardiens",
+    "symbolDesc": "Un écu",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-guardal",
+    "divineAbility": {
+      "sourcePathId": "voie-du-bouclier",
+      "rank": 1
+    }
+  },
+  {
+    "id": "hellion",
+    "name": "Hellion",
+    "domainTitle": "Dieu des voleurs et du pillage",
+    "symbolDesc": "Une cape",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": ["epee-courte"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-hellion",
+    "divineAbility": {
+      "sourcePathId": "voie-du-roublard",
+      "rank": 1
+    }
+  },
+  {
+    "id": "irrion",
+    "name": "Irrion",
+    "domainTitle": "Dieu de l'ordre et de la noblesse",
+    "symbolDesc": "Une épée",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": ["epee-longue"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-irrion",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-noblesse",
+      "rank": 3
+    }
+  },
+  {
+    "id": "jeweln",
+    "name": "Jeweln",
+    "domainTitle": "Dieu des souterrains et des mineurs",
+    "symbolDesc": "Une pioche",
+    "sacredWeapon": "pioche de guerre",
+    "sacredWeaponIds": ["pioche-de-guerre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-jeweln",
+    "divineAbility": {
+      "sourcePathId": "voie-des-explosifs",
+      "rank": 2
+    }
+  },
+  {
+    "id": "linnarre",
+    "name": "Linnarré",
+    "domainTitle": "Déesse de la mer et des marins",
+    "symbolDesc": "Un coquillage",
+    "sacredWeapon": "trident (équivalent épieu/lance)",
+    "sacredWeaponIds": ["lance"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-linnarre",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-elementaire",
+      "rank": 4
+    }
+  },
+  {
+    "id": "melenna",
+    "name": "Mélenna",
+    "domainTitle": "Déesse de la forêt et des animaux",
+    "symbolDesc": "Un arbre",
+    "sacredWeapon": "arc court ou long",
+    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-melenna",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-survie",
+      "rank": 2
+    }
+  },
+  {
+    "id": "mirandia",
+    "name": "Mirandia",
+    "domainTitle": "Déesse du sommeil et des rêves",
+    "symbolDesc": "Une demi-lune",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-mirandia",
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-envouteur",
+      "rank": 2
+    }
+  },
+  {
+    "id": "mondovael",
+    "name": "Möndovaël",
+    "domainTitle": "Dieu des nomades et du voyage",
+    "symbolDesc": "Une botte",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-mondovael",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-survie",
+      "rank": 1
+    }
+  },
+  {
+    "id": "morn",
+    "name": "Morn",
+    "domainTitle": "Dieu de la mort et du passage dans l'au-delà",
+    "symbolDesc": "Une faux",
+    "sacredWeapon": "faux",
+    "sacredWeaponIds": ["faux"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-morn",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-mort",
+      "rank": 2
+    }
+  },
+  {
+    "id": "orbis",
+    "name": "Orbis",
+    "domainTitle": "Dieu du commerce et des marchands",
+    "symbolDesc": "Une pièce d'or",
+    "sacredWeapon": "arbalète légère",
+    "sacredWeaponIds": ["arbalete-legere"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-orbis",
+    "divineAbility": {
+      "sourcePathId": "voie-des-artefacts",
+      "rank": 3
+    }
+  },
+  {
+    "id": "oumaros",
+    "name": "Oumaros",
+    "domainTitle": "Dieu de l'air et des cieux",
+    "symbolDesc": "Un nuage",
+    "sacredWeapon": "arc court ou long",
+    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-oumaros",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-des-arcanes",
+      "rank": 2
+    }
+  },
+  {
+    "id": "perinde",
+    "name": "Perindé",
+    "domainTitle": "Déesse de la fertilité et des mères",
+    "symbolDesc": "Une femme enceinte",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-perinde",
+    "divineAbility": {
+      "sourcePathId": "voie-des-vegetaux",
+      "rank": 2
+    }
+  },
+  {
+    "id": "selenne",
+    "name": "Sélenne",
+    "domainTitle": "Déesse de la paix et de la liberté",
+    "symbolDesc": "Un oiseau blanc",
+    "sacredWeapon": "mains nues",
+    "sacredWeaponIds": ["mains-nues"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-selenne",
+    "divineAbility": {
+      "sourcePathId": "voie-du-poing",
+      "rank": 1
+    }
+  },
+  {
+    "id": "solar",
+    "name": "Solar",
+    "domainTitle": "Dieu de la lumière et du savoir",
+    "symbolDesc": "Le soleil",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-solar",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-universelle",
+      "rank": 1
+    }
+  },
+  {
+    "id": "suelle",
+    "name": "Suëlle",
+    "domainTitle": "Déesse de la beauté et de l'amour",
+    "symbolDesc": "Un cœur",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-suelle",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-seduction",
+      "rank": 1
+    }
+  },
+  {
+    "id": "trenner",
+    "name": "Trenner",
+    "domainTitle": "Dieu du temps et des ancêtres",
+    "symbolDesc": "Un sablier",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-trenner",
+    "divineAbility": {
+      "sourcePathId": "voie-du-vagabond",
+      "rank": 1
+    }
+  },
+  {
+    "id": "tulsadum",
+    "name": "Tulsadüm",
+    "domainTitle": "Dieu de la jungle et des reptiles",
+    "symbolDesc": "Un serpent qui se mord la queue",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": ["arc-court"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-tulsadum",
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-nature",
+      "rank": 2
+    }
+  },
+  {
+    "id": "tyriolith",
+    "name": "Tyriolith",
+    "domainTitle": "Dieu du combat contre le chaos et du feu purificateur",
+    "symbolDesc": "Une flamme",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-tyriolith",
+    "divineAbility": {
+      "sourcePathId": "voie-des-elixirs",
+      "rank": 2
+    }
+  },
+  {
+    "id": "vorona",
+    "name": "Vorona",
+    "domainTitle": "Déesse de la justice et de la loi",
+    "symbolDesc": "Une balance",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": ["epee-longue"],
+    "source": "base",
+    "alignmentGroup": "protective",
+    "domainPathId": "voie-du-domaine-vorona",
+    "divineAbility": {
+      "sourcePathId": "voie-du-meneur-d-hommes",
+      "rank": 1
+    }
+  },
+  {
+    "id": "abalath",
+    "name": "Abalath",
+    "domainTitle": "Dieu des complots et de la vengeance",
+    "symbolDesc": "Une dague",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-universelle",
+      "rank": 3
+    }
+  },
+  {
+    "id": "agag",
+    "name": "Agag",
+    "domainTitle": "Dieu du chaos primordial et des mutations",
+    "symbolDesc": "Un arc-en-ciel",
+    "sacredWeapon": "gourdin",
+    "sacredWeaponIds": ["gourdin"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": null,
+      "rank": 1,
+      "customRank": {
+        "rank": 1,
+        "title": "Sort aléatoire (Agag)",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Chaque jour, le prêtre d'Agag peut lancer un sort de sorcier ou de mage de rang 1 tiré au hasard au d10 en remplacement d'un sort de rang 1 d'une voie de prêtre de son choix.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    }
+  },
+  {
+    "id": "azazel",
+    "name": "Azazel",
+    "domainTitle": "Dieu de la douleur et de la cruauté",
+    "symbolDesc": "Un fouet",
+    "sacredWeapon": "fléau",
+    "sacredWeaponIds": ["fleau"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-sang",
+      "rank": 1
+    }
+  },
+  {
+    "id": "belzoeth",
+    "name": "Belzoeth",
+    "domainTitle": "Dieu des tombeaux et des morts-vivants",
+    "symbolDesc": "Un crâne",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-outre-tombe",
+      "rank": 3
+    }
+  },
+  {
+    "id": "delia",
+    "name": "Délia",
+    "domainTitle": "Déesse des illusions et des mensonges",
+    "symbolDesc": "Une bouche",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-illusions",
+      "rank": 1
+    }
+  },
+  {
+    "id": "danaelle",
+    "name": "Danaëlle",
+    "domainTitle": "Déesse de la passion et de la jalousie",
+    "symbolDesc": "Des anneaux imbriqués",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": ["arc-court"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-seduction",
+      "rank": 3
+    }
+  },
+  {
+    "id": "desdemone",
+    "name": "Desdemone",
+    "domainTitle": "Déesse de l'esclavage et de la servitude",
+    "symbolDesc": "Une chaîne",
+    "sacredWeapon": "fouet",
+    "sacredWeaponIds": ["fouet"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-envouteur",
+      "rank": 1
+    }
+  },
+  {
+    "id": "fydriss",
+    "name": "Fydriss",
+    "domainTitle": "Déesse de la peur et des cauchemars",
+    "symbolDesc": "Un masque grimaçant",
+    "sacredWeapon": "hache",
+    "sacredWeaponIds": ["hache-armes"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-mort",
+      "rank": 4
+    }
+  },
+  {
+    "id": "gehenne",
+    "name": "Géhenne",
+    "domainTitle": "Déesse des cataclysmes et des fléaux",
+    "symbolDesc": "Un éclair",
+    "sacredWeapon": "fléau à deux mains",
+    "sacredWeaponIds": ["fleau-deux-mains"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-animaux",
+      "rank": 3
+    }
+  },
+  {
+    "id": "hybbera",
+    "name": "Hybbèra",
+    "domainTitle": "Déesse de l'indifférence et du froid",
+    "symbolDesc": "Un cristal de glace",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-gel",
+      "rank": 4
+    }
+  },
+  {
+    "id": "khalima",
+    "name": "Khalima",
+    "domainTitle": "Déesse du meurtre et des assassins",
+    "symbolDesc": "Une fiole de poison",
+    "sacredWeapon": "stylet",
+    "sacredWeaponIds": ["stylet"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-assassin",
+      "rank": 2
+    }
+  },
+  {
+    "id": "luceria",
+    "name": "Lucéria",
+    "domainTitle": "Déesse de la noyade et de la rancune",
+    "symbolDesc": "Un calice",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-elementaire",
+      "rank": 1
+    }
+  },
+  {
+    "id": "lucerion",
+    "name": "Lucérion",
+    "domainTitle": "Dieu de la corruption et de la folie",
+    "symbolDesc": "Une corde",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-envouteur",
+      "rank": 3
+    }
+  },
+  {
+    "id": "lugannor",
+    "name": "Lugannor",
+    "domainTitle": "Dieu des montagnes et des géants",
+    "symbolDesc": "Un menhir",
+    "sacredWeapon": "masse à deux mains",
+    "sacredWeaponIds": ["masse-deux-mains"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-perdus",
+      "rank": 3
+    }
+  },
+  {
+    "id": "maedra",
+    "name": "Maëdra",
+    "domainTitle": "Déesse de l'obéissance et des insectes",
+    "symbolDesc": "Une araignée",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-exhumes",
+      "rank": 2
+    }
+  },
+  {
+    "id": "malkoer",
+    "name": "Malkoer",
+    "domainTitle": "Dieu de la maladie et des épidémies",
+    "symbolDesc": "Un rat",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": ["masse-armes"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-obscurs",
+      "rank": 3
+    }
+  },
+  {
+    "id": "mephistere",
+    "name": "Méphistère",
+    "domainTitle": "Dieu de l'ombre et des secrets",
+    "symbolDesc": "Un masque",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": "voie-du-domaine-mephistere",
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-assassin",
+      "rank": 1
+    }
+  },
+  {
+    "id": "miesserith",
+    "name": "Miesserith",
+    "domainTitle": "Déesse de la magie noire",
+    "symbolDesc": "La Lune noire",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": ["dague"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-sombre-magie",
+      "rank": 1
+    }
+  },
+  {
+    "id": "oroax",
+    "name": "Oroax",
+    "domainTitle": "Dieu de la destruction et de la guerre",
+    "symbolDesc": "Une hache ensanglantée",
+    "sacredWeapon": "hache à deux mains",
+    "sacredWeaponIds": ["hache-deux-mains"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-pourfendeur",
+      "rank": 2
+    }
+  },
+  {
+    "id": "phobos",
+    "name": "Phobos",
+    "domainTitle": "Dieu de la luxure et des prostituées",
+    "symbolDesc": "Un phallus",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-invocation",
+      "rank": 2
+    }
+  },
+  {
+    "id": "scrofelias",
+    "name": "Scrofélias",
+    "domainTitle": "Dieu des mutilations et des mendiants",
+    "symbolDesc": "Une main tranchée",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": ["epee-courte"],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-brute",
+      "rank": 5
+    }
+  }
+]

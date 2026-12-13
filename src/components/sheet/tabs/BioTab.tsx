@@ -20,7 +20,9 @@ import {
   getPathById,
   getRacialPathId,
   isDomainPath,
+  isPriestCharacter,
   getDeityByDomainPathId,
+  getSpecialistDivineAbilityInfo,
 } from '../../../engine/compendium';
 import { Sparkles } from 'lucide-react';
 import { isSameLanguage } from '../../../utils/uiConstants';
@@ -112,12 +114,13 @@ export const BioTab: React.FC<BioTabProps> = ({
       )}
 
       {/* Priest Religion & Domain Path Card (read-only on sheet) */}
-      {character.profileId === 'pretre' && (() => {
+      {isPriestCharacter(character) && (() => {
         const defaultRacialId = getRacialPathId(character.peopleId);
         const defaultRacial = getPathById(defaultRacialId);
         const domainPathId = character.selectedPathIds.find(pid => isDomainPath(pid));
         const activeDomain = domainPathId ? getPathById(domainPathId) : undefined;
         const deityInfo = domainPathId ? getDeityByDomainPathId(domainPathId) : undefined;
+        const specialistInfo = getSpecialistDivineAbilityInfo(character);
 
         return (
           <div className="bg-stone-900 border border-amber-800/80 rounded-xl p-5 shadow space-y-4">
@@ -125,11 +128,15 @@ export const BioTab: React.FC<BioTabProps> = ({
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-amber-400" />
                 <span className="font-serif font-bold text-amber-200 text-base">
-                  Sacerdoce & Voie de Domaine (Compagnon COF2)
+                  Sacerdoce & Divinité tutélaire
                 </span>
               </div>
               <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-800">
-                {activeDomain ? 'Voie de Domaine Active' : `Voie de Peuple (${people?.name})`}
+                {activeDomain
+                  ? 'Spécialiste • Voie de Domaine'
+                  : specialistInfo
+                    ? 'Spécialiste • Capacité divine'
+                    : `Généraliste • Voie de Peuple (${people?.name})`}
               </span>
             </div>
 
@@ -160,9 +167,42 @@ export const BioTab: React.FC<BioTabProps> = ({
                   La capacité originale de rang 1 du peuple (<em>{defaultRacial?.ranks[0]?.title}</em>) reste active !
                 </div>
               </div>
+            ) : specialistInfo ? (
+              <div className="space-y-3 bg-stone-950/70 p-3.5 rounded-lg border border-amber-900/60">
+                <div>
+                  <span className="font-serif font-bold text-amber-300 text-sm">
+                    Prêtre spécialiste : {specialistInfo.deity.name}
+                  </span>
+                  <div className="text-xs text-stone-400 mt-0.5">
+                    Domaine : <strong className="text-stone-200">{specialistInfo.deity.domainTitle}</strong>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-stone-800/80">
+                  <div>
+                    <span className="text-stone-400">Arme sacrée maîtrisée : </span>
+                    <strong className="text-amber-300">{specialistInfo.deity.sacredWeapon}</strong>
+                  </div>
+                  <div>
+                    <span className="text-stone-400">Symbole divin : </span>
+                    <span className="text-stone-300 italic">{specialistInfo.deity.symbolDesc}</span>
+                  </div>
+                </div>
+
+                <div className="text-xs bg-amber-950/30 p-2.5 rounded border border-amber-900/40 space-y-1">
+                  <div className="text-amber-200 font-semibold">
+                    Capacité divine (Rang {specialistInfo.rank}) : {specialistInfo.rankData.title}
+                  </div>
+                  <div className="text-[11px] text-stone-300">
+                    {specialistInfo.replacedPathId
+                      ? `Remplace le rang ${specialistInfo.rank} de « ${getPathById(specialistInfo.replacedPathId)?.name ?? specialistInfo.replacedPathId} ».`
+                      : `Remplacera automatiquement la première capacité de rang ${specialistInfo.rank} acquise sur une voie de profil.`}
+                  </div>
+                </div>
+              </div>
             ) : (
               <div className="text-xs text-stone-400 bg-stone-950/40 p-3 rounded-lg border border-stone-800">
-                Ce prêtre suit actuellement la <strong>Voie de Peuple</strong> de son peuple d&apos;origine ({people?.name}).
+                Ce prêtre est un <strong>prêtre généraliste</strong> et suit la <strong>Voie de Peuple</strong> de son peuple d&apos;origine ({people?.name}).
               </div>
             )}
           </div>

@@ -3,11 +3,14 @@ import { AlertTriangle, Shuffle } from 'lucide-react';
 import {
   canUseVoieDuMage,
   getDeityByDomainPathId,
+  getDeityByName,
   getDomainPathForDeity,
   getPathById,
+  getPathConflictReason,
   getProfileAllPoolPathIds,
   getProfileById,
   getRacialPathId,
+  getSpecialistDivineAbilityInfo,
   hasMageCreationBonus,
   isDomainPath,
 } from '../../../engine/compendium';
@@ -35,6 +38,7 @@ interface Step5PathsProps {
   toggleProfilePath: (pathId: string) => void;
   isCompagnonEnabled?: boolean;
   isAtlasOptionalPathsEnabled?: boolean;
+  isAtlasEvilDeitiesEnabled?: boolean;
   onOpenOptions?: () => void;
 }
 
@@ -49,6 +53,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
   toggleProfilePath,
   isCompagnonEnabled = false,
   isAtlasOptionalPathsEnabled = false,
+  isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
 }) => {
   const secondaryProfile =
@@ -123,7 +128,10 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     : undefined;
   const currentDeityInfo = currentThirdPathId
     ? getDeityByDomainPathId(currentThirdPathId)
-    : undefined;
+    : character.deity
+      ? getDeityByName(character.deity)
+      : undefined;
+  const specialistInfo = getSpecialistDivineAbilityInfo(character);
 
   const [domainPending, setDomainPending] = useState(false);
 
@@ -134,6 +142,7 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
       !isMage &&
       !currentThirdPathId &&
       !domainPending &&
+      !character.deity &&
       defaultRacialPathId &&
       !selectedPeople.selectableRacialPaths?.length
     ) {
@@ -168,8 +177,72 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     onChange({
       ...character,
       deity: deityName,
+      divineAbilityReplacedPathId: undefined,
       selectedPathIds: nextSelected,
       acquiredAbilities: nextAcquired,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleSelectDeity = (deityName: string) => {
+    if (!deityName) return;
+    const deity = getDeityByName(deityName);
+    if (!deity) return;
+
+    if (isCompagnonEnabled && deity.domainPathId) {
+      handleSelectDomain(deity.name);
+      return;
+    }
+
+    const rId =
+      isRacialActive && currentThirdPathId
+        ? currentThirdPathId
+        : !selectedPeople.selectableRacialPaths?.length
+          ? defaultRacialPathId
+          : '';
+
+    const nextSelected = rId
+      ? [...selectedProfilePaths, rId]
+      : [...selectedProfilePaths];
+    const nextAcquired = character.acquiredAbilities.filter(
+      (a) => selectedProfilePaths.includes(a.pathId) || (rId && a.pathId === rId),
+    );
+    if (rId && !nextAcquired.some((a) => a.pathId === rId && a.rank === 1)) {
+      nextAcquired.push({ pathId: rId, rank: 1 });
+    }
+
+    const divineRank = deity.divineAbility.rank;
+    let nextReplaced: string | undefined;
+    if (divineRank === 1) {
+      if (
+        character.divineAbilityReplacedPathId &&
+        selectedProfilePaths.includes(character.divineAbilityReplacedPathId)
+      ) {
+        nextReplaced = character.divineAbilityReplacedPathId;
+      }
+    } else {
+      const matchingRankProfilePath = nextAcquired.find(
+        (a) =>
+          a.rank === divineRank && selectedProfilePaths.includes(a.pathId),
+      )?.pathId;
+      nextReplaced = matchingRankProfilePath;
+    }
+
+    setDomainPending(false);
+    onChange({
+      ...character,
+      deity: deity.name,
+      divineAbilityReplacedPathId: nextReplaced,
+      selectedPathIds: nextSelected,
+      acquiredAbilities: nextAcquired,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleSelectDivineReplacedPath = (pathId: string) => {
+    onChange({
+      ...character,
+      divineAbilityReplacedPathId: pathId,
       updatedAt: new Date().toISOString(),
     });
   };
@@ -220,11 +293,17 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     onChange({
       ...character,
       deity: undefined,
+      divineAbilityReplacedPathId: undefined,
       selectedPathIds: nextSelected,
       acquiredAbilities: nextAcquired,
       updatedAt: new Date().toISOString(),
     });
   };
+
+  const activePathIds = new Set<string>([
+    ...character.selectedPathIds,
+    ...character.acquiredAbilities.map((a) => a.pathId),
+  ]);
 
   const renderPathCard = (
     pathId: string,
@@ -233,15 +312,33 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
     const pathData = getPathById(pathId);
     if (!pathData) return null;
 
+    const isSelected = selectedProfilePaths.includes(pathId);
+    const lockedReason = !isSelected
+      ? getPathConflictReason(pathId, activePathIds)
+      : null;
+    const divineReplacement =
+      isSelected &&
+      specialistInfo &&
+      specialistInfo.rank === 1 &&
+      specialistInfo.replacedPathId === pathId
+        ? {
+            deityName: specialistInfo.deity.name,
+            rankData: specialistInfo.rankData,
+            sourcePathName: specialistInfo.sourcePathName,
+          }
+        : null;
+
     return (
       <WizardProfilePathCard
         key={pathId}
         pathData={pathData}
         character={character}
         externalGrants={computed?.externalGrants}
-        isSelected={selectedProfilePaths.includes(pathId)}
+        isSelected={isSelected}
         isExpanded={expandedPaths[pathId] ?? false}
         isOptional={options?.isOptional}
+        lockedReason={lockedReason}
+        divineReplacement={divineReplacement}
         variant={options?.variant}
         togglePathPreview={togglePathPreview}
         toggleProfilePath={toggleProfilePath}
@@ -260,6 +357,10 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
       ...visibleSecondaryPaths,
       ...(currentThirdPathId ? [currentThirdPathId] : []),
     ]),
+  ).filter(
+    (pid) =>
+      activePathIds.has(pid) ||
+      getPathConflictReason(pid, activePathIds) === null,
   );
 
   return (
@@ -273,6 +374,40 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           <strong>2 voies de départ</strong> pour votre héros. Le rang 1 de chaque voie choisie ainsi que votre voie de peuple sont immédiatement acquis !
         </p>
       </div>
+
+      {/* Racial / Domain / Voie du Mage Path Section (Top of Step 4 for all profiles) */}
+      <Step5ReplacementSection
+        character={character}
+        externalGrants={computed?.externalGrants}
+        onChange={onChange}
+        selectedPeople={selectedPeople}
+        isPriest={isPriest}
+        isMage={isMage}
+        isRacialActive={isRacialActive}
+        isDomainActive={isDomainActive}
+        isVoieDuMageActive={isVoieDuMageActive}
+        isReplacementActive={isReplacementActive}
+        domainPending={domainPending}
+        setDomainPending={setDomainPending}
+        currentThirdPath={currentThirdPath}
+        currentThirdPathId={currentThirdPathId}
+        defaultRacialPath={defaultRacialPath}
+        currentDeityInfo={currentDeityInfo}
+        specialistInfo={specialistInfo}
+        expandedPaths={expandedPaths}
+        togglePathPreview={togglePathPreview}
+        handleSelectRacial={handleSelectRacial}
+        handleSelectDeity={handleSelectDeity}
+        handleSelectDivineReplacedPath={handleSelectDivineReplacedPath}
+        handleSelectVoieDuMage={handleSelectVoieDuMage}
+        handleRankChoice={handleRankChoice}
+        handleHumanDiversityChange={handleHumanDiversityChange}
+        selectedProfilePaths={selectedProfilePaths}
+        handleUpdatePartial={handleUpdatePartial}
+        isCompagnonEnabled={isCompagnonEnabled}
+        isAtlasEvilDeitiesEnabled={isAtlasEvilDeitiesEnabled}
+        onOpenOptions={onOpenOptions}
+      />
 
       {/* Counter Bar */}
       <div className="flex items-center justify-between bg-stone-950 p-3.5 rounded-xl border border-stone-800">
@@ -389,37 +524,6 @@ export const Step5Paths: React.FC<Step5PathsProps> = ({
           </div>
         </div>
       )}
-
-      {/* Racial / Domain Path Section */}
-      <Step5ReplacementSection
-        character={character}
-        externalGrants={computed?.externalGrants}
-        onChange={onChange}
-        selectedPeople={selectedPeople}
-        isPriest={isPriest}
-        isMage={isMage}
-        isRacialActive={isRacialActive}
-        isDomainActive={isDomainActive}
-        isVoieDuMageActive={isVoieDuMageActive}
-        isReplacementActive={isReplacementActive}
-        domainPending={domainPending}
-        setDomainPending={setDomainPending}
-        currentThirdPath={currentThirdPath}
-        currentThirdPathId={currentThirdPathId}
-        defaultRacialPath={defaultRacialPath}
-        currentDeityInfo={currentDeityInfo}
-        expandedPaths={expandedPaths}
-        togglePathPreview={togglePathPreview}
-        handleSelectRacial={handleSelectRacial}
-        handleSelectDomain={handleSelectDomain}
-        handleSelectVoieDuMage={handleSelectVoieDuMage}
-        handleRankChoice={handleRankChoice}
-        handleHumanDiversityChange={handleHumanDiversityChange}
-        selectedProfilePaths={selectedProfilePaths}
-        handleUpdatePartial={handleUpdatePartial}
-        isCompagnonEnabled={isCompagnonEnabled}
-        onOpenOptions={onOpenOptions}
-      />
 
       {/* Mage Family Bonus Rank 2 Capability at Level 1 */}
       {hasMageBonus && (

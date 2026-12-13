@@ -1,4 +1,5 @@
 use crate::engine::bonuses::EvaluatedBonuses;
+use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord, EnergyType, ProfileFamily, StatBlock, StatCode};
 use crate::rules::{ProfileStatic, RulesDatabase};
 
@@ -77,10 +78,7 @@ pub(crate) fn compute_resources(
     let spell_count = effective_abilities
         .iter()
         .filter(|acq| {
-            rules
-                .paths
-                .get(&acq.path_id)
-                .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
+            get_effective_rank(record, &acq.path_id, acq.rank, rules)
                 .is_some_and(|r| r.is_spell)
         })
         .count() as i32;

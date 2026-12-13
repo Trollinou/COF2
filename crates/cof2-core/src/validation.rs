@@ -420,6 +420,11 @@ pub fn validate_and_migrate_record(data: Value, rules: &RulesDatabase) -> Valida
             .get("deity")
             .and_then(|v| v.as_str())
             .map(ToString::to_string),
+        divine_ability_replaced_path_id: raw
+            .get("divineAbilityReplacedPathId")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .map(ToString::to_string),
         people_id,
         profile_id,
         profile_family: raw

@@ -14,10 +14,14 @@ use cof2_core::engine::equipment::{
 use cof2_core::engine::grants::resolve_external_grants;
 use cof2_core::engine::progression::{
     calculate_armor_spell_mana_cost, calculate_capability_points, calculate_level_up_hp_gain,
-    can_character_adopt_hybrid_path, check_prestige_path_prerequisites, get_level_up_context,
+    can_character_adopt_hybrid_path, check_prestige_path_prerequisites,
+    get_accessible_path_ids_for_level_up, get_level_up_context,
 };
 use cof2_core::engine::wizard::{get_max_unlocked_wizard_step, validate_wizard_step};
-use cof2_core::models::{AcquiredAbility, HumanDiversityChoice, StatBlock, StatCode};
+use cof2_core::models::{
+    AcquiredAbility, HumanDiversityChoice, LevelProgressionStep, StatBlock, StatCode,
+};
+use std::collections::HashMap;
 use cof2_core::{validate_and_migrate_record, RulesDatabase, RulesEngine};
 use serde_json::json;
 
@@ -254,4 +258,309 @@ fn test_wizard_coherence_functions() {
     let assigned = auto_assign_characteristic_array(&warrior, "polyvalent", &rules);
     assert_eq!(assigned.stat_array_preset.as_deref(), Some("polyvalent"));
     assert_eq!(detect_characteristic_array_preset(&assigned.base_stats, &rules), "polyvalent");
+}
+
+#[test]
+fn test_priest_soins_and_corruption_mutual_exclusion() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut blank = blank_wizard_character_record(&rules);
+    blank = apply_racial_defaults(&blank, "humain", None, true, &rules);
+    let mut priest = select_profile_with_defaults(&blank, "pretre", &rules);
+
+    // 1. Wizard : Soins bloque Corruption (avec 1 puis 2 voies), puis la désélection débloque
+    priest = toggle_wizard_profile_path(&priest, "voie-des-soins", &rules);
+    assert!(priest.selected_path_ids.contains(&"voie-des-soins".to_string()));
+
+    let blocked = toggle_wizard_profile_path(&priest, "voie-de-la-corruption", &rules);
+    assert!(!blocked
+        .selected_path_ids
+        .contains(&"voie-de-la-corruption".to_string()));
+
+    priest = toggle_wizard_profile_path(&priest, "voie-de-la-foi", &rules);
+    let blocked_with_two = toggle_wizard_profile_path(&priest, "voie-de-la-corruption", &rules);
+    assert!(!blocked_with_two
+        .selected_path_ids
+        .contains(&"voie-de-la-corruption".to_string()));
+
+    // Option Atlas du Prêtre : uniquement Voie de la corruption
+    assert_eq!(
+        rules.profiles.get("pretre").unwrap().optional_paths,
+        vec!["voie-de-la-corruption".to_string()]
+    );
+
+    // Désélection de Soins puis sélection de Corruption -> autorisé, puis Soins est bloqué
+    priest = toggle_wizard_profile_path(&priest, "voie-des-soins", &rules);
+    priest = toggle_wizard_profile_path(&priest, "voie-de-la-corruption", &rules);
+    assert!(priest
+        .selected_path_ids
+        .contains(&"voie-de-la-corruption".to_string()));
+    let blocked_soins = toggle_wizard_profile_path(&priest, "voie-des-soins", &rules);
+    assert!(!blocked_soins
+        .selected_path_ids
+        .contains(&"voie-des-soins".to_string()));
+
+    // 2. Validation étape 4 rejette un record corrompu contenant les deux voies
+    let mut invalid_priest = priest.clone();
+    invalid_priest.selected_path_ids.push("voie-des-soins".to_string());
+    let step4 = validate_wizard_step(4, &invalid_priest, &rules);
+    assert!(!step4.valid);
+
+    // 3. Montée de niveau : get_accessible_path_ids_for_level_up masque l'antagoniste
+    let accessible_with_corruption = get_accessible_path_ids_for_level_up(&priest, &rules);
+    assert!(accessible_with_corruption
+        .contains(&"voie-de-la-corruption".to_string()));
+    assert!(!accessible_with_corruption.contains(&"voie-des-soins".to_string()));
+
+    // Si aucune des deux n'est présente, les deux restent accessibles
+    let mut neutral_priest = select_profile_with_defaults(&blank, "pretre", &rules);
+    neutral_priest = toggle_wizard_profile_path(&neutral_priest, "voie-de-la-foi", &rules);
+    neutral_priest = toggle_wizard_profile_path(&neutral_priest, "voie-de-la-priere", &rules);
+    let accessible_neutral = get_accessible_path_ids_for_level_up(&neutral_priest, &rules);
+    assert!(accessible_neutral.contains(&"voie-des-soins".to_string()));
+    assert!(accessible_neutral.contains(&"voie-de-la-corruption".to_string()));
+
+    // 4. apply_level_up rejette l'apprentissage de la voie antagoniste
+    let err = RulesEngine::apply_level_up(
+        &mut priest.clone(),
+        LevelProgressionStep {
+            level: 2,
+            hp_gain: 5,
+            abilities_learned: vec![AcquiredAbility {
+                path_id: "voie-des-soins".to_string(),
+                rank: 1,
+            }],
+            selected_path_ids: vec![],
+            path_rank_choices: HashMap::new(),
+            manual_stat_bonuses: HashMap::new(),
+            languages_learned: vec![],
+            secondary_talents_learned: vec![],
+            divine_ability_replaced_path_id: None,
+            timestamp: "2026-12-12T00:00:00Z".to_string(),
+        },
+        &rules,
+    );
+    assert!(err.is_err());
+
+    // Et rejette l'apprentissage simultané des deux voies sur un prêtre neutre
+    let err_both = RulesEngine::apply_level_up(
+        &mut neutral_priest,
+        LevelProgressionStep {
+            level: 2,
+            hp_gain: 5,
+            abilities_learned: vec![
+                AcquiredAbility {
+                    path_id: "voie-des-soins".to_string(),
+                    rank: 1,
+                },
+                AcquiredAbility {
+                    path_id: "voie-de-la-corruption".to_string(),
+                    rank: 1,
+                },
+            ],
+            selected_path_ids: vec![],
+            path_rank_choices: HashMap::new(),
+            manual_stat_bonuses: HashMap::new(),
+            languages_learned: vec![],
+            secondary_talents_learned: vec![],
+            divine_ability_replaced_path_id: None,
+            timestamp: "2026-12-12T00:00:00Z".to_string(),
+        },
+        &rules,
+    );
+    assert!(err_both.is_err());
+}
+
+#[test]
+fn test_deities_database_integrity_and_stylet_no_str_damage() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    assert_eq!(rules.deities_order.len(), 52);
+
+    for id in &rules.deities_order {
+        let deity = rules.deities.get(id).expect("deity id in order");
+        assert!(
+            !deity.sacred_weapon_ids.is_empty(),
+            "deity {} missing sacred_weapon_ids",
+            deity.name
+        );
+        for wid in &deity.sacred_weapon_ids {
+            assert!(
+                rules.weapons.contains_key(wid),
+                "deity {} references missing weapon {}",
+                deity.name,
+                wid
+            );
+        }
+        if let Some(ref dp_id) = deity.domain_path_id {
+            assert!(
+                rules.paths.contains_key(dp_id),
+                "deity {} references missing domain path {}",
+                deity.name,
+                dp_id
+            );
+        }
+        assert!(
+            rules.resolve_divine_ability_rank(deity).is_some(),
+            "deity {} divine ability does not resolve",
+            deity.name
+        );
+    }
+
+    // Stylet : pas de FOR aux DM
+    let mut blank = blank_wizard_character_record(&rules);
+    blank = apply_racial_defaults(&blank, "humain", None, true, &rules);
+    let mut priest = select_profile_with_defaults(&blank, "pretre", &rules);
+    priest = toggle_wizard_profile_path(&priest, "voie-de-la-foi", &rules);
+    priest = toggle_wizard_profile_path(&priest, "voie-de-la-priere", &rules);
+    priest.selected_path_ids.push("voie-de-l-humain".to_string());
+    priest.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-humain".to_string(),
+        rank: 1,
+    });
+    priest.deity = Some("Khalima".to_string());
+    priest.base_stats.set(StatCode::FOR, 3);
+    priest.weapons.push(cof2_core::models::CharacterWeaponInstance {
+        id: "w-stylet".to_string(),
+        weapon_ref_id: "stylet".to_string(),
+        name: "Stylet".to_string(),
+        damage: "1d3".to_string(),
+        range: "Contact".to_string(),
+        category: cof2_core::models::WeaponCategory::Contact,
+        bonus_attack: 0,
+        bonus_damage: 0,
+        requires_two_hands: false,
+        attack_stat_used: None,
+        attack_stat_source: None,
+    });
+
+    let prof = cof2_core::engine::equipment::check_weapon_proficiency(
+        "stylet",
+        "pretre",
+        "humain",
+        Some("Khalima"),
+        None,
+        &priest.acquired_abilities,
+        &rules,
+    );
+    assert!(prof.allowed, "Khalima priest should be proficient with stylet");
+
+    let sheet = RulesEngine::compute_sheet(&priest, &rules).unwrap();
+    let stylet_info = sheet
+        .computed_weapons
+        .iter()
+        .find(|w| w.weapon_id == "w-stylet")
+        .expect("computed stylet");
+    assert_eq!(stylet_info.dm_bonus, "");
+}
+
+#[test]
+fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut blank = blank_wizard_character_record(&rules);
+    blank = apply_racial_defaults(&blank, "humain", None, true, &rules);
+
+    // Cas 1 : Capacité divine de Rang 1 (Méphistère sans Voie de Domaine -> Discrétion R1)
+    let mut meph = select_profile_with_defaults(&blank, "pretre", &rules);
+    meph = toggle_wizard_profile_path(&meph, "voie-de-la-foi", &rules);
+    meph = toggle_wizard_profile_path(&meph, "voie-de-la-priere", &rules);
+    meph.selected_path_ids.push("voie-de-l-humain".to_string());
+    meph.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-humain".to_string(),
+        rank: 1,
+    });
+    meph.deity = Some("Méphistère".to_string());
+    meph.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+    });
+
+    // Sans voie remplacée désignée, l'étape 4 est invalide
+    let missing_rep = validate_wizard_step(4, &meph, &rules);
+    assert!(!missing_rep.valid);
+
+    // En remplaçant la voie raciale (interdit), l'étape 4 reste invalide
+    meph.divine_ability_replaced_path_id = Some("voie-de-l-humain".to_string());
+    assert!(!validate_wizard_step(4, &meph, &rules).valid);
+
+    // En remplaçant une voie de profil, valide + substitution mécanique active (Discrétion R1 = +2 AGI -> non, +0? Vérifions compute_sheet)
+    meph.divine_ability_replaced_path_id = Some("voie-de-la-priere".to_string());
+    assert!(validate_wizard_step(4, &meph, &rules).valid);
+    let sheet_meph = RulesEngine::compute_sheet(&meph, &rules).unwrap();
+    assert!(sheet_meph
+        .situational_notes
+        .iter()
+        .any(|n| n.contains("Méphistère") && n.contains("Discrétion")));
+
+    // Cas 2 : Capacité divine de Rang 2 (Arcanna sans Voie de Domaine -> Maîtrise de la magie R2, sort = +1 PM)
+    let mut arcanna = select_profile_with_defaults(&blank, "pretre", &rules);
+    arcanna = toggle_wizard_profile_path(&arcanna, "voie-de-la-foi", &rules);
+    arcanna = toggle_wizard_profile_path(&arcanna, "voie-de-la-priere", &rules);
+    arcanna.selected_path_ids.push("voie-de-l-humain".to_string());
+    arcanna.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-humain".to_string(),
+        rank: 1,
+    });
+    arcanna.deity = Some("Arcanna".to_string());
+    arcanna.base_stats.set(StatCode::VOL, 2);
+
+    let base_sheet = RulesEngine::compute_sheet(&arcanna, &rules).unwrap();
+    let base_pm = base_sheet.max_pm;
+
+    // Au niveau 2, si on apprend un rang 2 de profil sans déclarer divine_ability_replaced_path_id -> rejeté
+    let err_no_rep = RulesEngine::apply_level_up(
+        &mut arcanna.clone(),
+        LevelProgressionStep {
+            level: 2,
+            hp_gain: 4,
+            abilities_learned: vec![AcquiredAbility {
+                path_id: "voie-de-la-foi".to_string(),
+                rank: 2,
+            }],
+            selected_path_ids: vec![],
+            path_rank_choices: HashMap::new(),
+            manual_stat_bonuses: HashMap::new(),
+            languages_learned: vec![],
+            secondary_talents_learned: vec![],
+            divine_ability_replaced_path_id: None,
+            timestamp: "2026-12-13T00:00:00Z".to_string(),
+        },
+        &rules,
+    );
+    assert!(err_no_rep.is_err());
+
+    // Avec divine_ability_replaced_path_id = voie-de-la-foi : accepté et substitue Maîtrise de la magie (sort => +1 PM vs Paroles divines non-sort)
+    let sheet_lvl2 = RulesEngine::apply_level_up(
+        &mut arcanna,
+        LevelProgressionStep {
+            level: 2,
+            hp_gain: 4,
+            abilities_learned: vec![AcquiredAbility {
+                path_id: "voie-de-la-foi".to_string(),
+                rank: 2,
+            }],
+            selected_path_ids: vec![],
+            path_rank_choices: HashMap::new(),
+            manual_stat_bonuses: HashMap::new(),
+            languages_learned: vec![],
+            secondary_talents_learned: vec![],
+            divine_ability_replaced_path_id: Some("voie-de-la-foi".to_string()),
+            timestamp: "2026-12-13T00:00:00Z".to_string(),
+        },
+        &rules,
+    )
+    .unwrap();
+    assert_eq!(
+        arcanna.divine_ability_replaced_path_id.as_deref(),
+        Some("voie-de-la-foi")
+    );
+    // voie-de-la-foi R2 n'est pas un sort, alors que Maîtrise de la magie R2 est un sort => +1 PM
+    assert_eq!(sheet_lvl2.max_pm, base_pm + 1);
+
+    // Rollback au niveau 1 réinitialise divine_ability_replaced_path_id
+    let rolled_back = RulesEngine::rollback_to_level(&mut arcanna, 1, &rules).unwrap();
+    assert_eq!(arcanna.divine_ability_replaced_path_id, None);
+    assert_eq!(rolled_back.max_pm, base_pm);
 }

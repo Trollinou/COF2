@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronDown, ChevronRight, Shield, Sparkles } from 'lucide-react';
 import {
+  getEffectivePathRank,
   getPathById,
   getProfileById,
   getReplacedRacialPath,
@@ -144,11 +145,16 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                   const isAcquired = character.acquiredAbilities.some(
                     (a) => a.pathId === pathId && a.rank === rank.rank,
                   );
+                  const effective = getEffectivePathRank(
+                    character,
+                    pathId,
+                    rank.rank,
+                  );
                   return (
                     <AbilityRankItem
                       key={rank.rank}
                       pathId={pathId}
-                      rank={rank}
+                      rank={effective.rankData ?? rank}
                       isAcquired={isAcquired}
                       armorMalus={
                         armorSpellCosts[`${pathId}_${rank.rank}`] ?? 0
@@ -156,6 +162,15 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                       character={character}
                       stats={stats}
                       replacedRacial={rank.rank === 1 ? replacedRacial : null}
+                      divineBadge={
+                        effective.isDivineAbility && effective.divineDeityName
+                          ? {
+                              deityName: effective.divineDeityName,
+                              replacedOriginalTitle:
+                                effective.replacedOriginalTitle,
+                            }
+                          : null
+                      }
                     />
                   );
                 })}

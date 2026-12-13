@@ -452,6 +452,38 @@ pub struct PathStatic {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct DivineAbilityDef {
+    #[serde(default)]
+    pub source_path_id: Option<String>,
+    pub rank: u8,
+    #[serde(default)]
+    pub custom_rank: Option<ActionRankStatic>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeityStatic {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub domain_title: String,
+    #[serde(default)]
+    pub symbol_desc: String,
+    #[serde(default)]
+    pub sacred_weapon: String,
+    #[serde(default)]
+    pub sacred_weapon_ids: Vec<String>,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub alignment_group: String,
+    #[serde(default)]
+    pub domain_path_id: Option<String>,
+    pub divine_ability: DivineAbilityDef,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CharacteristicArrayStatic {
     pub id: String,
     pub values: Vec<i32>,
@@ -472,11 +504,13 @@ pub struct RulesDatabase {
     pub armors: HashMap<String, ArmorStatic>,
     pub weapons: HashMap<String, WeaponStatic>,
     pub paths: HashMap<String, PathStatic>,
+    pub deities: HashMap<String, DeityStatic>,
     pub peoples_order: Vec<String>,
     pub profiles_order: Vec<String>,
     pub armors_order: Vec<String>,
     pub weapons_order: Vec<String>,
     pub paths_order: Vec<String>,
+    pub deities_order: Vec<String>,
     pub armor_hierarchy: Vec<String>,
     pub starting_adventurer_kit: Vec<String>,
     pub characteristic_arrays: Vec<CharacteristicArrayStatic>,
@@ -554,6 +588,47 @@ impl RulesDatabase {
         self.profiles_order.first().map(String::as_str)
     }
 
+    /// Recherche une divinité par son identifiant, son nom ou sa voie de domaine (insensible à la casse).
+    pub fn find_deity(&self, query: &str) -> Option<&DeityStatic> {
+        let trimmed = query.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let lower = trimmed.to_lowercase();
+        if let Some(d) = self.deities.get(&lower) {
+            return Some(d);
+        }
+        self.deities_order
+            .iter()
+            .filter_map(|id| self.deities.get(id))
+            .find(|d| {
+                d.id.eq_ignore_ascii_case(trimmed)
+                    || d.name.to_lowercase() == lower
+                    || d.domain_path_id
+                        .as_deref()
+                        .is_some_and(|dp| dp.eq_ignore_ascii_case(trimmed))
+            })
+    }
+
+    /// Résout le rang de la capacité divine d'une divinité (custom ou depuis sa voie source).
+    pub fn resolve_divine_ability_rank<'a>(&'a self, deity: &'a DeityStatic) -> Option<&'a ActionRankStatic> {
+        if let Some(ref custom) = deity.divine_ability.custom_rank {
+            return Some(custom);
+        }
+        let source_path_id = deity.divine_ability.source_path_id.as_deref()?;
+        self.paths
+            .get(source_path_id)?
+            .ranks
+            .iter()
+            .find(|r| r.rank == deity.divine_ability.rank)
+    }
+
+    /// Retourne la voie source de la capacité divine d'une divinité (si non custom).
+    pub fn resolve_divine_ability_source_path(&self, deity: &DeityStatic) -> Option<&PathStatic> {
+        let source_path_id = deity.divine_ability.source_path_id.as_deref()?;
+        self.paths.get(source_path_id)
+    }
+
     /// Charge les données statiques embarquées directement dans le binaire
     pub fn load_embedded() -> Result<Self, RuleError> {
         let peoples_str = include_str!("../../../src/data/peoples.json");
@@ -561,6 +636,7 @@ impl RulesDatabase {
         let equipment_str = include_str!("../../../src/data/equipment.json");
         let paths_str = include_str!("../../../src/data/paths.json");
         let tables_str = include_str!("../../../src/data/tables.json");
+        let deities_str = include_str!("../../../src/data/deities.json");
 
         let peoples_vec: Vec<PeopleStatic> = serde_json::from_str(peoples_str)
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing peoples.json : {e}")))?;
@@ -572,12 +648,15 @@ impl RulesDatabase {
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing paths.json : {e}")))?;
         let tables: TablesStatic = serde_json::from_str(tables_str)
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing tables.json : {e}")))?;
+        let deities_vec: Vec<DeityStatic> = serde_json::from_str(deities_str)
+            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing deities.json : {e}")))?;
 
         let peoples_order = peoples_vec.iter().map(|p| p.id.clone()).collect();
         let profiles_order = profiles_vec.iter().map(|p| p.id.clone()).collect();
         let armors_order = equipment.armors.iter().map(|a| a.id.clone()).collect();
         let weapons_order = equipment.weapons.iter().map(|w| w.id.clone()).collect();
         let paths_order = paths_vec.iter().map(|p| p.id.clone()).collect();
+        let deities_order = deities_vec.iter().map(|d| d.id.clone()).collect();
         let armor_hierarchy = if equipment.armor_hierarchy.is_empty() {
             vec![
                 "tissus",
@@ -616,11 +695,13 @@ impl RulesDatabase {
             armors: equipment.armors.into_iter().map(|a| (a.id.clone(), a)).collect(),
             weapons: equipment.weapons.into_iter().map(|w| (w.id.clone(), w)).collect(),
             paths: paths_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
+            deities: deities_vec.into_iter().map(|d| (d.id.clone(), d)).collect(),
             peoples_order,
             profiles_order,
             armors_order,
             weapons_order,
             paths_order,
+            deities_order,
             armor_hierarchy,
             starting_adventurer_kit: equipment.starting_adventurer_kit,
             characteristic_arrays: tables.characteristic_arrays,

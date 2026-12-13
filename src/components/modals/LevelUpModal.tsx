@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {
   getPathById,
+  getPathConflictReason,
   getReplacedRacialPath,
   isPathInProfilePool,
   isRacialReplacementPath,
@@ -26,6 +27,7 @@ interface LevelUpModalProps {
   character: CharacterSheet;
   isOpen: boolean;
   enabledExtensions?: readonly ExtensionSource[];
+  isAtlasOptionalPathsEnabled?: boolean;
   onClose: () => void;
   onApply: (updated: CharacterSheet) => void;
 }
@@ -34,6 +36,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   character,
   isOpen,
   enabledExtensions = [],
+  isAtlasOptionalPathsEnabled = false,
   onClose,
   onApply,
 }) => {
@@ -41,6 +44,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     profile,
     newLevel,
     acquired,
+    draftActivePathIds,
+    draftDivineReplacedPathId,
+    specialistInfo,
     draftCharacter,
     projectedStats,
     showLanguageSection,
@@ -77,7 +83,13 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     handleRemoveLanguage,
     handleAddTalent,
     handleRemoveTalent,
-  } = useLevelUpState({ character, isOpen, onClose, onApply });
+  } = useLevelUpState({
+    character,
+    isOpen,
+    isAtlasOptionalPathsEnabled,
+    onClose,
+    onApply,
+  });
 
   if (!isOpen) return null;
 
@@ -219,6 +231,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                 const replacedRacial = isRacialReplacementPath(pathId)
                   ? getReplacedRacialPath(character)
                   : null;
+                const lockedReason = !draftActivePathIds.has(pathId)
+                  ? getPathConflictReason(pathId, draftActivePathIds)
+                  : null;
 
                 return (
                   <LevelUpPathCard
@@ -230,6 +245,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                     acquired={acquired}
                     newLevel={newLevel}
                     pointsToSpend={pointsToSpend}
+                    lockedReason={lockedReason}
+                    draftDivineReplacedPathId={draftDivineReplacedPathId}
+                    specialistInfo={specialistInfo}
                     onToggleAbility={toggleAbility}
                     onChangeRankChoice={(choiceKey, optionId) =>
                       setDraftPathRankChoices(prev => ({ ...prev, [choiceKey]: optionId }))

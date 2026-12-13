@@ -102,6 +102,10 @@ interface AbilityRankItemProps {
   character: CharacterSheet;
   stats: ComputedCharacterStats;
   replacedRacial: { path: PathData; rank1: ActionRank } | null;
+  divineBadge?: {
+    deityName: string;
+    replacedOriginalTitle?: string;
+  } | null;
 }
 
 export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
@@ -112,6 +116,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
   character,
   stats,
   replacedRacial,
+  divineBadge = null,
 }) => {
   return (
     <div
@@ -135,6 +140,19 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
           <span className="font-semibold text-stone-200 text-sm">
             {rank.title}
           </span>
+
+          {divineBadge && (
+            <span
+              className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold"
+              title={
+                divineBadge.replacedOriginalTitle
+                  ? `Remplace « ${divineBadge.replacedOriginalTitle} »`
+                  : undefined
+              }
+            >
+              Capacité divine ({divineBadge.deityName})
+            </span>
+          )}
 
           <ActionBadges rank={rank} />
 

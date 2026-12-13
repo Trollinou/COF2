@@ -3,8 +3,8 @@ use crate::engine::age::{
 };
 use crate::engine::equipment::{get_default_equipment_for_profile, sanitize_character_equipment};
 use crate::engine::paths::{
-    can_use_voie_du_mage, get_profile_all_pool_path_ids, has_mage_creation_bonus, is_domain_path,
-    is_racial_replacement_path,
+    can_use_voie_du_mage, get_profile_all_pool_path_ids, get_specialist_divine_ability_deity,
+    has_conflicting_path, has_mage_creation_bonus, is_domain_path, is_racial_replacement_path,
 };
 use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, parse_stat, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
@@ -161,6 +161,7 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         flaw: "Impulsif".to_string(),
         notes: String::new(),
         deity: None,
+        divine_ability_replaced_path_id: None,
         people_id,
         profile_id,
         profile_family: None,
@@ -269,6 +270,7 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         flaw: String::new(),
         notes: String::new(),
         deity: None,
+        divine_ability_replaced_path_id: None,
         people_id: String::new(),
         profile_id: String::new(),
         profile_family: None,
@@ -683,8 +685,23 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         updated.selected_path_ids.retain(|id| id != invalid_id);
         if is_domain_path(invalid_id, rules) {
             updated.deity = None;
+            updated.divine_ability_replaced_path_id = None;
         }
         updated.acquired_abilities.retain(|a| &a.path_id != invalid_id);
+    }
+
+    if !is_priest {
+        updated.deity = None;
+        updated.divine_ability_replaced_path_id = None;
+    }
+
+    if let Some(ref replaced_pid) = updated.divine_ability_replaced_path_id {
+        if !all_profile_paths.contains(replaced_pid)
+            || !updated.selected_path_ids.contains(replaced_pid)
+            || get_specialist_divine_ability_deity(&updated, rules).is_none()
+        {
+            updated.divine_ability_replaced_path_id = None;
+        }
     }
 
     // 2. Auto-appliquer la voie raciale si aucune 3e voie n'est présente et que le profil ne la remplace pas
@@ -794,6 +811,7 @@ pub fn select_profile_with_defaults(
 
     let (_, updated_at) = generate_character_id_and_timestamp();
     temp.deity = None;
+    temp.divine_ability_replaced_path_id = None;
     temp.selected_path_ids = next_selected_paths;
     temp.acquired_abilities = next_acquired;
     temp.path_rank_choices = HashMap::new();
@@ -847,7 +865,12 @@ pub fn toggle_wizard_profile_path(
         None => String::new(),
     };
 
-    let new_profile_paths: Vec<String> = if current_profile_paths.iter().any(|id| id == path_id) {
+    let is_removing = current_profile_paths.iter().any(|id| id == path_id);
+    if !is_removing && has_conflicting_path(record, path_id) {
+        return record.clone();
+    }
+
+    let new_profile_paths: Vec<String> = if is_removing {
         current_profile_paths
             .into_iter()
             .filter(|id| id != path_id)
@@ -898,6 +921,13 @@ pub fn toggle_wizard_profile_path(
     let mut updated = record.clone();
     updated.selected_path_ids = next_selected;
     updated.acquired_abilities = next_acquired;
+    if updated
+        .divine_ability_replaced_path_id
+        .as_deref()
+        .is_some_and(|pid| !new_profile_paths.iter().any(|p| p == pid))
+    {
+        updated.divine_ability_replaced_path_id = None;
+    }
     updated.updated_at = updated_at;
     updated
 }

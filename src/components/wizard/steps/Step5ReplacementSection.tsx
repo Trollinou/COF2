@@ -1,7 +1,16 @@
 import React from 'react';
 import type { ResolvedExternalGrant } from '../../../bindings';
-import type { CharacterSheet, HumanDiversityChoice, PathData, PeopleData, PriestDeity } from '../../../types/cof2';
-import { PRIEST_DEITIES } from '../../../engine/compendium';
+import type {
+  CharacterSheet,
+  DeityData,
+  HumanDiversityChoice,
+  PathData,
+  PeopleData,
+} from '../../../types/cof2';
+import {
+  getAvailableDeities,
+  type SpecialistDivineAbilityInfo,
+} from '../../../engine/compendium';
 import { AlertTriangle, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { SourceBadge } from '../../shared/SourceBadge';
 import { ActionBadges } from '../../sheet/ActionBadges';
@@ -9,6 +18,7 @@ import { CompanionCard } from '../../sheet/CompanionCard';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
+import { PriestSpecialistPanel } from './PriestSpecialistPanel';
 import { Step5RacialSection } from './Step5RacialSection';
 
 interface Step5ReplacementSectionProps {
@@ -27,17 +37,20 @@ interface Step5ReplacementSectionProps {
   currentThirdPath?: PathData;
   currentThirdPathId: string;
   defaultRacialPath?: PathData;
-  currentDeityInfo?: PriestDeity;
+  currentDeityInfo?: DeityData;
+  specialistInfo: SpecialistDivineAbilityInfo | null;
   expandedPaths: Record<string, boolean>;
   togglePathPreview: (pathId: string) => void;
   handleSelectRacial: (targetRacialId?: string) => void;
-  handleSelectDomain: (deityName: string) => void;
+  handleSelectDeity: (deityName: string) => void;
+  handleSelectDivineReplacedPath: (pathId: string) => void;
   handleSelectVoieDuMage: () => void;
   handleRankChoice: (choiceKey: string, optionId: string) => void;
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   selectedProfilePaths: string[];
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
   isCompagnonEnabled?: boolean;
+  isAtlasEvilDeitiesEnabled?: boolean;
   onOpenOptions?: () => void;
 }
 
@@ -45,27 +58,57 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
   character, externalGrants, onChange, selectedPeople, isPriest, isMage,
   isRacialActive, isDomainActive, isVoieDuMageActive, isReplacementActive,
   domainPending, setDomainPending, currentThirdPath, currentThirdPathId,
-  defaultRacialPath, currentDeityInfo, expandedPaths, togglePathPreview,
-  handleSelectRacial, handleSelectDomain, handleSelectVoieDuMage, handleRankChoice,
+  defaultRacialPath, currentDeityInfo, specialistInfo, expandedPaths, togglePathPreview,
+  handleSelectRacial, handleSelectDeity, handleSelectDivineReplacedPath, handleSelectVoieDuMage, handleRankChoice,
   handleHumanDiversityChange, selectedProfilePaths, handleUpdatePartial,
   isCompagnonEnabled = false,
+  isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
 }) => {
-  const showPriestDomainOption =
-    isPriest && (isCompagnonEnabled || isDomainActive || domainPending);
+  const { protective, evil } = getAvailableDeities({
+    isCompagnonEnabled,
+    isEvilDeitiesEnabled: isAtlasEvilDeitiesEnabled,
+    currentDeityName: character.deity,
+  });
+  const totalAvailableDeities = protective.length + evil.length;
+  const isSpecialistActive = isDomainActive || Boolean(specialistInfo) || domainPending;
+  const isGeneralistActive = isPriest && !isSpecialistActive && isRacialActive;
+
+  const renderDeityOptions = () => (
+    <>
+      <optgroup label={`Divinités protectrices ou neutres — Base (${protective.length})`}>
+        {protective.map((d) => (
+          <option key={d.id} value={d.name}>
+            {d.name} — {d.domainTitle} ({d.sacredWeapon})
+          </option>
+        ))}
+      </optgroup>
+      {evil.length > 0 && (
+        <optgroup label={`Divinités maléfiques ou discrètes — Atlas (${evil.length})`}>
+          {evil.map((d) => (
+            <option key={d.id} value={d.name}>
+              {d.name} — {d.domainTitle} ({d.sacredWeapon})
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </>
+  );
 
   return (
-      <div className="pt-4 border-t border-stone-800 space-y-4">
-        {showPriestDomainOption && (
+      <div className="pb-6 border-b border-stone-800 space-y-4">
+        {isPriest && (
           <div className="bg-stone-950 p-3.5 rounded-xl border border-stone-800 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="font-serif font-bold text-xs text-amber-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <div className="font-serif font-bold text-xs text-amber-300 uppercase tracking-wider flex items-center flex-wrap gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Voie de Domaine de Prêtre</span>
-                <SourceBadge source="compagnon" />
+                <span>Sacerdoce : Généraliste ou Spécialiste</span>
+                {isCompagnonEnabled && <SourceBadge source="compagnon" />}
               </div>
               <p className="text-[11px] text-stone-400 mt-0.5">
-                Un prêtre peut choisir de consacrer son sacerdoce à une divinité tutélaire et remplacer sa voie de peuple par sa Voie de Domaine.
+                {isCompagnonEnabled
+                  ? 'Un prêtre généraliste conserve sa voie de peuple ; un prêtre spécialiste voué à une divinité obtient sa Voie de Domaine (ou sa Capacité divine pour les dieux sans domaine).'
+                  : 'Un prêtre généraliste suit les règles de base ; un prêtre spécialiste se voue à un dieu (arme sacrée maîtrisée + capacité divine remplaçant une capacité de profil).'}
               </p>
             </div>
 
@@ -74,22 +117,22 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
                 type="button"
                 onClick={() => handleSelectRacial()}
                 className={`px-3 py-1.5 rounded text-xs font-semibold transition ${
-                  isRacialActive && !domainPending
+                  isGeneralistActive
                     ? 'bg-amber-600 text-stone-950 font-bold shadow'
                     : 'bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700'
                 }`}
               >
-                Voie de Peuple ({selectedPeople.name})
+                Prêtre généraliste ({selectedPeople.name})
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  if (!isDomainActive) {
+                  if (!isSpecialistActive) {
                     if (character.deity) {
-                      handleSelectDomain(character.deity);
+                      handleSelectDeity(character.deity);
                     } else {
                       setDomainPending(true);
-                      if (currentThirdPathId) {
+                      if (currentThirdPathId && isDomainActive) {
                         onChange({
                           ...character,
                           selectedPathIds: selectedProfilePaths,
@@ -102,14 +145,14 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
                   }
                 }}
                 className={`px-3 py-1.5 rounded text-xs font-semibold transition flex items-center space-x-1 ${
-                  isDomainActive || domainPending
+                  isSpecialistActive
                     ? 'bg-amber-600 text-stone-950 font-bold shadow'
                     : 'bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700'
                 }`}
               >
-                <span>Voie de Domaine</span>
+                <span>Prêtre spécialiste</span>
                 <span className="text-[10px] bg-stone-800/80 px-1 rounded ml-1 text-amber-300 border border-stone-700">
-                  {PRIEST_DEITIES.length} dieux
+                  {totalAvailableDeities} dieux
                 </span>
               </button>
             </div>
@@ -155,10 +198,10 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
           </div>
         )}
 
-        {(showPriestDomainOption || isMage) && !currentThirdPathId && !domainPending && (
+        {(isPriest || isMage) && !currentThirdPathId && !domainPending && (
           <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-700/60 text-xs text-amber-200 text-center">
             Veuillez choisir ci-dessus votre 3e voie : <strong>Voie de Peuple ({selectedPeople.name})</strong>
-            {showPriestDomainOption ? ' ou Voie de Domaine' : ''}
+            {isPriest ? (isCompagnonEnabled ? ' ou Voie de Domaine / Spécialiste' : ' ou Prêtre spécialiste') : ''}
             {isMage ? ' ou Voie du Mage' : ''}.
           </div>
         )}
@@ -183,24 +226,32 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
           </div>
         )}
 
-        {domainPending && !isDomainActive && (
+        {((domainPending && !isDomainActive && !specialistInfo) || (isPriest && specialistInfo)) && (
           <div className="bg-stone-950/70 p-4 rounded-xl border border-amber-800/70 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-amber-200 font-semibold">
-              Sélectionnez votre divinité tutélaire pour activer sa Voie de Domaine :
+              {specialistInfo
+                ? 'Changer de divinité tutélaire :'
+                : 'Sélectionnez votre divinité tutélaire pour activer votre sacerdoce spécialiste :'}
             </div>
             <select
-              value=""
-              onChange={e => handleSelectDomain(e.target.value)}
-              className="bg-stone-900 border border-amber-600 rounded-lg px-3 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500"
+              value={specialistInfo ? specialistInfo.deity.name : ''}
+              onChange={e => handleSelectDeity(e.target.value)}
+              className="bg-stone-900 border border-amber-600 rounded-lg px-3 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500 max-w-full"
             >
               <option value="">— Choisir une divinité —</option>
-              {PRIEST_DEITIES.map(d => (
-                <option key={d.domainPathId} value={d.name}>
-                  {d.name} — {d.domainTitle} ({d.sacredWeapon})
-                </option>
-              ))}
+              {renderDeityOptions()}
             </select>
           </div>
+        )}
+
+        {isPriest && specialistInfo && (
+          <PriestSpecialistPanel
+            specialistInfo={specialistInfo}
+            selectedProfilePaths={selectedProfilePaths}
+            isAtlasEvilDeitiesEnabled={isAtlasEvilDeitiesEnabled}
+            onSelectReplacedPath={handleSelectDivineReplacedPath}
+            onOpenOptions={onOpenOptions}
+          />
         )}
 
         {isReplacementActive ? (
@@ -240,15 +291,11 @@ export const Step5ReplacementSection: React.FC<Step5ReplacementSectionProps> = (
                   <label className="text-xs text-stone-400">Changer de divinité :</label>
                   <select
                     value={currentDeityInfo?.name || ''}
-                    onChange={e => handleSelectDomain(e.target.value)}
-                    className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500"
+                    onChange={e => handleSelectDeity(e.target.value)}
+                    className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500 max-w-full"
                   >
                     <option value="">— Choisir une divinité —</option>
-                    {PRIEST_DEITIES.map(d => (
-                      <option key={d.domainPathId} value={d.name}>
-                        {d.name} — {d.domainTitle} ({d.sacredWeapon})
-                      </option>
-                    ))}
+                    {renderDeityOptions()}
                   </select>
                 </div>
               )}

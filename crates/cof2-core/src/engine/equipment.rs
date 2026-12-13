@@ -384,6 +384,17 @@ pub fn check_weapon_proficiency(
     if (profile_id == "pretre" || secondary_profile_id == Some("pretre"))
         && deity_or_domain_path_id.is_some()
     {
+        if let Some(deity_ctx) = deity_or_domain_path_id {
+            if let Some(deity) = rules.find_deity(deity_ctx) {
+                if deity.sacred_weapon_ids.iter().any(|id| id == weapon_id) {
+                    return WeaponProficiencyCheck {
+                        allowed: true,
+                        reason: None,
+                        requires_two_hands: weapon.hands == 2,
+                    };
+                }
+            }
+        }
         if let Some(deity_path) =
             deity_or_domain_path_id.and_then(|d| find_deity_path(d, rules))
         {

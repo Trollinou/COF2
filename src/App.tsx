@@ -365,6 +365,7 @@ export function App() {
               character={character}
               isOpen={isLevelUpOpen}
               enabledExtensions={appOptions.enabledExtensions}
+              isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
               onClose={() => setIsLevelUpOpen(false)}
               onApply={(updated) => {
                 setCharacter(updated);

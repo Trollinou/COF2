@@ -1,3 +1,4 @@
+use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord};
 use crate::rules::{AllowedProfilesRule, ExternalAbilityGrantRuleStatic, RulesDatabase};
 use serde::{Deserialize, Serialize};
@@ -81,10 +82,7 @@ pub(crate) fn resolve_effective_abilities(
         .collect();
 
     for acq in &record.acquired_abilities {
-        let grant_rule = rules
-            .paths
-            .get(&acq.path_id)
-            .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
+        let grant_rule = get_effective_rank(record, &acq.path_id, acq.rank, rules)
             .and_then(|r| r.modifiers.as_ref())
             .and_then(|m| m.grant_external_ability.as_ref());
 
@@ -136,10 +134,7 @@ pub fn resolve_external_grants(
     let mut grants = Vec::new();
 
     for acq in &record.acquired_abilities {
-        let grant_rule = rules
-            .paths
-            .get(&acq.path_id)
-            .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
+        let grant_rule = get_effective_rank(record, &acq.path_id, acq.rank, rules)
             .and_then(|r| r.modifiers.as_ref())
             .and_then(|m| m.grant_external_ability.as_ref());
 

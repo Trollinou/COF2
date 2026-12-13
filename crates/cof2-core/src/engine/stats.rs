@@ -1,4 +1,5 @@
 use crate::engine::bonuses::CollectedBonus;
+use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord, StatBlock, StatCode, WeaponModifierRule};
 use crate::rules::{PeopleStatic, RankModifiersStatic, RulesDatabase, StatSubstitutionRuleStatic};
 use std::collections::HashMap;
@@ -208,7 +209,7 @@ pub(crate) fn compute_stats<'a>(
 
     for acq in effective_abilities {
         if let Some(path) = rules.paths.get(&acq.path_id) {
-            if let Some(rank_data) = path.ranks.iter().find(|r| r.rank == acq.rank) {
+            if let Some(rank_data) = get_effective_rank(record, &acq.path_id, acq.rank, rules) {
                 if let Some(ref mods) = rank_data.modifiers {
                     collect_modifiers_from_block(
                         mods,

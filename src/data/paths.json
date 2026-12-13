@@ -17579,7 +17579,7 @@
     "symbolDesc": "un chou",
     "sacredWeapon": "gourdin (en réalité un rouleau à pâtisserie)",
     "sacredWeaponIds": [
-      "masse-armes"
+      "gourdin"
     ]
   },
   {
@@ -17663,7 +17663,8 @@
     "symbolDesc": "un épi de blé",
     "sacredWeapon": "faux et fléau",
     "sacredWeaponIds": [
-      "masse-armes"
+      "faux",
+      "fleau"
     ]
   },
   {
@@ -18879,7 +18880,7 @@
     "symbolDesc": "une faux",
     "sacredWeapon": "faux",
     "sacredWeaponIds": [
-      "lance"
+      "faux"
     ]
   },
   {

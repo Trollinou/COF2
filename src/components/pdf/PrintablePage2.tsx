@@ -1,4 +1,5 @@
 import React from 'react';
+import { getEffectivePathRank } from '../../engine/compendium';
 import type { CharacterSheet, PathData, ProfileData } from '../../types/cof2';
 import { ActionBadges } from '../sheet/ActionBadges';
 
@@ -75,6 +76,8 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                         const isAcquired = character.acquiredAbilities.some(
                           a => a.pathId === path.id && a.rank === r.rank
                         );
+                        const effective = getEffectivePathRank(character, path.id, r.rank);
+                        const effRank = effective.rankData ?? r;
                         return (
                           <div key={r.rank} className="py-0.5 flex items-start gap-1 text-[7px] leading-[1.16]">
                             <span
@@ -86,23 +89,24 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                             </span>
                             <div className="flex-1">
                               <strong className="text-stone-900">
-                                {r.rank}. {r.title}
+                                {r.rank}. {effRank.title}
+                                {effective.isDivineAbility ? ` (Divin)` : ''}
                               </strong>{' '}
-                              <ActionBadges rank={r} variant="print" />
-                              <span className="text-stone-700"> : {r.description}</span>
-                            {r.companions && r.companions.length > 0 && (
+                              <ActionBadges rank={effRank} variant="print" />
+                              <span className="text-stone-700"> : {effRank.description}</span>
+                            {effRank.companions && effRank.companions.length > 0 && (
                               <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
-                                {(isAcquired && r.companions.length > 1
+                                {(isAcquired && effRank.companions.length > 1
                                   ? [
-                                      r.companions.find(
+                                      effRank.companions.find(
                                         c =>
                                           c.name ===
                                           character.pathRankChoices?.[
                                             `${path.id}_${r.rank}`
                                           ],
-                                      ) || r.companions[0],
+                                      ) || effRank.companions[0],
                                     ]
-                                  : r.companions
+                                  : effRank.companions
                                 ).map((comp, cIdx) => (
                                   <div key={cIdx}>
                                     <strong>🐾 {comp.name}</strong> {comp.category ? `(${comp.category}) ` : ''}

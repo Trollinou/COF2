@@ -1,6 +1,6 @@
 # 📚 Documentation des Modèles de Données JSON (Schéma V2 — Le Grimoire d'Osgild / COF2)
 
-Ce guide documente de manière exhaustive la structure des **5 fichiers de données statiques** situés dans `src/data/` (Version 2 déclarative) afin d'en faciliter l'édition, la maintenance et l'extension sans jamais avoir à coder de cas particuliers dans le moteur Rust (`crates/cof2-core`).
+Ce guide documente de manière exhaustive la structure des **6 fichiers de données statiques** situés dans `src/data/` (Version 2 déclarative) afin d'en faciliter l'édition, la maintenance et l'extension sans jamais avoir à coder de cas particuliers dans le moteur Rust (`crates/cof2-core`).
 
 ---
 
@@ -11,6 +11,8 @@ erDiagram
     PEOPLES ||--o| PATHS : "racialPathId"
     PEOPLES ||--o{ PATHS : "selectableRacialPaths[]"
     PROFILES ||--|{ PATHS : "paths[] (5 voies)"
+    DEITIES ||--o| PATHS : "domainPathId / divineAbility.sourcePathId"
+    DEITIES ||--|{ EQUIPMENT_WEAPONS : "sacredWeaponIds[]"
     PROFILES ||--o| EQUIPMENT_ARMORS : "maxArmorId / defaultEquipment.armorId"
     PROFILES ||--o| EQUIPMENT_ARMORS : "defaultEquipment.shieldId"
     PROFILES ||--|{ EQUIPMENT_WEAPONS : "defaultEquipment.defaultWeaponIds[]"
@@ -20,13 +22,14 @@ erDiagram
     ACTION_RANKS ||--o{ COMPANIONS : "companions[] (formules dynamiques)"
 ```
 
-| Fichier | Rôle dans le moteur | Type TypeScript associé ([`src/types/cof2.ts`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/types/cof2.ts)) |
+| Fichier | Rôle dans le moteur | Type TypeScript associé ([`src/types/cof2.ts`](file:///Users/etienne/Developments/COF2/src/types/cof2.ts)) |
 | :--- | :--- | :--- |
-| [`equipment.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/equipment.json) | Hiérarchie d'armures, armures/boucliers, armes avec tags déclaratifs et kit de départ | `ArmorItem`, `WeaponItem`, `WeaponTag` |
-| [`peoples.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/peoples.json) | Peuples jouables, modificateurs raciaux, référence `racialPathId` et contraintes morphologiques | `PeopleData`, `PeopleEquipmentRules` |
-| [`profiles.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/profiles.json) | Profils de héros, dés de vie, règles de maîtrise d'équipement, pénalités d'armure de sort et voies associées | `ProfileData`, `ProfileEquipmentRule`, `ProfileWeaponRules` |
-| [`paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/paths.json) | Toutes les voies (profil, peuple, domaine, prestige, générique), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
-| [`tables.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/tables.json) | Tables aléatoires et référentiels d'aide à la création (idéaux, travers, coûts des caractéristiques) | `TablesData` |
+| [`equipment.json`](file:///Users/etienne/Developments/COF2/src/data/equipment.json) | Hiérarchie d'armures, armures/boucliers, armes avec tags déclaratifs et kit de départ | `ArmorItem`, `WeaponItem`, `WeaponTag` |
+| [`peoples.json`](file:///Users/etienne/Developments/COF2/src/data/peoples.json) | Peuples jouables, modificateurs raciaux, référence `racialPathId` et contraintes morphologiques | `PeopleData`, `PeopleEquipmentRules` |
+| [`profiles.json`](file:///Users/etienne/Developments/COF2/src/data/profiles.json) | Profils de héros, dés de vie, règles de maîtrise d'équipement, pénalités d'armure de sort et voies associées | `ProfileData`, `ProfileEquipmentRule`, `ProfileWeaponRules` |
+| [`paths.json`](file:///Users/etienne/Developments/COF2/src/data/paths.json) | Toutes les voies (profil, peuple, domaine, prestige, générique), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
+| [`deities.json`](file:///Users/etienne/Developments/COF2/src/data/deities.json) | Registre des 52 divinités (Livre de Base & Atlas), armes sacrées, voies de domaine Compagnon et capacités divines | `DeityData`, `DivineAbilityDef` |
+| [`tables.json`](file:///Users/etienne/Developments/COF2/src/data/tables.json) | Tables aléatoires et référentiels d'aide à la création (idéaux, travers, coûts des caractéristiques) | `TablesData` |
 
 ---
 
@@ -79,7 +82,7 @@ Liste ordonnée des identifiants d'armures de la plus légère à la plus lourde
 | `throwRange` | `string` | ❌ | Portée de lancer explicite pour une arme de contact ayant le tag `"lancer"` (ex: `"10 m"`). |
 | `smallRaceReplacementId` | `string` | ❌ | Identifiant de l'arme de remplacement automatique lors de l'attribution de l'équipement de départ à un peuple de petite taille (ex: `"epee-courte"` sur `"rapiere"`). |
 | `attackStat` | `StatCode` | ❌ | Caractéristique d'attaque par défaut spécifique à l'arme (ex: `"AGI"` pour `fouet` et `fouet-de-guerre`, au lieu de `"FOR"` pour une arme de contact). |
-| `damageStat` | `StatCode \| null` | ❌ | Caractéristique ajoutée aux DM (remplace la règle par défaut `"FOR"` au contact / aucune à distance). Mettre `null` pour n'ajouter aucun modificateur (ex: `fouet`, `fouet-de-guerre`) ou `"AGI"` (ex: `tribaton`). |
+| `damageStat` | `StatCode \| null` | ❌ | Caractéristique ajoutée aux DM (remplace la règle par défaut `"FOR"` au contact / aucune à distance). Mettre `null` pour n'ajouter aucun modificateur (ex: `fouet`, `fouet-de-guerre`, `stylet`) ou `"AGI"` (ex: `tribaton`). |
 | `price` | `string` | ❌ | Prix de l'arme (ex: `"5 pa"`, `"12 po"`). |
 | `notes` | `string` | ❌ | Propriétés textuelles affichées en rappel (ex: `"Critique 19-20, arme d'escrime et légère"`). |
 
@@ -608,5 +611,27 @@ Le moteur Rust (`crates/cof2-core`) calcule automatiquement les langues de dépa
   - **Coût de l'Argotien (`argotienSlotCost`)** : `1` emplacement pour `voleur`, `barde` ou *Voie de l'assassin R1*, sinon `2` emplacements.
   - **Talents secondaires (`secondaryTalents: string[]`)** : option MJ permettant de remplacer 1 langue bonus par un talent secondaire / loisir (`+3` sur les tests concernés).
 - **Montée de niveau & Rollback** : `LevelProgressionStep` trace `languagesLearned` et `secondaryTalentsLearned` afin d'appliquer et d'annuler proprement les apprentissages par niveau.
+
+---
+
+## 10. ⛪ `src/data/deities.json` (Divinités, Voies de Domaine & Capacités Divines)
+
+Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles (31 protectrices/neutres du Livre de Base et 21 maléfiques/discrètes de l'Atlas) utilisées par les **Prêtres spécialistes** (`DeityData[]`) :
+
+| Champ | Type | Requis | Description & Règles de remplissage |
+| :--- | :--- | :---: | :--- |
+| `id` | `string` | ✅ | Identifiant unique en `kebab-case` (ex: `"arcanna"`, `"khalima"`). |
+| `name` | `string` | ✅ | Nom affiché de la divinité (stocké dans `CharacterRecord.deity`). |
+| `domainTitle` | `string` | ✅ | Titre / sphère d'influence (ex: `"Déesse de la magie blanche"`). |
+| `symbolDesc` | `string` | ✅ | Description du symbole sacré (ex: `"Une étoile"`). |
+| `sacredWeapon` | `string` | ✅ | Libellé de l'arme sacrée affichée sur la fiche et le PDF. |
+| `sacredWeaponIds` | `string[]` | ✅ | Identifiants d'armes dans `equipment.json` automatiquement maîtrisés par le prêtre spécialiste. |
+| `source` | `"base" \| "atlas"` | ✅ | Source de la divinité (`"base"` ou `"atlas"` pour les divinités maléfiques/discrètes). |
+| `alignmentGroup` | `"protective" \| "evil"` | ✅ | Catégorie d'affichage dans le sélecteur de divinité. |
+| `domainPathId` | `string \| null` | ✅ | Identifiant de la `Voie de Domaine` du Compagnon (`voie-du-domaine-*`), ou `null` pour les divinités sans voie de domaine dédiée. |
+| `divineAbility` | `DivineAbilityDef` | ✅ | Référence de la capacité divine de prêtre spécialiste : `{ sourcePathId: string \| null, rank: number, customRank?: ActionRank }` (utilise `customRank` pour les règles spéciales comme *Agag*). |
+
+- **Articulation Domaine vs Capacité divine :** Lorsque le *Compagnon* est actif et que `domainPathId` est renseigné, la divinité octroie sa *Voie de Domaine* (en remplacement de la voie de peuple). Sinon, le prêtre conserve sa voie de peuple et substitue une capacité de profil du rang correspondant (`CharacterRecord.divineAbilityReplacedPathId`) par `divineAbility` via `get_effective_rank` (`crates/cof2-core/src/engine/paths.rs`).
+
 
 

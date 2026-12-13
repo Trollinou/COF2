@@ -38,6 +38,7 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
         flaw: "Gourmande".into(),
         notes: "".into(),
         deity: None,
+        divine_ability_replaced_path_id: None,
         people_id: "halfelin".into(),
         profile_id: "voleur".into(),
         profile_family: None,

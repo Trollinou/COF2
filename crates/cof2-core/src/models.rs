@@ -240,6 +240,8 @@ pub struct LevelProgressionStep {
     pub languages_learned: Vec<String>,
     #[serde(default)]
     pub secondary_talents_learned: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub divine_ability_replaced_path_id: Option<String>,
     #[serde(default)]
     pub timestamp: String,
 }
@@ -273,6 +275,8 @@ pub struct CharacterRecord {
     pub notes: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub divine_ability_replaced_path_id: Option<String>,
 
     pub people_id: String,
     pub profile_id: String,

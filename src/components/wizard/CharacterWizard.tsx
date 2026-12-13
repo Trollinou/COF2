@@ -191,6 +191,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           toggleProfilePath={toggleProfilePath}
           isCompagnonEnabled={appOptions.enabledExtensions.includes('compagnon')}
           isAtlasOptionalPathsEnabled={appOptions.atlasRules.optionalPaths}
+          isAtlasEvilDeitiesEnabled={appOptions.atlasRules.evilDeities}
           onOpenOptions={onOpenOptions}
         />
       )}

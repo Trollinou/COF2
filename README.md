@@ -9,8 +9,8 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
 1. **Règles Officielles de COF2 Intégrées (Livre de Base & Compagnon)** :
    - **25 Peuples** complets (8 du Livre de Base + 17 du Compagnon) avec leurs modificateurs raciaux déclaratifs (`stats` fixes et `statChoices` au choix), contraintes morphologiques et Voies de peuple.
    - **19 Profils** répartis dans les 4 familles (Aventuriers, Combattants, Mages, Mystiques).
-   - **209 Voies et Capacités** (Voies de profil, de peuple, de domaine divin, de prestige et génériques) avec textes intégraux, modificateurs déclaratifs V2, compagnons dynamiques, types d'actions (A, L, G, M) et marqueurs de sorts (*).
-   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et les règles optionnelles de l'**Atlas** activables individuellement dans **Options** (*Méthode par achat*, *Voies supplémentaires de profil*, *Âge de départ variable*).
+   - **214 Voies, Capacités & 52 Divinités** (Voies de profil, de peuple, de domaine divin, de prestige et génériques ; mode *Prêtre généraliste* ou *Prêtre spécialiste* avec arme sacrée et capacité divine ou Voie de Domaine) avec textes intégraux, modificateurs déclaratifs V2, compagnons dynamiques, types d'actions (A, L, G, M) et marqueurs de sorts (*).
+   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et les règles optionnelles de l'**Atlas** activables individuellement dans **Options** (*Méthode par achat*, *Voies supplémentaires de profil*, *Âge de départ variable*, *Divinités maléfiques ou discrètes*).
    - Moteur de règles déterministe en Rust (`crates/cof2-core`) calculant fidèlement :
      - Points de Vie : `PV = (2 x PV famille) + CON` (et gain rétroactif par niveau).
      - Dés de Récupération (DR) : type de dé selon la famille et `[2 + CON]` (+1 pour les Mystiques).
@@ -84,7 +84,7 @@ Les installateurs natifs seront générés automatiquement :
 - `src-tauri/` : Shell desktop Tauri v2 avec commandes IPC, bindings typés (`tauri-specta`), gestion d'impression native et localisation système (français).
 - `src/` : Interface utilisateur déclarative en React 19, TypeScript et Tailwind CSS.
   - `src/bindings.ts` : Contrats et fonctions IPC typées générées par `tauri-specta`.
-  - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `equipment.json`, `tables.json`).
+  - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `deities.json`, `equipment.json`, `tables.json`).
   - `src/config/` : Registre déclaratif des extensions et règles optionnelles (`sourceBooks.ts`).
   - `src/components/wizard/` : Assistant guidé pas-à-pas.
   - `src/components/sheet/` : Fiche de personnage interactive.

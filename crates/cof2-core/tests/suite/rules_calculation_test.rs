@@ -43,6 +43,7 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         flaw: "Téméraire".into(),
         notes: "".into(),
         deity: None,
+        divine_ability_replaced_path_id: None,
         people_id: people_id.into(),
         profile_id: profile_id.into(),
         profile_family: None,
@@ -145,6 +146,7 @@ fn test_level_up_progression_history_and_rollback() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-11T13:00:00Z".into(),
     };
 
@@ -172,6 +174,7 @@ fn test_level_up_progression_history_and_rollback() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-11T13:05:00Z".into(),
     };
 
@@ -349,6 +352,7 @@ fn test_languages_rules_int_paths_and_rollback() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec!["Runique".into()],
         secondary_talents_learned: vec!["Calligraphie".into()],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-14T12:00:00Z".into(),
     };
     let sheet2 = RulesEngine::apply_level_up(&mut carav, step2, &rules).unwrap();
@@ -569,6 +573,7 @@ fn test_validation_errors_and_advanced_rollback() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-15T12:00:00Z".into(),
     };
     assert!(matches!(
@@ -588,6 +593,7 @@ fn test_validation_errors_and_advanced_rollback() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-15T12:00:00Z".into(),
     };
     assert!(matches!(
@@ -614,6 +620,7 @@ fn test_validation_errors_and_advanced_rollback() {
         manual_stat_bonuses: bonus_map,
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-11-15T12:05:00Z".into(),
     };
 
@@ -983,6 +990,7 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         manual_stat_bonuses: HashMap::new(),
         languages_learned: vec![],
         secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
         timestamp: "2026-12-11T13:00:00Z".into(),
     };
     RulesEngine::apply_level_up(&mut ven, step2, &rules).unwrap();

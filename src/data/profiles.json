@@ -601,13 +601,7 @@
       "voie-de-la-spiritualite"
     ],
     "optionalPaths": [
-      "voie-de-la-corruption",
-      "voie-du-demon",
-      "voie-de-la-mort",
-      "voie-de-l-outre-tombe",
-      "voie-du-sang",
-      "voie-de-la-sombre-magie",
-      "voie-des-arcanes-obscurs"
+      "voie-de-la-corruption"
     ],
     "equipmentRules": {
       "maxArmorId": "chemise-mailles",

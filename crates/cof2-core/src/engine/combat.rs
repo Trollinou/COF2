@@ -1,5 +1,6 @@
 use crate::engine::bonuses::{evaluate_single_bonus, EvaluatedBonuses};
 use crate::engine::diversity::{format_human_diversity_note, has_human_diversity_rank1};
+use crate::engine::paths::get_specialist_divine_ability_deity;
 use crate::engine::stats::CollectedSubstitution;
 use crate::models::{
     AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance,
@@ -423,22 +424,12 @@ pub(crate) fn enrich_situational_notes(
         }
     }
 
-    // 4. Divinité choisie (Voie de Domaine)
+    // 4. Divinité choisie (Voie de Domaine ou Prêtre spécialiste Capacité divine)
     let domain_path = record
         .selected_path_ids
         .iter()
         .filter_map(|id| rules.paths.get(id))
-        .find(|p| p.path_type.as_deref() == Some("domain") && p.deity.is_some())
-        .or_else(|| {
-            record.deity.as_deref().and_then(|deity_name| {
-                rules.paths.values().find(|p| {
-                    p.path_type.as_deref() == Some("domain")
-                        && p.deity
-                            .as_deref()
-                            .is_some_and(|d| d.eq_ignore_ascii_case(deity_name.trim()))
-                })
-            })
-        });
+        .find(|p| p.path_type.as_deref() == Some("domain") && p.deity.is_some());
 
     if let Some(dp) = domain_path {
         if let Some(deity_name) = dp.deity.as_deref().or(record.deity.as_deref()) {
@@ -465,6 +456,25 @@ pub(crate) fn enrich_situational_notes(
             }
             push_unique_note(&mut notes, label);
         }
+    } else if let Some(deity) = get_specialist_divine_ability_deity(record, rules) {
+        let mut label = if deity.domain_title.trim().is_empty() {
+            format!("Divinité : {}", deity.name)
+        } else {
+            format!("Divinité : {} ({})", deity.name, deity.domain_title)
+        };
+        if !deity.sacred_weapon.trim().is_empty() {
+            label.push_str(&format!(" • Arme sacrée : {}", deity.sacred_weapon));
+        }
+        if !deity.symbol_desc.trim().is_empty() {
+            label.push_str(&format!(" • Symbole : {}", deity.symbol_desc));
+        }
+        if let Some(div_rank) = rules.resolve_divine_ability_rank(deity) {
+            label.push_str(&format!(
+                " • Capacité divine (R{}) : {}",
+                deity.divine_ability.rank, div_rank.title
+            ));
+        }
+        push_unique_note(&mut notes, label);
     }
 
     sheet.situational_notes = notes;

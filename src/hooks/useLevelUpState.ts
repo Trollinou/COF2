@@ -6,9 +6,11 @@ import {
 } from '../bindings';
 import {
   getPathById,
+  getPathConflictReason,
   getProfileAllPoolPathIds,
   getProfileById,
   getProfileHpPerLevel,
+  getSpecialistDivineAbilityInfo,
   PROFILES,
 } from '../engine/compendium';
 import { applyLevelUpAsync, rollbackLevelAsync } from '../engine/rustBridge';
@@ -29,6 +31,7 @@ import { useComputedSheet } from './useComputedSheet';
 interface UseLevelUpStateParams {
   character: CharacterSheet;
   isOpen: boolean;
+  isAtlasOptionalPathsEnabled?: boolean;
   onClose: () => void;
   onApply: (updated: CharacterSheet) => void;
 }
@@ -36,6 +39,7 @@ interface UseLevelUpStateParams {
 export function useLevelUpState({
   character,
   isOpen,
+  isAtlasOptionalPathsEnabled = false,
   onClose,
   onApply,
 }: UseLevelUpStateParams) {
@@ -57,11 +61,21 @@ export function useLevelUpState({
   >(character.externalAbilityChoices || {});
   const [languagesLearned, setLanguagesLearned] = useState<string[]>([]);
   const [talentsLearned, setTalentsLearned] = useState<string[]>([]);
+  const [draftDivineReplacedPathId, setDraftDivineReplacedPathId] = useState<
+    string | null
+  >(character.divineAbilityReplacedPathId ?? null);
+
+  const specialistInfo = useMemo(
+    () => getSpecialistDivineAbilityInfo(character),
+    [character],
+  );
 
   const draftCharacter = useMemo<CharacterSheet>(
     () => ({
       ...character,
       level: newLevel,
+      divineAbilityReplacedPathId:
+        draftDivineReplacedPathId ?? character.divineAbilityReplacedPathId,
       acquiredAbilities: acquired,
       pathRankChoices: draftPathRankChoices,
       externalAbilityChoices: draftExternalChoices,
@@ -74,6 +88,7 @@ export function useLevelUpState({
     [
       character,
       newLevel,
+      draftDivineReplacedPathId,
       acquired,
       draftPathRankChoices,
       draftExternalChoices,
@@ -113,11 +128,21 @@ export function useLevelUpState({
       .then((ctx) => {
         if (cancelled) return;
         setLevelUpContext(ctx);
+        const optionalSet = new Set(profile.optionalPaths ?? []);
+        const priorOwnedSet = new Set([
+          ...character.selectedPathIds,
+          ...character.acquiredAbilities.map((a) => a.pathId),
+        ]);
+        const filteredAccessible = isAtlasOptionalPathsEnabled
+          ? ctx.accessiblePathIds
+          : ctx.accessiblePathIds.filter(
+              (pid) => !optionalSet.has(pid) || priorOwnedSet.has(pid),
+            );
         setModalPathIds((prev) =>
           Array.from(
             new Set([
               ...character.selectedPathIds,
-              ...ctx.accessiblePathIds,
+              ...filteredAccessible,
               ...prev,
             ]),
           ),
@@ -126,7 +151,13 @@ export function useLevelUpState({
     return () => {
       cancelled = true;
     };
-  }, [character, isOpen, newLevel]);
+  }, [
+    character,
+    isOpen,
+    newLevel,
+    isAtlasOptionalPathsEnabled,
+    profile.optionalPaths,
+  ]);
 
   const [selectedPrestigeId, setSelectedPrestigeId] = useState<string>('');
   const [selectedHybridProfileId, setSelectedHybridProfileId] =
@@ -227,9 +258,26 @@ export function useLevelUpState({
     setModalPathIds((prev) => prev.filter((id) => id !== pid));
   };
 
+  const draftActivePathIds = useMemo(
+    () =>
+      new Set<string>([
+        ...character.selectedPathIds,
+        ...acquired.map((a) => a.pathId),
+      ]),
+    [character.selectedPathIds, acquired],
+  );
+
   const handleAddHybridPath = async () => {
     if (!selectedHybridPathId || modalPathIds.includes(selectedHybridPathId))
       return;
+
+    const conflictReason = !draftActivePathIds.has(selectedHybridPathId)
+      ? getPathConflictReason(selectedHybridPathId, draftActivePathIds)
+      : null;
+    if (conflictReason) {
+      alert(conflictReason);
+      return;
+    }
 
     const check = await commands.checkHybridPathEligibility(
       character,
@@ -282,7 +330,22 @@ export function useLevelUpState({
         prev.filter((a) => !(a.pathId === pathId && a.rank >= rank)),
       );
       setPointsToSpend((prev) => prev + refundedPoints);
+      if (
+        specialistInfo &&
+        !character.divineAbilityReplacedPathId &&
+        draftDivineReplacedPathId === pathId &&
+        rank <= specialistInfo.rank
+      ) {
+        setDraftDivineReplacedPathId(null);
+      }
     } else {
+      const conflictReason = !draftActivePathIds.has(pathId)
+        ? getPathConflictReason(pathId, draftActivePathIds)
+        : null;
+      if (conflictReason) {
+        alert(conflictReason);
+        return;
+      }
       if (newLevel < reqLevel) {
         alert(`Le rang ${rank} requiert le niveau ${reqLevel} !`);
         return;
@@ -304,6 +367,14 @@ export function useLevelUpState({
       }
       setAcquired((prev) => [...prev, { pathId, rank }]);
       setPointsToSpend((prev) => prev - cost);
+      if (
+        specialistInfo &&
+        !draftDivineReplacedPathId &&
+        pathData?.type === 'profile' &&
+        rank === specialistInfo.rank
+      ) {
+        setDraftDivineReplacedPathId(pathId);
+      }
     }
   };
 
@@ -326,6 +397,11 @@ export function useLevelUpState({
       );
     });
 
+    const newlyAssignedDivinePathId =
+      !character.divineAbilityReplacedPathId && draftDivineReplacedPathId
+        ? draftDivineReplacedPathId
+        : null;
+
     const step: LevelProgressionStep = {
       level: newLevel,
       hpGain: levelUpHpResult.hpGain,
@@ -334,6 +410,7 @@ export function useLevelUpState({
       pathRankChoices: draftPathRankChoices,
       languagesLearned,
       secondaryTalentsLearned: talentsLearned,
+      divineAbilityReplacedPathId: newlyAssignedDivinePathId,
       timestamp: new Date().toISOString(),
     };
 
@@ -410,6 +487,16 @@ export function useLevelUpState({
     : undefined;
   const availableHybridPaths = hybridProfileData
     ? getProfileAllPoolPathIds(hybridProfileData)
+        .filter(
+          (pid) =>
+            isAtlasOptionalPathsEnabled ||
+            !(hybridProfileData.optionalPaths ?? []).includes(pid),
+        )
+        .filter(
+          (pid) =>
+            draftActivePathIds.has(pid) ||
+            getPathConflictReason(pid, draftActivePathIds) === null,
+        )
         .map((pid) => getPathById(pid))
         .filter(
           (p): p is PathData => p !== undefined && !modalPathIds.includes(p.id),
@@ -420,6 +507,9 @@ export function useLevelUpState({
     profile,
     newLevel,
     acquired,
+    draftActivePathIds,
+    draftDivineReplacedPathId,
+    specialistInfo,
     draftCharacter,
     projectedStats,
     showLanguageSection,

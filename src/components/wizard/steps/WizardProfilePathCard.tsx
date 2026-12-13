@@ -1,7 +1,7 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import type { ResolvedExternalGrant } from '../../../bindings';
-import type { CharacterSheet, PathData } from '../../../types/cof2';
+import type { ActionRank, CharacterSheet, PathData } from '../../../types/cof2';
 import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
 import { ActionBadges } from '../../sheet/ActionBadges';
@@ -14,6 +14,12 @@ interface WizardProfilePathCardProps {
   isSelected: boolean;
   isExpanded: boolean;
   isOptional?: boolean;
+  lockedReason?: string | null;
+  divineReplacement?: {
+    deityName: string;
+    rankData: ActionRank;
+    sourcePathName: string;
+  } | null;
   variant?: 'amber' | 'purple';
   togglePathPreview: (pathId: string) => void;
   toggleProfilePath: (pathId: string) => void;
@@ -47,6 +53,8 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
   isSelected,
   isExpanded,
   isOptional = false,
+  lockedReason = null,
+  divineReplacement = null,
   variant = 'amber',
   togglePathPreview,
   toggleProfilePath,
@@ -55,13 +63,17 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
 }) => {
   const theme = CARD_THEMES[variant];
   const rank1 = pathData.ranks[0];
+  const effectiveRank1 = divineReplacement?.rankData ?? rank1;
+  const isLocked = Boolean(lockedReason) && !isSelected;
 
   return (
     <div
       className={`rounded-xl border transition overflow-hidden shadow ${
         isSelected
           ? theme.selectedCard
-          : 'bg-stone-950/60 border-stone-800 hover:border-stone-700'
+          : isLocked
+            ? 'bg-stone-950/40 border-stone-800/60 opacity-65'
+            : 'bg-stone-950/60 border-stone-800 hover:border-stone-700'
       }`}
     >
       {/* Path Card Header */}
@@ -75,6 +87,12 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
                   Atlas
                 </span>
               )}
+              {isLocked && (
+                <span className="inline-flex items-center gap-1 text-[10px] bg-rose-950/70 text-rose-300 border border-rose-800/70 px-2 py-0.5 rounded font-semibold uppercase tracking-wide">
+                  <Lock className="w-3 h-3" />
+                  Incompatible
+                </span>
+              )}
               {isSelected && (
                 <span
                   className={`text-[10px] ${theme.selectedBadge} px-2 py-0.5 rounded font-bold uppercase tracking-wide`}
@@ -85,9 +103,14 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
             </div>
             <div className="text-xs text-stone-400">
               Rang 1 initial :{' '}
-              <strong className={theme.rank1Title}>{rank1?.title}</strong> (
-              {rank1?.actionType})
+              <strong className={theme.rank1Title}>{effectiveRank1?.title}</strong> (
+              {effectiveRank1?.actionType})
             </div>
+            {isLocked && lockedReason && (
+              <div className="text-[11px] text-rose-300/90 mt-1">
+                {lockedReason} — désélectionnez-la pour débloquer cette voie.
+              </div>
+            )}
           </div>
         </div>
 
@@ -107,53 +130,77 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
 
           <button
             type="button"
+            disabled={isLocked}
+            title={isLocked && lockedReason ? lockedReason : undefined}
             onClick={() => toggleProfilePath(pathData.id)}
             className={`px-4 py-1.5 rounded text-xs font-bold transition shadow ${
               isSelected
                 ? theme.selectedButton
-                : 'bg-stone-800 text-stone-200 hover:bg-stone-700 border border-stone-600'
+                : isLocked
+                  ? 'bg-stone-900 text-stone-500 border border-stone-800 cursor-not-allowed'
+                  : 'bg-stone-800 text-stone-200 hover:bg-stone-700 border border-stone-600'
             }`}
           >
-            {isSelected ? 'Voie Choisie ✓' : 'Choisir cette voie'}
+            {isSelected
+              ? 'Voie Choisie ✓'
+              : isLocked
+                ? 'Verrouillée'
+                : 'Choisir cette voie'}
           </button>
         </div>
       </div>
 
       {/* Preview of Rank 1 always visible, ranks 2-5 when expanded */}
       <div className="px-4 pb-4 pt-1 border-t border-stone-800/80 space-y-2 bg-stone-900/30">
-        <div className="p-2.5 rounded bg-stone-900/70 border border-stone-800">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center space-x-2">
+        <div
+          className={`p-2.5 rounded border ${
+            divineReplacement
+              ? 'bg-amber-950/25 border-amber-700/60'
+              : 'bg-stone-900/70 border-stone-800'
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1 flex-wrap gap-1.5">
+            <div className="flex items-center flex-wrap gap-2">
               <span
                 className={`w-5 h-5 rounded-full ${theme.rank1Circle} text-xs font-mono font-bold flex items-center justify-center`}
               >
                 1
               </span>
               <span className="font-semibold text-stone-200 text-xs">
-                {rank1?.title}
+                {effectiveRank1?.title}
               </span>
-              {rank1 && <ActionBadges rank={rank1} />}
+              {divineReplacement && (
+                <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold">
+                  Capacité divine ({divineReplacement.deityName})
+                </span>
+              )}
+              {effectiveRank1 && <ActionBadges rank={effectiveRank1} />}
             </div>
             <span className={`text-[10px] ${theme.rank1Status} font-semibold`}>
               {isSelected ? 'Acquis au Niv. 1' : 'Disponible au Niv. 1'}
             </span>
           </div>
+          {divineReplacement && rank1 && (
+            <div className="text-[10px] text-amber-300/80 pl-7 mb-1">
+              Remplace « {rank1.title} » ({divineReplacement.sourcePathName})
+            </div>
+          )}
           <p className="text-xs text-stone-400 pl-7 leading-relaxed">
-            {rank1?.description}
+            {effectiveRank1?.description}
           </p>
-          {isSelected && rank1 && (
+          {isSelected && effectiveRank1 && (
             <>
               <ExternalAbilitySelector
                 character={character}
                 pathId={pathData.id}
-                rank={rank1}
+                rank={effectiveRank1}
                 externalGrants={externalGrants}
                 updateCharacter={handleUpdatePartial}
               />
               <RankChoiceSelector
                 character={character}
                 pathId={pathData.id}
-                rank={rank1}
+                rank={effectiveRank1}
                 onChangeChoice={handleRankChoice}
                 requireExplicitChoice
               />

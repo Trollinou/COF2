@@ -1,3 +1,4 @@
+use crate::engine::paths::get_effective_rank;
 use crate::models::{CharacterRecord, ComputedCharacterSheet};
 use crate::rules::{CompanionFormulaStatic, CompanionStatBlockStatic, RulesDatabase};
 use serde::{Deserialize, Serialize};
@@ -175,10 +176,7 @@ pub fn resolve_character_companions(
 ) -> Vec<ResolvedCompanionStats> {
     let mut out = Vec::new();
     for acq in &record.acquired_abilities {
-        let Some(path) = rules.paths.get(&acq.path_id) else {
-            continue;
-        };
-        let Some(rank_data) = path.ranks.iter().find(|r| r.rank == acq.rank) else {
+        let Some(rank_data) = get_effective_rank(record, &acq.path_id, acq.rank, rules) else {
             continue;
         };
         let Some(ref companions) = rank_data.companions else {

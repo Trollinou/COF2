@@ -2,7 +2,11 @@ import type { BookSource } from '../types/cof2';
 
 export type ExtensionSource = Exclude<BookSource, 'base'>;
 
-export type AtlasRuleId = 'pointBuy' | 'optionalPaths' | 'variableStartingAge';
+export type AtlasRuleId =
+  | 'pointBuy'
+  | 'optionalPaths'
+  | 'variableStartingAge'
+  | 'evilDeities';
 
 export interface ExtensionBookMeta {
   id: ExtensionSource;
@@ -48,6 +52,12 @@ export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
     description:
       "Ajuste les caractéristiques, ressources et points de capacité de départ selon la catégorie d'âge (Très jeune, Jeune, Mûr, Vénérable).",
   },
+  {
+    id: 'evilDeities',
+    label: 'Divinités maléfiques ou discrètes',
+    description:
+      "Débloque les 21 divinités maléfiques ou discrètes de l'Atlas pour les prêtres spécialistes (Étape 4).",
+  },
 ] as const;
 
 export interface AppOptions {
@@ -61,6 +71,7 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
     pointBuy: false,
     optionalPaths: false,
     variableStartingAge: false,
+    evilDeities: false,
   },
 };
 
@@ -112,6 +123,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
         pointBuy: rawAtlas.pointBuy === true,
         optionalPaths: rawAtlas.optionalPaths === true,
         variableStartingAge: rawAtlas.variableStartingAge === true,
+        evilDeities: rawAtlas.evilDeities === true,
       },
     };
   } catch {

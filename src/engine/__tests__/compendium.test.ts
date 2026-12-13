@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEITIES,
+  getAvailableDeities,
+  getConflictingPathId,
+  getDeityByName,
+  getEffectivePathRank,
+  getPathConflictReason,
+  getSpecialistDivineAbilityInfo,
+  resolveDeityDivineAbility,
+} from '../compendium';
+
+describe('compendium mutual path exclusions', () => {
+  it('identifies voie-des-soins and voie-de-la-corruption as mutually exclusive', () => {
+    expect(getConflictingPathId('voie-des-soins')).toBe(
+      'voie-de-la-corruption',
+    );
+    expect(getConflictingPathId('voie-de-la-corruption')).toBe(
+      'voie-des-soins',
+    );
+    expect(getConflictingPathId('voie-de-la-mort')).toBeNull();
+    expect(getConflictingPathId('voie-de-la-foi')).toBeNull();
+  });
+
+  it('returns an incompatibility reason only when the conflicting path is active', () => {
+    expect(
+      getPathConflictReason('voie-de-la-corruption', ['voie-des-soins']),
+    ).toBe('Incompatible avec la Voie des soins');
+    expect(
+      getPathConflictReason('voie-des-soins', ['voie-de-la-corruption']),
+    ).toBe('Incompatible avec la Voie de la corruption');
+
+    expect(
+      getPathConflictReason('voie-de-la-corruption', [
+        'voie-de-la-foi',
+        'voie-de-la-mort',
+      ]),
+    ).toBeNull();
+    expect(
+      getPathConflictReason('voie-de-la-mort', ['voie-des-soins']),
+    ).toBeNull();
+  });
+});
+
+describe('compendium deities & specialist divine abilities', () => {
+  it('contains all 52 deities with resolvable divine abilities', () => {
+    expect(DEITIES).toHaveLength(52);
+    for (const deity of DEITIES) {
+      const resolved = resolveDeityDivineAbility(deity);
+      expect(resolved).not.toBeNull();
+      expect(resolved?.rank).toBe(deity.divineAbility.rank);
+    }
+  });
+
+  it('filters evil deities by Atlas option while preserving Méphistère under Compagnon or existing selection', () => {
+    const baseOnly = getAvailableDeities({
+      isCompagnonEnabled: false,
+      isEvilDeitiesEnabled: false,
+    });
+    expect(baseOnly.protective).toHaveLength(31);
+    expect(baseOnly.evil).toHaveLength(0);
+
+    const compagnonOnly = getAvailableDeities({
+      isCompagnonEnabled: true,
+      isEvilDeitiesEnabled: false,
+    });
+    expect(compagnonOnly.evil.map((d) => d.name)).toEqual(['Méphistère']);
+
+    const withCurrentAtlas = getAvailableDeities({
+      isCompagnonEnabled: false,
+      isEvilDeitiesEnabled: false,
+      currentDeityName: 'Khalima',
+    });
+    expect(withCurrentAtlas.evil.map((d) => d.name)).toEqual(['Khalima']);
+
+    const allEnabled = getAvailableDeities({
+      isCompagnonEnabled: true,
+      isEvilDeitiesEnabled: true,
+    });
+    expect(allEnabled.evil).toHaveLength(21);
+  });
+
+  it('resolves effective replaced rank for specialist priests without domain path', () => {
+    const khalima = getDeityByName('Khalima');
+    expect(khalima?.sacredWeaponIds).toEqual(['stylet']);
+
+    const specialistChar = {
+      profileId: 'pretre',
+      deity: 'Méphistère',
+      divineAbilityReplacedPathId: 'voie-de-la-priere',
+      selectedPathIds: ['voie-de-la-foi', 'voie-de-la-priere', 'voie-de-l-humain'],
+    };
+    const info = getSpecialistDivineAbilityInfo(specialistChar);
+    expect(info?.rankData.title).toBe('Discrétion');
+
+    const effective = getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1);
+    expect(effective.isDivineAbility).toBe(true);
+    expect(effective.rankData?.title).toBe('Discrétion');
+    expect(effective.replacedOriginalTitle).toBe('Bénédiction');
+
+    const nonReplaced = getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1);
+    expect(nonReplaced.isDivineAbility).toBe(false);
+  });
+});

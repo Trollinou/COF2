@@ -1,5 +1,7 @@
 import type {
+  ActionRank,
   ArmorItem,
+  DeityData,
   PathData,
   PeopleData,
   PriestDeity,
@@ -10,6 +12,7 @@ import type {
   WeaponItem,
 } from "../types/cof2";
 
+import deitiesData from "../data/deities.json";
 import peoplesData from "../data/peoples.json";
 import profilesData from "../data/profiles.json";
 import pathsData from "../data/paths.json";
@@ -66,25 +69,30 @@ export function getWeaponById(id: string): WeaponItem | undefined {
 }
 
 // ---------------------------------------------------------
-// Priest Deities & Domain Paths (Voies de Domaine de Prêtre)
+// Priest Deities, Domain Paths & Specialist Divine Abilities
 // ---------------------------------------------------------
-export const PRIEST_DEITIES: PriestDeity[] = (PATHS as PathData[])
-  .filter((p) => p.type === "domain" && p.deity)
-  .map((p) => ({
-    name: p.deity!,
-    domainTitle: p.domainTitle || "",
-    symbolDesc: p.symbolDesc || "",
-    sacredWeapon: p.sacredWeapon || "",
-    sacredWeaponIds: p.sacredWeaponIds || [],
-    domainPathId: p.id,
-  }));
+export const DEITIES = deitiesData as DeityData[];
 
-export const DEITIES_MAP = new Map<string, PriestDeity>(
-  PRIEST_DEITIES.map((d) => [d.name.toLowerCase(), d]),
+export const PRIEST_DEITIES: PriestDeity[] = DEITIES.filter(
+  (d): d is DeityData & { domainPathId: string } => Boolean(d.domainPathId),
+).map((d) => ({
+  name: d.name,
+  domainTitle: d.domainTitle,
+  symbolDesc: d.symbolDesc,
+  sacredWeapon: d.sacredWeapon,
+  sacredWeaponIds: d.sacredWeaponIds,
+  domainPathId: d.domainPathId,
+}));
+
+export const DEITIES_MAP = new Map<string, DeityData>(
+  DEITIES.map((d) => [d.name.toLowerCase(), d]),
 );
 
-export const DOMAIN_PATHS_MAP = new Map<string, PriestDeity>(
-  PRIEST_DEITIES.map((d) => [d.domainPathId, d]),
+export const DOMAIN_PATHS_MAP = new Map<string, DeityData>(
+  DEITIES.filter((d) => Boolean(d.domainPathId)).map((d) => [
+    d.domainPathId as string,
+    d,
+  ]),
 );
 
 export function isDomainPath(pathId: string): boolean {
@@ -92,25 +100,159 @@ export function isDomainPath(pathId: string): boolean {
   return p?.type === "domain" && pathId.startsWith("voie-du-domaine-");
 }
 
-
 export function getDomainPaths(): PathData[] {
   return PATHS.filter((p) => p.type === "domain");
 }
 
 export function getDeityByDomainPathId(
   pathId: string,
-): PriestDeity | undefined {
+): DeityData | undefined {
   return DOMAIN_PATHS_MAP.get(pathId);
 }
 
-export function getDeityByName(name: string): PriestDeity | undefined {
-  return DEITIES_MAP.get(name.toLowerCase());
+export function getDeityByName(name: string): DeityData | undefined {
+  return DEITIES_MAP.get(name.trim().toLowerCase());
 }
 
 export function getDomainPathForDeity(deityName: string): PathData | undefined {
   const deity = getDeityByName(deityName);
-  if (!deity) return undefined;
+  if (!deity?.domainPathId) return undefined;
   return getPathById(deity.domainPathId);
+}
+
+export function getAvailableDeities(options: {
+  isCompagnonEnabled: boolean;
+  isEvilDeitiesEnabled: boolean;
+  currentDeityName?: string | null;
+}): { protective: DeityData[]; evil: DeityData[] } {
+  const currentLower = options.currentDeityName?.trim().toLowerCase() ?? "";
+  const protective = DEITIES.filter((d) => d.alignmentGroup === "protective");
+  const evil = DEITIES.filter(
+    (d) =>
+      d.alignmentGroup === "evil" &&
+      (options.isEvilDeitiesEnabled ||
+        (options.isCompagnonEnabled && Boolean(d.domainPathId)) ||
+        (currentLower.length > 0 && d.name.toLowerCase() === currentLower)),
+  );
+  return { protective, evil };
+}
+
+export interface ResolvedDivineAbility {
+  rank: number;
+  rankData: ActionRank;
+  sourcePathName: string;
+  isCustom: boolean;
+}
+
+export function resolveDeityDivineAbility(
+  deity: DeityData,
+): ResolvedDivineAbility | null {
+  if (deity.divineAbility.customRank) {
+    return {
+      rank: deity.divineAbility.rank,
+      rankData: deity.divineAbility.customRank,
+      sourcePathName: `Spécial (${deity.name})`,
+      isCustom: true,
+    };
+  }
+  if (!deity.divineAbility.sourcePathId) return null;
+  const sourcePath = getPathById(deity.divineAbility.sourcePathId);
+  const rankData = sourcePath?.ranks.find(
+    (r) => r.rank === deity.divineAbility.rank,
+  );
+  if (!sourcePath || !rankData) return null;
+  return {
+    rank: deity.divineAbility.rank,
+    rankData,
+    sourcePathName: sourcePath.name,
+    isCustom: false,
+  };
+}
+
+export interface SpecialistDivineAbilityInfo {
+  deity: DeityData;
+  rank: number;
+  rankData: ActionRank;
+  sourcePathName: string;
+  isCustom: boolean;
+  replacedPathId: string | null;
+}
+
+export function isPriestCharacter(char: {
+  profileId: string;
+  isHybrid?: boolean | null;
+  secondaryProfileId?: string | null;
+}): boolean {
+  return (
+    char.profileId === "pretre" ||
+    (Boolean(char.isHybrid) && char.secondaryProfileId === "pretre")
+  );
+}
+
+export function getSpecialistDivineAbilityInfo(char: {
+  profileId: string;
+  isHybrid?: boolean | null;
+  secondaryProfileId?: string | null;
+  deity?: string | null;
+  divineAbilityReplacedPathId?: string | null;
+  selectedPathIds?: string[];
+}): SpecialistDivineAbilityInfo | null {
+  if (!isPriestCharacter(char) || !char.deity) return null;
+  if ((char.selectedPathIds || []).some((id) => isDomainPath(id))) return null;
+  const deity = getDeityByName(char.deity);
+  if (!deity) return null;
+  const resolved = resolveDeityDivineAbility(deity);
+  if (!resolved) return null;
+  return {
+    deity,
+    rank: resolved.rank,
+    rankData: resolved.rankData,
+    sourcePathName: resolved.sourcePathName,
+    isCustom: resolved.isCustom,
+    replacedPathId: char.divineAbilityReplacedPathId ?? null,
+  };
+}
+
+export interface EffectivePathRank {
+  rankData: ActionRank | undefined;
+  isDivineAbility: boolean;
+  divineDeityName?: string;
+  divineSourcePathName?: string;
+  replacedOriginalTitle?: string;
+}
+
+export function getEffectivePathRank(
+  char: {
+    profileId: string;
+    isHybrid?: boolean | null;
+    secondaryProfileId?: string | null;
+    deity?: string | null;
+    divineAbilityReplacedPathId?: string | null;
+    selectedPathIds?: string[];
+  },
+  pathId: string,
+  rankNumber: number,
+): EffectivePathRank {
+  const path = getPathById(pathId);
+  const originalRank = path?.ranks.find((r) => r.rank === rankNumber);
+  const divineInfo = getSpecialistDivineAbilityInfo(char);
+  if (
+    divineInfo &&
+    divineInfo.replacedPathId === pathId &&
+    divineInfo.rank === rankNumber
+  ) {
+    return {
+      rankData: divineInfo.rankData,
+      isDivineAbility: true,
+      divineDeityName: divineInfo.deity.name,
+      divineSourcePathName: divineInfo.sourcePathName,
+      replacedOriginalTitle: originalRank?.title,
+    };
+  }
+  return {
+    rankData: originalRank,
+    isDivineAbility: false,
+  };
 }
 
 
@@ -192,6 +334,34 @@ export function isPathInProfilePool(
     profile.paths.includes(pathId) ||
     Boolean(profile.optionalPaths?.includes(pathId))
   );
+}
+
+const MUTUALLY_EXCLUSIVE_PATHS: Record<string, string> = {
+  'voie-des-soins': 'voie-de-la-corruption',
+  'voie-de-la-corruption': 'voie-des-soins',
+};
+
+const CONFLICT_REASON_LABELS: Record<string, string> = {
+  'voie-des-soins': 'Incompatible avec la Voie des soins',
+  'voie-de-la-corruption': 'Incompatible avec la Voie de la corruption',
+};
+
+export function getConflictingPathId(pathId: string): string | null {
+  return MUTUALLY_EXCLUSIVE_PATHS[pathId] ?? null;
+}
+
+export function getPathConflictReason(
+  pathId: string,
+  activePathIds: Iterable<string>,
+): string | null {
+  const conflictingId = getConflictingPathId(pathId);
+  if (!conflictingId) return null;
+  for (const id of activePathIds) {
+    if (id === conflictingId) {
+      return CONFLICT_REASON_LABELS[conflictingId] ?? 'Voie incompatible';
+    }
+  }
+  return null;
 }
 
 export function getFamilyRules(family: ProfileFamily): ProfileFamilyRules {

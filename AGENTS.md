@@ -39,7 +39,7 @@ COF2/
 ├── src/
 │   ├── bindings.ts            # Définitions TypeScript et fonctions IPC générées par tauri-specta
 │   ├── config/                # Registre déclaratif des extensions et règles optionnelles (sourceBooks.ts)
-│   ├── data/                  # Données statiques JSON (peoples, profiles, paths, equipment, tables)
+│   ├── data/                  # Données statiques JSON (peoples, profiles, paths, deities, equipment, tables)
 │   ├── engine/                # Pont Rust/Tauri (rustBridge.ts) et lecture statique du compendium (compendium.ts)
 │   ├── hooks/                 # Hooks React (useComputedSheet.ts, useWizardState.ts, useLevelUpState.ts, useAppOptions.ts, useMediaQuery.ts)
 │   ├── types/                 # Définitions TypeScript (cof2.ts -> rules.ts, compendium.ts, character.ts)

@@ -15,6 +15,7 @@ describe('sourceBooks config', () => {
       pointBuy: false,
       optionalPaths: false,
       variableStartingAge: false,
+      evilDeities: false,
     });
     expect(countActiveOptions(DEFAULT_APP_OPTIONS)).toBe(0);
     expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe('Livre de Base');
@@ -42,6 +43,7 @@ describe('sourceBooks config', () => {
         pointBuy: true,
         optionalPaths: false,
         variableStartingAge: true,
+        evilDeities: false,
       },
     });
   });
@@ -62,6 +64,7 @@ describe('sourceBooks config', () => {
         pointBuy: false,
         optionalPaths: false,
         variableStartingAge: false,
+        evilDeities: false,
       },
     };
     expect(
@@ -83,11 +86,12 @@ describe('sourceBooks config', () => {
         pointBuy: true,
         optionalPaths: true,
         variableStartingAge: true,
+        evilDeities: true,
       },
     };
-    expect(countActiveOptions(withAll)).toBe(4);
+    expect(countActiveOptions(withAll)).toBe(5);
     expect(formatActiveSourcesSummary(withAll)).toBe(
-      'Base + Compagnon + Atlas (3)',
+      'Base + Compagnon + Atlas (4)',
     );
   });
 });

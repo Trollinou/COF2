@@ -1,7 +1,36 @@
 use crate::engine::creation::get_racial_path_id;
 use crate::models::{AcquiredAbility, CharacterRecord};
-use crate::rules::{ProfileStatic, RulesDatabase};
+use crate::rules::{ActionRankStatic, DeityStatic, ProfileStatic, RulesDatabase};
 use std::collections::HashSet;
+
+pub const PATH_VOIE_DES_SOINS: &str = "voie-des-soins";
+pub const PATH_VOIE_DE_LA_CORRUPTION: &str = "voie-de-la-corruption";
+
+/// Retourne la voie mutuellement exclusive d'une voie donnée, le cas échéant.
+pub fn get_conflicting_path_id(path_id: &str) -> Option<&'static str> {
+    match path_id {
+        PATH_VOIE_DES_SOINS => Some(PATH_VOIE_DE_LA_CORRUPTION),
+        PATH_VOIE_DE_LA_CORRUPTION => Some(PATH_VOIE_DES_SOINS),
+        _ => None,
+    }
+}
+
+fn record_has_path(record: &CharacterRecord, path_id: &str) -> bool {
+    record.selected_path_ids.iter().any(|id| id == path_id)
+        || record.acquired_abilities.iter().any(|a| a.path_id == path_id)
+}
+
+/// Indique si le personnage possède déjà la voie antagoniste à `candidate_path_id`.
+pub fn has_conflicting_path(record: &CharacterRecord, candidate_path_id: &str) -> bool {
+    get_conflicting_path_id(candidate_path_id)
+        .is_some_and(|conflict_id| record_has_path(record, conflict_id))
+}
+
+/// Indique si le personnage cumule deux voies mutuellement exclusives.
+pub fn has_mutually_exclusive_paths(record: &CharacterRecord) -> bool {
+    record_has_path(record, PATH_VOIE_DES_SOINS)
+        && record_has_path(record, PATH_VOIE_DE_LA_CORRUPTION)
+}
 
 pub fn has_mage_creation_bonus(record: &CharacterRecord, rules: &RulesDatabase) -> bool {
     let profile = rules.profiles.get(&record.profile_id);
@@ -102,6 +131,71 @@ pub fn is_domain_path(path_id: &str, rules: &RulesDatabase) -> bool {
 
 pub fn is_racial_replacement_path(path_id: &str, rules: &RulesDatabase) -> bool {
     is_domain_path(path_id, rules) || path_id == "voie-du-mage"
+}
+
+/// Indique si le personnage est Prêtre (profil principal ou secondaire).
+pub fn is_priest_character(record: &CharacterRecord) -> bool {
+    record.profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre")
+}
+
+/// Retourne la divinité d'un Prêtre spécialiste en mode Capacité divine (aucune Voie de Domaine sélectionnée).
+pub fn get_specialist_divine_ability_deity<'a>(
+    record: &CharacterRecord,
+    rules: &'a RulesDatabase,
+) -> Option<&'a DeityStatic> {
+    if !is_priest_character(record) {
+        return None;
+    }
+    let deity_name = record.deity.as_deref()?.trim();
+    if deity_name.is_empty() {
+        return None;
+    }
+    let has_domain_path = record
+        .selected_path_ids
+        .iter()
+        .any(|id| is_domain_path(id, rules));
+    if has_domain_path {
+        return None;
+    }
+    rules.find_deity(deity_name)
+}
+
+/// Indique si la capacité `(path_id, rank)` du personnage est remplacée par sa Capacité divine.
+pub fn is_divine_ability_slot(
+    record: &CharacterRecord,
+    path_id: &str,
+    rank: u8,
+    rules: &RulesDatabase,
+) -> bool {
+    let Some(deity) = get_specialist_divine_ability_deity(record, rules) else {
+        return false;
+    };
+    deity.divine_ability.rank == rank
+        && record.divine_ability_replaced_path_id.as_deref() == Some(path_id)
+}
+
+/// Retourne le rang effectif d'une capacité (en tenant compte d'une éventuelle Capacité divine).
+pub fn get_effective_rank<'a>(
+    record: &CharacterRecord,
+    path_id: &str,
+    rank: u8,
+    rules: &'a RulesDatabase,
+) -> Option<&'a ActionRankStatic> {
+    if let Some(deity) = get_specialist_divine_ability_deity(record, rules) {
+        if deity.divine_ability.rank == rank
+            && record.divine_ability_replaced_path_id.as_deref() == Some(path_id)
+        {
+            if let Some(divine_rank) = rules.resolve_divine_ability_rank(deity) {
+                return Some(divine_rank);
+            }
+        }
+    }
+    rules
+        .paths
+        .get(path_id)?
+        .ranks
+        .iter()
+        .find(|r| r.rank == rank)
 }
 
 pub fn get_replaced_racial_path_id(

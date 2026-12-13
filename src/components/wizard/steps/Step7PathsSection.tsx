@@ -3,6 +3,7 @@ import { BookOpen } from 'lucide-react';
 import type { ResolvedExternalGrant, ResolvedHumanDiversity } from '../../../bindings';
 import {
   getDeityByDomainPathId,
+  getEffectivePathRank,
   getPathById,
   isDomainPath,
 } from '../../../engine/compendium';
@@ -56,9 +57,14 @@ export const Step7PathsSection: React.FC<Step7PathsSectionProps> = ({
               </div>
               <ul className="space-y-1">
                 {ranksInPath.map((acq) => {
-                  const rankData = pathObj.ranks.find(
-                    (r) => r.rank === acq.rank,
+                  const effective = getEffectivePathRank(
+                    character,
+                    pid,
+                    acq.rank,
                   );
+                  const rankData =
+                    effective.rankData ??
+                    pathObj.ranks.find((r) => r.rank === acq.rank);
                   if (!rankData) return null;
                   const choiceKey = `${pid}_${acq.rank}`;
                   const chosenOptId = character.pathRankChoices?.[choiceKey];
@@ -89,6 +95,11 @@ export const Step7PathsSection: React.FC<Step7PathsSectionProps> = ({
                       </span>
                       <div>
                         <span className="font-medium">{rankData.title}</span>
+                        {effective.isDivineAbility && (
+                          <span className="text-[10px] text-amber-300 ml-1.5">
+                            (Capacité divine • {effective.divineDeityName})
+                          </span>
+                        )}
                         {chosenOpt && (
                           <span className="text-[10px] text-emerald-300 ml-1.5">
                             ({chosenOpt.label})

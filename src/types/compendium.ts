@@ -56,6 +56,25 @@ export interface ActionRank {
   companions?: CompanionStatBlock[];
 }
 
+export interface DivineAbilityDef {
+  sourcePathId: string | null;
+  rank: number;
+  customRank?: ActionRank;
+}
+
+export interface DeityData {
+  id: string;
+  name: string;
+  domainTitle: string;
+  symbolDesc: string;
+  sacredWeapon: string;
+  sacredWeaponIds: string[];
+  source: 'base' | 'atlas';
+  alignmentGroup: 'protective' | 'evil';
+  domainPathId: string | null;
+  divineAbility: DivineAbilityDef;
+}
+
 export interface PriestDeity {
   name: string;
   domainTitle: string;

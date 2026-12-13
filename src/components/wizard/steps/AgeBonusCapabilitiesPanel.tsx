@@ -2,8 +2,11 @@ import React, { useMemo } from 'react';
 import { ChevronDown, ChevronUp, Clock, Lock, Plus, Sparkles } from 'lucide-react';
 import type { ResolvedExternalGrant } from '../../../bindings';
 import {
+  getEffectivePathRank,
   getMageCreationRank2Ability,
   getPathById,
+  getPathConflictReason,
+  getSpecialistDivineAbilityInfo,
 } from '../../../engine/compendium';
 import type { CharacterSheet, PathData } from '../../../types/cof2';
 import {
@@ -50,6 +53,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
   );
   const maxRank = getAgeCreationMaxRank(character.startingAgeCategory);
   const mageRank2 = getMageCreationRank2Ability(character);
+  const specialistInfo = getSpecialistDivineAbilityInfo(character);
 
   const budget = useMemo(() => {
     const hasDomainOrMageR1 = character.acquiredAbilities.some(
@@ -119,8 +123,15 @@ export const AgeBonusCapabilitiesPanel: React.FC<
         rank === 1
           ? character.selectedPathIds.filter((id) => id !== pathId)
           : character.selectedPathIds;
+      const shouldClearDivineReplaced =
+        specialistInfo &&
+        character.divineAbilityReplacedPathId === pathId &&
+        rank <= specialistInfo.rank;
       onChange({
         ...character,
+        divineAbilityReplacedPathId: shouldClearDivineReplaced
+          ? undefined
+          : character.divineAbilityReplacedPathId,
         selectedPathIds: nextSelectedPaths,
         acquiredAbilities: nextAcquired,
         updatedAt: new Date().toISOString(),
@@ -130,6 +141,13 @@ export const AgeBonusCapabilitiesPanel: React.FC<
 
     const cost = rank <= 2 ? 1 : 2;
     if (budget.remaining < cost) return;
+    const activeIds = new Set([
+      ...character.selectedPathIds,
+      ...character.acquiredAbilities.map((a) => a.pathId),
+    ]);
+    if (!activeIds.has(pathId) && getPathConflictReason(pathId, activeIds)) {
+      return;
+    }
     if (
       rank > 1 &&
       !character.acquiredAbilities.some(
@@ -143,8 +161,18 @@ export const AgeBonusCapabilitiesPanel: React.FC<
       ? character.selectedPathIds
       : [...character.selectedPathIds, pathId];
 
+    const pathObj = getPathById(pathId);
+    const shouldAssignDivineReplaced =
+      specialistInfo &&
+      !character.divineAbilityReplacedPathId &&
+      pathObj?.type === 'profile' &&
+      rank === specialistInfo.rank;
+
     onChange({
       ...character,
+      divineAbilityReplacedPathId: shouldAssignDivineReplaced
+        ? pathId
+        : character.divineAbilityReplacedPathId,
       selectedPathIds: nextSelectedPaths,
       acquiredAbilities: [...character.acquiredAbilities, { pathId, rank }],
       updatedAt: new Date().toISOString(),
@@ -235,7 +263,12 @@ export const AgeBonusCapabilitiesPanel: React.FC<
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {Array.from({ length: maxRank }, (_, i) => i + 1).map((rank) => {
-                  const rankObj = pathData.ranks.find((r) => r.rank === rank);
+                  const effective = getEffectivePathRank(
+                    character,
+                    pathData.id,
+                    rank,
+                  );
+                  const rankObj = effective.rankData;
                   if (!rankObj) return null;
 
                   const isAcquired = character.acquiredAbilities.some(
@@ -247,6 +280,14 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                       isThird);
                   const isMageFixed =
                     rank === 2 && mageRank2?.pathId === pathData.id;
+                  const willAutoDivine =
+                    !isAcquired &&
+                    Boolean(
+                      specialistInfo &&
+                        !character.divineAbilityReplacedPathId &&
+                        pathData.type === 'profile' &&
+                        rank === specialistInfo.rank,
+                    );
                   const hasPrev =
                     rank === 1 ||
                     character.acquiredAbilities.some(
@@ -287,6 +328,11 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                             <Sparkles className="w-2.5 h-2.5" />
                             Mage
                           </span>
+                        ) : effective.isDivineAbility ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-amber-300 font-semibold">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            Divin
+                          </span>
                         ) : isAcquired ? (
                           <span className="text-[10px] text-sky-300 font-bold">
                             Acquis ✓
@@ -299,7 +345,9 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                         )}
                       </div>
                       <div className="font-medium truncate text-[11px]">
-                        {rankObj.title}
+                        {willAutoDivine && specialistInfo
+                          ? `${specialistInfo.rankData.title} (Cap. divine)`
+                          : rankObj.title}
                       </div>
                     </button>
                   );
@@ -316,46 +364,64 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                       (a) => a.pathId === pathData.id && a.rank === r.rank,
                     ),
                 )
-                .map((r) => (
-                  <div key={`sel_${r.rank}`} className="space-y-2">
-                    <ExternalAbilitySelector
-                      character={character}
-                      pathId={pathData.id}
-                      rank={r}
-                      externalGrants={externalGrants}
-                      updateCharacter={handleUpdatePartial}
-                    />
-                    <RankChoiceSelector
-                      character={character}
-                      pathId={pathData.id}
-                      rank={r}
-                      onChangeChoice={handleRankChoice}
-                      requireExplicitChoice
-                    />
-                  </div>
-                ))}
+                .map((r) => {
+                  const effectiveRank =
+                    getEffectivePathRank(character, pathData.id, r.rank)
+                      .rankData ?? r;
+                  return (
+                    <div key={`sel_${r.rank}`} className="space-y-2">
+                      <ExternalAbilitySelector
+                        character={character}
+                        pathId={pathData.id}
+                        rank={effectiveRank}
+                        externalGrants={externalGrants}
+                        updateCharacter={handleUpdatePartial}
+                      />
+                      <RankChoiceSelector
+                        character={character}
+                        pathId={pathData.id}
+                        rank={effectiveRank}
+                        onChangeChoice={handleRankChoice}
+                        requireExplicitChoice
+                      />
+                    </div>
+                  );
+                })}
 
               {isExpanded && (
                 <div className="space-y-1.5 pt-2 border-t border-stone-800/80">
                   {pathData.ranks
                     .filter((r) => r.rank <= maxRank)
-                    .map((r) => (
-                      <div
-                        key={r.rank}
-                        className="p-2 rounded bg-stone-950/60 border border-stone-800/60 text-xs"
-                      >
-                        <div className="flex items-center gap-2 font-semibold text-stone-200 mb-0.5">
-                          <span className="text-sky-300 font-mono">
-                            R{r.rank}
-                          </span>
-                          <span>{r.title}</span>
-                          <ActionBadges rank={r} />
+                    .map((r) => {
+                      const effective = getEffectivePathRank(
+                        character,
+                        pathData.id,
+                        r.rank,
+                      );
+                      const effRank = effective.rankData ?? r;
+                      return (
+                        <div
+                          key={r.rank}
+                          className="p-2 rounded bg-stone-950/60 border border-stone-800/60 text-xs"
+                        >
+                          <div className="flex items-center gap-2 font-semibold text-stone-200 mb-0.5">
+                            <span className="text-sky-300 font-mono">
+                              R{r.rank}
+                            </span>
+                            <span>{effRank.title}</span>
+                            {effective.isDivineAbility && (
+                              <span className="text-[10px] text-amber-300 font-normal">
+                                (Capacité divine)
+                              </span>
+                            )}
+                            <ActionBadges rank={effRank} />
+                          </div>
+                          <p className="text-[11px] text-stone-400 leading-relaxed">
+                            {effRank.description}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-stone-400 leading-relaxed">
-                          {r.description}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                 </div>
               )}
             </div>
