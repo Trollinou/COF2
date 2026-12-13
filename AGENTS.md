@@ -140,12 +140,14 @@ COF2/
    - Télémétrie désactivée, aucun updater réseau non sollicité.
 2. **Contrats Typés Stricts (`tauri-specta`) & Dialogues Côté Rust** :
    - Toutes les commandes IPC Rust (`compute_character`, `apply_level_up_character`, `rollback_character_level`, `save_character_file`, `load_character_file`, `print_character_sheet`, commandes wizard) doivent être annotées avec `#[specta::specta]` pour exporter `src/bindings.ts` en mémoire via `export_str` (ou via `cargo run -p cof2-desktop -- --export-bindings`) et retourner des erreurs typées (`IpcError`). Le test `export_typescript_bindings` vérifie cette synchronisation en lecture seule pendant `cargo test`.
+   - Dans `src-tauri/src/lib.rs`, enregistrer chaque commande dans `tauri_specta::collect_commands!` par son **chemin de sous-module d'origine** (`commands::wizard::...`, `commands::progression::...`, `commands::io::...`) et jamais via un ré-export `pub use` de `commands/mod.rs` (les macros `#[tauri::command]` et `#[specta::specta]` génèrent des items cachés non ré-exportés).
    - Les types partagés (`CharacterRecord`, `ComputedCharacterSheet`, `StatBlock`, `WeaponCategory`, `EnergyType`) sont ré-exportés directement depuis `src/bindings.ts` sans double définition ni couche de conversion manuelle.
    - Les dialogues de fichiers natifs (`save_character_file`, `load_character_file`) sont pilotés côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette jamais de chemins disque arbitraires.
 3. **Impression Native & Localisation OS (macOS & Windows)** :
    - L'impression délègue à la méthode native `window.print()` (`tauri::WebviewWindow`) avec la permission `"core:webview:allow-print"`.
    - **macOS** : `src-tauri/Info.plist` déclare obligatoirement `CFBundleDevelopmentRegion = fr_FR`, `CFBundleLocalizations = ["fr", "fr_FR", "en"]` et `CFBundleAllowMixedLocalizations = true`. Initialisation de `AppleLanguages` pour le mode dev.
    - **Windows** : Injection de `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--lang=fr-FR"`, `mainBinaryName: "cof2-desktop"` dans `tauri.conf.json`, et surcharge dédiée `src-tauri/tauri.windows.conf.json` (`productName: "Le Grimoire Osgild"`, cible `nsis` et `languages`).
+   - **Contrainte `productName` Windows / NSIS** : ne **jamais** placer d'apostrophe ASCII `'` (ni de caractère typographique Unicode `’`) dans `productName` de `src-tauri/tauri.windows.conf.json` — l'apostrophe ASCII casse les macros NSIS (`IsShortcutTarget` / `NSISCOMCALL`) lors de `npm run tauri:build`, et l'apostrophe Unicode pollue les chemins d'installation et le nom `-setup.exe`. Conserver `"Le Grimoire d'Osgild"` uniquement dans `tauri.conf.json` (macOS/Linux) et le titre de fenêtre.
 
 ---
 
