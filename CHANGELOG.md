@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Ajouté
+- **Skill workspace QA & traçabilité (`cof2-qa-trace-commit`) et garde-fous `AGENTS.md`** :
+  - Création de `.agents/skills/cof2-qa-trace-commit/SKILL.md` formalisant la procédure complète de validation QA (`cargo test --workspace`, `cargo clippy` strict, `npm test`, `npm run lint`, `npm run build`), synchronisation conditionnelle de `src/bindings.ts`, mise à jour documentaire et commit local Conventional Commits.
+  - Ajout dans `AGENTS.md` de la section 3A.5 (*Déterminisme, Version Unique & Garde-fous Performance* : constante `APP_VERSION`, index déterministes `RulesDatabase`, chemins légers vs `compute_sheet`, contrat rollback `previousHalfHpPending`) et de la commande `cargo clippy -p cof2-core --lib` stricte (0 warning) en section 4.
 - **Règle optionnelle « Voies d'historique » (Atlas d'Osgild) & Malus d'armure officiel** :
   - **Configuration & Compendium (`src/config/sourceBooks.ts`, `src/data/paths.json`)** : ajout de l'option `atlasRules.historicalPaths` dans *Options > Atlas* et intégration des **17 voies d'historique** de l'Atlas (9 voies d'origine géographique `historical_geo` : *Cités, Campagnes, Montagnes, Côtes, Forêts, Terres sauvages, Nomade, Monde souterrain, Grand froid* ; 8 voies professionnelles `historical_pro` : *Homme d'armes, Érudit, Expert, Courtisan, Nanti, Homme du peuple, Miséreux, Solitaire*), portant le compendium à **231 voies** (132 Base, 77 Compagnon, 22 Atlas).
   - **Moteur Rust (`crates/cof2-core`) & Bindings (`src/bindings.ts`)** :

@@ -86,6 +86,11 @@ COF2/
 4. **Traçabilité & Réversibilité des Montées de Niveau (Rollback)** :
    - Chaque passage de niveau doit consigner une étape `LevelProgressionStep` dans `progression_history` (PV obtenus, capacités apprises, voies débloquées, choix de sous-options, bonus de caractéristiques, `previous_half_hp_pending`).
    - Le moteur fournit `apply_level_up` pour progresser et `rollback_to_level` pour annuler proprement les apprentissages supérieurs (y compris l'état `half_hp_pending`) et rétrograder un héros à un niveau antérieur sans corruption d'état.
+5. **Déterminisme, Version Unique & Garde-fous Performance** :
+   - **Version unique** : ne jamais hardcoder de numéro de version (`"0.8.5"`, `"1.0.0"`, …) dans les constructeurs ou migrations Rust ; toujours utiliser `cof2_core::APP_VERSION`.
+   - **Déterminisme strict** : interdiction d'utiliser `HashMap::values().find(...)` pour une décision métier (ordre `RandomState` aléatoire) ; utiliser `*_order` ou les index pré-calculés de `RulesDatabase` (`armor_rank`, `deity_aliases`, `deity_domain_paths`, `path_owner_profile`).
+   - **Chemins légers** : ne jamais appeler `RulesEngine::compute_sheet` en entier lorsqu'une seule donnée dérivée suffit (ex. `stats::compute_stats` pour la CON dans `calculate_level_up_hp_gain` ou l'INT dans la validation d'étape 6).
+   - **Contrat rollback UI ↔ Rust** : `useLevelUpState.ts` mute `baseCharForRust` avant `applyLevelUpAsync` ; tout état pré-montée devant être restauré par `rollback_to_level` (ex. `halfHpPending`) doit être transmis dans `LevelProgressionStep` côté frontend (avec repli sur l'état `record` côté Rust).
 
 ---
 
@@ -163,6 +168,7 @@ COF2/
 
 - Toute modification de règle ou de modèle doit être validée par les suites de tests automatisés :
   - **Tests Rust** : `cargo test --workspace` (moteur de calcul, montée de niveau réversible, persistance atomique, export des bindings).
+  - **Linting Rust strict (`cof2-core`)** : `cargo clippy -p cof2-core --lib -- -W clippy::perf -W clippy::unwrap_used -W clippy::expect_used -W clippy::cognitive_complexity -W clippy::too_many_lines -W clippy::too_many_arguments -W clippy::redundant_clone -W clippy::needless_pass_by_value` (0 warning requis).
   - **Tests Frontend Vitest** : `npm test` (validation et migration de fiches, historique UI, helpers).
   - **Linting Frontend Biome** : `npm run lint` (`biome lint src`).
   - **Validation de typage et compilation** : `npm run build` (`tsc && vite build`).
