@@ -271,7 +271,7 @@ pub fn validate_character(
 ) -> Result<ValidationResult, IpcError> {
     let value: serde_json::Value =
         serde_json::from_str(&raw_json).map_err(|e| IpcError::InvalidFormat(e.to_string()))?;
-    Ok(validate_and_migrate_record(value, &state.rules))
+    Ok(validate_and_migrate_record(&value, &state.rules))
 }
 
 #[tauri::command]
@@ -368,7 +368,7 @@ pub async fn load_character_file(
     let path_str = path.to_string_lossy().into_owned();
     CharacterStorage::validate_character_extension(&path_str)?;
     let raw = CharacterStorage::load_raw_json(&path)?;
-    let validated = validate_and_migrate_record(raw, &state.rules);
+    let validated = validate_and_migrate_record(&raw, &state.rules);
     RulesEngine::compute_sheet(&validated.character, &state.rules)
         .map_err(|e| IpcError::Rules(e.to_string()))
 }

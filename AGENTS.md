@@ -70,8 +70,9 @@ COF2/
 1. **Isolation Métier Absolue** :
    - Le crate `cof2-core` doit rester une bibliothèque Rust pure, **sans aucune dépendance à Tauri, au Webview, au DOM, à React ou au système d'exploitation**.
    - Ne jamais importer de crate UI ou de couche réseau dans `crates/cof2-core`.
-2. **Compendium Embarqué Statique** :
-   - Les données du compendium (`peoples.json`, `profiles.json`, `equipment.json`, etc.) sont intégrées au binaire via `include_str!` dans `RulesDatabase::load_embedded()`.
+2. **Compendium Embarqué Statique & Indexation** :
+   - Les données du compendium (`peoples.json`, `profiles.json`, `equipment.json`, etc.) sont intégrées au binaire via `include_str!` dans `RulesDatabase::load_embedded()` (avec accès partagé `OnceLock` via `RulesDatabase::global()`), validées dès le chargement par des enums Serde stricts (`PathType`, `ArmorItemType`, `ShieldPermission`, `BonusTarget`, etc.) et pré-indexées de manière déterministe en `O(1)` (`armor_rank`, `deity_aliases`, `deity_domain_paths`, `path_owner_profile`).
+   - La constante `APP_VERSION` (`env!("CARGO_PKG_VERSION")`) exposée par `cof2-core` constitue la référence unique de version applicative côté Rust.
 3. **Immuabilité & Calcul Rétroactif** :
    - `RulesEngine::compute_sheet(&record, &rules)` calcule à la volée une structure `ComputedCharacterSheet` sans muter l'enregistrement original.
    - Respect strict des formules officielles COF2 :
@@ -82,8 +83,8 @@ COF2/
      - $\text{Initiative} = 10 + \text{PER}$.
      - $\text{Défense} = 10 + \text{AGI effective} + \text{Armure} + \text{Bouclier} + \text{Bonus taille}$.
 4. **Traçabilité & Réversibilité des Montées de Niveau (Rollback)** :
-   - Chaque passage de niveau doit consigner une étape `LevelProgressionStep` dans `progression_history` (PV obtenus, capacités apprises, voies débloquées, choix de sous-options, bonus de caractéristiques).
-   - Le moteur fournit `apply_level_up` pour progresser et `rollback_to_level` pour annuler proprement les apprentissages supérieurs et rétrograder un héros à un niveau antérieur sans corruption d'état.
+   - Chaque passage de niveau doit consigner une étape `LevelProgressionStep` dans `progression_history` (PV obtenus, capacités apprises, voies débloquées, choix de sous-options, bonus de caractéristiques, `previous_half_hp_pending`).
+   - Le moteur fournit `apply_level_up` pour progresser et `rollback_to_level` pour annuler proprement les apprentissages supérieurs (y compris l'état `half_hp_pending`) et rétrograder un héros à un niveau antérieur sans corruption d'état.
 
 ---
 

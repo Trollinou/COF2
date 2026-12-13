@@ -1,7 +1,10 @@
-use crate::models::{ProfileFamily, StatCode, WeaponModifierRule};
-use serde::{Deserialize, Serialize};
+use crate::models::{ProfileFamily, StatCode, WeaponCategory, WeaponModifierRule};
+use serde::de::{self, Visitor};
+use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 use std::collections::HashMap;
+use std::fmt;
+use std::sync::OnceLock;
 use thiserror::Error;
 
 #[derive(Debug, Error, Serialize, Deserialize, Type)]
@@ -22,11 +25,75 @@ pub enum RuleError {
     Custom(String),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RacialStatOption {
+    AnyLowest,
+    Stat(StatCode),
+}
+
+impl<'de> Deserialize<'de> for RacialStatOption {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let s = String::deserialize(deserializer)?;
+        if s == "ANY_LOWEST" {
+            return Ok(Self::AnyLowest);
+        }
+        match s.as_str() {
+            "FOR" => Ok(Self::Stat(StatCode::FOR)),
+            "AGI" => Ok(Self::Stat(StatCode::AGI)),
+            "CON" => Ok(Self::Stat(StatCode::CON)),
+            "PER" => Ok(Self::Stat(StatCode::PER)),
+            "INT" => Ok(Self::Stat(StatCode::INT)),
+            "VOL" => Ok(Self::Stat(StatCode::VOL)),
+            "CHA" => Ok(Self::Stat(StatCode::CHA)),
+            other => Err(de::Error::unknown_variant(
+                other,
+                &["ANY_LOWEST", "FOR", "AGI", "CON", "PER", "INT", "VOL", "CHA"],
+            )),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RacialStatChoice {
     pub value: i32,
-    pub options: Vec<String>,
+    pub options: Vec<RacialStatOption>,
+}
+
+fn deserialize_optional_stat_list<'de, D>(
+    deserializer: D,
+) -> Result<Option<Vec<(StatCode, i32)>>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let opt = Option::<HashMap<StatCode, i32>>::deserialize(deserializer)?;
+    Ok(opt.map(|map| map.into_iter().collect()))
+}
+
+fn deserialize_threshold_table<'de, D>(
+    deserializer: D,
+) -> Result<Option<Vec<(i32, i32)>>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let opt = Option::<HashMap<String, i32>>::deserialize(deserializer)?;
+    match opt {
+        None => Ok(None),
+        Some(map) => {
+            let mut entries = Vec::with_capacity(map.len());
+            for (k, v) in map {
+                let threshold = k.parse::<i32>().map_err(|_| {
+                    de::Error::custom(format!("Clé numérique invalide dans table : {k}"))
+                })?;
+                entries.push((threshold, v));
+            }
+            entries.sort_unstable_by_key(|(t, _)| *t);
+            Ok(Some(entries))
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -71,7 +138,8 @@ pub struct PeopleStatic {
     pub racial_path_id: Option<String>,
     #[serde(default)]
     pub selectable_racial_paths: Option<Vec<String>>,
-    pub stats: Option<HashMap<StatCode, i32>>,
+    #[serde(default, deserialize_with = "deserialize_optional_stat_list")]
+    pub stats: Option<Vec<(StatCode, i32)>>,
     pub stat_choices: Option<Vec<RacialStatChoice>>,
     pub equipment_rules: Option<PeopleEquipmentRules>,
 }
@@ -79,12 +147,11 @@ pub struct PeopleStatic {
 impl PeopleStatic {
     /// Retourne la langue maternelle du peuple (hors "Commun"), si elle existe.
     pub fn native_language(&self) -> Option<String> {
-        let langs: Vec<String> = self
+        let langs: Vec<&str> = self
             .default_languages
             .split(',')
-            .map(|s| s.trim())
+            .map(str::trim)
             .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("Commun"))
-            .map(|s| s.to_string())
             .collect();
         if langs.is_empty() {
             None
@@ -94,10 +161,85 @@ impl PeopleStatic {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ShieldPermission {
+    #[default]
+    None,
+    Small,
+    Any,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ArmorItemType {
+    Armor,
+    Shield,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PathType {
+    Domain,
+    HistoricalGeo,
+    HistoricalPro,
+    Prestige,
+    Profile,
+    Racial,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BonusTarget {
+    AtkContact,
+    AtkDistance,
+    AtkMagic,
+    CritRange,
+    DamageReduction,
+    Defense,
+    DmContact,
+    DmDistance,
+    DmMagic,
+    Dr,
+    Hp,
+    Initiative,
+    Pc,
+    Pm,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SubstitutionTarget {
+    AttackContact,
+    AttackDistance,
+    Defense,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BonusCondition {
+    NoArmor,
+    NoShield,
+    LightArmor,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WeaponFilter {
+    Any,
+    BareHands,
+    LightWeapons,
+    Sabres,
+    DuellisteWeapons,
+    DanseurWeapons,
+    Projectiles,
+    OneHanded,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileWeaponRulesStatic {
-    pub allowed_categories: Option<Vec<String>>,
+    pub allowed_categories: Option<Vec<WeaponCategory>>,
     pub allowed_damage_types: Option<Vec<String>>,
     #[serde(default)]
     pub forbid_powder: bool,
@@ -117,15 +259,11 @@ pub struct ProfileWeaponRulesStatic {
 #[serde(rename_all = "camelCase")]
 pub struct ProfileEquipmentRulesStatic {
     pub max_armor_id: Option<String>,
-    #[serde(default = "default_shield_perm")]
-    pub shield_permission: String,
+    #[serde(default)]
+    pub shield_permission: ShieldPermission,
     #[serde(default)]
     pub max_spellcasting_armor_def: Option<i32>,
     pub weapon_rules: Option<ProfileWeaponRulesStatic>,
-}
-
-fn default_shield_perm() -> String {
-    "none".to_string()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -160,7 +298,7 @@ pub struct FamilyRulesTable {
 }
 
 impl FamilyRulesTable {
-    pub fn get(&self, family: &ProfileFamily) -> &ProfileFamilyRulesStatic {
+    pub fn get(&self, family: ProfileFamily) -> &ProfileFamilyRulesStatic {
         match family {
             ProfileFamily::Aventuriers => &self.aventuriers,
             ProfileFamily::Combattants => &self.combattants,
@@ -203,7 +341,7 @@ pub struct ArmorStatic {
     pub def: i32,
     pub max_agi: Option<i32>,
     #[serde(rename = "type")]
-    pub item_type: String,
+    pub item_type: ArmorItemType,
     pub notes: Option<String>,
     #[serde(default)]
     pub restricted_to_people_ids: Option<Vec<String>>,
@@ -211,13 +349,24 @@ pub struct ArmorStatic {
     pub equivalent_armor_id: Option<String>,
 }
 
-fn deserialize_optional_nullable_stat<'de, D>(
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DamageStatOverride {
+    #[default]
+    Inherit,
+    None,
+    Stat(StatCode),
+}
+
+fn deserialize_damage_stat_override<'de, D>(
     deserializer: D,
-) -> Result<Option<Option<StatCode>>, D::Error>
+) -> Result<DamageStatOverride, D::Error>
 where
-    D: serde::Deserializer<'de>,
+    D: Deserializer<'de>,
 {
-    Ok(Some(Option::<StatCode>::deserialize(deserializer)?))
+    match Option::<StatCode>::deserialize(deserializer)? {
+        None => Ok(DamageStatOverride::None),
+        Some(stat) => Ok(DamageStatOverride::Stat(stat)),
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -225,7 +374,7 @@ where
 pub struct WeaponStatic {
     pub id: String,
     pub name: String,
-    pub category: String,
+    pub category: WeaponCategory,
     #[serde(default)]
     pub damage: String,
     #[serde(default)]
@@ -243,8 +392,8 @@ pub struct WeaponStatic {
     #[serde(default)]
     pub tags: Vec<String>,
     pub attack_stat: Option<StatCode>,
-    #[serde(default, deserialize_with = "deserialize_optional_nullable_stat")]
-    pub damage_stat: Option<Option<StatCode>>,
+    #[serde(default, deserialize_with = "deserialize_damage_stat_override")]
+    pub damage_stat: DamageStatOverride,
 }
 
 fn default_crit_min() -> i32 {
@@ -267,25 +416,59 @@ pub struct EquipmentStatic {
     pub armor_hierarchy: Vec<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-#[serde(untagged)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CapRule {
-    Keyword(String),
+    Rank,
     Number(i32),
+}
+
+impl<'de> Deserialize<'de> for CapRule {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct CapVisitor;
+        impl Visitor<'_> for CapVisitor {
+            type Value = CapRule;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("la chaîne \"rank\" ou un entier")
+            }
+
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<CapRule, E> {
+                if v == "rank" {
+                    Ok(CapRule::Rank)
+                } else {
+                    Err(E::unknown_variant(v, &["rank"]))
+                }
+            }
+
+            fn visit_i64<E: de::Error>(self, v: i64) -> Result<CapRule, E> {
+                i32::try_from(v).map(CapRule::Number).map_err(E::custom)
+            }
+
+            fn visit_u64<E: de::Error>(self, v: u64) -> Result<CapRule, E> {
+                i32::try_from(v).map(CapRule::Number).map_err(E::custom)
+            }
+        }
+        deserializer.deserialize_any(CapVisitor)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ScalingBonusRuleStatic {
-    pub target: String,
+    pub target: BonusTarget,
     pub flat: Option<i32>,
     pub stat: Option<StatCode>,
     pub per_rank: Option<i32>,
     pub per_level: Option<i32>,
-    pub at_rank: Option<HashMap<String, i32>>,
-    pub at_level: Option<HashMap<String, i32>>,
+    #[serde(default, deserialize_with = "deserialize_threshold_table")]
+    pub at_rank: Option<Vec<(i32, i32)>>,
+    #[serde(default, deserialize_with = "deserialize_threshold_table")]
+    pub at_level: Option<Vec<(i32, i32)>>,
     pub cap: Option<CapRule>,
-    pub condition: Option<String>,
+    pub condition: Option<BonusCondition>,
     pub non_stacking_group: Option<String>,
     pub note: Option<String>,
 }
@@ -295,16 +478,17 @@ pub struct ScalingBonusRuleStatic {
 pub struct FallbackDefenseBonusStatic {
     #[serde(default)]
     pub flat: i32,
-    pub at_rank: Option<HashMap<String, i32>>,
+    #[serde(default, deserialize_with = "deserialize_threshold_table")]
+    pub at_rank: Option<Vec<(i32, i32)>>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatSubstitutionRuleStatic {
-    pub target: String,
+    pub target: SubstitutionTarget,
     pub replacement_stat: StatCode,
     pub base_stat: StatCode,
-    pub weapon_filter: Option<String>,
+    pub weapon_filter: Option<WeaponFilter>,
     pub source_name: Option<String>,
     pub fallback_defense_bonus: Option<FallbackDefenseBonusStatic>,
 }
@@ -345,7 +529,8 @@ pub struct RankChoiceOptionStatic {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RankModifiersStatic {
-    pub stats: Option<HashMap<StatCode, i32>>,
+    #[serde(default, deserialize_with = "deserialize_optional_stat_list")]
+    pub stats: Option<Vec<(StatCode, i32)>>,
     pub bonuses: Option<Vec<ScalingBonusRuleStatic>>,
     pub stat_substitutions: Option<Vec<StatSubstitutionRuleStatic>>,
     pub weapon_modifiers: Option<Vec<WeaponModifierRule>>,
@@ -433,7 +618,7 @@ pub struct PathStatic {
     #[serde(default)]
     pub name: String,
     #[serde(rename = "type")]
-    pub path_type: Option<String>,
+    pub path_type: Option<PathType>,
     #[serde(default)]
     pub source: Option<String>,
     #[serde(default)]
@@ -515,14 +700,28 @@ pub struct RulesDatabase {
     pub paths_order: Vec<String>,
     pub deities_order: Vec<String>,
     pub armor_hierarchy: Vec<String>,
+    pub armor_rank: HashMap<String, usize>,
+    pub deity_aliases: HashMap<String, String>,
+    pub deity_domain_paths: HashMap<String, String>,
+    pub path_owner_profile: HashMap<String, String>,
     pub starting_adventurer_kit: Vec<String>,
     pub characteristic_arrays: Vec<CharacteristicArrayStatic>,
     pub family_rules: FamilyRulesTable,
 }
 
+static GLOBAL_RULES_DB: OnceLock<Result<RulesDatabase, String>> = OnceLock::new();
+
 impl RulesDatabase {
+    /// Retourne une instance partagée du compendium statique (initialisée une seule fois).
+    pub fn global() -> Result<&'static Self, RuleError> {
+        match GLOBAL_RULES_DB.get_or_init(|| Self::load_embedded().map_err(|e| e.to_string())) {
+            Ok(db) => Ok(db),
+            Err(msg) => Err(RuleError::DatabaseLoad(msg.clone())),
+        }
+    }
+
     /// Retourne les règles de base associées à une famille de profils.
-    pub fn family_rules(&self, family: &ProfileFamily) -> &ProfileFamilyRulesStatic {
+    pub fn family_rules(&self, family: ProfileFamily) -> &ProfileFamilyRulesStatic {
         self.family_rules.get(family)
     }
 
@@ -530,17 +729,16 @@ impl RulesDatabase {
     pub fn effective_family(
         &self,
         profile: &ProfileStatic,
-        chosen_family: Option<&ProfileFamily>,
+        chosen_family: Option<ProfileFamily>,
     ) -> ProfileFamily {
         if profile.is_family_selectable {
             if let Some(fam) = chosen_family {
-                return fam.clone();
+                return fam;
             }
         }
         profile
             .family
-            .clone()
-            .or_else(|| chosen_family.cloned())
+            .or(chosen_family)
             .unwrap_or(ProfileFamily::Mystiques)
     }
 
@@ -548,11 +746,11 @@ impl RulesDatabase {
     pub fn profile_hp_per_level(
         &self,
         profile: &ProfileStatic,
-        chosen_family: Option<&ProfileFamily>,
+        chosen_family: Option<ProfileFamily>,
     ) -> i32 {
         profile.hp_per_level.unwrap_or_else(|| {
             let fam = self.effective_family(profile, chosen_family);
-            self.family_rules(&fam).hp_per_level
+            self.family_rules(fam).hp_per_level
         })
     }
 
@@ -560,21 +758,21 @@ impl RulesDatabase {
     pub fn profile_has_mage_bonus(
         &self,
         profile: &ProfileStatic,
-        chosen_family: Option<&ProfileFamily>,
+        chosen_family: Option<ProfileFamily>,
     ) -> bool {
         let fam = self.effective_family(profile, chosen_family);
-        self.family_rules(&fam).has_mage_bonus
+        self.family_rules(fam).has_mage_bonus
     }
 
     /// Indique si le profil peut remplacer sa voie de peuple par la Voie du mage.
     pub fn profile_can_use_voie_du_mage(
         &self,
         profile: &ProfileStatic,
-        chosen_family: Option<&ProfileFamily>,
+        chosen_family: Option<ProfileFamily>,
     ) -> bool {
         profile.can_use_voie_du_mage.unwrap_or_else(|| {
             let fam = self.effective_family(profile, chosen_family);
-            self.family_rules(&fam).can_use_voie_du_mage
+            self.family_rules(fam).can_use_voie_du_mage
         })
     }
     /// Retourne l'identifiant du peuple par défaut (`humain` si présent, sinon le premier du compendium).
@@ -597,20 +795,16 @@ impl RulesDatabase {
         if trimmed.is_empty() {
             return None;
         }
+        if let Some(d) = self.deities.get(trimmed) {
+            return Some(d);
+        }
         let lower = trimmed.to_lowercase();
         if let Some(d) = self.deities.get(&lower) {
             return Some(d);
         }
-        self.deities_order
-            .iter()
-            .filter_map(|id| self.deities.get(id))
-            .find(|d| {
-                d.id.eq_ignore_ascii_case(trimmed)
-                    || d.name.to_lowercase() == lower
-                    || d.domain_path_id
-                        .as_deref()
-                        .is_some_and(|dp| dp.eq_ignore_ascii_case(trimmed))
-            })
+        self.deity_aliases
+            .get(&lower)
+            .and_then(|id| self.deities.get(id))
     }
 
     /// Résout le rang de la capacité divine d'une divinité (custom ou depuis sa voie source).
@@ -634,24 +828,17 @@ impl RulesDatabase {
 
     /// Charge les données statiques embarquées directement dans le binaire
     pub fn load_embedded() -> Result<Self, RuleError> {
-        let peoples_str = include_str!("../../../src/data/peoples.json");
-        let profiles_str = include_str!("../../../src/data/profiles.json");
-        let equipment_str = include_str!("../../../src/data/equipment.json");
-        let paths_str = include_str!("../../../src/data/paths.json");
-        let tables_str = include_str!("../../../src/data/tables.json");
-        let deities_str = include_str!("../../../src/data/deities.json");
-
-        let peoples_vec: Vec<PeopleStatic> = serde_json::from_str(peoples_str)
+        let peoples_vec: Vec<PeopleStatic> = serde_json::from_str(include_str!("../../../src/data/peoples.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing peoples.json : {e}")))?;
-        let profiles_vec: Vec<ProfileStatic> = serde_json::from_str(profiles_str)
+        let profiles_vec: Vec<ProfileStatic> = serde_json::from_str(include_str!("../../../src/data/profiles.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing profiles.json : {e}")))?;
-        let equipment: EquipmentStatic = serde_json::from_str(equipment_str)
+        let equipment: EquipmentStatic = serde_json::from_str(include_str!("../../../src/data/equipment.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing equipment.json : {e}")))?;
-        let paths_vec: Vec<PathStatic> = serde_json::from_str(paths_str)
+        let paths_vec: Vec<PathStatic> = serde_json::from_str(include_str!("../../../src/data/paths.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing paths.json : {e}")))?;
-        let tables: TablesStatic = serde_json::from_str(tables_str)
+        let tables: TablesStatic = serde_json::from_str(include_str!("../../../src/data/tables.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing tables.json : {e}")))?;
-        let deities_vec: Vec<DeityStatic> = serde_json::from_str(deities_str)
+        let deities_vec: Vec<DeityStatic> = serde_json::from_str(include_str!("../../../src/data/deities.json"))
             .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing deities.json : {e}")))?;
 
         let peoples_order = peoples_vec.iter().map(|p| p.id.clone()).collect();
@@ -662,13 +849,8 @@ impl RulesDatabase {
         let deities_order = deities_vec.iter().map(|d| d.id.clone()).collect();
         let armor_hierarchy = if equipment.armor_hierarchy.is_empty() {
             vec![
-                "tissus",
-                "cuir-simple",
-                "cuir-renforce",
-                "chemise-mailles",
-                "cotte-mailles",
-                "plaques",
-                "plaque-complete",
+                "tissus", "cuir-simple", "cuir-renforce", "chemise-mailles",
+                "cotte-mailles", "plaques", "plaque-complete",
             ]
             .into_iter()
             .map(ToString::to_string)
@@ -677,20 +859,9 @@ impl RulesDatabase {
             equipment.armor_hierarchy
         };
 
-        let mut profile_families = tables.profile_families;
-        let mut take_family = |fam: ProfileFamily, name: &str| {
-            profile_families.remove(&fam).ok_or_else(|| {
-                RuleError::DatabaseLoad(format!(
-                    "Famille manquante dans tables.json (profileFamilies) : {name}"
-                ))
-            })
-        };
-        let family_rules = FamilyRulesTable {
-            aventuriers: take_family(ProfileFamily::Aventuriers, "Aventuriers")?,
-            combattants: take_family(ProfileFamily::Combattants, "Combattants")?,
-            mages: take_family(ProfileFamily::Mages, "Mages")?,
-            mystiques: take_family(ProfileFamily::Mystiques, "Mystiques")?,
-        };
+        let (armor_rank, deity_aliases, deity_domain_paths, path_owner_profile) =
+            build_compendium_indexes(&armor_hierarchy, &deities_vec, &paths_vec, &profiles_vec);
+        let family_rules = build_family_rules_table(tables.profile_families)?;
 
         Ok(Self {
             peoples: peoples_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
@@ -706,9 +877,84 @@ impl RulesDatabase {
             paths_order,
             deities_order,
             armor_hierarchy,
+            armor_rank,
+            deity_aliases,
+            deity_domain_paths,
+            path_owner_profile,
             starting_adventurer_kit: equipment.starting_adventurer_kit,
             characteristic_arrays: tables.characteristic_arrays,
             family_rules,
         })
     }
+}
+
+type CompendiumIndexes = (
+    HashMap<String, usize>,
+    HashMap<String, String>,
+    HashMap<String, String>,
+    HashMap<String, String>,
+);
+
+fn build_compendium_indexes(
+    armor_hierarchy: &[String],
+    deities_vec: &[DeityStatic],
+    paths_vec: &[PathStatic],
+    profiles_vec: &[ProfileStatic],
+) -> CompendiumIndexes {
+    let mut armor_rank = HashMap::with_capacity(armor_hierarchy.len());
+    for (idx, id) in armor_hierarchy.iter().enumerate() {
+        armor_rank.entry(id.clone()).or_insert(idx);
+    }
+
+    let mut deity_aliases = HashMap::with_capacity(deities_vec.len() * 3);
+    for d in deities_vec {
+        deity_aliases.entry(d.id.to_lowercase()).or_insert_with(|| d.id.clone());
+        deity_aliases.entry(d.name.to_lowercase()).or_insert_with(|| d.id.clone());
+        if let Some(ref dp) = d.domain_path_id {
+            deity_aliases.entry(dp.to_lowercase()).or_insert_with(|| d.id.clone());
+        }
+    }
+
+    let mut deity_domain_paths = HashMap::new();
+    for p in paths_vec {
+        if p.path_type == Some(PathType::Domain) {
+            if let Some(ref deity_name) = p.deity {
+                deity_domain_paths
+                    .entry(deity_name.to_lowercase())
+                    .or_insert_with(|| p.id.clone());
+            }
+        }
+    }
+
+    let mut path_owner_profile = HashMap::new();
+    for p in profiles_vec {
+        for path_id in &p.paths {
+            path_owner_profile.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+        }
+    }
+    for p in profiles_vec {
+        for path_id in &p.optional_paths {
+            path_owner_profile.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+        }
+    }
+
+    (armor_rank, deity_aliases, deity_domain_paths, path_owner_profile)
+}
+
+fn build_family_rules_table(
+    mut profile_families: HashMap<ProfileFamily, ProfileFamilyRulesStatic>,
+) -> Result<FamilyRulesTable, RuleError> {
+    let mut take_family = |fam: ProfileFamily, name: &str| {
+        profile_families.remove(&fam).ok_or_else(|| {
+            RuleError::DatabaseLoad(format!(
+                "Famille manquante dans tables.json (profileFamilies) : {name}"
+            ))
+        })
+    };
+    Ok(FamilyRulesTable {
+        aventuriers: take_family(ProfileFamily::Aventuriers, "Aventuriers")?,
+        combattants: take_family(ProfileFamily::Combattants, "Combattants")?,
+        mages: take_family(ProfileFamily::Mages, "Mages")?,
+        mystiques: take_family(ProfileFamily::Mystiques, "Mystiques")?,
+    })
 }

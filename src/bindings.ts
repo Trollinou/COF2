@@ -177,7 +177,7 @@ export type LanguageSummary = { automaticLanguages: string[]; bonusLanguageSlots
 /**
  * Mémorisation détaillée des apprentissages et choix effectués à un niveau précis
  */
-export type LevelProgressionStep = { level: number; hpGain: number; abilitiesLearned?: AcquiredAbility[]; selectedPathIds?: string[]; pathRankChoices?: Partial<{ [key in string]: string }>; manualStatBonuses?: Partial<{ [key in StatCode]: number }>; languagesLearned?: string[]; secondaryTalentsLearned?: string[]; divineAbilityReplacedPathId?: string | null; externalAbilityChoices?: Partial<{ [key in string]: AcquiredAbility }>; timestamp?: string }
+export type LevelProgressionStep = { level: number; hpGain: number; abilitiesLearned?: AcquiredAbility[]; selectedPathIds?: string[]; pathRankChoices?: Partial<{ [key in string]: string }>; manualStatBonuses?: Partial<{ [key in StatCode]: number }>; languagesLearned?: string[]; secondaryTalentsLearned?: string[]; divineAbilityReplacedPathId?: string | null; externalAbilityChoices?: Partial<{ [key in string]: AcquiredAbility }>; previousHalfHpPending?: boolean | null; timestamp?: string }
 export type LevelUpContext = { capabilityPoints: CapabilityPointsSummary; accessiblePathIds: string[]; prestigePaths: PrestigePathEligibility[]; masteredProfileIds: string[]; nonRacialActivePathsCount: number; hybridEligibility: EligibilityCheck }
 export type LevelUpHpGainResult = { hpGain: number; baseHp: number; conBonus: number; newHalfHpPending: boolean; details: string }
 export type LiteracyStatus = "illiterate" | "hesitant" | "literate"

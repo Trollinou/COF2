@@ -1,19 +1,22 @@
-use crate::engine::bonuses::{evaluate_single_bonus, EvaluatedBonuses};
+use crate::engine::bonuses::{evaluate_fallback_defense_bonus, EvaluatedBonuses};
 use crate::engine::diversity::{format_human_diversity_note_for_mode, has_human_diversity_rank1};
 use crate::engine::equipment::get_seconde_peau_armor_id;
 use crate::engine::paths::{
     get_geo_terrain_label, get_selected_geo_path_id, get_selected_pro_path_id,
     get_specialist_divine_ability_deity, has_wood_elf_racial_path, is_historical_mode,
-    PATH_VOIE_DES_CAMPAGNES, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT,
-    PATH_VOIE_DE_L_HOMME_DU_PEUPLE, PATH_VOIE_DU_COURTISAN, PATH_VOIE_DU_NANTI,
+    KEY_ERUDIT_R1, KEY_ERUDIT_R3, KEY_EXPERT_R3, PATH_VOIE_DES_CAMPAGNES, PATH_VOIE_DU_COURTISAN,
+    PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_DU_PEUPLE,
+    PATH_VOIE_DU_NANTI,
 };
 use crate::engine::stats::CollectedSubstitution;
+use crate::engine::ComputeContext;
 use crate::models::{
-    AcquiredAbility, AttackBonuses, CharacterRecord, CharacterWeaponInstance,
-    ComputedCharacterSheet, StatBlock, StatCode, WeaponCategory,
+    AttackBonuses, CharacterRecord, CharacterWeaponInstance, ComputedCharacterSheet, StatBlock,
+    StatCode, WeaponCategory,
 };
-use crate::rules::{ArmorStatic, PeopleStatic, RulesDatabase, ScalingBonusRuleStatic};
-use std::collections::HashMap;
+use crate::rules::{ArmorStatic, PathType, RulesDatabase, SubstitutionTarget, WeaponFilter};
+use std::collections::HashSet;
+use std::fmt::Write;
 
 pub(crate) struct CombatSummary {
     pub bab: i32,
@@ -29,206 +32,222 @@ pub(crate) struct CombatSummary {
     pub contact_attack_stat_source: Option<String>,
     pub distance_attack_stat: StatCode,
     pub distance_attack_stat_source: Option<String>,
-    pub updated_weapons: Vec<CharacterWeaponInstance>,
     pub situational_notes: Vec<String>,
     pub armor_penalty: i32,
     pub base_armor_penalty: i32,
 }
 
-fn push_unique_note(notes: &mut Vec<String>, note: String) {
-    if !notes.contains(&note) {
-        notes.push(note);
+struct NoteCollector {
+    notes: Vec<String>,
+    seen: HashSet<String>,
+}
+
+impl NoteCollector {
+    fn new() -> Self {
+        Self {
+            notes: Vec::new(),
+            seen: HashSet::new(),
+        }
+    }
+
+    fn from_existing(existing: Vec<String>) -> Self {
+        let seen: HashSet<String> = existing.iter().cloned().collect();
+        Self {
+            notes: existing,
+            seen,
+        }
+    }
+
+    fn push_str(&mut self, note: &str) {
+        if !self.seen.contains(note) {
+            let owned = note.to_string();
+            self.seen.insert(owned.clone());
+            self.notes.push(owned);
+        }
+    }
+
+    fn push(&mut self, note: String) {
+        if self.seen.insert(note.clone()) {
+            self.notes.push(note);
+        }
+    }
+
+    fn into_vec(self) -> Vec<String> {
+        self.notes
     }
 }
 
 fn is_weapon_eligible_for_filter(
     weapon: &CharacterWeaponInstance,
-    filter: Option<&str>,
+    filter: Option<WeaponFilter>,
     rules: &RulesDatabase,
 ) -> bool {
     let Some(f) = filter else {
         return true;
     };
-    if f == "any" {
+    if f == WeaponFilter::Any {
         return true;
     }
 
     let base_w = rules.weapons.get(&weapon.weapon_ref_id);
-    let tags = base_w.map(|w| w.tags.as_slice()).unwrap_or(&[]);
-    let category = base_w
-        .map(|w| w.category.as_str())
-        .unwrap_or(weapon.category.as_str());
+    let tags = base_w.map_or(&[][..], |w| w.tags.as_slice());
+    let category = base_w.map_or(weapon.category, |w| w.category);
 
     match f {
-        "bareHands" => {
+        WeaponFilter::Any => true,
+        WeaponFilter::BareHands => {
             tags.iter().any(|t| t == "mains-nues") || weapon.weapon_ref_id == "mains-nues"
         }
-        "lightWeapons" => tags.iter().any(|t| t == "legere"),
-        "sabres" => tags.iter().any(|t| t == "sabre"),
-        "duellisteWeapons" => tags.iter().any(|t| t == "duelliste"),
-        "danseurWeapons" => tags.iter().any(|t| t == "danseur"),
-        "projectiles" => {
-            category == "distance"
+        WeaponFilter::LightWeapons => tags.iter().any(|t| t == "legere"),
+        WeaponFilter::Sabres => tags.iter().any(|t| t == "sabre"),
+        WeaponFilter::DuellisteWeapons => tags.iter().any(|t| t == "duelliste"),
+        WeaponFilter::DanseurWeapons => tags.iter().any(|t| t == "danseur"),
+        WeaponFilter::Projectiles => {
+            category == WeaponCategory::Distance
                 && !tags.iter().any(|t| t == "poudre")
                 && (tags.iter().any(|t| t == "arc" || t == "arbalete")
                     || weapon.weapon_ref_id == "fronde")
         }
-        "oneHanded" => base_w.map(|w| w.hands == 1).unwrap_or(true),
-        _ => false,
+        WeaponFilter::OneHanded => base_w.is_none_or(|w| w.hands == 1),
     }
 }
 
-/// Calcule les valeurs de combat (Défense, Initiative, Attaques, Armes) et les notes situationnelles.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn compute_combat(
-    record: &CharacterRecord,
-    people: &PeopleStatic,
-    final_stats: &StatBlock,
-    armor: Option<&ArmorStatic>,
-    shield: Option<&ArmorStatic>,
-    bonuses: &mut EvaluatedBonuses,
-    substitutions: &[CollectedSubstitution<'_>],
+fn collect_initial_combat_notes(
+    ctx: &ComputeContext<'_>,
+    bonuses: &EvaluatedBonuses,
     path_situational_notes: &[String],
-    effective_abilities: &[AcquiredAbility],
-    rules: &RulesDatabase,
-    non_stacking_best: &mut HashMap<String, i32>,
-) -> CombatSummary {
-    let level = record.level as i32;
-    let bab = level.min(10);
-
-    let mut situational_notes = Vec::new();
+) -> Vec<String> {
+    let mut collector = NoteCollector::new();
     for n in path_situational_notes {
-        push_unique_note(&mut situational_notes, n.clone());
+        collector.push_str(n);
     }
     for n in &bonuses.rd_notes {
-        push_unique_note(&mut situational_notes, n.clone());
+        collector.push_str(n);
     }
     if let Some(age_note) = crate::engine::age::age_situational_note(
-        record.starting_age_category,
-        record.very_young_bonus,
+        ctx.record.starting_age_category,
+        ctx.record.very_young_bonus,
     ) {
-        push_unique_note(&mut situational_notes, age_note);
+        collector.push(age_note);
     }
-
-    if let Some(ref id) = record.equipped_armor_id {
-        if armor.is_none() {
-            push_unique_note(
-                &mut situational_notes,
-                format!("Armure introuvable dans le compendium : {id}"),
-            );
+    if let Some(ref id) = ctx.record.equipped_armor_id {
+        if ctx.armor.is_none() {
+            collector.push(format!("Armure introuvable dans le compendium : {id}"));
         }
     }
-    if let Some(ref id) = record.equipped_shield_id {
-        if shield.is_none() {
-            push_unique_note(
-                &mut situational_notes,
-                format!("Bouclier introuvable dans le compendium : {id}"),
-            );
+    if let Some(ref id) = ctx.record.equipped_shield_id {
+        if ctx.shield.is_none() {
+            collector.push(format!("Bouclier introuvable dans le compendium : {id}"));
         }
     }
+    if let Some(ref eq_rules) = ctx.people.equipment_rules {
+        let has_size_notes = eq_rules.size_notes.as_ref().is_some_and(|n| !n.is_empty());
+        if let Some(ref notes) = eq_rules.size_notes {
+            for n in notes {
+                collector.push_str(n);
+            }
+        }
+        if !has_size_notes {
+            if let Some(summary) = eq_rules
+                .summary
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                collector.push_str(summary);
+            }
+        }
+    }
+    if let Some(arm) = ctx.armor {
+        if let Some(ref n) = arm.notes {
+            collector.push(format!("{} : {n}", arm.name));
+        }
+    }
+    if has_human_diversity_rank1(ctx.record) {
+        let is_hist = is_historical_mode(ctx.record, ctx.rules);
+        if let Some(note) =
+            format_human_diversity_note_for_mode(ctx.record.human_diversity.as_ref(), is_hist)
+        {
+            collector.push(note);
+        }
+    }
+    collector.into_vec()
+}
 
-    // Substitutions de défense
+struct DefenseResult {
+    defense: i32,
+    defense_stat: StatCode,
+    defense_stat_source: Option<String>,
+    effective_agi: i32,
+    armor_defense: i32,
+    shield_defense: i32,
+}
+
+fn resolve_defense(
+    ctx: &ComputeContext<'_>,
+    final_stats: &StatBlock,
+    bonuses: &mut EvaluatedBonuses,
+    substitutions: &[CollectedSubstitution<'_>],
+) -> DefenseResult {
     let mut defense_stat = StatCode::AGI;
     let mut defense_stat_source: Option<String> = None;
 
     let raw_agi = final_stats.get(StatCode::AGI);
-    let mut effective_agi = armor.and_then(|a| a.max_agi).map_or(raw_agi, |cap| raw_agi.min(cap));
+    let max_agi = ctx.armor.and_then(|a| a.max_agi);
+    let mut effective_agi = max_agi.map_or(raw_agi, |cap| raw_agi.min(cap));
 
-    let def_subs: Vec<&CollectedSubstitution<'_>> = substitutions
+    for sub in substitutions
         .iter()
-        .filter(|s| s.rule.target == "defense")
-        .collect();
-
-    for sub in &def_subs {
+        .filter(|s| s.rule.target == SubstitutionTarget::Defense)
+    {
         let rep_val = final_stats.get(sub.rule.replacement_stat);
-        let capped_rep = armor
-            .and_then(|a| a.max_agi)
-            .map_or(rep_val, |cap| rep_val.min(cap));
-
+        let capped_rep = max_agi.map_or(rep_val, |cap| rep_val.min(cap));
         if capped_rep > effective_agi {
             effective_agi = capped_rep;
             defense_stat = sub.rule.replacement_stat;
-            defense_stat_source = sub.rule.source_name.clone();
+            defense_stat_source.clone_from(&sub.rule.source_name);
         }
     }
 
-    // Fallback défensif si la stat de substitution n'a pas été retenue
-    for sub in &def_subs {
+    for sub in substitutions
+        .iter()
+        .filter(|s| s.rule.target == SubstitutionTarget::Defense)
+    {
         if let Some(ref fb) = sub.rule.fallback_defense_bonus {
             if defense_stat != sub.rule.replacement_stat {
-                let fb_rule = ScalingBonusRuleStatic {
-                    target: "defense".to_string(),
-                    flat: Some(fb.flat),
-                    stat: None,
-                    per_rank: None,
-                    per_level: None,
-                    at_rank: fb.at_rank.clone(),
-                    at_level: None,
-                    cap: None,
-                    condition: None,
-                    non_stacking_group: None,
-                    note: None,
-                };
-                evaluate_single_bonus(
-                    &fb_rule,
+                evaluate_fallback_defense_bonus(
+                    fb,
                     sub.path_id,
                     sub.rank,
-                    level,
-                    armor,
-                    shield,
-                    final_stats,
-                    effective_abilities,
-                    rules,
-                    non_stacking_best,
+                    ctx.effective_abilities,
+                    ctx.rules,
                     bonuses,
                 );
             }
         }
     }
 
-    let armor_defense = armor.map_or(0, |a| a.def);
-    let shield_defense = shield.map_or(0, |s| s.def);
+    let armor_defense = ctx.armor.map_or(0, |a| a.def);
+    let shield_defense = ctx.shield.map_or(0, |s| s.def);
+    let size_bonus = ctx
+        .people
+        .equipment_rules
+        .as_ref()
+        .and_then(|er| er.size_defense_bonus)
+        .unwrap_or(0);
+    let defense = 10 + effective_agi + armor_defense + shield_defense + bonuses.defense + size_bonus;
 
-    let mut path_bonus_defense = bonuses.defense;
-
-    if let Some(ref eq_rules) = people.equipment_rules {
-        if let Some(bonus) = eq_rules.size_defense_bonus {
-            path_bonus_defense += bonus;
-        }
-        let has_size_notes = eq_rules
-            .size_notes
-            .as_ref()
-            .is_some_and(|notes| !notes.is_empty());
-        if let Some(ref notes) = eq_rules.size_notes {
-            for n in notes {
-                push_unique_note(&mut situational_notes, n.clone());
-            }
-        }
-        if !has_size_notes {
-            if let Some(summary_text) = eq_rules
-                .summary
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-            {
-                push_unique_note(&mut situational_notes, summary_text.to_string());
-            }
-        }
+    DefenseResult {
+        defense,
+        defense_stat,
+        defense_stat_source,
+        effective_agi,
+        armor_defense,
+        shield_defense,
     }
+}
 
-    if let Some(arm) = armor {
-        if let Some(ref n) = arm.notes {
-            push_unique_note(&mut situational_notes, format!("{} : {}", arm.name, n));
-        }
-    }
-
-    if has_human_diversity_rank1(record) {
-        let is_hist = is_historical_mode(record, rules);
-        if let Some(note) = format_human_diversity_note_for_mode(record.human_diversity.as_ref(), is_hist) {
-            push_unique_note(&mut situational_notes, note);
-        }
-    }
-
+fn compute_armor_penalty(record: &CharacterRecord, armor: Option<&ArmorStatic>) -> (i32, i32) {
     let base_armor_penalty = armor.map_or(0, |a| a.def.max(0));
     let mut armor_penalty = base_armor_penalty;
     if armor_penalty > 0 {
@@ -245,219 +264,246 @@ pub(crate) fn compute_combat(
             armor_penalty /= 2;
         }
     }
+    (base_armor_penalty, armor_penalty)
+}
 
-    let defense = 10 + effective_agi + armor_defense + shield_defense + path_bonus_defense;
-
-    // Substitutions d'attaques générales
-    let mut contact_attack_stat = StatCode::FOR;
-    let mut contact_attack_stat_source: Option<String> = None;
-    let mut distance_attack_stat = StatCode::AGI;
-    let mut distance_attack_stat_source: Option<String> = None;
-
-    for sub in substitutions.iter().filter(|s| {
-        s.rule.target == "attackContact"
-            && s.rule
-                .weapon_filter
-                .as_deref()
-                .is_none_or(|f| f == "any")
-    }) {
-        let rep_val = final_stats.get(sub.rule.replacement_stat);
-        let cur_val = final_stats.get(contact_attack_stat);
-        if rep_val > cur_val {
-            contact_attack_stat = sub.rule.replacement_stat;
-            contact_attack_stat_source = sub.rule.source_name.clone();
-        }
-    }
+fn best_general_attack_stat(
+    default_stat: StatCode,
+    target: SubstitutionTarget,
+    final_stats: &StatBlock,
+    substitutions: &[CollectedSubstitution<'_>],
+) -> (StatCode, Option<String>) {
+    let mut best_stat = default_stat;
+    let mut best_source: Option<String> = None;
+    let mut best_val = final_stats.get(default_stat);
 
     for sub in substitutions.iter().filter(|s| {
-        s.rule.target == "attackDistance"
+        s.rule.target == target
             && s.rule
                 .weapon_filter
-                .as_deref()
-                .is_none_or(|f| f == "any")
+                .is_none_or(|f| f == WeaponFilter::Any)
     }) {
         let rep_val = final_stats.get(sub.rule.replacement_stat);
-        let cur_val = final_stats.get(distance_attack_stat);
-        if rep_val > cur_val {
-            distance_attack_stat = sub.rule.replacement_stat;
-            distance_attack_stat_source = sub.rule.source_name.clone();
+        if rep_val > best_val {
+            best_stat = sub.rule.replacement_stat;
+            best_source.clone_from(&sub.rule.source_name);
+            best_val = rep_val;
         }
     }
+    (best_stat, best_source)
+}
 
-    let stat_contact = final_stats.get(contact_attack_stat);
-    let stat_distance = final_stats.get(distance_attack_stat);
-    let stat_vol = final_stats.get(StatCode::VOL);
-    let stat_per = final_stats.get(StatCode::PER);
+/// Met à jour en place la caractéristique d'attaque retenue pour chaque arme équipée.
+pub(crate) fn resolve_weapon_instances(
+    weapons: &mut [CharacterWeaponInstance],
+    final_stats: &StatBlock,
+    substitutions: &[CollectedSubstitution<'_>],
+    rules: &RulesDatabase,
+) {
+    for w in weapons {
+        let base_w = rules.weapons.get(&w.weapon_ref_id);
+        let is_contact = w.category == WeaponCategory::Contact;
+        let default_stat = base_w.and_then(|bw| bw.attack_stat).unwrap_or(if is_contact {
+            StatCode::FOR
+        } else {
+            StatCode::AGI
+        });
+        let mut best_stat = default_stat;
+        let mut best_source = base_w
+            .filter(|bw| bw.attack_stat.is_some())
+            .map(|bw| bw.name.clone());
+        let mut best_mod = final_stats.get(default_stat);
 
-    let attacks = AttackBonuses {
-        contact: bab + stat_contact + bonuses.atk_contact,
-        distance: bab + stat_distance + bonuses.atk_distance,
-        magique: bab + stat_vol + bonuses.atk_magic,
-    };
+        let target = if is_contact {
+            SubstitutionTarget::AttackContact
+        } else {
+            SubstitutionTarget::AttackDistance
+        };
 
-    // Évaluation des instances d'armes
-    let updated_weapons = record
-        .weapons
-        .iter()
-        .cloned()
-        .map(|mut w| {
-            let base_w = rules.weapons.get(&w.weapon_ref_id);
-            let is_contact = w.category == WeaponCategory::Contact;
-            let default_stat = base_w
-                .and_then(|bw| bw.attack_stat)
-                .unwrap_or(if is_contact { StatCode::FOR } else { StatCode::AGI });
-            let mut best_stat = default_stat;
-            let mut best_source = base_w
-                .filter(|bw| bw.attack_stat.is_some())
-                .map(|bw| bw.name.clone());
-            let mut best_mod = final_stats.get(default_stat);
-
-            let target = if is_contact {
-                "attackContact"
-            } else {
-                "attackDistance"
-            };
-
-            for sub in substitutions.iter().filter(|s| s.rule.target == target) {
-                if is_weapon_eligible_for_filter(&w, sub.rule.weapon_filter.as_deref(), rules) {
-                    let rep_mod = final_stats.get(sub.rule.replacement_stat);
-                    if rep_mod > best_mod {
-                        best_stat = sub.rule.replacement_stat;
-                        best_source = sub.rule.source_name.clone();
-                        best_mod = rep_mod;
-                    }
+        for sub in substitutions.iter().filter(|s| s.rule.target == target) {
+            if is_weapon_eligible_for_filter(w, sub.rule.weapon_filter, rules) {
+                let rep_mod = final_stats.get(sub.rule.replacement_stat);
+                if rep_mod > best_mod {
+                    best_stat = sub.rule.replacement_stat;
+                    best_source.clone_from(&sub.rule.source_name);
+                    best_mod = rep_mod;
                 }
             }
+        }
 
-            w.attack_stat_used = Some(best_stat);
-            w.attack_stat_source = best_source;
-            w
-        })
-        .collect();
+        w.attack_stat_used = Some(best_stat);
+        w.attack_stat_source = best_source;
+    }
+}
 
-    let initiative = 10 + stat_per + bonuses.initiative;
+/// Calcule les valeurs de combat (Défense, Initiative, Attaques) et les notes initiales.
+pub(crate) fn compute_combat(
+    ctx: &ComputeContext<'_>,
+    final_stats: &StatBlock,
+    bonuses: &mut EvaluatedBonuses,
+    substitutions: &[CollectedSubstitution<'_>],
+    path_situational_notes: &[String],
+) -> CombatSummary {
+    let bab = i32::from(ctx.record.level).min(10);
+    let situational_notes = collect_initial_combat_notes(ctx, bonuses, path_situational_notes);
+    let def_res = resolve_defense(ctx, final_stats, bonuses, substitutions);
+    let (base_armor_penalty, armor_penalty) = compute_armor_penalty(ctx.record, ctx.armor);
+
+    let (contact_attack_stat, contact_attack_stat_source) = best_general_attack_stat(
+        StatCode::FOR,
+        SubstitutionTarget::AttackContact,
+        final_stats,
+        substitutions,
+    );
+    let (distance_attack_stat, distance_attack_stat_source) = best_general_attack_stat(
+        StatCode::AGI,
+        SubstitutionTarget::AttackDistance,
+        final_stats,
+        substitutions,
+    );
+
+    let attacks = AttackBonuses {
+        contact: bab + final_stats.get(contact_attack_stat) + bonuses.atk_contact,
+        distance: bab + final_stats.get(distance_attack_stat) + bonuses.atk_distance,
+        magique: bab + final_stats.get(StatCode::VOL) + bonuses.atk_magic,
+    };
+    let initiative = 10 + final_stats.get(StatCode::PER) + bonuses.initiative;
 
     CombatSummary {
         bab,
-        defense,
-        defense_stat,
-        defense_stat_source,
-        effective_agi,
-        armor_defense,
-        shield_defense,
+        defense: def_res.defense,
+        defense_stat: def_res.defense_stat,
+        defense_stat_source: def_res.defense_stat_source,
+        effective_agi: def_res.effective_agi,
+        armor_defense: def_res.armor_defense,
+        shield_defense: def_res.shield_defense,
         initiative,
         attacks,
         contact_attack_stat,
         contact_attack_stat_source,
         distance_attack_stat,
         distance_attack_stat_source,
-        updated_weapons,
         situational_notes,
         armor_penalty,
         base_armor_penalty,
     }
 }
 
-fn source_suffix(source: Option<&str>) -> String {
-    match source.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(src) => format!(" ({src})"),
-        None => String::new(),
+fn write_source_suffix(buf: &mut String, source: Option<&str>) {
+    if let Some(src) = source.map(str::trim).filter(|s| !s.is_empty()) {
+        let _ = write!(buf, " ({src})");
     }
 }
 
-/// Complète `situational_notes` avec les modificateurs actifs (substitutions, critique, armes, armure, divinité).
-pub(crate) fn enrich_situational_notes(
-    sheet: &mut ComputedCharacterSheet,
-    record: &CharacterRecord,
-    armor: Option<&ArmorStatic>,
-    rules: &RulesDatabase,
-) {
-    let mut notes = std::mem::take(&mut sheet.situational_notes);
+fn contains_ignore_case(haystack: &str, needle: &str) -> bool {
+    if needle.is_empty() {
+        return true;
+    }
+    if haystack.is_ascii() && needle.is_ascii() {
+        let n_bytes = needle.as_bytes();
+        return haystack
+            .as_bytes()
+            .windows(n_bytes.len())
+            .any(|w| w.eq_ignore_ascii_case(n_bytes));
+    }
+    haystack.to_lowercase().contains(&needle.to_lowercase())
+}
 
-    // 1. Substitutions de caractéristiques actives
+fn append_substitution_notes(collector: &mut NoteCollector, sheet: &ComputedCharacterSheet) {
     if sheet.defense_stat != StatCode::AGI {
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Défense : {:?} au lieu d'AGI{}",
-                sheet.defense_stat,
-                source_suffix(sheet.defense_stat_source.as_deref())
-            ),
-        );
+        let mut msg = format!("Défense : {:?} au lieu d'AGI", sheet.defense_stat);
+        write_source_suffix(&mut msg, sheet.defense_stat_source.as_deref());
+        collector.push(msg);
     }
     if sheet.contact_attack_stat != StatCode::FOR {
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Attaque contact : {:?} au lieu de FOR{}",
-                sheet.contact_attack_stat,
-                source_suffix(sheet.contact_attack_stat_source.as_deref())
-            ),
+        let mut msg = format!(
+            "Attaque contact : {:?} au lieu de FOR",
+            sheet.contact_attack_stat
         );
+        write_source_suffix(&mut msg, sheet.contact_attack_stat_source.as_deref());
+        collector.push(msg);
     }
     if sheet.distance_attack_stat != StatCode::AGI {
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Attaque distance : {:?} au lieu d'AGI{}",
-                sheet.distance_attack_stat,
-                source_suffix(sheet.distance_attack_stat_source.as_deref())
-            ),
+        let mut msg = format!(
+            "Attaque distance : {:?} au lieu d'AGI",
+            sheet.distance_attack_stat
         );
+        write_source_suffix(&mut msg, sheet.distance_attack_stat_source.as_deref());
+        collector.push(msg);
     }
+}
 
-    // 2. Critique étendu et modificateurs d'armes actifs
+fn append_combat_modifier_notes(collector: &mut NoteCollector, sheet: &ComputedCharacterSheet) {
     if sheet.path_crit_range_bonus > 0 {
         let crit_min = (20 - sheet.path_crit_range_bonus).max(15);
-        push_unique_note(&mut notes, format!("Critique étendu : {crit_min}–20"));
+        collector.push(format!("Critique étendu : {crit_min}–20"));
     }
 
     for wm in &sheet.active_weapon_modifiers {
         if let Some(wm_note) = wm.note.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
-            let formatted = match wm.source_name.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
-                Some(src) if !wm_note.to_lowercase().contains(&src.to_lowercase()) => {
-                    format!("{src} : {wm_note}")
+            match wm
+                .source_name
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                Some(src) if !contains_ignore_case(wm_note, src) => {
+                    collector.push(format!("{src} : {wm_note}"));
                 }
-                _ => wm_note.to_string(),
-            };
-            push_unique_note(&mut notes, formatted);
+                _ => collector.push_str(wm_note),
+            }
         }
     }
+}
 
-    // 3. Malus de magie en armure sur les sorts acquis
-    if let Some(arm) = armor {
-        let acquired_spell_costs: Vec<i32> = record
-            .acquired_abilities
-            .iter()
-            .filter_map(|acq| {
-                let key = format!("{}_{}", acq.path_id, acq.rank);
-                sheet.armor_spell_costs.get(&key).copied()
-            })
-            .filter(|&c| c > 0)
-            .collect();
-
-        if let (Some(&min_cost), Some(&max_cost)) = (
-            acquired_spell_costs.iter().min(),
-            acquired_spell_costs.iter().max(),
-        ) {
-            let penalty_text = if min_cost == max_cost {
-                format!("Magie en armure ({}) : +{min_cost} PM par sort", arm.name)
-            } else {
-                format!(
-                    "Magie en armure ({}) : +{min_cost} à +{max_cost} PM par sort",
-                    arm.name
-                )
-            };
-            push_unique_note(&mut notes, penalty_text);
+fn append_armor_spell_notes(
+    collector: &mut NoteCollector,
+    sheet: &ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+) {
+    let Some(arm) = armor else {
+        return;
+    };
+    let mut range: Option<(i32, i32)> = None;
+    let mut key = String::new();
+    for acq in &record.acquired_abilities {
+        key.clear();
+        let _ = write!(key, "{}_{}", acq.path_id, acq.rank);
+        if let Some(&cost) = sheet.armor_spell_costs.get(&key) {
+            if cost > 0 {
+                range = Some(match range {
+                    Some((min_c, max_c)) => (min_c.min(cost), max_c.max(cost)),
+                    None => (cost, cost),
+                });
+            }
         }
     }
+    if let Some((min_cost, max_cost)) = range {
+        if min_cost == max_cost {
+            collector.push(format!(
+                "Magie en armure ({}) : +{min_cost} PM par sort",
+                arm.name
+            ));
+        } else {
+            collector.push(format!(
+                "Magie en armure ({}) : +{min_cost} à +{max_cost} PM par sort",
+                arm.name
+            ));
+        }
+    }
+}
 
-    // 4. Divinité choisie (Voie de Domaine ou Prêtre spécialiste Capacité divine)
+fn append_deity_notes(
+    collector: &mut NoteCollector,
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) {
     let domain_path = record
         .selected_path_ids
         .iter()
         .filter_map(|id| rules.paths.get(id))
-        .find(|p| p.path_type.as_deref() == Some("domain") && p.deity.is_some());
+        .find(|p| p.path_type == Some(PathType::Domain) && p.deity.is_some());
 
     if let Some(dp) = domain_path {
         if let Some(deity_name) = dp.deity.as_deref().or(record.deity.as_deref()) {
@@ -472,7 +518,7 @@ pub(crate) fn enrich_situational_notes(
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
             {
-                label.push_str(&format!(" • Arme : {weapon}"));
+                let _ = write!(label, " • Arme : {weapon}");
             }
             if let Some(symbol) = dp
                 .symbol_desc
@@ -480,9 +526,9 @@ pub(crate) fn enrich_situational_notes(
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
             {
-                label.push_str(&format!(" • Symbole : {symbol}"));
+                let _ = write!(label, " • Symbole : {symbol}");
             }
-            push_unique_note(&mut notes, label);
+            collector.push(label);
         }
     } else if let Some(deity) = get_specialist_divine_ability_deity(record, rules) {
         let mut label = if deity.domain_title.trim().is_empty() {
@@ -491,219 +537,236 @@ pub(crate) fn enrich_situational_notes(
             format!("Divinité : {} ({})", deity.name, deity.domain_title)
         };
         if !deity.sacred_weapon.trim().is_empty() {
-            label.push_str(&format!(" • Arme sacrée : {}", deity.sacred_weapon));
+            let _ = write!(label, " • Arme sacrée : {}", deity.sacred_weapon);
         }
         if !deity.symbol_desc.trim().is_empty() {
-            label.push_str(&format!(" • Symbole : {}", deity.symbol_desc));
+            let _ = write!(label, " • Symbole : {}", deity.symbol_desc);
         }
         if let Some(div_rank) = rules.resolve_divine_ability_rank(deity) {
-            label.push_str(&format!(
+            let _ = write!(
+                label,
                 " • Capacité divine (R{}) : {}",
                 deity.divine_ability.rank, div_rank.title
-            ));
+            );
         }
-        push_unique_note(&mut notes, label);
+        collector.push(label);
     }
+}
 
-    // 5. Pénalité d'armure effective et règles des Voies d'historique
+fn erudit_domain_label(id: &str) -> &str {
+    match id {
+        "histoire-geographie" => "Histoire et géographie",
+        "occultisme-magie" => "Occultisme et magie",
+        "sciences-techniques" => "Sciences et techniques",
+        "plantes-creatures" => "Plantes et créatures",
+        other => other,
+    }
+}
+
+fn append_armor_penalty_and_geo_notes(
+    collector: &mut NoteCollector,
+    sheet: &ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    rules: &RulesDatabase,
+) {
     if sheet.base_armor_penalty > 0 {
-        let armor_name = armor.map(|a| a.name.as_str()).unwrap_or("Armure");
+        let armor_name = armor.map_or("Armure", |a| a.name.as_str());
         if sheet.armor_penalty < sheet.base_armor_penalty {
-            push_unique_note(
-                &mut notes,
-                format!(
-                    "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON (réduit depuis -{})",
-                    sheet.armor_penalty, sheet.base_armor_penalty
-                ),
-            );
+            collector.push(format!(
+                "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON (réduit depuis -{})",
+                sheet.armor_penalty, sheet.base_armor_penalty
+            ));
         } else {
-            push_unique_note(
-                &mut notes,
-                format!(
-                    "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON",
-                    sheet.armor_penalty
-                ),
-            );
+            collector.push(format!(
+                "Malus d'armure ({armor_name}) : -{} aux tests d'AGI/CON",
+                sheet.armor_penalty
+            ));
         }
     }
 
     if get_selected_pro_path_id(record, rules).is_some()
         && record.acquired_abilities.iter().any(|a| {
-            rules
-                .paths
-                .get(&a.path_id)
-                .and_then(|p| p.path_type.as_deref())
-                == Some("historical_pro")
+            rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::HistoricalPro)
         })
     {
-        push_unique_note(
-            &mut notes,
-            "Bonus communautaire : +3 aux tests d'interaction sociale avec un membre de votre communauté"
-                .to_string(),
+        collector.push_str(
+            "Bonus communautaire : +3 aux tests d'interaction sociale avec un membre de votre communauté",
         );
     }
 
     if has_wood_elf_racial_path(record) {
         if let Some(geo_id) = get_selected_geo_path_id(record, rules) {
             let terrain = get_geo_terrain_label(geo_id);
-            push_unique_note(
-                &mut notes,
-                format!(
-                    "Lumière des étoiles (Elfe sauvage) : +5 aux tests de survie {terrain} (remplace forêt +3)"
-                ),
-            );
+            collector.push(format!(
+                "Lumière des étoiles (Elfe sauvage) : +5 aux tests de survie {terrain} (remplace forêt +3)"
+            ));
         }
     }
+}
 
-    let max_rank_of = |path_id: &str| -> u8 {
-        record
-            .acquired_abilities
-            .iter()
-            .filter(|a| a.path_id == path_id)
-            .map(|a| a.rank)
-            .max()
-            .unwrap_or(0)
-    };
-    let has_rank = |path_id: &str, rank: u8| -> bool {
-        record
-            .acquired_abilities
-            .iter()
-            .any(|a| a.path_id == path_id && a.rank == rank)
-    };
-
-    let courtisan_rank = max_rank_of(PATH_VOIE_DU_COURTISAN);
-    if courtisan_rank >= 1 {
-        let bonus = i32::from(courtisan_rank) + 2;
-        push_unique_note(
-            &mut notes,
-            format!("Charmant : +{bonus} CHA pour séduire, baratiner ou mentir (bonus type profil)"),
-        );
-    }
-    if has_rank(PATH_VOIE_DU_COURTISAN, 2) {
-        let bonus = i32::from(courtisan_rank) + 2;
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Secrets et commérages : +{bonus} infos secrètes et perception auditive (bonus type profil)"
-            ),
-        );
-    }
-    if has_rank(PATH_VOIE_DU_COURTISAN, 3) {
-        let bonus = i32::from(courtisan_rank) + 2;
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Le diable est dans les détails : +{bonus} perception visuelle et détection de mensonge (bonus type profil)"
-            ),
-        );
-    }
-
-    let erudit_rank = max_rank_of(PATH_VOIE_DE_L_ERUDIT);
-    fn erudit_domain_label(id: &str) -> &str {
-        match id {
-            "histoire-geographie" => "Histoire et géographie",
-            "occultisme-magie" => "Occultisme et magie",
-            "sciences-techniques" => "Sciences et techniques",
-            "plantes-creatures" => "Plantes et créatures",
-            other => other,
-        }
-    }
-    if erudit_rank >= 1 {
-        let bonus = i32::from(erudit_rank) + 2;
+fn append_erudit_and_expert_notes(
+    collector: &mut NoteCollector,
+    record: &CharacterRecord,
+    erudit_max: u8,
+    erudit_r2: bool,
+    erudit_r3: bool,
+    expert_max: u8,
+    expert_r3: bool,
+) {
+    if erudit_max >= 1 {
+        let bonus = i32::from(erudit_max) + 2;
         let dom = record
             .path_rank_choices
-            .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
-            .map(|s| erudit_domain_label(s))
-            .unwrap_or("domaine choisi");
-        push_unique_note(
-            &mut notes,
-            format!("Érudition ({dom}) : +{bonus} aux tests liés au domaine (bonus type profil)"),
-        );
+            .get(KEY_ERUDIT_R1)
+            .map_or("domaine choisi", |s| erudit_domain_label(s));
+        collector.push(format!(
+            "Érudition ({dom}) : +{bonus} aux tests liés au domaine (bonus type profil)"
+        ));
     }
-    if has_rank(PATH_VOIE_DE_L_ERUDIT, 2) {
-        let bonus = i32::from(erudit_rank) + 2;
-        push_unique_note(
-            &mut notes,
-            format!("Argumenter : +{bonus} aux tests de CHA pour convaincre (bonus type profil)"),
-        );
+    if erudit_r2 {
+        let bonus = i32::from(erudit_max) + 2;
+        collector.push(format!(
+            "Argumenter : +{bonus} aux tests de CHA pour convaincre (bonus type profil)"
+        ));
     }
-    if has_rank(PATH_VOIE_DE_L_ERUDIT, 3) {
+    if erudit_r3 {
         let dom2 = record
             .path_rank_choices
-            .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
-            .map(|s| erudit_domain_label(s))
-            .unwrap_or("domaine secondaire");
-        push_unique_note(
-            &mut notes,
-            format!("Domaine secondaire ({dom2}) : +3 aux tests liés au domaine (bonus type peuple)"),
-        );
+            .get(KEY_ERUDIT_R3)
+            .map_or("domaine secondaire", |s| erudit_domain_label(s));
+        collector.push(format!(
+            "Domaine secondaire ({dom2}) : +3 aux tests liés au domaine (bonus type peuple)"
+        ));
     }
-
-    let expert_rank = max_rank_of(PATH_VOIE_DE_L_EXPERT);
-    if expert_rank >= 1 {
-        let bonus = i32::from(expert_rank) + 2;
-        let salary = i32::from(expert_rank) * i32::from(record.level.max(1));
+    if expert_max >= 1 {
+        let bonus = i32::from(expert_max) + 2;
+        let salary = i32::from(expert_max) * i32::from(record.level.max(1));
         let job = record
             .expert_profession
             .as_deref()
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or("métier choisi");
-        push_unique_note(
-            &mut notes,
-            format!(
-                "Professionnel ({job}) : +{bonus} aux tests liés au métier (bonus type profil) ; salaire {salary} pa/jour"
-            ),
-        );
+        collector.push(format!(
+            "Professionnel ({job}) : +{bonus} aux tests liés au métier (bonus type profil) ; salaire {salary} pa/jour"
+        ));
     }
-    if has_rank(PATH_VOIE_DE_L_EXPERT, 3) {
+    if expert_r3 {
         if let Some(talent) = record
             .expert_special_talent
             .as_deref()
-            .or_else(|| {
-                record
-                    .path_rank_choices
-                    .get(&format!("{PATH_VOIE_DE_L_EXPERT}_3"))
-                    .map(String::as_str)
-            })
+            .or_else(|| record.path_rank_choices.get(KEY_EXPERT_R3).map(String::as_str))
             .map(str::trim)
             .filter(|s| !s.is_empty())
         {
-            push_unique_note(&mut notes, format!("Talent spécial : {talent}"));
+            collector.push(format!("Talent spécial : {talent}"));
+        }
+    }
+}
+
+fn append_historical_notes(
+    collector: &mut NoteCollector,
+    sheet: &ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    rules: &RulesDatabase,
+) {
+    append_armor_penalty_and_geo_notes(collector, sheet, record, armor, rules);
+
+    let (mut courtisan_max, mut courtisan_r2, mut courtisan_r3) = (0u8, false, false);
+    let (mut erudit_max, mut erudit_r2, mut erudit_r3) = (0u8, false, false);
+    let (mut expert_max, mut expert_r3) = (0u8, false);
+    let (mut peuple_max, mut peuple_r2) = (0u8, false);
+    let mut nanti_max = 0u8;
+
+    for a in &record.acquired_abilities {
+        match a.path_id.as_str() {
+            PATH_VOIE_DU_COURTISAN => {
+                courtisan_max = courtisan_max.max(a.rank);
+                courtisan_r2 |= a.rank == 2;
+                courtisan_r3 |= a.rank == 3;
+            }
+            PATH_VOIE_DE_L_ERUDIT => {
+                erudit_max = erudit_max.max(a.rank);
+                erudit_r2 |= a.rank == 2;
+                erudit_r3 |= a.rank == 3;
+            }
+            PATH_VOIE_DE_L_EXPERT => {
+                expert_max = expert_max.max(a.rank);
+                expert_r3 |= a.rank == 3;
+            }
+            PATH_VOIE_DE_L_HOMME_DU_PEUPLE => {
+                peuple_max = peuple_max.max(a.rank);
+                peuple_r2 |= a.rank == 2;
+            }
+            PATH_VOIE_DU_NANTI => nanti_max = nanti_max.max(a.rank),
+            _ => {}
         }
     }
 
-    let peuple_rank = max_rank_of(PATH_VOIE_DE_L_HOMME_DU_PEUPLE);
-    if has_rank(PATH_VOIE_DE_L_HOMME_DU_PEUPLE, 2) {
-        let bonus = i32::from(peuple_rank) + 2;
-        push_unique_note(
-            &mut notes,
-            format!(
-                "J'ai un ami qui m'a dit... : +{bonus} INT pour rumeurs et personnalités (bonus type profil)"
-            ),
-        );
+    if courtisan_max >= 1 {
+        let bonus = i32::from(courtisan_max) + 2;
+        collector.push(format!(
+            "Charmant : +{bonus} CHA pour séduire, baratiner ou mentir (bonus type profil)"
+        ));
     }
-
+    if courtisan_r2 {
+        let bonus = i32::from(courtisan_max) + 2;
+        collector.push(format!(
+            "Secrets et commérages : +{bonus} infos secrètes et perception auditive (bonus type profil)"
+        ));
+    }
+    if courtisan_r3 {
+        let bonus = i32::from(courtisan_max) + 2;
+        collector.push(format!(
+            "Le diable est dans les détails : +{bonus} perception visuelle et détection de mensonge (bonus type profil)"
+        ));
+    }
+    append_erudit_and_expert_notes(
+        collector,
+        record,
+        erudit_max,
+        erudit_r2,
+        erudit_r3,
+        expert_max,
+        expert_r3,
+    );
+    if peuple_r2 {
+        let bonus = i32::from(peuple_max) + 2;
+        collector.push(format!(
+            "J'ai un ami qui m'a dit... : +{bonus} INT pour rumeurs et personnalités (bonus type profil)"
+        ));
+    }
     if let Some(sp_armor_id) = get_seconde_peau_armor_id(record) {
         let sp_name = rules
             .armors
             .get(sp_armor_id)
-            .map(|a| a.name.as_str())
-            .unwrap_or(sp_armor_id);
-        push_unique_note(
-            &mut notes,
-            format!("Seconde peau : maîtrise et -1 malus avec {sp_name}"),
-        );
+            .map_or(sp_armor_id, |a| a.name.as_str());
+        collector.push(format!(
+            "Seconde peau : maîtrise et -1 malus avec {sp_name}"
+        ));
     }
-
-    let nanti_rank = max_rank_of(PATH_VOIE_DU_NANTI);
-    if nanti_rank >= 1 {
-        let pa = i32::from(nanti_rank) * 10;
-        push_unique_note(
-            &mut notes,
-            format!("Plein aux as : {pa} pa/jour pour dépenses courantes"),
-        );
+    if nanti_max >= 1 {
+        let pa = i32::from(nanti_max) * 10;
+        collector.push(format!(
+            "Plein aux as : {pa} pa/jour pour dépenses courantes"
+        ));
     }
+}
 
-    sheet.situational_notes = notes;
+/// Complète `situational_notes` avec les modificateurs actifs (substitutions, critique, armes, armure, divinité).
+pub(crate) fn enrich_situational_notes(
+    sheet: &mut ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    rules: &RulesDatabase,
+) {
+    let mut collector = NoteCollector::from_existing(std::mem::take(&mut sheet.situational_notes));
+    append_substitution_notes(&mut collector, sheet);
+    append_combat_modifier_notes(&mut collector, sheet);
+    append_armor_spell_notes(&mut collector, sheet, record, armor);
+    append_deity_notes(&mut collector, record, rules);
+    append_historical_notes(&mut collector, sheet, record, armor, rules);
+    sheet.situational_notes = collector.into_vec();
 }

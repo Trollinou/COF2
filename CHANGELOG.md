@@ -76,8 +76,19 @@
   - Ajout de `FamilyRulesTable` et des helpers de résolution dans `RulesDatabase` (`crates/cof2-core/src/rules.rs`) ainsi que des équivalents TypeScript (`src/engine/compendium.ts`) et de l'édition dédiée dans `tools/data-editor` (`ProfileForm.tsx`, `TablesForm.tsx`).
 - **Suppression du champ décoratif `symbol` des voies (`src/data/paths.json`, `src/`, `tools/data-editor/`, `scripts/parse-rules.mjs`, `docs/DATA_MODELS.md`)** :
   - Retrait du champ `symbol` sur les 214 voies de `paths.json`, du type `PathData`, de la puce décorative dans `WizardProfilePathCard.tsx`, de `tools/data-editor` et de `scripts/parse-rules.mjs` (conservation de `symbolDesc` pour les voies de domaine).
+- **Optimisation, typage fort et découpage du moteur Rust `cof2-core` (`crates/cof2-core/`, `src-tauri/src/commands.rs`, `src/bindings.ts`)** :
+  - Export de la constante unique `APP_VERSION` (`env!("CARGO_PKG_VERSION")`) depuis `crates/cof2-core/src/lib.rs`, utilisée comme version par défaut dans `models.rs`, `creation.rs` et `validation.rs`.
+  - Typage fort par enums Serde dans `rules.rs` (`ShieldPermission`, `ArmorItemType`, `PathType`, `RacialStatOption`, `BonusTarget`, `SubstitutionTarget`, `BonusCondition`, `WeaponFilter`, `CapRule`, `DamageStatOverride`), pré-tri numérique de `at_rank`/`at_level`, singleton `RulesDatabase::global()` (`OnceLock`) et index déterministes `O(1)` (`armor_rank`, `deity_aliases`, `deity_domain_paths`, `path_owner_profile`).
+  - Optimisations du chemin chaud : `Copy` sur `ProfileFamily`/`Coins`/`AttackBonuses`, `ComputeContext<'a>` + résolution en 1 passe `resolve_abilities_and_grants` (`grants.rs`), comptage `spell_count` en Passe 1 (`stats.rs` $\to$ `resources.rs`), zéro allocation dans `bonuses.rs`, pré-filtrage rapide `WeaponProficiencyContext` et tests `O(1)` d'armures/boucliers (`equipment.rs`), chemins légers pour `validate_step_6_identity` (`wizard.rs`) et `calculate_level_up_hp_gain` (`progression.rs`), passage par référence `&Value` de `validate_and_migrate_record`, et découpage modulaire complet (0 warning Clippy strict).
+  - Ajout de 5 tests de non-régression dans `crates/cof2-core/tests/suite/migrated_rules_test.rs`.
 
 ### Corrigé
+
+- **Arme sacrée du Prêtre dans `equipmentOptions` (`crates/cof2-core/src/engine/equipment.rs`)** : résolution du contexte de divinité (`resolve_deity_context`) dans `get_allowed_weapons_for_record` afin d'inclure les armes sacrées dérogatoires dans `sheet.equipment_options.allowed_weapons`.
+- **Montée de niveau & Rollback (`crates/cof2-core/src/engine/progression.rs`, `crates/cof2-core/src/models.rs`, `src/hooks/useLevelUpState.ts`, `src/bindings.ts`)** :
+  - Préservation des armes enrichies (`computed.record.weapons` : `attack_stat_used` / `attack_stat_source`) lors de `apply_level_up` et `rollback_to_level`.
+  - Mémorisation et restauration exacte de `half_hp_pending` au rollback via le champ rétrocompatible `LevelProgressionStep.previousHalfHpPending`.
+  - Remplacement des recherches non déterministes sur `HashMap::values().find` par des index déterministes (`path_owner_profile`, `deity_domain_paths`).
 
 - **Configuration Vite du Data Editor (`tools/data-editor/vite.config.mts`)** : remplacement de `__dirname` par `import.meta.dirname` et passage de `Plugin` en import de type (`type Plugin`) pour assurer la compatibilité avec `configLoader: 'native'` sans avertissement.
 - **Affichage de l'alphabétisation & lisibilité de « RAPPELS & MODIFICATEURS » (`crates/cof2-core/src/engine/combat.rs`, `src/components/pdf/PrintableLeftColumn.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`)** :

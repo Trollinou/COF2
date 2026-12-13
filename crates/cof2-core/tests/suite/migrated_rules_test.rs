@@ -22,14 +22,14 @@ use cof2_core::models::{
     AcquiredAbility, HumanDiversityChoice, LevelProgressionStep, StatBlock, StatCode,
 };
 use std::collections::HashMap;
-use cof2_core::{validate_and_migrate_record, RulesDatabase, RulesEngine};
+use cof2_core::{validate_and_migrate_record, RulesDatabase, RulesEngine, APP_VERSION};
 use serde_json::json;
 
 #[test]
 fn test_validation_and_migration_repairs_corrupted_and_legacy_records() {
     let rules = RulesDatabase::load_embedded().unwrap();
 
-    let invalid = validate_and_migrate_record(json!("not_an_object"), &rules);
+    let invalid = validate_and_migrate_record(&json!("not_an_object"), &rules);
     assert!(!invalid.is_valid);
     assert!(!invalid.warnings.is_empty());
     assert_eq!(invalid.character.level, 1);
@@ -48,7 +48,7 @@ fn test_validation_and_migration_repairs_corrupted_and_legacy_records() {
             "valid_key_1": "opt_a"
         }
     });
-    let res = validate_and_migrate_record(legacy, &rules);
+    let res = validate_and_migrate_record(&legacy, &rules);
     assert!(res.is_valid);
     assert_eq!(res.character.name, "Borin");
     assert_eq!(res.character.level, 3);
@@ -323,7 +323,7 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
 
     // 4. apply_level_up rejette l'apprentissage de la voie antagoniste
     let err = RulesEngine::apply_level_up(
-        &mut priest.clone(),
+        &mut priest,
         LevelProgressionStep {
             level: 2,
             hp_gain: 5,
@@ -338,6 +338,7 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
             external_ability_choices: HashMap::new(),
+            previous_half_hp_pending: None,
             timestamp: "2026-12-12T00:00:00Z".to_string(),
         },
         &rules,
@@ -367,6 +368,7 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
             external_ability_choices: HashMap::new(),
+            previous_half_hp_pending: None,
             timestamp: "2026-12-12T00:00:00Z".to_string(),
         },
         &rules,
@@ -531,6 +533,7 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: None,
             external_ability_choices: HashMap::new(),
+            previous_half_hp_pending: None,
             timestamp: "2026-12-13T00:00:00Z".to_string(),
         },
         &rules,
@@ -554,6 +557,7 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
             secondary_talents_learned: vec![],
             divine_ability_replaced_path_id: Some("voie-de-la-foi".to_string()),
             external_ability_choices: HashMap::new(),
+            previous_half_hp_pending: None,
             timestamp: "2026-12-13T00:00:00Z".to_string(),
         },
         &rules,
@@ -570,4 +574,181 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
     let rolled_back = RulesEngine::rollback_to_level(&mut arcanna, 1, &rules).unwrap();
     assert_eq!(arcanna.divine_ability_replaced_path_id, None);
     assert_eq!(rolled_back.max_pm, base_pm);
+}
+
+#[test]
+fn test_priest_sacred_weapon_in_equipment_options() {
+    let rules = RulesDatabase::global().unwrap();
+    let mut priest = select_profile_with_defaults(&blank_wizard_character_record(rules), "pretre", rules);
+    priest = apply_racial_defaults(&priest, "humain", None, false, rules);
+    priest.selected_path_ids.push("voie-du-domaine-axender".to_string());
+    priest.deity = Some("Axënder".to_string());
+
+    let sheet = RulesEngine::compute_sheet(&priest, rules).unwrap();
+    assert!(
+        sheet
+            .equipment_options
+            .allowed_weapons
+            .iter()
+            .any(|w| w.weapon_id == "epee-longue"),
+        "L'arme sacrée d'Axënder (épée longue) doit être présente dans equipment_options.allowed_weapons"
+    );
+}
+
+#[test]
+fn test_level_up_and_rollback_preserve_computed_weapons() {
+    let rules = RulesDatabase::global().unwrap();
+    let mut hero = default_character_record(rules);
+    hero.profile_id = "guerrier".to_string();
+    hero.base_stats.set(StatCode::AGI, 4);
+    hero.base_stats.set(StatCode::FOR, 1);
+    hero.weapons = vec![cof2_core::models::CharacterWeaponInstance {
+        id: "w_fouet".to_string(),
+        weapon_ref_id: "fouet".to_string(),
+        name: "Fouet".to_string(),
+        damage: "1d4".to_string(),
+        range: "Contact".to_string(),
+        category: cof2_core::models::WeaponCategory::Contact,
+        bonus_attack: 0,
+        bonus_damage: 0,
+        requires_two_hands: false,
+        attack_stat_used: None,
+        attack_stat_source: None,
+    }];
+
+    let step2 = LevelProgressionStep {
+        level: 2,
+        hp_gain: 6,
+        abilities_learned: vec![],
+        selected_path_ids: vec![],
+        path_rank_choices: HashMap::new(),
+        manual_stat_bonuses: HashMap::new(),
+        languages_learned: vec![],
+        secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
+        previous_half_hp_pending: None,
+        timestamp: "2026-12-13T00:00:00Z".to_string(),
+    };
+    let sheet_lvl2 = RulesEngine::apply_level_up(&mut hero, step2, rules).unwrap();
+    assert_eq!(sheet_lvl2.record.weapons[0].attack_stat_used, Some(StatCode::AGI));
+    assert!(sheet_lvl2.record.weapons[0].attack_stat_source.is_some());
+
+    let sheet_rb = RulesEngine::rollback_to_level(&mut hero, 1, rules).unwrap();
+    assert_eq!(sheet_rb.record.weapons[0].attack_stat_used, Some(StatCode::AGI));
+    assert!(sheet_rb.record.weapons[0].attack_stat_source.is_some());
+}
+
+#[test]
+fn test_rollback_restores_half_hp_pending_and_hp_gains() {
+    let rules = RulesDatabase::global().unwrap();
+    let mut hero = default_character_record(rules);
+    hero.level_up_hp_gains = vec![5];
+    hero.half_hp_pending = None;
+
+    // Montée niveau 2 : false -> true
+    hero.half_hp_pending = Some(true);
+    let step2 = LevelProgressionStep {
+        level: 2,
+        hp_gain: 5,
+        abilities_learned: vec![],
+        selected_path_ids: vec![],
+        path_rank_choices: HashMap::new(),
+        manual_stat_bonuses: HashMap::new(),
+        languages_learned: vec![],
+        secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
+        previous_half_hp_pending: Some(false),
+        timestamp: "2026-12-13T00:00:00Z".to_string(),
+    };
+    RulesEngine::apply_level_up(&mut hero, step2, rules).unwrap();
+    assert_eq!(hero.level_up_hp_gains.len(), 2);
+
+    // Montée niveau 3 : true -> false
+    hero.half_hp_pending = None;
+    let step3 = LevelProgressionStep {
+        level: 3,
+        hp_gain: 6,
+        abilities_learned: vec![],
+        selected_path_ids: vec![],
+        path_rank_choices: HashMap::new(),
+        manual_stat_bonuses: HashMap::new(),
+        languages_learned: vec![],
+        secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
+        previous_half_hp_pending: Some(true),
+        timestamp: "2026-12-13T00:01:00Z".to_string(),
+    };
+    RulesEngine::apply_level_up(&mut hero, step3, rules).unwrap();
+    assert_eq!(hero.level_up_hp_gains.len(), 3);
+
+    // Rollback au niveau 2 -> restaure Some(true) et 2 gains PV
+    let rb2 = RulesEngine::rollback_to_level(&mut hero, 2, rules).unwrap();
+    assert_eq!(hero.half_hp_pending, Some(true));
+    assert_eq!(rb2.record.half_hp_pending, Some(true));
+    assert_eq!(hero.level_up_hp_gains, vec![5, 5]);
+
+    // Rollback au niveau 1 -> restaure None et 1 gain PV
+    let rb1 = RulesEngine::rollback_to_level(&mut hero, 1, rules).unwrap();
+    assert_eq!(hero.half_hp_pending, None);
+    assert_eq!(rb1.record.half_hp_pending, None);
+    assert_eq!(hero.level_up_hp_gains, vec![5]);
+}
+
+#[test]
+fn test_global_rules_database_indexes_and_app_version() {
+    let rules = RulesDatabase::global().unwrap();
+    let embedded = RulesDatabase::load_embedded().unwrap();
+    assert_eq!(rules.peoples.len(), embedded.peoples.len());
+    assert_eq!(rules.paths.len(), embedded.paths.len());
+
+    assert_eq!(rules.find_deity("axender").map(|d| d.id.as_str()), Some("axender"));
+    assert_eq!(rules.find_deity("  Axënder  ").map(|d| d.id.as_str()), Some("axender"));
+    assert_eq!(
+        rules.find_deity("voie-du-domaine-axender").map(|d| d.id.as_str()),
+        Some("axender")
+    );
+    assert_eq!(rules.find_deity("Méphistère").map(|d| d.id.as_str()), Some("mephistere"));
+
+    assert_eq!(
+        rules.path_owner_profile.get("voie-du-bouclier").map(String::as_str),
+        Some("guerrier")
+    );
+    assert_eq!(
+        rules.path_owner_profile.get("voie-de-la-corruption").map(String::as_str),
+        Some("pretre")
+    );
+
+    assert_eq!(default_character_record(rules).version, APP_VERSION);
+    assert_eq!(blank_wizard_character_record(rules).version, APP_VERSION);
+}
+
+#[test]
+fn test_lightweight_wizard_step6_and_hp_gain_parity() {
+    let rules = RulesDatabase::global().unwrap();
+    let mut hero = default_character_record(rules);
+    hero.base_stats.set(StatCode::INT, 3);
+    hero.base_stats.set(StatCode::CON, 2);
+    hero.starting_age_category = Some(cof2_core::models::StartingAgeCategory::Venerable);
+    hero.age = "75 ans".to_string();
+    hero.player_name = "Etienne".to_string();
+    // Venerable donne -1 AGI, -1 CON -> CON final = 1
+    // Voie du demi-orc R5 (+1 CON) -> CON final = 2
+    hero.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-demi-orc".to_string(),
+        rank: 5,
+    });
+
+    // INT = 3 -> 3 slots de langues bonus non utilisés => étape 6 invalide
+    let step6_missing = validate_wizard_step(6, &hero, rules);
+    assert!(!step6_missing.valid);
+    hero.languages = vec!["Elfique".into(), "Nain".into(), "Orc".into()];
+    let step6_ok = validate_wizard_step(6, &hero, rules);
+    assert!(step6_ok.valid, "{}", step6_ok.reason.unwrap_or_default());
+
+    let hp_res = calculate_level_up_hp_gain(&hero, &[], false, rules).unwrap();
+    let full_sheet = RulesEngine::compute_sheet(&hero, rules).unwrap();
+    assert_eq!(hp_res.con_bonus, full_sheet.final_stats.get(StatCode::CON));
 }

@@ -1,5 +1,8 @@
 use crate::models::{AcquiredAbility, StatBlock};
-use crate::rules::{ArmorStatic, CapRule, RulesDatabase, ScalingBonusRuleStatic};
+use crate::rules::{
+    ArmorStatic, BonusCondition, BonusTarget, CapRule, FallbackDefenseBonusStatic, PathType,
+    RulesDatabase, ScalingBonusRuleStatic,
+};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -28,128 +31,107 @@ pub(crate) struct EvaluatedBonuses {
     pub rd_notes: Vec<String>,
 }
 
-/// Évalue une règle de bonus évolutive et l'accumule dans `EvaluatedBonuses`.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn evaluate_single_bonus(
-    b: &ScalingBonusRuleStatic,
-    path_id: &str,
-    rank: u8,
-    level: i32,
+fn condition_met(
+    cond: Option<BonusCondition>,
     armor: Option<&ArmorStatic>,
     shield: Option<&ArmorStatic>,
-    final_stats: &StatBlock,
+) -> bool {
+    match cond {
+        Some(BonusCondition::NoArmor) => !armor.is_some_and(|a| a.def > 0),
+        Some(BonusCondition::NoShield) => shield.is_none(),
+        Some(BonusCondition::LightArmor) => !armor.is_some_and(|a| a.def > 3),
+        None => true,
+    }
+}
+
+fn lookup_threshold(table: &[(i32, i32)], key: i32) -> Option<i32> {
+    table
+        .iter()
+        .rev()
+        .find(|(threshold, _)| *threshold <= key)
+        .map(|(_, val)| *val)
+}
+
+fn resolve_path_rank_metrics(
+    path_id: &str,
+    fallback_rank: u8,
     effective_abilities: &[AcquiredAbility],
     rules: &RulesDatabase,
-    non_stacking_best: &mut HashMap<String, i32>,
-    out: &mut EvaluatedBonuses,
-) {
-    if let Some(ref cond) = b.condition {
-        match cond.as_str() {
-            "noArmor" if armor.is_some_and(|a| a.def > 0) => return,
-            "noShield" if shield.is_some() => return,
-            "lightArmor" if armor.is_some_and(|a| a.def > 3) => return,
-            _ => {}
-        }
-    }
-
-    let is_prestige = rules
-        .paths
-        .get(path_id)
-        .and_then(|p| p.path_type.as_deref())
-        == Some("prestige");
-
-    let ranks_for_path: Vec<u8> = effective_abilities
+) -> (i32, i32) {
+    let is_prestige =
+        rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::Prestige);
+    let (max_rank, count) = effective_abilities
         .iter()
         .filter(|a| a.path_id == path_id)
-        .map(|a| a.rank)
-        .collect();
-    let max_rank_in_path = ranks_for_path.iter().copied().max().unwrap_or(rank) as i32;
-    let count_in_path = (ranks_for_path.len() as i32).max(1);
+        .fold((0u8, 0i32), |(max_r, cnt), a| (max_r.max(a.rank), cnt + 1));
+    let max_rank_in_path = if max_rank == 0 {
+        i32::from(fallback_rank)
+    } else {
+        i32::from(max_rank)
+    };
     let effective_rank_count = if is_prestige {
-        count_in_path
+        count.max(1)
     } else {
         max_rank_in_path
     };
+    (max_rank_in_path, effective_rank_count)
+}
 
+fn compute_bonus_value(
+    b: &ScalingBonusRuleStatic,
+    max_rank_in_path: i32,
+    effective_rank_count: i32,
+    level: i32,
+    final_stats: &StatBlock,
+) -> i32 {
     let mut val = b.flat.unwrap_or(0);
 
     if let Some(ref at_rank) = b.at_rank {
-        if let Some(best) = at_rank
-            .iter()
-            .filter_map(|(k, &v)| k.parse::<i32>().ok().map(|t| (t, v)))
-            .filter(|(t, _)| *t <= max_rank_in_path)
-            .max_by_key(|(t, _)| *t)
-        {
-            val = best.1;
+        if let Some(v) = lookup_threshold(at_rank, max_rank_in_path) {
+            val = v;
         }
     }
-
     if let Some(ref at_level) = b.at_level {
-        if let Some(best) = at_level
-            .iter()
-            .filter_map(|(k, &v)| k.parse::<i32>().ok().map(|t| (t, v)))
-            .filter(|(t, _)| *t <= level)
-            .max_by_key(|(t, _)| *t)
-        {
-            val = best.1;
+        if let Some(v) = lookup_threshold(at_level, level) {
+            val = v;
         }
     }
-
     if let Some(per_rank) = b.per_rank {
         val += per_rank * effective_rank_count;
     }
-
     if let Some(per_level) = b.per_level {
         val += per_level * level;
     }
-
     if let Some(stat) = b.stat {
         let stat_val = final_stats.get(stat);
-        val += if b.target == "defense" {
+        val += if b.target == BonusTarget::Defense {
             stat_val.max(0)
         } else {
             stat_val
         };
     }
-
-    if let Some(ref cap) = b.cap {
-        match cap {
-            CapRule::Keyword(kw) if kw == "rank" => {
-                val = val.min(effective_rank_count);
-            }
-            CapRule::Number(n) => {
-                val = val.min(*n);
-            }
-            _ => {}
-        }
+    match b.cap {
+        Some(CapRule::Rank) => val = val.min(effective_rank_count),
+        Some(CapRule::Number(n)) => val = val.min(n),
+        None => {}
     }
+    val
+}
 
-    if let Some(ref group) = b.non_stacking_group {
-        let group_key = format!("{}:{group}", b.target);
-        if let Some(&prev) = non_stacking_best.get(&group_key) {
-            if val <= prev {
-                return;
-            }
-            non_stacking_best.insert(group_key, val);
-            val -= prev;
-        } else {
-            non_stacking_best.insert(group_key, val);
-        }
-    }
-
-    match b.target.as_str() {
-        "defense" => out.defense += val,
-        "hp" => out.hp += val,
-        "initiative" => out.initiative += val,
-        "pc" => out.pc += val,
-        "dr" => out.dr += val,
-        "pm" => {
+fn apply_bonus_to_target(b: &ScalingBonusRuleStatic, val: i32, out: &mut EvaluatedBonuses) {
+    match b.target {
+        BonusTarget::Defense => out.defense += val,
+        BonusTarget::Hp => out.hp += val,
+        BonusTarget::Initiative => out.initiative += val,
+        BonusTarget::Pc => out.pc += val,
+        BonusTarget::Dr => out.dr += val,
+        BonusTarget::Pm => {
             out.pm += val;
             if b.stat.is_some() {
                 out.has_direct_stat_pm_bonus = true;
             }
         }
-        "damageReduction" if val > 0 => {
+        BonusTarget::DamageReduction if val > 0 => {
             let note = match &b.note {
                 Some(n) => format!("RD {val} ({n})"),
                 None => format!("RD {val}"),
@@ -158,28 +140,87 @@ pub(crate) fn evaluate_single_bonus(
                 out.rd_notes.push(note);
             }
         }
-        "atkContact" => out.atk_contact += val,
-        "atkDistance" => out.atk_distance += val,
-        "atkMagic" => out.atk_magic += val,
-        "dmContact" => out.dm_contact += val,
-        "dmDistance" => out.dm_distance += val,
-        "dmMagic" => out.dm_magic += val,
-        "critRange" => out.crit_range += val,
-        _ => {}
+        BonusTarget::DamageReduction => {}
+        BonusTarget::AtkContact => out.atk_contact += val,
+        BonusTarget::AtkDistance => out.atk_distance += val,
+        BonusTarget::AtkMagic => out.atk_magic += val,
+        BonusTarget::DmContact => out.dm_contact += val,
+        BonusTarget::DmDistance => out.dm_distance += val,
+        BonusTarget::DmMagic => out.dm_magic += val,
+        BonusTarget::CritRange => out.crit_range += val,
     }
 }
 
-/// Évalue l'ensemble des règles de bonus collectées en Passe 1.
+/// Évalue un bonus défensif de repli lorsqu'une substitution de stat défensive n'est pas retenue.
+pub(crate) fn evaluate_fallback_defense_bonus(
+    fb: &FallbackDefenseBonusStatic,
+    path_id: &str,
+    rank: u8,
+    effective_abilities: &[AcquiredAbility],
+    rules: &RulesDatabase,
+    out: &mut EvaluatedBonuses,
+) {
+    let (max_rank_in_path, _) =
+        resolve_path_rank_metrics(path_id, rank, effective_abilities, rules);
+    let mut val = fb.flat;
+    if let Some(ref at_rank) = fb.at_rank {
+        if let Some(v) = lookup_threshold(at_rank, max_rank_in_path) {
+            val = v;
+        }
+    }
+    out.defense += val;
+}
+
+/// Évalue une règle de bonus évolutive et l'accumule dans `EvaluatedBonuses`.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn evaluate_bonuses(
-    collected: &[CollectedBonus<'_>],
+pub(crate) fn evaluate_single_bonus<'a>(
+    b: &'a ScalingBonusRuleStatic,
+    path_id: &str,
+    rank: u8,
     level: i32,
     armor: Option<&ArmorStatic>,
     shield: Option<&ArmorStatic>,
     final_stats: &StatBlock,
     effective_abilities: &[AcquiredAbility],
     rules: &RulesDatabase,
-    non_stacking_best: &mut HashMap<String, i32>,
+    non_stacking_best: &mut HashMap<(BonusTarget, &'a str), i32>,
+    out: &mut EvaluatedBonuses,
+) {
+    if !condition_met(b.condition, armor, shield) {
+        return;
+    }
+
+    let (max_rank_in_path, effective_rank_count) =
+        resolve_path_rank_metrics(path_id, rank, effective_abilities, rules);
+    let mut val = compute_bonus_value(b, max_rank_in_path, effective_rank_count, level, final_stats);
+
+    if let Some(ref group) = b.non_stacking_group {
+        let key = (b.target, group.as_str());
+        if let Some(&prev) = non_stacking_best.get(&key) {
+            if val <= prev {
+                return;
+            }
+            non_stacking_best.insert(key, val);
+            val -= prev;
+        } else {
+            non_stacking_best.insert(key, val);
+        }
+    }
+
+    apply_bonus_to_target(b, val, out);
+}
+
+/// Évalue l'ensemble des règles de bonus collectées en Passe 1.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn evaluate_bonuses<'a>(
+    collected: &[CollectedBonus<'a>],
+    level: i32,
+    armor: Option<&ArmorStatic>,
+    shield: Option<&ArmorStatic>,
+    final_stats: &StatBlock,
+    effective_abilities: &[AcquiredAbility],
+    rules: &RulesDatabase,
+    non_stacking_best: &mut HashMap<(BonusTarget, &'a str), i32>,
 ) -> EvaluatedBonuses {
     let mut out = EvaluatedBonuses::default();
     for item in collected {

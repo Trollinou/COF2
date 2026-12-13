@@ -1,7 +1,9 @@
 use crate::engine::bonuses::CollectedBonus;
 use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord, StatBlock, StatCode, WeaponModifierRule};
-use crate::rules::{PeopleStatic, RankModifiersStatic, RulesDatabase, StatSubstitutionRuleStatic};
+use crate::rules::{
+    PeopleStatic, RacialStatOption, RankModifiersStatic, RulesDatabase, StatSubstitutionRuleStatic,
+};
 use std::collections::HashMap;
 
 pub(crate) const ALL_STAT_CODES: [StatCode; 7] = [
@@ -35,6 +37,7 @@ pub(crate) struct StatDecomposition<'a> {
     pub luck_stat_replacement: Option<StatCode>,
     pub mana_stat_replacement: Option<StatCode>,
     pub path_situational_notes: Vec<String>,
+    pub spell_count: i32,
 }
 
 pub(crate) fn empty_stat_map() -> StatBlock {
@@ -54,102 +57,105 @@ pub(crate) fn parse_stat(s: &str) -> Result<StatCode, ()> {
     }
 }
 
-/// Collecte récursivement les modificateurs de rang (stats, bonus évolutifs, substitutions, notes).
-#[allow(clippy::too_many_arguments)]
-fn collect_modifiers_from_block<'a>(
-    modifiers: &'a RankModifiersStatic,
-    path_id: &'a str,
-    rank: u8,
-    path_rank_choices: &HashMap<String, String>,
-    path_bonus_stats: &mut StatBlock,
-    collected_bonuses: &mut Vec<CollectedBonus<'a>>,
-    stat_substitutions: &mut Vec<CollectedSubstitution<'a>>,
-    active_weapon_modifiers: &mut Vec<WeaponModifierRule>,
-    luck_stat_replacement: &mut Option<StatCode>,
-    mana_stat_replacement: &mut Option<StatCode>,
-    path_situational_notes: &mut Vec<String>,
-) {
-    if let Some(ref choice_options) = modifiers.choice_options {
-        if !choice_options.is_empty() {
-            let choice_key = format!("{path_id}_{rank}");
-            if let Some(opt) = path_rank_choices
-                .get(&choice_key)
-                .and_then(|chosen_id| choice_options.iter().find(|o| &o.id == chosen_id))
-            {
-                if let Some(ref opt_mods) = opt.modifiers {
-                    collect_modifiers_from_block(
-                        opt_mods,
-                        path_id,
-                        rank,
-                        path_rank_choices,
-                        path_bonus_stats,
-                        collected_bonuses,
-                        stat_substitutions,
-                        active_weapon_modifiers,
-                        luck_stat_replacement,
-                        mana_stat_replacement,
-                        path_situational_notes,
-                    );
+struct ModifierCollector<'a> {
+    path_bonus_stats: StatBlock,
+    collected_bonuses: Vec<CollectedBonus<'a>>,
+    stat_substitutions: Vec<CollectedSubstitution<'a>>,
+    active_weapon_modifiers: Vec<WeaponModifierRule>,
+    luck_stat_replacement: Option<StatCode>,
+    mana_stat_replacement: Option<StatCode>,
+    path_situational_notes: Vec<String>,
+}
+
+impl<'a> ModifierCollector<'a> {
+    fn new() -> Self {
+        Self {
+            path_bonus_stats: empty_stat_map(),
+            collected_bonuses: Vec::new(),
+            stat_substitutions: Vec::new(),
+            active_weapon_modifiers: Vec::new(),
+            luck_stat_replacement: None,
+            mana_stat_replacement: None,
+            path_situational_notes: Vec::new(),
+        }
+    }
+
+    /// Collecte récursivement les modificateurs de rang (stats, bonus évolutifs, substitutions, notes).
+    fn collect(
+        &mut self,
+        modifiers: &'a RankModifiersStatic,
+        path_id: &'a str,
+        rank: u8,
+        path_rank_choices: &HashMap<String, String>,
+    ) {
+        if let Some(ref choice_options) = modifiers.choice_options {
+            if !choice_options.is_empty() {
+                let choice_key = format!("{path_id}_{rank}");
+                if let Some(opt) = path_rank_choices
+                    .get(&choice_key)
+                    .and_then(|chosen_id| choice_options.iter().find(|o| &o.id == chosen_id))
+                {
+                    if let Some(ref opt_mods) = opt.modifiers {
+                        self.collect(opt_mods, path_id, rank, path_rank_choices);
+                    }
                 }
             }
         }
-    }
 
-    if let Some(ref stats) = modifiers.stats {
-        for (stat, val) in stats {
-            path_bonus_stats.add(*stat, *val);
+        if let Some(ref stats) = modifiers.stats {
+            for &(stat, val) in stats {
+                self.path_bonus_stats.add(stat, val);
+            }
         }
-    }
 
-    if let Some(ref bonuses) = modifiers.bonuses {
-        for b in bonuses {
-            collected_bonuses.push(CollectedBonus {
-                path_id,
-                rank,
-                bonus: b,
-            });
+        if let Some(ref bonuses) = modifiers.bonuses {
+            for bonus in bonuses {
+                self.collected_bonuses.push(CollectedBonus {
+                    path_id,
+                    rank,
+                    bonus,
+                });
+            }
         }
-    }
 
-    if let Some(ref subs) = modifiers.stat_substitutions {
-        for s in subs {
-            stat_substitutions.push(CollectedSubstitution {
-                path_id,
-                rank,
-                rule: s,
-            });
+        if let Some(ref subs) = modifiers.stat_substitutions {
+            for rule in subs {
+                self.stat_substitutions.push(CollectedSubstitution {
+                    path_id,
+                    rank,
+                    rule,
+                });
+            }
         }
-    }
 
-    if let Some(ref wms) = modifiers.weapon_modifiers {
-        active_weapon_modifiers.extend(wms.iter().cloned());
-    }
+        if let Some(ref wms) = modifiers.weapon_modifiers {
+            self.active_weapon_modifiers.extend(wms.iter().cloned());
+        }
 
-    if let Some(rep) = modifiers.luck_stat_replacement {
-        *luck_stat_replacement = Some(rep);
-    }
-    if let Some(rep) = modifiers.mana_stat_replacement {
-        *mana_stat_replacement = Some(rep);
-    }
+        if let Some(rep) = modifiers.luck_stat_replacement {
+            self.luck_stat_replacement = Some(rep);
+        }
+        if let Some(rep) = modifiers.mana_stat_replacement {
+            self.mana_stat_replacement = Some(rep);
+        }
 
-    if let Some(ref notes) = modifiers.situational_notes {
-        for n in notes {
-            if !path_situational_notes.contains(n) {
-                path_situational_notes.push(n.clone());
+        if let Some(ref notes) = modifiers.situational_notes {
+            for n in notes {
+                if !self.path_situational_notes.contains(n) {
+                    self.path_situational_notes.push(n.clone());
+                }
             }
         }
     }
 }
 
-/// Calcule les modificateurs de caractéristiques raciaux d'un peuple selon les choix sélectionnés.
-pub fn compute_racial_stat_modifiers(
-    people_id: &str,
+pub(crate) fn compute_racial_stat_modifiers_for_people(
+    people: Option<&PeopleStatic>,
     racial_stat_choices: &[StatCode],
     fallback_modifiers: Option<&StatBlock>,
-    rules: &RulesDatabase,
 ) -> StatBlock {
     let mut mods = empty_stat_map();
-    let Some(people) = rules.peoples.get(people_id) else {
+    let Some(people) = people else {
         if let Some(fb) = fallback_modifiers {
             mods = *fb;
         }
@@ -157,18 +163,16 @@ pub fn compute_racial_stat_modifiers(
     };
 
     if let Some(ref racial_mods) = people.stats {
-        for (stat, modif) in racial_mods {
-            mods.add(*stat, *modif);
+        for &(stat, modif) in racial_mods {
+            mods.add(stat, modif);
         }
     }
     if let Some(ref choices) = people.stat_choices {
         for (idx, choice) in choices.iter().enumerate() {
             if let Some(chosen_stat) = racial_stat_choices.get(idx) {
                 mods.add(*chosen_stat, choice.value);
-            } else if let Some(first_opt) = choice.options.first() {
-                if let Ok(st) = parse_stat(first_opt) {
-                    mods.add(st, choice.value);
-                }
+            } else if let Some(RacialStatOption::Stat(st)) = choice.options.first() {
+                mods.add(*st, choice.value);
             }
         }
     }
@@ -183,47 +187,46 @@ pub fn compute_racial_stat_modifiers(
     mods
 }
 
+/// Calcule les modificateurs de caractéristiques raciaux d'un peuple selon les choix sélectionnés.
+pub fn compute_racial_stat_modifiers(
+    people_id: &str,
+    racial_stat_choices: &[StatCode],
+    fallback_modifiers: Option<&StatBlock>,
+    rules: &RulesDatabase,
+) -> StatBlock {
+    compute_racial_stat_modifiers_for_people(
+        rules.peoples.get(people_id),
+        racial_stat_choices,
+        fallback_modifiers,
+    )
+}
+
 /// Calcule la décomposition unitaire des 7 caractéristiques et collecte les modificateurs de Passe 1.
 pub(crate) fn compute_stats<'a>(
     record: &CharacterRecord,
-    _people: &PeopleStatic,
+    people: &PeopleStatic,
     effective_abilities: &[AcquiredAbility],
     rules: &'a RulesDatabase,
 ) -> StatDecomposition<'a> {
     let base_stats = record.base_stats;
 
-    let racial_bonus_stats = compute_racial_stat_modifiers(
-        &record.people_id,
+    let racial_bonus_stats = compute_racial_stat_modifiers_for_people(
+        Some(people),
         &record.racial_stat_choices,
         Some(&record.racial_stat_modifiers),
-        rules,
     );
 
-    let mut path_bonus_stats = empty_stat_map();
-    let mut collected_bonuses = Vec::new();
-    let mut stat_substitutions = Vec::new();
-    let mut active_weapon_modifiers = Vec::new();
-    let mut luck_stat_replacement = None;
-    let mut mana_stat_replacement = None;
-    let mut path_situational_notes = Vec::new();
+    let mut collector = ModifierCollector::new();
+    let mut spell_count = 0i32;
 
     for acq in effective_abilities {
         if let Some(path) = rules.paths.get(&acq.path_id) {
             if let Some(rank_data) = get_effective_rank(record, &acq.path_id, acq.rank, rules) {
+                if rank_data.is_spell {
+                    spell_count += 1;
+                }
                 if let Some(ref mods) = rank_data.modifiers {
-                    collect_modifiers_from_block(
-                        mods,
-                        path.id.as_str(),
-                        acq.rank,
-                        &record.path_rank_choices,
-                        &mut path_bonus_stats,
-                        &mut collected_bonuses,
-                        &mut stat_substitutions,
-                        &mut active_weapon_modifiers,
-                        &mut luck_stat_replacement,
-                        &mut mana_stat_replacement,
-                        &mut path_situational_notes,
-                    );
+                    collector.collect(mods, path.id.as_str(), acq.rank, &record.path_rank_choices);
                 }
             }
         }
@@ -237,7 +240,7 @@ pub(crate) fn compute_stats<'a>(
     for stat in ALL_STAT_CODES {
         let base = base_stats.get(stat);
         let racial = racial_bonus_stats.get(stat);
-        let path = path_bonus_stats.get(stat);
+        let path = collector.path_bonus_stats.get(stat);
         let manual = manual_bonus_stats.get(stat);
         let age = age_bonus_stats.get(stat);
         let other = path + manual + age;
@@ -248,16 +251,17 @@ pub(crate) fn compute_stats<'a>(
     StatDecomposition {
         base_stats,
         racial_bonus_stats,
-        path_bonus_stats,
+        path_bonus_stats: collector.path_bonus_stats,
         manual_bonus_stats,
         age_bonus_stats,
         other_bonus_stats,
         final_stats,
-        collected_bonuses,
-        stat_substitutions,
-        active_weapon_modifiers,
-        luck_stat_replacement,
-        mana_stat_replacement,
-        path_situational_notes,
+        collected_bonuses: collector.collected_bonuses,
+        stat_substitutions: collector.stat_substitutions,
+        active_weapon_modifiers: collector.active_weapon_modifiers,
+        luck_stat_replacement: collector.luck_stat_replacement,
+        mana_stat_replacement: collector.mana_stat_replacement,
+        path_situational_notes: collector.path_situational_notes,
+        spell_count,
     }
 }

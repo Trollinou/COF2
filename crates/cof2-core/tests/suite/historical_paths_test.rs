@@ -62,6 +62,7 @@ fn empty_step(level: u8, hp_gain: i32, abilities: Vec<AcquiredAbility>) -> Level
         secondary_talents_learned: vec![],
         divine_ability_replaced_path_id: None,
         external_ability_choices: HashMap::new(),
+        previous_half_hp_pending: None,
         timestamp: "2026-12-13T16:00:00Z".to_string(),
     }
 }
@@ -562,7 +563,7 @@ fn test_historical_erudit_nanti_courtisan_and_misereux_mechanics() {
 
     // Validation & persistence round-trip
     let raw_val = serde_json::to_value(&erudit).unwrap();
-    let migrated = validate_and_migrate_record(raw_val, &rules);
+    let migrated = validate_and_migrate_record(&raw_val, &rules);
     assert_eq!(migrated.character.use_historical_paths, Some(true));
 
     // 2. Courtisan R5 : grantExternalAbility Aventuriers rang 1..=3 + rollback propre

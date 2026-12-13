@@ -442,6 +442,7 @@ export function useLevelUpState({
       secondaryTalentsLearned: talentsLearned,
       divineAbilityReplacedPathId: newlyAssignedDivinePathId,
       externalAbilityChoices: newExternalChoices,
+      previousHalfHpPending: Boolean(character.halfHpPending),
       timestamp: new Date().toISOString(),
     };
 

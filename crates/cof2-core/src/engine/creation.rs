@@ -8,13 +8,13 @@ use crate::engine::paths::{
     is_historical_geo_path, is_historical_mode, is_historical_path, is_historical_pro_path,
     is_racial_replacement_path,
 };
-use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, parse_stat, ALL_STAT_CODES};
+use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, InventoryItem, StatBlock,
     StatCode, StartingAgeCategory, WeaponCategory,
 };
-use crate::rules::RulesDatabase;
+use crate::rules::{PeopleStatic, RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashMap;
@@ -88,15 +88,52 @@ pub(crate) fn get_racial_path_id(people_id: &str, rules: &RulesDatabase) -> Stri
     get_racial_path_id_with_choice(people_id, None, rules)
 }
 
-/// Crée un personnage par défaut complet au niveau 1 (équivalent de `createDefaultCharacter`).
-pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
-    let (id, updated_at) = generate_character_id_and_timestamp();
-    let people_id = rules.default_people_id().unwrap_or("humain").to_string();
-    let profile_id = rules.default_profile_id().unwrap_or("arquebusier").to_string();
+fn default_starting_inventory(rules: &RulesDatabase) -> Vec<InventoryItem> {
+    rules
+        .starting_adventurer_kit
+        .iter()
+        .enumerate()
+        .map(|(idx, item)| InventoryItem {
+            id: format!("inv_{idx}"),
+            name: item.clone(),
+            quantity: 1,
+            notes: None,
+        })
+        .collect()
+}
 
-    let people = rules.peoples.get(&people_id);
-    let profile = rules.profiles.get(&profile_id);
+fn default_starting_weapons() -> Vec<CharacterWeaponInstance> {
+    vec![
+        CharacterWeaponInstance {
+            id: "w_1".to_string(),
+            weapon_ref_id: "epee-longue".to_string(),
+            name: "Épée longue".to_string(),
+            damage: "1d8".to_string(),
+            range: "Contact".to_string(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            attack_stat_used: None,
+            attack_stat_source: None,
+        },
+        CharacterWeaponInstance {
+            id: "w_2".to_string(),
+            weapon_ref_id: "dague".to_string(),
+            name: "Dague".to_string(),
+            damage: "1d4".to_string(),
+            range: "Contact (ou 10 m)".to_string(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            attack_stat_used: None,
+            attack_stat_source: None,
+        },
+    ]
+}
 
+fn default_base_stats() -> StatBlock {
     let mut base_stats = empty_stat_map();
     base_stats.set(StatCode::FOR, 0);
     base_stats.set(StatCode::AGI, 2);
@@ -105,6 +142,18 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
     base_stats.set(StatCode::INT, 1);
     base_stats.set(StatCode::VOL, 0);
     base_stats.set(StatCode::CHA, -1);
+    base_stats
+}
+
+/// Crée un personnage par défaut complet au niveau 1 (équivalent de `createDefaultCharacter`).
+pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
+    let (id, updated_at) = generate_character_id_and_timestamp();
+    let people_id = rules.default_people_id().unwrap_or("humain").to_string();
+    let profile_id = rules.default_profile_id().unwrap_or("arquebusier").to_string();
+
+    let people = rules.peoples.get(&people_id);
+    let profile = rules.profiles.get(&profile_id);
+    let base_stats = default_base_stats();
 
     let racial_stat_choices = vec![StatCode::FOR];
     let racial_stat_modifiers =
@@ -128,21 +177,9 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         rank: 1,
     });
 
-    let inventory = rules
-        .starting_adventurer_kit
-        .iter()
-        .enumerate()
-        .map(|(idx, item)| InventoryItem {
-            id: format!("inv_{idx}"),
-            name: item.clone(),
-            quantity: 1,
-            notes: None,
-        })
-        .collect();
-
     let mut record = CharacterRecord {
         id,
-        version: "1.0.0".to_string(),
+        version: crate::APP_VERSION.to_string(),
         updated_at,
         creation_completed: Some(true),
         name: "Nouveau Héros".to_string(),
@@ -194,35 +231,8 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         current_pm: 0,
         equipped_armor_id: Some("cuir-simple".to_string()),
         equipped_shield_id: None,
-        weapons: vec![
-            CharacterWeaponInstance {
-                id: "w_1".to_string(),
-                weapon_ref_id: "epee-longue".to_string(),
-                name: "Épée longue".to_string(),
-                damage: "1d8".to_string(),
-                range: "Contact".to_string(),
-                category: WeaponCategory::Contact,
-                bonus_attack: 0,
-                bonus_damage: 0,
-                requires_two_hands: false,
-                attack_stat_used: None,
-                attack_stat_source: None,
-            },
-            CharacterWeaponInstance {
-                id: "w_2".to_string(),
-                weapon_ref_id: "dague".to_string(),
-                name: "Dague".to_string(),
-                damage: "1d4".to_string(),
-                range: "Contact (ou 10 m)".to_string(),
-                category: WeaponCategory::Contact,
-                bonus_attack: 0,
-                bonus_damage: 0,
-                requires_two_hands: false,
-                attack_stat_used: None,
-                attack_stat_source: None,
-            },
-        ],
-        inventory,
+        weapons: default_starting_weapons(),
+        inventory: default_starting_inventory(rules),
         coins: Coins {
             pa: 12,
             pc: 0,
@@ -243,21 +253,9 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
 /// Crée une fiche vierge pour le wizard de création sans choix présélectionnés.
 pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
     let (id, updated_at) = generate_character_id_and_timestamp();
-    let inventory = rules
-        .starting_adventurer_kit
-        .iter()
-        .enumerate()
-        .map(|(idx, item)| InventoryItem {
-            id: format!("inv_{idx}"),
-            name: item.clone(),
-            quantity: 1,
-            notes: None,
-        })
-        .collect();
-
     CharacterRecord {
         id,
-        version: "1.0.0".to_string(),
+        version: crate::APP_VERSION.to_string(),
         updated_at,
         creation_completed: Some(false),
         name: String::new(),
@@ -308,7 +306,7 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         equipped_armor_id: None,
         equipped_shield_id: None,
         weapons: Vec::new(),
-        inventory,
+        inventory: default_starting_inventory(rules),
         coins: Coins {
             pa: 0,
             pc: 0,
@@ -317,54 +315,81 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
     }
 }
 
-/// Applique les valeurs raciales par défaut lors du choix ou changement de peuple.
-pub fn apply_racial_defaults(
+fn default_racial_stat_choices(people: &PeopleStatic, preserve_empty_choices: bool) -> Vec<StatCode> {
+    if preserve_empty_choices {
+        return Vec::new();
+    }
+    people
+        .stat_choices
+        .as_ref()
+        .map(|choices| {
+            choices
+                .iter()
+                .map(|c| match c.options.first() {
+                    Some(RacialStatOption::Stat(st)) => *st,
+                    _ => StatCode::FOR,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn default_paths_from_profile(
+    profile: Option<&crate::rules::ProfileStatic>,
+    sec_profile: Option<&crate::rules::ProfileStatic>,
+    current_profile_paths: &[String],
+    racial_path_id: &str,
+    existing_abilities: &[AcquiredAbility],
+    rules: &RulesDatabase,
+) -> (Vec<String>, Vec<AcquiredAbility>) {
+    let fallback_profile = profile.or_else(|| {
+        rules
+            .default_profile_id()
+            .and_then(|id| rules.profiles.get(id))
+    });
+    let p1 = current_profile_paths
+        .first()
+        .cloned()
+        .or_else(|| fallback_profile.and_then(|fp| fp.paths.first().cloned()))
+        .unwrap_or_default();
+    let p2 = current_profile_paths
+        .get(1)
+        .cloned()
+        .or_else(|| {
+            sec_profile
+                .and_then(|sp| sp.paths.first().cloned())
+                .or_else(|| {
+                    fallback_profile.and_then(|fp| {
+                        fp.paths
+                            .iter()
+                            .find(|id| id.as_str() != p1)
+                            .cloned()
+                            .or_else(|| fp.paths.get(1).cloned())
+                    })
+                })
+        })
+        .unwrap_or_default();
+
+    let paths = vec![p1.clone(), p2.clone(), racial_path_id.to_string()];
+    let mut acq: Vec<AcquiredAbility> = existing_abilities
+        .iter()
+        .filter(|a| a.path_id == p1 || a.path_id == p2)
+        .cloned()
+        .collect();
+    acq.push(AcquiredAbility {
+        path_id: racial_path_id.to_string(),
+        rank: 1,
+    });
+    (paths, acq)
+}
+
+fn rebuild_racial_paths(
     record: &CharacterRecord,
     people_id: &str,
-    chosen_racial_path_id: Option<&str>,
+    racial_path_id: &str,
     preserve_empty_choices: bool,
     rules: &RulesDatabase,
-) -> CharacterRecord {
-    let Some(people) = rules.peoples.get(people_id) else {
-        return record.clone();
-    };
-
-    let racial_stat_choices: Vec<StatCode> = if preserve_empty_choices {
-        Vec::new()
-    } else {
-        people
-            .stat_choices
-            .as_ref()
-            .map(|choices| {
-                choices
-                    .iter()
-                    .map(|c| {
-                        c.options
-                            .first()
-                            .filter(|o| o.as_str() != "ANY_LOWEST")
-                            .and_then(|o| parse_stat(o).ok())
-                            .unwrap_or(StatCode::FOR)
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    };
-
-    let has_selectable_racial = people
-        .selectable_racial_paths
-        .as_ref()
-        .map(|v| !v.is_empty())
-        .unwrap_or(false);
-
-    let racial_path_id = if preserve_empty_choices
-        && has_selectable_racial
-        && chosen_racial_path_id.map(str::is_empty).unwrap_or(true)
-    {
-        String::new()
-    } else {
-        get_racial_path_id_with_choice(people_id, chosen_racial_path_id, rules)
-    };
-
+) -> (Vec<String>, Vec<AcquiredAbility>) {
     let profile = rules.profiles.get(&record.profile_id);
     let sec_profile = if record.is_hybrid.unwrap_or(false) {
         record
@@ -375,7 +400,7 @@ pub fn apply_racial_defaults(
         None
     };
 
-    let mut all_profile_paths: Vec<String> = Vec::new();
+    let mut all_profile_paths = Vec::new();
     if let Some(p) = profile {
         all_profile_paths.extend(get_profile_all_pool_path_ids(p));
     }
@@ -390,13 +415,24 @@ pub fn apply_racial_defaults(
         .cloned()
         .collect();
 
+    if !preserve_empty_choices {
+        return default_paths_from_profile(
+            profile,
+            sec_profile,
+            &current_profile_paths,
+            racial_path_id,
+            &record.acquired_abilities,
+            rules,
+        );
+    }
+
     let mut temp_for_check = record.clone();
     temp_for_check.people_id = people_id.to_string();
-    if !racial_path_id.is_empty() {
-        temp_for_check.selected_path_ids = vec![racial_path_id.clone()];
+    temp_for_check.selected_path_ids = if racial_path_id.is_empty() {
+        Vec::new()
     } else {
-        temp_for_check.selected_path_ids.clear();
-    }
+        vec![racial_path_id.to_string()]
+    };
     let preserved_historical_paths: Vec<String> = record
         .selected_path_ids
         .iter()
@@ -406,74 +442,109 @@ pub fn apply_racial_defaults(
         .cloned()
         .collect();
 
-    let (updated_paths, updated_acquired) = if preserve_empty_choices {
-        let mut paths = current_profile_paths.clone();
-        if !racial_path_id.is_empty() {
-            paths.push(racial_path_id.clone());
+    let mut paths = current_profile_paths.clone();
+    if !racial_path_id.is_empty() {
+        paths.push(racial_path_id.to_string());
+    }
+    for hp in &preserved_historical_paths {
+        if !paths.contains(hp) {
+            paths.push(hp.clone());
         }
-        for hp in &preserved_historical_paths {
-            if !paths.contains(hp) {
-                paths.push(hp.clone());
-            }
-        }
-        let mut acq: Vec<AcquiredAbility> = record
-            .acquired_abilities
-            .iter()
-            .filter(|a| {
-                current_profile_paths.contains(&a.path_id)
-                    || preserved_historical_paths.contains(&a.path_id)
-            })
-            .cloned()
-            .collect();
-        if !racial_path_id.is_empty() {
-            acq.push(AcquiredAbility {
-                path_id: racial_path_id,
-                rank: 1,
-            });
-        }
-        (paths, acq)
-    } else {
-        let fallback_profile = profile.or_else(|| {
-            rules
-                .default_profile_id()
-                .and_then(|id| rules.profiles.get(id))
-        });
-        let p1 = current_profile_paths
-            .first()
-            .cloned()
-            .or_else(|| fallback_profile.and_then(|fp| fp.paths.first().cloned()))
-            .unwrap_or_default();
-        let p2 = current_profile_paths
-            .get(1)
-            .cloned()
-            .or_else(|| {
-                sec_profile
-                    .and_then(|sp| sp.paths.first().cloned())
-                    .or_else(|| {
-                        fallback_profile.and_then(|fp| {
-                            fp.paths
-                                .iter()
-                                .find(|id| id.as_str() != p1)
-                                .cloned()
-                                .or_else(|| fp.paths.get(1).cloned())
-                        })
-                    })
-            })
-            .unwrap_or_default();
-
-        let paths = vec![p1.clone(), p2.clone(), racial_path_id.clone()];
-        let mut acq: Vec<AcquiredAbility> = record
-            .acquired_abilities
-            .iter()
-            .filter(|a| a.path_id == p1 || a.path_id == p2)
-            .cloned()
-            .collect();
+    }
+    let mut acq: Vec<AcquiredAbility> = record
+        .acquired_abilities
+        .iter()
+        .filter(|a| {
+            current_profile_paths.contains(&a.path_id)
+                || preserved_historical_paths.contains(&a.path_id)
+        })
+        .cloned()
+        .collect();
+    if !racial_path_id.is_empty() {
         acq.push(AcquiredAbility {
-            path_id: racial_path_id,
+            path_id: racial_path_id.to_string(),
             rank: 1,
         });
-        (paths, acq)
+    }
+    (paths, acq)
+}
+
+fn resolve_racial_sex_and_age(
+    record: &CharacterRecord,
+    people_id: &str,
+    people: &PeopleStatic,
+    preserve_empty_choices: bool,
+) -> (String, String) {
+    let next_sex = if people_id == "farfadet" {
+        "Masculin".to_string()
+    } else if people_id == "fee" {
+        "Féminin".to_string()
+    } else if preserve_empty_choices
+        && (record.people_id == "farfadet" || record.people_id == "fee")
+    {
+        String::new()
+    } else {
+        record.sex.clone()
     };
+
+    let preserved_age = if record.people_id == people_id {
+        parse_character_age(&record.age).and_then(|parsed| {
+            let (min_age, max_age) = allowed_age_range(
+                &people.starting_age,
+                &people.life_expectancy,
+                record.starting_age_category,
+            );
+            (parsed >= min_age && parsed <= max_age).then(|| record.age.clone())
+        })
+    } else {
+        None
+    };
+
+    let next_age = preserved_age.unwrap_or_else(|| {
+        default_age_string_for_people(
+            &people.starting_age,
+            &people.life_expectancy,
+            record.starting_age_category,
+        )
+    });
+
+    (next_sex, next_age)
+}
+
+/// Applique les valeurs raciales par défaut lors du choix ou changement de peuple.
+pub fn apply_racial_defaults(
+    record: &CharacterRecord,
+    people_id: &str,
+    chosen_racial_path_id: Option<&str>,
+    preserve_empty_choices: bool,
+    rules: &RulesDatabase,
+) -> CharacterRecord {
+    let Some(people) = rules.peoples.get(people_id) else {
+        return record.clone();
+    };
+
+    let racial_stat_choices = default_racial_stat_choices(people, preserve_empty_choices);
+    let has_selectable_racial = people
+        .selectable_racial_paths
+        .as_ref()
+        .is_some_and(|v| !v.is_empty());
+
+    let racial_path_id = if preserve_empty_choices
+        && has_selectable_racial
+        && chosen_racial_path_id.is_none_or(str::is_empty)
+    {
+        String::new()
+    } else {
+        get_racial_path_id_with_choice(people_id, chosen_racial_path_id, rules)
+    };
+
+    let (updated_paths, updated_acquired) = rebuild_racial_paths(
+        record,
+        people_id,
+        &racial_path_id,
+        preserve_empty_choices,
+        rules,
+    );
 
     let mut next_armor_id = record.equipped_armor_id.clone();
     if let Some(pref) = people
@@ -494,36 +565,11 @@ pub fn apply_racial_defaults(
         }
     }
 
-    let next_sex = if people_id == "farfadet" {
-        "Masculin".to_string()
-    } else if people_id == "fee" {
-        "Féminin".to_string()
-    } else if preserve_empty_choices
-        && (record.people_id == "farfadet" || record.people_id == "fee")
-    {
-        String::new()
-    } else {
-        record.sex.clone()
-    };
-
+    let (next_sex, next_age) =
+        resolve_racial_sex_and_age(record, people_id, people, preserve_empty_choices);
     let (_, updated_at) = generate_character_id_and_timestamp();
     let racial_stat_modifiers =
         compute_racial_stat_modifiers(people_id, &racial_stat_choices, None, rules);
-
-    let preserved_age = if record.people_id == people_id {
-        if let Some(parsed) = parse_character_age(&record.age) {
-            let (min_age, max_age) = allowed_age_range(
-                &people.starting_age,
-                &people.life_expectancy,
-                record.starting_age_category,
-            );
-            (parsed >= min_age && parsed <= max_age).then(|| record.age.clone())
-        } else {
-            None
-        }
-    } else {
-        None
-    };
 
     let mut updated = record.clone();
     updated.people_id = people_id.to_string();
@@ -532,13 +578,7 @@ pub fn apply_racial_defaults(
     }
     updated.sex = next_sex;
     updated.equipped_armor_id = next_armor_id;
-    updated.age = preserved_age.unwrap_or_else(|| {
-        default_age_string_for_people(
-            &people.starting_age,
-            &people.life_expectancy,
-            record.starting_age_category,
-        )
-    });
+    updated.age = next_age;
     updated.height = if preserve_empty_choices {
         String::new()
     } else {
@@ -561,12 +601,11 @@ pub fn apply_racial_defaults(
     }
     updated.updated_at = updated_at;
 
-    let sanitized = if !updated.profile_id.is_empty() {
-        crate::engine::equipment::sanitize_character_equipment(&updated, rules)
+    let mut final_rec = if !updated.profile_id.is_empty() {
+        sanitize_character_equipment(&updated, rules)
     } else {
         updated
     };
-    let mut final_rec = sanitized;
     if let Ok(computed) = RulesEngine::compute_sheet(&final_rec, rules) {
         final_rec.current_hp = computed.max_hp;
         final_rec.current_dr = computed.max_dr;
@@ -692,30 +731,14 @@ fn collect_profile_and_secondary_paths(
     out
 }
 
-/// Maintient la cohérence des voies et des rangs 2 gratuits lors de la création.
-pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) -> CharacterRecord {
-    let Some(_profile) = rules.profiles.get(&record.profile_id) else {
-        return record.clone();
-    };
-    let Some(people) = rules.peoples.get(&record.people_id) else {
-        return record.clone();
-    };
-
-    let all_profile_paths = collect_profile_and_secondary_paths(record, rules, true);
-    let is_priest =
-        record.profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre");
-    let is_mage = can_use_voie_du_mage(record, rules);
-
-    let mut updated = record.clone();
-    let is_hist = is_historical_mode(&updated, rules);
-
-    if is_hist {
-        updated.is_hybrid = None;
-        updated.secondary_profile_id = None;
-    }
-
-    // 1. Nettoyer toute voie de remplacement (domaine ou voie-du-mage) devenue invalide,
-    // ainsi que les voies d'historique interdites ou désactivées
+fn prune_invalid_wizard_paths(
+    updated: &mut CharacterRecord,
+    all_profile_paths: &[String],
+    is_priest: bool,
+    is_mage: bool,
+    is_hist: bool,
+    rules: &RulesDatabase,
+) {
     let invalid_replacements: Vec<String> = updated
         .selected_path_ids
         .iter()
@@ -723,7 +746,7 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
             (is_domain_path(id, rules) && !is_priest)
                 || (id.as_str() == "voie-du-mage" && !is_mage)
                 || (!is_hist && is_historical_path(id, rules))
-                || (is_hist && is_geo_path_forbidden_for_record(&updated, id))
+                || (is_hist && is_geo_path_forbidden_for_record(updated, id))
         })
         .cloned()
         .collect();
@@ -741,38 +764,67 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         updated
             .acquired_abilities
             .retain(|a| !is_historical_path(&a.path_id, rules));
-    } else {
-        // Garder au plus 1 voie de profil, 1 voie géo et 1 voie pro
-        let mut seen_profile = false;
-        let mut seen_geo = false;
-        let mut seen_pro = false;
-        let mut kept_ids = Vec::new();
-        for id in &updated.selected_path_ids {
-            if all_profile_paths.contains(id) {
-                if !seen_profile {
-                    seen_profile = true;
-                    kept_ids.push(id.clone());
-                }
-            } else if is_historical_geo_path(id, rules) {
-                if !seen_geo && !is_geo_path_forbidden_for_record(&updated, id) {
-                    seen_geo = true;
-                    kept_ids.push(id.clone());
-                }
-            } else if is_historical_pro_path(id, rules) {
-                if !seen_pro {
-                    seen_pro = true;
-                    kept_ids.push(id.clone());
-                }
-            } else {
+        return;
+    }
+
+    let (mut seen_profile, mut seen_geo, mut seen_pro) = (false, false, false);
+    let mut kept_ids = Vec::new();
+    for id in &updated.selected_path_ids {
+        if all_profile_paths.contains(id) {
+            if !seen_profile {
+                seen_profile = true;
                 kept_ids.push(id.clone());
             }
+        } else if is_historical_geo_path(id, rules) {
+            if !seen_geo && !is_geo_path_forbidden_for_record(updated, id) {
+                seen_geo = true;
+                kept_ids.push(id.clone());
+            }
+        } else if is_historical_pro_path(id, rules) {
+            if !seen_pro {
+                seen_pro = true;
+                kept_ids.push(id.clone());
+            }
+        } else {
+            kept_ids.push(id.clone());
         }
-        updated.selected_path_ids = kept_ids;
-        updated.acquired_abilities.retain(|a| {
-            updated.selected_path_ids.contains(&a.path_id)
-                || is_racial_replacement_path(&a.path_id, rules)
-        });
     }
+    updated.selected_path_ids = kept_ids;
+    updated.acquired_abilities.retain(|a| {
+        updated.selected_path_ids.contains(&a.path_id)
+            || is_racial_replacement_path(&a.path_id, rules)
+    });
+}
+
+/// Maintient la cohérence des voies et des rangs 2 gratuits lors de la création.
+pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) -> CharacterRecord {
+    if !rules.profiles.contains_key(&record.profile_id) {
+        return record.clone();
+    }
+    let Some(people) = rules.peoples.get(&record.people_id) else {
+        return record.clone();
+    };
+
+    let all_profile_paths = collect_profile_and_secondary_paths(record, rules, true);
+    let is_priest =
+        record.profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre");
+    let is_mage = can_use_voie_du_mage(record, rules);
+
+    let mut updated = record.clone();
+    let is_hist = is_historical_mode(&updated, rules);
+    if is_hist {
+        updated.is_hybrid = None;
+        updated.secondary_profile_id = None;
+    }
+
+    prune_invalid_wizard_paths(
+        &mut updated,
+        &all_profile_paths,
+        is_priest,
+        is_mage,
+        is_hist,
+        rules,
+    );
 
     if !is_priest {
         updated.deity = None;
@@ -788,7 +840,6 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         }
     }
 
-    // 2. Auto-appliquer la voie raciale si aucune voie raciale/remplacement n'est présente et que le profil ne la remplace pas
     let existing_third_path = updated
         .selected_path_ids
         .iter()
@@ -816,7 +867,6 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         }
     }
 
-    // 3. Purger les rangs supérieurs au plafond autorisé à la création (Mage rang 2 et/ou Âge Mûr/Vénérable)
     let mage_max = if has_mage_creation_bonus(&updated, rules) {
         2
     } else {
@@ -952,6 +1002,15 @@ pub fn select_profile_with_defaults(
     sanitized
 }
 
+fn ensure_rank1_acquired(acq: &mut Vec<AcquiredAbility>, pid: &str) {
+    if !pid.is_empty() && !acq.iter().any(|a| a.path_id == pid && a.rank == 1) {
+        acq.push(AcquiredAbility {
+            path_id: pid.to_string(),
+            rank: 1,
+        });
+    }
+}
+
 /// Active ou désactive une voie de profil dans le wizard (max 2 voies de profil + conservation 3e voie).
 pub fn toggle_wizard_profile_path(
     record: &CharacterRecord,
@@ -970,14 +1029,12 @@ pub fn toggle_wizard_profile_path(
         .filter(|id| all_profile_paths.contains(id))
         .cloned()
         .collect();
-
     let existing_historical: Vec<String> = record
         .selected_path_ids
         .iter()
         .filter(|id| is_historical_path(id, rules))
         .cloned()
         .collect();
-
     let existing_third = record
         .selected_path_ids
         .iter()
@@ -1037,24 +1094,15 @@ pub fn toggle_wizard_profile_path(
         .cloned()
         .collect();
 
-    let ensure_rank1 = |acq: &mut Vec<AcquiredAbility>, pid: &str| {
-        if !pid.is_empty() && !acq.iter().any(|a| a.path_id == pid && a.rank == 1) {
-            acq.push(AcquiredAbility {
-                path_id: pid.to_string(),
-                rank: 1,
-            });
-        }
-    };
-
     for pid in &new_profile_paths {
-        ensure_rank1(&mut next_acquired, pid);
+        ensure_rank1_acquired(&mut next_acquired, pid);
     }
     for hp in &existing_historical {
-        ensure_rank1(&mut next_acquired, hp);
+        ensure_rank1_acquired(&mut next_acquired, hp);
     }
-    ensure_rank1(&mut next_acquired, &third_path);
+    ensure_rank1_acquired(&mut next_acquired, &third_path);
     if is_special_third {
-        ensure_rank1(&mut next_acquired, &racial_path);
+        ensure_rank1_acquired(&mut next_acquired, &racial_path);
     }
 
     let (_, updated_at) = generate_character_id_and_timestamp();

@@ -151,12 +151,23 @@ pub enum VeryYoungBonus {
     Dr,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
 pub enum ProfileFamily {
     Aventuriers,
     Combattants,
     Mages,
     Mystiques,
+}
+
+impl ProfileFamily {
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Aventuriers => "Aventuriers",
+            Self::Combattants => "Combattants",
+            Self::Mages => "Mages",
+            Self::Mystiques => "Mystiques",
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -197,7 +208,7 @@ pub struct InventoryItem {
     pub notes: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Coins {
     pub pa: i32,
@@ -225,7 +236,7 @@ pub struct HumanDiversityChoice {
 }
 
 /// Mémorisation détaillée des apprentissages et choix effectués à un niveau précis
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct LevelProgressionStep {
     pub level: u8,
@@ -246,6 +257,8 @@ pub struct LevelProgressionStep {
     pub divine_ability_replaced_path_id: Option<String>,
     #[serde(default)]
     pub external_ability_choices: HashMap<String, AcquiredAbility>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_half_hp_pending: Option<bool>,
     #[serde(default)]
     pub timestamp: String,
 }
@@ -338,10 +351,10 @@ pub struct CharacterRecord {
 }
 
 fn default_version() -> String {
-    "0.8.5".to_string()
+    crate::APP_VERSION.to_string()
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AttackBonuses {
     pub contact: i32,

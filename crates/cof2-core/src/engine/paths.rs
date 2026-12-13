@@ -1,6 +1,6 @@
 use crate::engine::creation::get_racial_path_id;
 use crate::models::{AcquiredAbility, CharacterRecord};
-use crate::rules::{ActionRankStatic, DeityStatic, ProfileStatic, RulesDatabase};
+use crate::rules::{ActionRankStatic, DeityStatic, PathType, ProfileStatic, RulesDatabase};
 use std::collections::HashSet;
 
 pub const PATH_VOIE_DES_SOINS: &str = "voie-des-soins";
@@ -20,20 +20,17 @@ pub const PATH_VOIE_DU_MISEREUX: &str = "voie-du-misereux";
 pub const PATH_VOIE_DU_NANTI: &str = "voie-du-nanti";
 pub const PATH_VOIE_DU_NOMADE: &str = "voie-du-nomade";
 
+pub(crate) const KEY_SECONDE_PEAU: &str = "voie-de-l-homme-d-armes_2";
+pub(crate) const KEY_ERUDIT_R1: &str = "voie-de-l-erudit_1";
+pub(crate) const KEY_ERUDIT_R3: &str = "voie-de-l-erudit_3";
+pub(crate) const KEY_EXPERT_R3: &str = "voie-de-l-expert_3";
+
 pub fn is_historical_geo_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules
-        .paths
-        .get(path_id)
-        .and_then(|p| p.path_type.as_deref())
-        == Some("historical_geo")
+    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::HistoricalGeo)
 }
 
 pub fn is_historical_pro_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules
-        .paths
-        .get(path_id)
-        .and_then(|p| p.path_type.as_deref())
-        == Some("historical_pro")
+    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::HistoricalPro)
 }
 
 pub fn is_historical_path(path_id: &str, rules: &RulesDatabase) -> bool {
@@ -157,12 +154,8 @@ pub fn has_mage_creation_bonus(record: &CharacterRecord, rules: &RulesDatabase) 
         None
     };
 
-    profile
-        .map(|p| rules.profile_has_mage_bonus(p, record.profile_family.as_ref()))
-        .unwrap_or(false)
-        || sec_profile
-            .map(|p| rules.profile_has_mage_bonus(p, record.profile_family.as_ref()))
-            .unwrap_or(false)
+    profile.is_some_and(|p| rules.profile_has_mage_bonus(p, record.profile_family))
+        || sec_profile.is_some_and(|p| rules.profile_has_mage_bonus(p, record.profile_family))
 }
 
 pub fn can_use_voie_du_mage(record: &CharacterRecord, rules: &RulesDatabase) -> bool {
@@ -176,12 +169,9 @@ pub fn can_use_voie_du_mage(record: &CharacterRecord, rules: &RulesDatabase) -> 
         None
     };
 
-    profile
-        .map(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family.as_ref()))
-        .unwrap_or(false)
+    profile.is_some_and(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family))
         || sec_profile
-            .map(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family.as_ref()))
-            .unwrap_or(false)
+            .is_some_and(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family))
 }
 
 pub fn get_profile_all_pool_path_ids(profile: &ProfileStatic) -> Vec<String> {
@@ -236,11 +226,7 @@ pub fn get_mage_creation_rank2_ability(
 }
 
 pub fn is_domain_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules
-        .paths
-        .get(path_id)
-        .and_then(|p| p.path_type.as_deref())
-        == Some("domain")
+    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::Domain)
 }
 
 pub fn is_racial_replacement_path(path_id: &str, rules: &RulesDatabase) -> bool {
@@ -322,11 +308,7 @@ pub fn get_replaced_racial_path_id(
         .find(|id| is_racial_replacement_path(id, rules))?;
 
     let racial_acq = record.acquired_abilities.iter().find(|a| {
-        rules
-            .paths
-            .get(&a.path_id)
-            .and_then(|p| p.path_type.as_deref())
-            == Some("racial")
+        rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Racial)
             && a.rank == 1
     });
 

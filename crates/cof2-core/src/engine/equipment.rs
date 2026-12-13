@@ -1,12 +1,15 @@
-use crate::engine::paths::PATH_VOIE_DE_L_HOMME_D_ARMES;
+use crate::engine::paths::{KEY_SECONDE_PEAU, PATH_VOIE_DE_L_HOMME_D_ARMES};
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, ComputedCharacterSheet,
     ComputedWeaponInfo, StatCode, WeaponCategory, WeaponModifierRule,
 };
-use crate::rules::{PathStatic, RulesDatabase, WeaponStatic};
+use crate::rules::{
+    ArmorItemType, ArmorStatic, DamageStatOverride, DeityStatic, PathStatic, PathType,
+    PeopleStatic, ProfileStatic, RulesDatabase, ShieldPermission, WeaponStatic,
+};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -46,17 +49,13 @@ pub(crate) fn does_weapon_match_modifier_rule(
     weapon: &WeaponStatic,
     rule: &WeaponModifierRule,
 ) -> bool {
-    if let Some(ref cat) = rule.category {
-        if weapon.category != cat.as_str() {
+    if let Some(cat) = rule.category {
+        if weapon.category != cat {
             return false;
         }
     }
-    let has_weapon_ids = rule
-        .weapon_ids
-        .as_ref()
-        .map(|v| !v.is_empty())
-        .unwrap_or(false);
-    let has_tags = rule.tags.as_ref().map(|v| !v.is_empty()).unwrap_or(false);
+    let has_weapon_ids = rule.weapon_ids.as_ref().is_some_and(|v| !v.is_empty());
+    let has_tags = rule.tags.as_ref().is_some_and(|v| !v.is_empty());
     if !has_weapon_ids && !has_tags {
         return rule.category.is_some() || rule.grant_proficiency == Some(true);
     }
@@ -73,6 +72,28 @@ pub(crate) fn does_weapon_match_modifier_rule(
     false
 }
 
+fn armor_passes_people_restriction(armor: &ArmorStatic, people_id: Option<&str>) -> bool {
+    let Some(ref restricted) = armor.restricted_to_people_ids else {
+        return true;
+    };
+    if restricted.is_empty() {
+        return true;
+    }
+    people_id.is_some_and(|pid| restricted.iter().any(|r| r == pid))
+}
+
+pub(crate) fn is_seconde_peau_armor_eligible(
+    armor_id: &str,
+    people_id: Option<&str>,
+    rules: &RulesDatabase,
+) -> bool {
+    rules.armors.get(armor_id).is_some_and(|a| {
+        a.item_type == ArmorItemType::Armor
+            && a.id != "plaque-complete"
+            && armor_passes_people_restriction(a, people_id)
+    })
+}
+
 pub fn get_eligible_seconde_peau_armor_ids(
     people_id: Option<&str>,
     rules: &RulesDatabase,
@@ -82,20 +103,9 @@ pub fn get_eligible_seconde_peau_armor_ids(
         .iter()
         .filter_map(|id| rules.armors.get(id))
         .filter(|a| {
-            if a.item_type != "armor" || a.id == "plaque-complete" {
-                return false;
-            }
-            if let Some(ref restricted) = a.restricted_to_people_ids {
-                if !restricted.is_empty() {
-                    let Some(pid) = people_id else {
-                        return false;
-                    };
-                    if !restricted.iter().any(|r| r == pid) {
-                        return false;
-                    }
-                }
-            }
-            true
+            a.item_type == ArmorItemType::Armor
+                && a.id != "plaque-complete"
+                && armor_passes_people_restriction(a, people_id)
         })
         .map(|a| a.id.clone())
         .collect()
@@ -111,7 +121,7 @@ pub fn get_seconde_peau_armor_id(record: &CharacterRecord) -> Option<&str> {
     }
     record
         .path_rank_choices
-        .get(&format!("{PATH_VOIE_DE_L_HOMME_D_ARMES}_2"))
+        .get(KEY_SECONDE_PEAU)
         .map(String::as_str)
         .filter(|s| !s.is_empty())
 }
@@ -127,18 +137,43 @@ pub fn get_allowed_armor_ids_for_record(
         rules,
     );
     if let Some(sp_armor_id) = get_seconde_peau_armor_id(record) {
-        let eligible = get_eligible_seconde_peau_armor_ids(Some(&record.people_id), rules);
-        if eligible.iter().any(|id| id == sp_armor_id) && !allowed.iter().any(|id| id == sp_armor_id)
+        if is_seconde_peau_armor_eligible(sp_armor_id, Some(&record.people_id), rules)
+            && !allowed.iter().any(|id| id == sp_armor_id)
         {
+            let allowed_set: HashSet<&str> = allowed.iter().map(String::as_str).collect();
             allowed = rules
                 .armors_order
                 .iter()
-                .filter(|id| allowed.contains(id) || id.as_str() == sp_armor_id)
+                .filter(|id| allowed_set.contains(id.as_str()) || id.as_str() == sp_armor_id)
                 .cloned()
                 .collect();
         }
     }
     allowed
+}
+
+fn resolve_max_armor_rank(
+    profile_id: &str,
+    secondary_profile_id: Option<&str>,
+    rules: &RulesDatabase,
+) -> Option<usize> {
+    let max1 = rules
+        .profiles
+        .get(profile_id)
+        .and_then(|p| p.equipment_rules.as_ref())
+        .and_then(|er| er.max_armor_id.as_deref())
+        .and_then(|id| rules.armor_rank.get(id).copied());
+    let max2 = secondary_profile_id
+        .and_then(|id| rules.profiles.get(id))
+        .and_then(|p| p.equipment_rules.as_ref())
+        .and_then(|er| er.max_armor_id.as_deref())
+        .and_then(|id| rules.armor_rank.get(id).copied());
+    match (max1, max2) {
+        (Some(a), Some(b)) => Some(a.max(b)),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    }
 }
 
 pub fn get_allowed_armor_ids(
@@ -147,53 +182,45 @@ pub fn get_allowed_armor_ids(
     people_id: Option<&str>,
     rules: &RulesDatabase,
 ) -> Vec<String> {
-    let max1 = rules
-        .profiles
-        .get(profile_id)
-        .and_then(|p| p.equipment_rules.as_ref())
-        .and_then(|er| er.max_armor_id.as_deref());
-    let max2 = secondary_profile_id
-        .and_then(|id| rules.profiles.get(id))
-        .and_then(|p| p.equipment_rules.as_ref())
-        .and_then(|er| er.max_armor_id.as_deref());
-
-    let idx1 = max1.and_then(|id| rules.armor_hierarchy.iter().position(|h| h == id));
-    let idx2 = max2.and_then(|id| rules.armor_hierarchy.iter().position(|h| h == id));
-    let max_idx = match (idx1, idx2) {
-        (Some(a), Some(b)) => Some(a.max(b)),
-        (Some(a), None) => Some(a),
-        (None, Some(b)) => Some(b),
-        (None, None) => None,
-    };
-
-    let Some(max_idx) = max_idx else {
+    let Some(max_idx) = resolve_max_armor_rank(profile_id, secondary_profile_id, rules) else {
         return Vec::new();
     };
-    let allowed_tiers = &rules.armor_hierarchy[..=max_idx];
 
     rules
         .armors_order
         .iter()
         .filter_map(|id| rules.armors.get(id))
         .filter(|a| {
-            if a.item_type != "armor" {
+            if a.item_type != ArmorItemType::Armor
+                || !armor_passes_people_restriction(a, people_id)
+            {
                 return false;
             }
-            if let Some(ref restricted) = a.restricted_to_people_ids {
-                if !restricted.is_empty() {
-                    let Some(pid) = people_id else {
-                        return false;
-                    };
-                    if !restricted.iter().any(|r| r == pid) {
-                        return false;
-                    }
-                }
-            }
             let tier_id = a.equivalent_armor_id.as_deref().unwrap_or(&a.id);
-            allowed_tiers.iter().any(|t| t == tier_id)
+            rules
+                .armor_rank
+                .get(tier_id)
+                .is_some_and(|&rank| rank <= max_idx)
         })
         .map(|a| a.id.clone())
         .collect()
+}
+
+fn shield_permissions(
+    profile_id: &str,
+    secondary_profile_id: Option<&str>,
+    rules: &RulesDatabase,
+) -> (ShieldPermission, ShieldPermission) {
+    let perm1 = rules
+        .profiles
+        .get(profile_id)
+        .and_then(|p| p.equipment_rules.as_ref())
+        .map_or(ShieldPermission::None, |er| er.shield_permission);
+    let perm2 = secondary_profile_id
+        .and_then(|id| rules.profiles.get(id))
+        .and_then(|p| p.equipment_rules.as_ref())
+        .map_or(ShieldPermission::None, |er| er.shield_permission);
+    (perm1, perm2)
 }
 
 pub fn get_allowed_shield_ids(
@@ -201,28 +228,18 @@ pub fn get_allowed_shield_ids(
     secondary_profile_id: Option<&str>,
     rules: &RulesDatabase,
 ) -> Vec<String> {
-    let perm1 = rules
-        .profiles
-        .get(profile_id)
-        .and_then(|p| p.equipment_rules.as_ref())
-        .map(|er| er.shield_permission.as_str())
-        .unwrap_or("none");
-    let perm2 = secondary_profile_id
-        .and_then(|id| rules.profiles.get(id))
-        .and_then(|p| p.equipment_rules.as_ref())
-        .map(|er| er.shield_permission.as_str())
-        .unwrap_or("none");
+    let (perm1, perm2) = shield_permissions(profile_id, secondary_profile_id, rules);
 
-    if (perm1 != "none" && perm1 != "small") || (perm2 != "none" && perm2 != "small") {
+    if perm1 == ShieldPermission::Any || perm2 == ShieldPermission::Any {
         return rules
             .armors_order
             .iter()
             .filter_map(|id| rules.armors.get(id))
-            .filter(|a| a.item_type == "shield")
+            .filter(|a| a.item_type == ArmorItemType::Shield)
             .map(|a| a.id.clone())
             .collect();
     }
-    if perm1 == "small" || perm2 == "small" {
+    if perm1 == ShieldPermission::Small || perm2 == ShieldPermission::Small {
         return rules
             .armors
             .get("petit-bouclier")
@@ -242,9 +259,21 @@ pub fn is_armor_allowed(
     let Some(armor_id) = armor_id else {
         return true;
     };
-    get_allowed_armor_ids(profile_id, secondary_profile_id, people_id, rules)
-        .iter()
-        .any(|id| id == armor_id)
+    let Some(max_idx) = resolve_max_armor_rank(profile_id, secondary_profile_id, rules) else {
+        return false;
+    };
+    let Some(armor) = rules.armors.get(armor_id) else {
+        return false;
+    };
+    if armor.item_type != ArmorItemType::Armor || !armor_passes_people_restriction(armor, people_id)
+    {
+        return false;
+    }
+    let tier_id = armor.equivalent_armor_id.as_deref().unwrap_or(&armor.id);
+    rules
+        .armor_rank
+        .get(tier_id)
+        .is_some_and(|&rank| rank <= max_idx)
 }
 
 pub fn is_shield_allowed(
@@ -256,9 +285,26 @@ pub fn is_shield_allowed(
     let Some(shield_id) = shield_id else {
         return true;
     };
-    get_allowed_shield_ids(profile_id, secondary_profile_id, rules)
-        .iter()
-        .any(|id| id == shield_id)
+    let (perm1, perm2) = shield_permissions(profile_id, secondary_profile_id, rules);
+    if perm1 == ShieldPermission::Any || perm2 == ShieldPermission::Any {
+        return rules
+            .armors
+            .get(shield_id)
+            .is_some_and(|a| a.item_type == ArmorItemType::Shield);
+    }
+    if perm1 == ShieldPermission::Small || perm2 == ShieldPermission::Small {
+        return shield_id == "petit-bouclier" && rules.armors.contains_key("petit-bouclier");
+    }
+    false
+}
+
+fn resolve_deity_context<'a>(record: &'a CharacterRecord, rules: &RulesDatabase) -> Option<&'a str> {
+    let domain_path_id = record.selected_path_ids.iter().find(|pid| {
+        rules.paths.get(*pid).and_then(|p| p.path_type) == Some(PathType::Domain)
+    });
+    domain_path_id
+        .map(String::as_str)
+        .or(record.deity.as_deref())
 }
 
 fn find_deity_path<'a>(
@@ -266,18 +312,15 @@ fn find_deity_path<'a>(
     rules: &'a RulesDatabase,
 ) -> Option<&'a PathStatic> {
     if let Some(p) = rules.paths.get(deity_or_domain_path_id) {
-        if p.path_type.as_deref() == Some("domain") && p.deity.is_some() {
+        if p.path_type == Some(PathType::Domain) && p.deity.is_some() {
             return Some(p);
         }
     }
     let lower = deity_or_domain_path_id.to_lowercase();
-    rules.paths.values().find(|p| {
-        p.path_type.as_deref() == Some("domain")
-            && p.deity
-                .as_deref()
-                .map(|d| d.to_lowercase() == lower)
-                .unwrap_or(false)
-    })
+    rules
+        .deity_domain_paths
+        .get(&lower)
+        .and_then(|pid| rules.paths.get(pid))
 }
 
 fn matches_sacred_weapon_path(
@@ -301,40 +344,94 @@ fn matches_sacred_weapon_path(
     if desc.contains(&name) || name.contains(&desc) {
         return true;
     }
-    if desc.contains("bâton") && weapon_id.contains("baton") {
+    const SACRED_MATCHES: [(&str, &str, bool); 11] = [
+        ("bâton", "baton", true),
+        ("marteau", "marteau", true),
+        ("arc", "arc", true),
+        ("épée courte", "epee-courte", false),
+        ("épée longue", "epee-longue", false),
+        ("épée à deux mains", "epee-deux-mains", false),
+        ("masse", "masse", true),
+        ("dague", "dague", false),
+        ("rapière", "rapiere", false),
+        ("arbalète légère", "arbalete-legere", false),
+        ("mains nues", "mains-nues", false),
+    ];
+    SACRED_MATCHES.iter().any(|&(kw, target, is_contains)| {
+        desc.contains(kw)
+            && if is_contains {
+                weapon_id.contains(target)
+            } else {
+                weapon_id == target
+            }
+    })
+}
+
+fn check_profile_weapon_allowed_fast(weapon: &WeaponStatic, profile: &ProfileStatic) -> bool {
+    let Some(w_rules) = profile
+        .equipment_rules
+        .as_ref()
+        .and_then(|er| er.weapon_rules.as_ref())
+    else {
         return true;
+    };
+
+    if let Some(ref cats) = w_rules.allowed_categories {
+        if !cats.contains(&weapon.category) {
+            return false;
+        }
     }
-    if desc.contains("marteau") && weapon_id.contains("marteau") {
-        return true;
+    if let Some(ref dmg_types) = w_rules.allowed_damage_types {
+        if !dmg_types.contains(&weapon.damage_type) {
+            return false;
+        }
     }
-    if desc.contains("arc") && weapon_id.contains("arc") {
-        return true;
+    if w_rules.forbid_powder && weapon.tags.iter().any(|t| t == "poudre") {
+        return false;
     }
-    if desc.contains("épée courte") && weapon_id == "epee-courte" {
-        return true;
+    if w_rules.forbid_crossbows && weapon.tags.iter().any(|t| t == "arbalete") {
+        return false;
     }
-    if desc.contains("épée longue") && weapon_id == "epee-longue" {
-        return true;
+    if let Some(ref forbidden) = w_rules.forbidden_tags {
+        if weapon.tags.iter().any(|t| forbidden.contains(t)) {
+            return false;
+        }
     }
-    if desc.contains("épée à deux mains") && weapon_id == "epee-deux-mains" {
-        return true;
+    if w_rules.forbid_improved_crit && weapon.crit_min < 20 {
+        return false;
     }
-    if desc.contains("masse") && weapon_id.contains("masse") {
-        return true;
+    if let Some(max_hands) = w_rules.max_hands {
+        if weapon.hands > max_hands {
+            return false;
+        }
     }
-    if desc.contains("dague") && weapon_id == "dague" {
-        return true;
+    if let Some(max_melee) = w_rules.max_hands_melee {
+        if weapon.category == WeaponCategory::Contact
+            && weapon.hands > max_melee
+            && !w_rules
+                .allowed_exception_weapon_ids
+                .as_ref()
+                .is_some_and(|v| v.contains(&weapon.id))
+        {
+            return false;
+        }
     }
-    if desc.contains("rapière") && weapon_id == "rapiere" {
-        return true;
+    if let Some(ref explicit) = w_rules.explicit_allowed_weapon_ids {
+        if !explicit.contains(&weapon.id) {
+            return false;
+        }
     }
-    if desc.contains("arbalète légère") && weapon_id == "arbalete-legere" {
-        return true;
+    if let Some(max_dice) = w_rules.max_damage_dice {
+        if weapon.max_damage_dice.unwrap_or(0) > max_dice
+            && !w_rules
+                .allowed_exception_weapon_ids
+                .as_ref()
+                .is_some_and(|v| v.contains(&weapon.id))
+        {
+            return false;
+        }
     }
-    if desc.contains("mains nues") && weapon_id == "mains-nues" {
-        return true;
-    }
-    false
+    true
 }
 
 fn check_profile_weapon_rule(
@@ -345,6 +442,9 @@ fn check_profile_weapon_rule(
     let Some(profile) = rules.profiles.get(profile_id) else {
         return Ok(());
     };
+    if check_profile_weapon_allowed_fast(weapon, profile) {
+        return Ok(());
+    }
     let Some(w_rules) = profile
         .equipment_rules
         .as_ref()
@@ -353,10 +453,12 @@ fn check_profile_weapon_rule(
         return Ok(());
     };
 
-    if let Some(ref cats) = w_rules.allowed_categories {
-        if !cats.contains(&weapon.category) {
-            return Err(format!("{} dédaigne les armes à distance.", profile.name));
-        }
+    if w_rules
+        .allowed_categories
+        .as_ref()
+        .is_some_and(|cats| !cats.contains(&weapon.category))
+    {
+        return Err(format!("{} dédaigne les armes à distance.", profile.name));
     }
     if let Some(ref dmg_types) = w_rules.allowed_damage_types {
         if !dmg_types.contains(&weapon.damage_type) {
@@ -373,10 +475,12 @@ fn check_profile_weapon_rule(
     if w_rules.forbid_crossbows && weapon.tags.iter().any(|t| t == "arbalete") {
         return Err(format!("{} refuse les arbalètes.", profile.name));
     }
-    if let Some(ref forbidden) = w_rules.forbidden_tags {
-        if weapon.tags.iter().any(|t| forbidden.contains(t)) {
-            return Err(format!("{} refuse ce type d'arme.", profile.name));
-        }
+    if w_rules
+        .forbidden_tags
+        .as_ref()
+        .is_some_and(|forbidden| weapon.tags.iter().any(|t| forbidden.contains(t)))
+    {
+        return Err(format!("{} refuse ce type d'arme.", profile.name));
     }
     if w_rules.forbid_improved_crit && weapon.crit_min < 20 {
         return Err(format!(
@@ -384,54 +488,286 @@ fn check_profile_weapon_rule(
             profile.name, weapon.crit_min
         ));
     }
-    if let Some(max_hands) = w_rules.max_hands {
-        if weapon.hands > max_hands {
+    if w_rules
+        .max_hands
+        .is_some_and(|max_hands| weapon.hands > max_hands)
+    {
+        return Err(format!(
+            "{} manie uniquement les armes à 1 main (doit conserver une main libre).",
+            profile.name
+        ));
+    }
+    if let Some(max_melee) = w_rules.max_hands_melee {
+        if weapon.category == WeaponCategory::Contact
+            && weapon.hands > max_melee
+            && !w_rules
+                .allowed_exception_weapon_ids
+                .as_ref()
+                .is_some_and(|v| v.contains(&weapon.id))
+        {
             return Err(format!(
-                "{} manie uniquement les armes à 1 main (doit conserver une main libre).",
+                "{} sait manier les armes de contact à 1 main uniquement.",
                 profile.name
             ));
         }
     }
-    if let Some(max_melee) = w_rules.max_hands_melee {
-        if weapon.category == "contact" && weapon.hands > max_melee {
-            let is_exc = w_rules
+    if w_rules
+        .explicit_allowed_weapon_ids
+        .as_ref()
+        .is_some_and(|explicit| !explicit.contains(&weapon.id))
+    {
+        return Err(format!("{} ne maîtrise pas cette arme.", profile.name));
+    }
+    if let Some(max_dice) = w_rules.max_damage_dice {
+        if weapon.max_damage_dice.unwrap_or(0) > max_dice
+            && !w_rules
                 .allowed_exception_weapon_ids
                 .as_ref()
-                .map(|v| v.contains(&weapon.id))
-                .unwrap_or(false);
-            if !is_exc {
-                return Err(format!(
-                    "{} sait manier les armes de contact à 1 main uniquement.",
-                    profile.name
-                ));
+                .is_some_and(|v| v.contains(&weapon.id))
+        {
+            return Err(format!(
+                "{} est limité aux armes n'excédant pas {} de DM.",
+                profile.name, max_dice
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn collect_grant_proficiency_rules<'a>(
+    acquired_abilities: &[AcquiredAbility],
+    path_rank_choices: Option<&HashMap<String, String>>,
+    rules: &'a RulesDatabase,
+) -> Vec<&'a WeaponModifierRule> {
+    let mut out = Vec::new();
+    for acq in acquired_abilities {
+        let Some(rank_obj) = rules
+            .paths
+            .get(&acq.path_id)
+            .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
+        else {
+            continue;
+        };
+        let Some(ref mods) = rank_obj.modifiers else {
+            continue;
+        };
+        if let Some(ref wms) = mods.weapon_modifiers {
+            for wm in wms {
+                if wm.grant_proficiency == Some(true) {
+                    out.push(wm);
+                }
+            }
+        }
+        if let (Some(choices_map), Some(choice_opts)) =
+            (path_rank_choices, mods.choice_options.as_ref())
+        {
+            let choice_key = format!("{}_{}", acq.path_id, acq.rank);
+            if let Some(chosen_id) = choices_map.get(&choice_key) {
+                if let Some(opt_wms) = choice_opts
+                    .iter()
+                    .find(|o| &o.id == chosen_id)
+                    .and_then(|o| o.modifiers.as_ref())
+                    .and_then(|m| m.weapon_modifiers.as_ref())
+                {
+                    for wm in opt_wms {
+                        if wm.grant_proficiency == Some(true) {
+                            out.push(wm);
+                        }
+                    }
+                }
             }
         }
     }
-    if let Some(ref explicit) = w_rules.explicit_allowed_weapon_ids {
-        if !explicit.contains(&weapon.id) {
-            return Err(format!(
-                "{} ne maîtrise pas cette arme.",
-                profile.name
-            ));
+    out
+}
+
+struct WeaponProficiencyContext<'a> {
+    profile: Option<&'a ProfileStatic>,
+    secondary_profile: Option<&'a ProfileStatic>,
+    people: Option<&'a PeopleStatic>,
+    deity: Option<&'a DeityStatic>,
+    deity_path: Option<&'a PathStatic>,
+    grant_rules: Vec<&'a WeaponModifierRule>,
+    rules: &'a RulesDatabase,
+}
+
+impl<'a> WeaponProficiencyContext<'a> {
+    fn from_parts(
+        profile_id: &str,
+        people_id: &str,
+        deity_or_domain_path_id: Option<&str>,
+        secondary_profile_id: Option<&str>,
+        grant_rules: Vec<&'a WeaponModifierRule>,
+        rules: &'a RulesDatabase,
+    ) -> Self {
+        let is_priest = profile_id == "pretre" || secondary_profile_id == Some("pretre");
+        let (deity, deity_path) = if is_priest {
+            (
+                deity_or_domain_path_id.and_then(|d| rules.find_deity(d)),
+                deity_or_domain_path_id.and_then(|d| find_deity_path(d, rules)),
+            )
+        } else {
+            (None, None)
+        };
+        Self {
+            profile: rules.profiles.get(profile_id),
+            secondary_profile: secondary_profile_id.and_then(|id| rules.profiles.get(id)),
+            people: rules.peoples.get(people_id),
+            deity,
+            deity_path,
+            grant_rules,
+            rules,
         }
     }
-    if let Some(max_dice) = w_rules.max_damage_dice {
-        if weapon.max_damage_dice.unwrap_or(0) > max_dice {
-            let is_exc = w_rules
-                .allowed_exception_weapon_ids
-                .as_ref()
-                .map(|v| v.contains(&weapon.id))
-                .unwrap_or(false);
-            if !is_exc {
-                return Err(format!(
-                    "{} est limité aux armes n'excédant pas {} de DM.",
-                    profile.name, max_dice
-                ));
+
+    fn is_sacred_weapon(&self, weapon_id: &str) -> bool {
+        if let Some(deity) = self.deity {
+            if deity.sacred_weapon_ids.iter().any(|id| id == weapon_id) {
+                return true;
+            }
+        }
+        self.deity_path
+            .is_some_and(|dp| matches_sacred_weapon_path(weapon_id, dp, self.rules))
+    }
+
+    fn has_path_proficiency(&self, weapon: &WeaponStatic) -> bool {
+        self.grant_rules
+            .iter()
+            .any(|wm| does_weapon_match_modifier_rule(weapon, wm))
+    }
+
+    fn check_people_fast(&self, weapon: &WeaponStatic, has_path_prof: bool) -> Option<bool> {
+        let mut requires_two_hands = weapon.hands == 2;
+        let Some(p_rules) = self.people.and_then(|p| p.equipment_rules.as_ref()) else {
+            return Some(requires_two_hands);
+        };
+        if p_rules
+            .forbidden_weapon_ids
+            .as_ref()
+            .is_some_and(|f| f.contains(&weapon.id))
+        {
+            return None;
+        }
+        if p_rules
+            .max_damage_dice
+            .is_some_and(|max_dice| weapon.max_damage_dice.unwrap_or(0) > max_dice)
+        {
+            return None;
+        }
+        let weapon_dice = weapon.max_damage_dice.unwrap_or(0);
+        let force_two_hands = p_rules
+            .two_handed_weapon_ids
+            .as_ref()
+            .is_some_and(|v| v.contains(&weapon.id))
+            || p_rules
+                .two_handed_min_damage_dice
+                .is_some_and(|min| weapon_dice >= min && weapon_dice <= 10)
+            || p_rules
+                .max_one_handed_damage_dice
+                .is_some_and(|max_1h| weapon_dice > max_1h);
+        if force_two_hands {
+            requires_two_hands = true;
+            let max_hands_1 = self
+                .profile
+                .and_then(|p| p.equipment_rules.as_ref())
+                .and_then(|er| er.weapon_rules.as_ref())
+                .and_then(|wr| wr.max_hands)
+                == Some(1);
+            if max_hands_1 && self.secondary_profile.is_none() && !has_path_prof {
+                return None;
+            }
+        }
+        Some(requires_two_hands)
+    }
+
+    fn check_allowed_fast(&self, weapon: &WeaponStatic) -> Option<bool> {
+        if self.is_sacred_weapon(&weapon.id) {
+            return Some(weapon.hands == 2);
+        }
+        let has_path_prof = self.has_path_proficiency(weapon);
+        let profile_allowed = has_path_prof
+            || self
+                .profile
+                .is_none_or(|p| check_profile_weapon_allowed_fast(weapon, p))
+            || self
+                .secondary_profile
+                .is_some_and(|sp| check_profile_weapon_allowed_fast(weapon, sp));
+        if !profile_allowed {
+            return None;
+        }
+        self.check_people_fast(weapon, has_path_prof)
+    }
+}
+
+fn check_people_weapon_rules(
+    weapon: &WeaponStatic,
+    people: Option<&PeopleStatic>,
+    profile: Option<&ProfileStatic>,
+    has_secondary_profile: bool,
+    has_path_weapon_prof: bool,
+) -> WeaponProficiencyCheck {
+    let mut requires_two_hands = weapon.hands == 2;
+    if let Some(p_rules) = people.and_then(|p| p.equipment_rules.as_ref()) {
+        let people_name = people.map_or("raciale", |p| p.name.as_str());
+        if p_rules
+            .forbidden_weapon_ids
+            .as_ref()
+            .is_some_and(|forbidden| forbidden.contains(&weapon.id))
+        {
+            return WeaponProficiencyCheck {
+                allowed: false,
+                reason: Some(format!("Morphologie {people_name} : arme interdite.")),
+                requires_two_hands: false,
+            };
+        }
+        if let Some(max_dice) = p_rules.max_damage_dice {
+            if weapon.max_damage_dice.unwrap_or(0) > max_dice {
+                return WeaponProficiencyCheck {
+                    allowed: false,
+                    reason: Some(format!(
+                        "Taille {people_name} : armes supérieures à 1d{max_dice} DM interdites."
+                    )),
+                    requires_two_hands: false,
+                };
+            }
+        }
+        let weapon_dice = weapon.max_damage_dice.unwrap_or(0);
+        let force_two_hands = p_rules
+            .two_handed_weapon_ids
+            .as_ref()
+            .is_some_and(|v| v.contains(&weapon.id))
+            || p_rules
+                .two_handed_min_damage_dice
+                .is_some_and(|min| weapon_dice >= min && weapon_dice <= 10)
+            || p_rules
+                .max_one_handed_damage_dice
+                .is_some_and(|max_1h| weapon_dice > max_1h);
+
+        if force_two_hands {
+            requires_two_hands = true;
+            let max_hands_1 = profile
+                .and_then(|p| p.equipment_rules.as_ref())
+                .and_then(|er| er.weapon_rules.as_ref())
+                .and_then(|wr| wr.max_hands)
+                == Some(1);
+            if max_hands_1 && !has_secondary_profile && !has_path_weapon_prof {
+                let prof_name = profile.map_or("ce profil", |p| p.name.as_str());
+                return WeaponProficiencyCheck {
+                    allowed: false,
+                    reason: Some(format!(
+                        "Un {people_name} doit manier cette arme à deux mains, or {prof_name} requiert une main libre."
+                    )),
+                    requires_two_hands: true,
+                };
             }
         }
     }
 
-    Ok(())
+    WeaponProficiencyCheck {
+        allowed: true,
+        reason: None,
+        requires_two_hands,
+    }
 }
 
 pub fn check_weapon_proficiency(
@@ -474,82 +810,25 @@ pub fn check_weapon_proficiency_with_choices(
         };
     };
 
-    if (profile_id == "pretre" || secondary_profile_id == Some("pretre"))
-        && deity_or_domain_path_id.is_some()
-    {
-        if let Some(deity_ctx) = deity_or_domain_path_id {
-            if let Some(deity) = rules.find_deity(deity_ctx) {
-                if deity.sacred_weapon_ids.iter().any(|id| id == weapon_id) {
-                    return WeaponProficiencyCheck {
-                        allowed: true,
-                        reason: None,
-                        requires_two_hands: weapon.hands == 2,
-                    };
-                }
-            }
-        }
-        if let Some(deity_path) =
-            deity_or_domain_path_id.and_then(|d| find_deity_path(d, rules))
-        {
-            if matches_sacred_weapon_path(weapon_id, deity_path, rules) {
-                return WeaponProficiencyCheck {
-                    allowed: true,
-                    reason: None,
-                    requires_two_hands: weapon.hands == 2,
-                };
-            }
-        }
+    let grant_rules = collect_grant_proficiency_rules(acquired_abilities, path_rank_choices, rules);
+    let ctx = WeaponProficiencyContext::from_parts(
+        profile_id,
+        people_id,
+        deity_or_domain_path_id,
+        secondary_profile_id,
+        grant_rules,
+        rules,
+    );
+
+    if ctx.is_sacred_weapon(weapon_id) {
+        return WeaponProficiencyCheck {
+            allowed: true,
+            reason: None,
+            requires_two_hands: weapon.hands == 2,
+        };
     }
 
-    let has_path_weapon_prof = acquired_abilities.iter().any(|acq| {
-        let Some(rank_obj) = rules
-            .paths
-            .get(&acq.path_id)
-            .and_then(|p| p.ranks.iter().find(|r| r.rank == acq.rank))
-        else {
-            return false;
-        };
-        let Some(ref mods) = rank_obj.modifiers else {
-            return false;
-        };
-
-        let direct_match = mods
-            .weapon_modifiers
-            .as_ref()
-            .map(|wms| {
-                wms.iter().any(|wm| {
-                    wm.grant_proficiency.unwrap_or(false)
-                        && does_weapon_match_modifier_rule(weapon, wm)
-                })
-            })
-            .unwrap_or(false);
-        if direct_match {
-            return true;
-        }
-
-        if let (Some(choices_map), Some(choice_opts)) =
-            (path_rank_choices, mods.choice_options.as_ref())
-        {
-            let choice_key = format!("{}_{}", acq.path_id, acq.rank);
-            if let Some(chosen_id) = choices_map.get(&choice_key) {
-                if let Some(opt) = choice_opts.iter().find(|o| &o.id == chosen_id) {
-                    if let Some(opt_wms) = opt
-                        .modifiers
-                        .as_ref()
-                        .and_then(|m| m.weapon_modifiers.as_ref())
-                    {
-                        return opt_wms.iter().any(|wm| {
-                            wm.grant_proficiency.unwrap_or(false)
-                                && does_weapon_match_modifier_rule(weapon, wm)
-                        });
-                    }
-                }
-            }
-        }
-
-        false
-    });
-
+    let has_path_weapon_prof = ctx.has_path_proficiency(weapon);
     let rule1 = check_profile_weapon_rule(weapon, profile_id, rules);
     let mut profile_allowed = rule1.is_ok() || has_path_weapon_prof;
     let mut profile_reason = rule1.err();
@@ -571,103 +850,49 @@ pub fn check_weapon_proficiency_with_choices(
         };
     }
 
-    let people = rules.peoples.get(people_id);
-    let profile = rules.profiles.get(profile_id);
-    let w_rules = profile
-        .and_then(|p| p.equipment_rules.as_ref())
-        .and_then(|er| er.weapon_rules.as_ref());
+    check_people_weapon_rules(
+        weapon,
+        ctx.people,
+        ctx.profile,
+        secondary_profile_id.is_some(),
+        has_path_weapon_prof,
+    )
+}
 
-    let mut requires_two_hands = weapon.hands == 2;
-    if let Some(p_rules) = people.and_then(|p| p.equipment_rules.as_ref()) {
-        let people_name = people.map(|p| p.name.as_str()).unwrap_or("raciale");
-        if let Some(ref forbidden) = p_rules.forbidden_weapon_ids {
-            if forbidden.contains(&weapon.id) {
-                return WeaponProficiencyCheck {
-                    allowed: false,
-                    reason: Some(format!("Morphologie {people_name} : arme interdite.")),
-                    requires_two_hands: false,
-                };
-            }
-        }
-        if let Some(max_dice) = p_rules.max_damage_dice {
-            if weapon.max_damage_dice.unwrap_or(0) > max_dice {
-                return WeaponProficiencyCheck {
-                    allowed: false,
-                    reason: Some(format!(
-                        "Taille {people_name} : armes supérieures à 1d{max_dice} DM interdites."
-                    )),
-                    requires_two_hands: false,
-                };
-            }
-        }
-        let weapon_dice = weapon.max_damage_dice.unwrap_or(0);
-        let force_two_hands = p_rules
-            .two_handed_weapon_ids
-            .as_ref()
-            .map(|v| v.contains(&weapon.id))
-            .unwrap_or(false)
-            || p_rules
-                .two_handed_min_damage_dice
-                .map(|min| weapon_dice >= min && weapon_dice <= 10)
-                .unwrap_or(false)
-            || p_rules
-                .max_one_handed_damage_dice
-                .map(|max_1h| weapon_dice > max_1h)
-                .unwrap_or(false);
-
-        if force_two_hands {
-            requires_two_hands = true;
-            if w_rules.and_then(|wr| wr.max_hands) == Some(1)
-                && secondary_profile_id.is_none()
-                && !has_path_weapon_prof
-            {
-                let prof_name = profile.map(|p| p.name.as_str()).unwrap_or("ce profil");
-                return WeaponProficiencyCheck {
-                    allowed: false,
-                    reason: Some(format!(
-                        "Un {people_name} doit manier cette arme à deux mains, or {prof_name} requiert une main libre."
-                    )),
-                    requires_two_hands: true,
-                };
-            }
-        }
-    }
-
-    WeaponProficiencyCheck {
-        allowed: true,
-        reason: None,
-        requires_two_hands,
-    }
+fn collect_allowed_weapons_from_ctx(ctx: &WeaponProficiencyContext<'_>) -> Vec<AllowedWeaponOption> {
+    ctx.rules
+        .weapons_order
+        .iter()
+        .filter_map(|wid| {
+            let weapon = ctx.rules.weapons.get(wid)?;
+            ctx.check_allowed_fast(weapon)
+                .map(|requires_two_hands| AllowedWeaponOption {
+                    weapon_id: wid.clone(),
+                    requires_two_hands,
+                })
+        })
+        .collect()
 }
 
 pub fn get_allowed_weapons_for_record(
     record: &CharacterRecord,
     rules: &RulesDatabase,
 ) -> Vec<AllowedWeaponOption> {
-    rules
-        .weapons_order
-        .iter()
-        .filter_map(|wid| {
-            let check = check_weapon_proficiency_with_choices(
-                wid,
-                &record.profile_id,
-                &record.people_id,
-                None,
-                record.secondary_profile_id.as_deref(),
-                &record.acquired_abilities,
-                Some(&record.path_rank_choices),
-                rules,
-            );
-            if check.allowed {
-                Some(AllowedWeaponOption {
-                    weapon_id: wid.clone(),
-                    requires_two_hands: check.requires_two_hands,
-                })
-            } else {
-                None
-            }
-        })
-        .collect()
+    let grant_rules = collect_grant_proficiency_rules(
+        &record.acquired_abilities,
+        Some(&record.path_rank_choices),
+        rules,
+    );
+    let deity_ctx = resolve_deity_context(record, rules);
+    let ctx = WeaponProficiencyContext::from_parts(
+        &record.profile_id,
+        &record.people_id,
+        deity_ctx,
+        record.secondary_profile_id.as_deref(),
+        grant_rules,
+        rules,
+    );
+    collect_allowed_weapons_from_ctx(&ctx)
 }
 
 pub fn get_allowed_weapons(
@@ -677,29 +902,16 @@ pub fn get_allowed_weapons(
     acquired_abilities: &[AcquiredAbility],
     rules: &RulesDatabase,
 ) -> Vec<AllowedWeaponOption> {
-    rules
-        .weapons_order
-        .iter()
-        .filter_map(|wid| {
-            let check = check_weapon_proficiency(
-                wid,
-                profile_id,
-                people_id,
-                None,
-                secondary_profile_id,
-                acquired_abilities,
-                rules,
-            );
-            if check.allowed {
-                Some(AllowedWeaponOption {
-                    weapon_id: wid.clone(),
-                    requires_two_hands: check.requires_two_hands,
-                })
-            } else {
-                None
-            }
-        })
-        .collect()
+    let grant_rules = collect_grant_proficiency_rules(acquired_abilities, None, rules);
+    let ctx = WeaponProficiencyContext::from_parts(
+        profile_id,
+        people_id,
+        None,
+        secondary_profile_id,
+        grant_rules,
+        rules,
+    );
+    collect_allowed_weapons_from_ctx(&ctx)
 }
 
 pub fn get_default_equipment_for_profile(
@@ -739,7 +951,7 @@ pub fn get_default_equipment_for_profile(
         .is_some();
 
     if is_small_race {
-        let prof_id_str = profile.map(|p| p.id.as_str()).unwrap_or("");
+        let prof_id_str = profile.map_or("", |p| p.id.as_str());
         target_weapon_ids = target_weapon_ids
             .into_iter()
             .map(|wid| {
@@ -758,22 +970,29 @@ pub fn get_default_equipment_for_profile(
             .collect();
     }
 
+    let ctx = WeaponProficiencyContext::from_parts(
+        profile_id,
+        people_id,
+        None,
+        None,
+        Vec::new(),
+        rules,
+    );
+
     let mut weapons = Vec::new();
     for (idx, wid) in target_weapon_ids.iter().enumerate() {
         if let Some(w) = rules.weapons.get(wid) {
-            let check =
-                check_weapon_proficiency(&w.id, profile_id, people_id, None, None, &[], rules);
-            if check.allowed {
+            if let Some(requires_two_hands) = ctx.check_allowed_fast(w) {
                 weapons.push(CharacterWeaponInstance {
                     id: format!("w_{}", idx + 1),
                     weapon_ref_id: w.id.clone(),
                     name: w.name.clone(),
                     damage: w.damage.clone(),
                     range: w.range.clone(),
-                    category: WeaponCategory::from_str_lossy(&w.category),
+                    category: w.category,
                     bonus_attack: 0,
                     bonus_damage: 0,
-                    requires_two_hands: check.requires_two_hands,
+                    requires_two_hands,
                     attack_stat_used: None,
                     attack_stat_source: None,
                 });
@@ -817,40 +1036,37 @@ pub fn sanitize_character_equipment(
         }
     }
 
-    let domain_path_id = record.selected_path_ids.iter().find(|pid| {
-        rules
-            .paths
-            .get(*pid)
-            .and_then(|p| p.path_type.as_deref())
-            == Some("domain")
-    });
-    let deity_context = domain_path_id
-        .map(String::as_str)
-        .or(record.deity.as_deref());
+    let grant_rules = collect_grant_proficiency_rules(
+        &record.acquired_abilities,
+        Some(&record.path_rank_choices),
+        rules,
+    );
+    let ctx = WeaponProficiencyContext::from_parts(
+        &record.profile_id,
+        &record.people_id,
+        resolve_deity_context(record, rules),
+        sec,
+        grant_rules,
+        rules,
+    );
 
     let mut sanitized_weapons: Vec<CharacterWeaponInstance> = Vec::new();
     for w in &record.weapons {
-        let check = check_weapon_proficiency_with_choices(
-            &w.weapon_ref_id,
-            &record.profile_id,
-            &record.people_id,
-            deity_context,
-            sec,
-            &record.acquired_abilities,
-            Some(&record.path_rank_choices),
-            rules,
-        );
-        if check.allowed {
+        if let Some(requires_two_hands) = rules
+            .weapons
+            .get(&w.weapon_ref_id)
+            .and_then(|bw| ctx.check_allowed_fast(bw))
+        {
             let mut copy = w.clone();
-            copy.requires_two_hands = check.requires_two_hands;
+            copy.requires_two_hands = requires_two_hands;
             sanitized_weapons.push(copy);
         }
     }
 
     if sanitized_weapons.is_empty() {
-        let def_eq =
-            get_default_equipment_for_profile(&record.profile_id, &record.people_id, rules);
-        sanitized_weapons = def_eq.weapons;
+        sanitized_weapons =
+            get_default_equipment_for_profile(&record.profile_id, &record.people_id, rules)
+                .weapons;
     }
 
     let mut next = record.clone();
@@ -858,6 +1074,32 @@ pub fn sanitize_character_equipment(
     next.equipped_shield_id = equipped_shield_id;
     next.weapons = sanitized_weapons;
     next
+}
+
+pub(crate) fn get_equipment_options_with_modifiers(
+    record: &CharacterRecord,
+    active_weapon_modifiers: &[WeaponModifierRule],
+    rules: &RulesDatabase,
+) -> EquipmentOptionsResult {
+    let sec = record.secondary_profile_id.as_deref();
+    let grant_rules: Vec<&WeaponModifierRule> = active_weapon_modifiers
+        .iter()
+        .filter(|wm| wm.grant_proficiency == Some(true))
+        .collect();
+    let ctx = WeaponProficiencyContext::from_parts(
+        &record.profile_id,
+        &record.people_id,
+        resolve_deity_context(record, rules),
+        sec,
+        grant_rules,
+        rules,
+    );
+
+    EquipmentOptionsResult {
+        allowed_armor_ids: get_allowed_armor_ids_for_record(record, rules),
+        allowed_shield_ids: get_allowed_shield_ids(&record.profile_id, sec, rules),
+        allowed_weapons: collect_allowed_weapons_from_ctx(&ctx),
+    }
 }
 
 pub fn get_equipment_options(
@@ -899,33 +1141,25 @@ pub(crate) fn compute_weapons_info(
                 .clone()
                 .or_else(|| base_w.and_then(|bw| bw.attack_stat.map(|_| bw.name.clone())));
 
-            let matching_rules: Vec<&WeaponModifierRule> = sheet
-                .active_weapon_modifiers
-                .iter()
-                .filter(|rule| {
-                    base_w
-                        .map(|bw| does_weapon_match_modifier_rule(bw, rule))
-                        .unwrap_or(false)
-                })
-                .collect();
-
-            let weapon_atk_bonus: i32 = matching_rules
-                .iter()
-                .filter_map(|r| r.attack_bonus)
-                .sum();
-            let weapon_dm_bonus: i32 = matching_rules
-                .iter()
-                .map(|r| {
-                    r.damage_bonus.unwrap_or(0)
-                        + r.damage_stat_bonus
-                            .map(|st| sheet.final_stats.get(st))
-                            .unwrap_or(0)
-                })
-                .sum();
-            let weapon_crit_bonus: i32 = matching_rules
-                .iter()
-                .filter_map(|r| r.crit_range_bonus)
-                .sum();
+            let (weapon_atk_bonus, weapon_dm_bonus, weapon_crit_bonus) = base_w.map_or(
+                (0, 0, 0),
+                |bw| {
+                    sheet
+                        .active_weapon_modifiers
+                        .iter()
+                        .filter(|rule| does_weapon_match_modifier_rule(bw, rule))
+                        .fold((0, 0, 0), |(atk, dm, crit), r| {
+                            let stat_dm = r
+                                .damage_stat_bonus
+                                .map_or(0, |st| sheet.final_stats.get(st));
+                            (
+                                atk + r.attack_bonus.unwrap_or(0),
+                                dm + r.damage_bonus.unwrap_or(0) + stat_dm,
+                                crit + r.crit_range_bonus.unwrap_or(0),
+                            )
+                        })
+                },
+            );
 
             let stat_mod = sheet.final_stats.get(stat_used);
             let path_bonus = if is_contact {
@@ -941,10 +1175,10 @@ pub(crate) fn compute_weapons_info(
                 sheet.path_bonus_damage.distance
             };
             let extra_dm = w.bonus_damage + weapon_dm_bonus + path_dm_bonus;
-            let base_dm_stat_mod = match base_w.and_then(|bw| bw.damage_stat) {
-                Some(Some(st)) => sheet.final_stats.get(st),
-                Some(None) => 0,
-                None => {
+            let base_dm_stat_mod = match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
+                DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
+                DamageStatOverride::None => 0,
+                DamageStatOverride::Inherit => {
                     if is_contact {
                         sheet.final_stats.get(StatCode::FOR)
                     } else {
@@ -961,7 +1195,7 @@ pub(crate) fn compute_weapons_info(
                 String::new()
             };
 
-            let base_crit_min = base_w.map(|bw| bw.crit_min).unwrap_or(20);
+            let base_crit_min = base_w.map_or(20, |bw| bw.crit_min);
             let crit_min =
                 (base_crit_min - sheet.path_crit_range_bonus - weapon_crit_bonus).max(2);
             let crit_range = if crit_min < 20 {

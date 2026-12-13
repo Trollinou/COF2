@@ -14,10 +14,21 @@ pub(crate) mod stats;
 pub mod wizard;
 
 use crate::models::{
-    AttackBonuses, CharacterRecord, ComputedCharacterSheet, LevelProgressionStep, StatCode,
+    AcquiredAbility, AttackBonuses, CharacterRecord, ComputedCharacterSheet, LevelProgressionStep,
+    StatCode,
 };
-use crate::rules::{RuleError, RulesDatabase};
+use crate::rules::{ArmorStatic, PeopleStatic, ProfileStatic, RuleError, RulesDatabase};
 use std::collections::HashMap;
+
+pub(crate) struct ComputeContext<'a> {
+    pub record: &'a CharacterRecord,
+    pub profile: &'a ProfileStatic,
+    pub people: &'a PeopleStatic,
+    pub armor: Option<&'a ArmorStatic>,
+    pub shield: Option<&'a ArmorStatic>,
+    pub effective_abilities: &'a [AcquiredAbility],
+    pub rules: &'a RulesDatabase,
+}
 
 pub struct RulesEngine;
 
@@ -40,7 +51,8 @@ impl RulesEngine {
             .get(&record.people_id)
             .ok_or_else(|| RuleError::PeopleNotFound(record.people_id.clone()))?;
 
-        let effective_abilities = grants::resolve_effective_abilities(record, rules);
+        let (effective_abilities, external_grants) =
+            grants::resolve_abilities_and_grants(record, rules);
         let stat_decomp = stats::compute_stats(record, people, &effective_abilities, rules);
 
         let armor = record
@@ -52,10 +64,20 @@ impl RulesEngine {
             .as_ref()
             .and_then(|id| rules.armors.get(id));
 
+        let ctx = ComputeContext {
+            record,
+            profile,
+            people,
+            armor,
+            shield,
+            effective_abilities: &effective_abilities,
+            rules,
+        };
+
         let mut non_stacking_best = HashMap::new();
         let mut evaluated_bonuses = bonuses::evaluate_bonuses(
             &stat_decomp.collected_bonuses,
-            record.level as i32,
+            i32::from(record.level),
             armor,
             shield,
             &stat_decomp.final_stats,
@@ -65,105 +87,52 @@ impl RulesEngine {
         );
 
         let combat_summary = combat::compute_combat(
-            record,
-            people,
+            &ctx,
             &stat_decomp.final_stats,
-            armor,
-            shield,
             &mut evaluated_bonuses,
             &stat_decomp.stat_substitutions,
             &stat_decomp.path_situational_notes,
-            &effective_abilities,
-            rules,
-            &mut non_stacking_best,
         );
 
         let res_summary = resources::compute_resources(
-            record,
-            profile,
+            &ctx,
             &stat_decomp.final_stats,
             &evaluated_bonuses,
             stat_decomp.luck_stat_replacement,
             stat_decomp.mana_stat_replacement,
-            &effective_abilities,
-            rules,
+            stat_decomp.spell_count,
         );
 
         let stat_int = stat_decomp.final_stats.get(StatCode::INT);
         let languages_info = languages::compute_languages_info(record, people, stat_int);
 
         let mut updated_record = record.clone();
-        updated_record.weapons = combat_summary.updated_weapons;
+        combat::resolve_weapon_instances(
+            &mut updated_record.weapons,
+            &stat_decomp.final_stats,
+            &stat_decomp.stat_substitutions,
+            rules,
+        );
 
-        let mut sheet = ComputedCharacterSheet {
-            record: updated_record,
-            base_stats: stat_decomp.base_stats,
-            racial_bonus_stats: stat_decomp.racial_bonus_stats,
-            path_bonus_stats: stat_decomp.path_bonus_stats,
-            manual_bonus_stats: stat_decomp.manual_bonus_stats,
-            age_bonus_stats: stat_decomp.age_bonus_stats,
-            other_bonus_stats: stat_decomp.other_bonus_stats,
-            final_stats: stat_decomp.final_stats,
-            bab: combat_summary.bab,
-            defense: combat_summary.defense,
-            defense_stat: combat_summary.defense_stat,
-            defense_stat_source: combat_summary.defense_stat_source,
-            effective_agi: combat_summary.effective_agi,
-            armor_defense: combat_summary.armor_defense,
-            shield_defense: combat_summary.shield_defense,
-            initiative: combat_summary.initiative,
-            max_hp: res_summary.max_hp,
-            max_dr: res_summary.max_dr,
-            dr_dice: res_summary.dr_dice,
-            max_pc: res_summary.max_pc,
-            max_pm: res_summary.max_pm,
-            energy_type: res_summary.energy_type,
-            effective_family: res_summary.effective_family,
-            is_hybrid: res_summary.is_hybrid,
-            secondary_profile_name: res_summary.secondary_profile_name,
-            attacks: combat_summary.attacks,
-            contact_attack_stat: combat_summary.contact_attack_stat,
-            contact_attack_stat_source: combat_summary.contact_attack_stat_source,
-            distance_attack_stat: combat_summary.distance_attack_stat,
-            distance_attack_stat_source: combat_summary.distance_attack_stat_source,
-            path_bonus_defense: evaluated_bonuses.defense,
-            path_bonus_initiative: evaluated_bonuses.initiative,
-            path_bonus_hp: evaluated_bonuses.hp,
-            path_bonus_attacks: AttackBonuses {
-                contact: evaluated_bonuses.atk_contact,
-                distance: evaluated_bonuses.atk_distance,
-                magique: evaluated_bonuses.atk_magic,
-            },
-            path_bonus_damage: AttackBonuses {
-                contact: evaluated_bonuses.dm_contact,
-                distance: evaluated_bonuses.dm_distance,
-                magique: evaluated_bonuses.dm_magic,
-            },
-            path_crit_range_bonus: evaluated_bonuses.crit_range,
-            path_bonus_pc: evaluated_bonuses.pc,
-            path_bonus_dr: evaluated_bonuses.dr,
-            path_bonus_pm: evaluated_bonuses.pm,
-            age_bonus_pc: res_summary.age_bonus_pc,
-            age_bonus_dr: res_summary.age_bonus_dr,
-            active_weapon_modifiers: stat_decomp.active_weapon_modifiers,
-            situational_notes: combat_summary.situational_notes,
+        let mut sheet = build_base_sheet(
+            updated_record,
+            stat_decomp,
+            combat_summary,
+            res_summary,
+            &evaluated_bonuses,
             languages_info,
-            companions: Vec::new(),
-            computed_weapons: Vec::new(),
-            capability_points: Default::default(),
-            equipment_options: Default::default(),
-            external_grants: Vec::new(),
-            resolved_human_diversity: None,
-            armor_spell_costs: HashMap::new(),
-            armor_penalty: combat_summary.armor_penalty,
-            base_armor_penalty: combat_summary.base_armor_penalty,
-            is_historical_mode: paths::is_historical_mode(record, rules),
-        };
+            external_grants,
+            paths::is_historical_mode(record, rules),
+        );
+
         sheet.companions = companion::resolve_character_companions(record, &sheet, rules);
         sheet.computed_weapons = equipment::compute_weapons_info(&sheet, rules);
         sheet.capability_points = progression::calculate_capability_points(&sheet.record, rules);
-        sheet.equipment_options = equipment::get_equipment_options(&sheet.record, rules);
-        sheet.external_grants = grants::resolve_external_grants(&sheet.record, rules);
+        sheet.equipment_options = equipment::get_equipment_options_with_modifiers(
+            &sheet.record,
+            &sheet.active_weapon_modifiers,
+            rules,
+        );
         sheet.resolved_human_diversity = if diversity::has_human_diversity_rank1(&sheet.record) {
             diversity::resolve_human_diversity(sheet.record.human_diversity.as_ref())
         } else {
@@ -190,5 +159,82 @@ impl RulesEngine {
         rules: &RulesDatabase,
     ) -> Result<ComputedCharacterSheet, RuleError> {
         progression::rollback_to_level(record, target_level, rules)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_base_sheet(
+    record: CharacterRecord,
+    stat_decomp: stats::StatDecomposition<'_>,
+    combat_summary: combat::CombatSummary,
+    res_summary: resources::ResourcesSummary,
+    evaluated_bonuses: &bonuses::EvaluatedBonuses,
+    languages_info: crate::models::LanguageSummary,
+    external_grants: Vec<grants::ResolvedExternalGrant>,
+    is_historical_mode: bool,
+) -> ComputedCharacterSheet {
+    ComputedCharacterSheet {
+        record,
+        base_stats: stat_decomp.base_stats,
+        racial_bonus_stats: stat_decomp.racial_bonus_stats,
+        path_bonus_stats: stat_decomp.path_bonus_stats,
+        manual_bonus_stats: stat_decomp.manual_bonus_stats,
+        age_bonus_stats: stat_decomp.age_bonus_stats,
+        other_bonus_stats: stat_decomp.other_bonus_stats,
+        final_stats: stat_decomp.final_stats,
+        bab: combat_summary.bab,
+        defense: combat_summary.defense,
+        defense_stat: combat_summary.defense_stat,
+        defense_stat_source: combat_summary.defense_stat_source,
+        effective_agi: combat_summary.effective_agi,
+        armor_defense: combat_summary.armor_defense,
+        shield_defense: combat_summary.shield_defense,
+        initiative: combat_summary.initiative,
+        max_hp: res_summary.max_hp,
+        max_dr: res_summary.max_dr,
+        dr_dice: res_summary.dr_dice,
+        max_pc: res_summary.max_pc,
+        max_pm: res_summary.max_pm,
+        energy_type: res_summary.energy_type,
+        effective_family: res_summary.effective_family,
+        is_hybrid: res_summary.is_hybrid,
+        secondary_profile_name: res_summary.secondary_profile_name,
+        attacks: combat_summary.attacks,
+        contact_attack_stat: combat_summary.contact_attack_stat,
+        contact_attack_stat_source: combat_summary.contact_attack_stat_source,
+        distance_attack_stat: combat_summary.distance_attack_stat,
+        distance_attack_stat_source: combat_summary.distance_attack_stat_source,
+        path_bonus_defense: evaluated_bonuses.defense,
+        path_bonus_initiative: evaluated_bonuses.initiative,
+        path_bonus_hp: evaluated_bonuses.hp,
+        path_bonus_attacks: AttackBonuses {
+            contact: evaluated_bonuses.atk_contact,
+            distance: evaluated_bonuses.atk_distance,
+            magique: evaluated_bonuses.atk_magic,
+        },
+        path_bonus_damage: AttackBonuses {
+            contact: evaluated_bonuses.dm_contact,
+            distance: evaluated_bonuses.dm_distance,
+            magique: evaluated_bonuses.dm_magic,
+        },
+        path_crit_range_bonus: evaluated_bonuses.crit_range,
+        path_bonus_pc: evaluated_bonuses.pc,
+        path_bonus_dr: evaluated_bonuses.dr,
+        path_bonus_pm: evaluated_bonuses.pm,
+        age_bonus_pc: res_summary.age_bonus_pc,
+        age_bonus_dr: res_summary.age_bonus_dr,
+        active_weapon_modifiers: stat_decomp.active_weapon_modifiers,
+        situational_notes: combat_summary.situational_notes,
+        languages_info,
+        companions: Vec::new(),
+        computed_weapons: Vec::new(),
+        capability_points: Default::default(),
+        equipment_options: Default::default(),
+        external_grants,
+        resolved_human_diversity: None,
+        armor_spell_costs: HashMap::new(),
+        armor_penalty: combat_summary.armor_penalty,
+        base_armor_penalty: combat_summary.base_armor_penalty,
+        is_historical_mode,
     }
 }

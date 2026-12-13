@@ -1,39 +1,27 @@
 use crate::engine::creation::get_racial_path_id;
+use crate::engine::grants::resolve_effective_abilities;
 use crate::engine::paths::{
     get_conflicting_path_id, get_effective_rank, get_profile_all_pool_path_ids,
     get_specialist_divine_ability_deity, has_conflicting_path, has_mage_creation_bonus,
-    has_mutually_exclusive_paths, is_divine_ability_slot, is_historical_mode, is_historical_path,
-    PATH_VOIE_DE_L_ERUDIT,
+    is_divine_ability_slot, is_historical_mode, is_historical_path, KEY_ERUDIT_R1, KEY_ERUDIT_R3,
+    PATH_VOIE_DE_LA_CORRUPTION, PATH_VOIE_DES_SOINS,
 };
+use crate::engine::stats;
 use crate::engine::RulesEngine;
 use crate::models::{
     AcquiredAbility, CharacterRecord, ComputedCharacterSheet, LevelProgressionStep, ProfileFamily,
     StatCode,
 };
-use crate::rules::{RuleError, RulesDatabase};
+use crate::rules::{AllowedFamiliesRule, PathStatic, PathType, ProfileStatic, RuleError, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::{HashMap, HashSet};
 
-/// Applique une montée de niveau avec validation des capacités et historisation complète.
-pub(crate) fn apply_level_up(
-    record: &mut CharacterRecord,
-    step: LevelProgressionStep,
+fn validate_step_abilities(
+    record: &CharacterRecord,
+    step: &LevelProgressionStep,
     rules: &RulesDatabase,
-) -> Result<ComputedCharacterSheet, RuleError> {
-    if record.level >= 20 {
-        return Err(RuleError::InvalidLevel(record.level));
-    }
-
-    let next_level = record.level + 1;
-    if step.level != next_level {
-        return Err(RuleError::Custom(format!(
-            "Niveau de progression incohérent : attendu {}, reçu {}",
-            next_level, step.level
-        )));
-    }
-
-    // Validation des capacités apprises avant toute mutation
+) -> Result<(), RuleError> {
     for ability in &step.abilities_learned {
         let path = rules
             .paths
@@ -45,16 +33,9 @@ pub(crate) fn apply_level_up(
                 ability.rank,
             ));
         }
-        if is_historical_path(&ability.path_id, rules)
-            && !record
-                .selected_path_ids
-                .iter()
-                .any(|id| id == &ability.path_id)
-            && !record
-                .acquired_abilities
-                .iter()
-                .any(|a| a.path_id == ability.path_id)
-        {
+        let already_known = record.selected_path_ids.iter().any(|id| id == &ability.path_id)
+            || record.acquired_abilities.iter().any(|a| a.path_id == ability.path_id);
+        if is_historical_path(&ability.path_id, rules) && !already_known {
             return Err(RuleError::Custom(
                 "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
                     .to_string(),
@@ -63,13 +44,9 @@ pub(crate) fn apply_level_up(
     }
 
     for path_id in &step.selected_path_ids {
-        if is_historical_path(path_id, rules)
-            && !record.selected_path_ids.iter().any(|id| id == path_id)
-            && !record
-                .acquired_abilities
-                .iter()
-                .any(|a| &a.path_id == path_id)
-        {
+        let already_known = record.selected_path_ids.iter().any(|id| id == path_id)
+            || record.acquired_abilities.iter().any(|a| &a.path_id == path_id);
+        if is_historical_path(path_id, rules) && !already_known {
             return Err(RuleError::Custom(
                 "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
                     .to_string(),
@@ -77,42 +54,118 @@ pub(crate) fn apply_level_up(
         }
     }
 
-    {
-        let mut active_non_racial: HashSet<&str> = record
-            .acquired_abilities
+    Ok(())
+}
+
+fn step_has_mutually_exclusive_paths(record: &CharacterRecord, step: &LevelProgressionStep) -> bool {
+    let touches_exclusive = step
+        .abilities_learned
+        .iter()
+        .any(|a| get_conflicting_path_id(&a.path_id).is_some())
+        || step
+            .selected_path_ids
             .iter()
-            .map(|a| a.path_id.as_str())
-            .filter(|pid| !is_racial_or_replacement_path(pid, &record.people_id, rules))
-            .collect();
-        for ability in &step.abilities_learned {
-            if !is_racial_or_replacement_path(&ability.path_id, &record.people_id, rules) {
-                active_non_racial.insert(ability.path_id.as_str());
+            .any(|id| get_conflicting_path_id(id).is_some());
+    if !touches_exclusive {
+        return false;
+    }
+
+    let has_path = |pid: &str| -> bool {
+        record.selected_path_ids.iter().any(|id| id == pid)
+            || record.acquired_abilities.iter().any(|a| a.path_id == pid)
+            || step.selected_path_ids.iter().any(|id| id == pid)
+            || step.abilities_learned.iter().any(|a| a.path_id == pid)
+    };
+    has_path(PATH_VOIE_DES_SOINS) && has_path(PATH_VOIE_DE_LA_CORRUPTION)
+}
+
+fn validate_step_divine_replacement(
+    record: &CharacterRecord,
+    step: &LevelProgressionStep,
+    rules: &RulesDatabase,
+) -> Result<(), RuleError> {
+    let Some(divine_deity) = get_specialist_divine_ability_deity(record, rules) else {
+        return Ok(());
+    };
+    let divine_rank = divine_deity.divine_ability.rank;
+    let learned_divine_rank_profile_paths: Vec<&str> = step
+        .abilities_learned
+        .iter()
+        .filter(|a| {
+            a.rank == divine_rank
+                && rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Profile)
+        })
+        .map(|a| a.path_id.as_str())
+        .collect();
+
+    if record.divine_ability_replaced_path_id.is_none() {
+        if !learned_divine_rank_profile_paths.is_empty() {
+            let valid = step
+                .divine_ability_replaced_path_id
+                .as_deref()
+                .is_some_and(|pid| learned_divine_rank_profile_paths.contains(&pid));
+            if !valid {
+                return Err(RuleError::Custom(format!(
+                    "Votre capacité divine (rang {divine_rank}) doit remplacer la première capacité de rang {divine_rank} acquise sur une voie de profil."
+                )));
             }
-        }
-        if active_non_racial.len() > 6 {
+        } else if step.divine_ability_replaced_path_id.is_some() {
             return Err(RuleError::Custom(
-                "Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622)."
+                "Impossible de désigner une voie remplacée par la capacité divine sans acquérir le rang correspondant."
                     .to_string(),
             ));
         }
+    } else if step.divine_ability_replaced_path_id.is_some()
+        && step.divine_ability_replaced_path_id != record.divine_ability_replaced_path_id
+    {
+        return Err(RuleError::Custom(
+            "La capacité divine a déjà remplacé une capacité de profil.".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_level_up_step(
+    record: &CharacterRecord,
+    step: &LevelProgressionStep,
+    next_level: u8,
+    rules: &RulesDatabase,
+) -> Result<(), RuleError> {
+    if step.level != next_level {
+        return Err(RuleError::Custom(format!(
+            "Niveau de progression incohérent : attendu {next_level}, reçu {}",
+            step.level
+        )));
+    }
+
+    validate_step_abilities(record, step, rules)?;
+
+    let mut active_non_racial: HashSet<&str> = record
+        .acquired_abilities
+        .iter()
+        .map(|a| a.path_id.as_str())
+        .filter(|pid| !is_racial_or_replacement_path(pid, &record.people_id, rules))
+        .collect();
+    for ability in &step.abilities_learned {
+        if !is_racial_or_replacement_path(&ability.path_id, &record.people_id, rules) {
+            active_non_racial.insert(ability.path_id.as_str());
+        }
+    }
+    if active_non_racial.len() > 6 {
+        return Err(RuleError::Custom(
+            "Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622)."
+                .to_string(),
+        ));
     }
 
     let erudit_r1 = step
         .path_rank_choices
-        .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
-        .or_else(|| {
-            record
-                .path_rank_choices
-                .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_1"))
-        });
+        .get(KEY_ERUDIT_R1)
+        .or_else(|| record.path_rank_choices.get(KEY_ERUDIT_R1));
     let erudit_r3 = step
         .path_rank_choices
-        .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
-        .or_else(|| {
-            record
-                .path_rank_choices
-                .get(&format!("{PATH_VOIE_DE_L_ERUDIT}_3"))
-        });
+        .get(KEY_ERUDIT_R3)
+        .or_else(|| record.path_rank_choices.get(KEY_ERUDIT_R3));
     if let (Some(d1), Some(d3)) = (erudit_r1, erudit_r3) {
         if !d1.is_empty() && d1 == d3 {
             return Err(RuleError::Custom(
@@ -122,78 +175,23 @@ pub(crate) fn apply_level_up(
         }
     }
 
-    let step_touches_exclusive_path = step
-        .abilities_learned
-        .iter()
-        .any(|a| get_conflicting_path_id(&a.path_id).is_some())
-        || step
-            .selected_path_ids
-            .iter()
-            .any(|id| get_conflicting_path_id(id).is_some());
-    if step_touches_exclusive_path {
-        let mut simulated = record.clone();
-        for ability in &step.abilities_learned {
-            if !simulated
-                .acquired_abilities
-                .iter()
-                .any(|a| a.path_id == ability.path_id && a.rank == ability.rank)
-            {
-                simulated.acquired_abilities.push(ability.clone());
-            }
-        }
-        for path_id in &step.selected_path_ids {
-            if !simulated.selected_path_ids.contains(path_id) {
-                simulated.selected_path_ids.push(path_id.clone());
-            }
-        }
-        if has_mutually_exclusive_paths(&simulated) {
-            return Err(RuleError::Custom(
-                "La Voie des soins et la Voie de la corruption sont mutuellement exclusives."
-                    .to_string(),
-            ));
-        }
+    if step_has_mutually_exclusive_paths(record, step) {
+        return Err(RuleError::Custom(
+            "La Voie des soins et la Voie de la corruption sont mutuellement exclusives."
+                .to_string(),
+        ));
     }
 
-    if let Some(divine_deity) = get_specialist_divine_ability_deity(record, rules) {
-        let divine_rank = divine_deity.divine_ability.rank;
-        let learned_divine_rank_profile_paths: Vec<&str> = step
-            .abilities_learned
-            .iter()
-            .filter(|a| {
-                a.rank == divine_rank
-                    && rules
-                        .paths
-                        .get(&a.path_id)
-                        .and_then(|p| p.path_type.as_deref())
-                        == Some("profile")
-            })
-            .map(|a| a.path_id.as_str())
-            .collect();
+    validate_step_divine_replacement(record, step, rules)
+}
 
-        if record.divine_ability_replaced_path_id.is_none() {
-            if !learned_divine_rank_profile_paths.is_empty() {
-                let valid = step
-                    .divine_ability_replaced_path_id
-                    .as_deref()
-                    .is_some_and(|pid| learned_divine_rank_profile_paths.contains(&pid));
-                if !valid {
-                    return Err(RuleError::Custom(format!(
-                        "Votre capacité divine (rang {divine_rank}) doit remplacer la première capacité de rang {divine_rank} acquise sur une voie de profil."
-                    )));
-                }
-            } else if step.divine_ability_replaced_path_id.is_some() {
-                return Err(RuleError::Custom(
-                    "Impossible de désigner une voie remplacée par la capacité divine sans acquérir le rang correspondant."
-                        .to_string(),
-                ));
-            }
-        } else if step.divine_ability_replaced_path_id.is_some()
-            && step.divine_ability_replaced_path_id != record.divine_ability_replaced_path_id
-        {
-            return Err(RuleError::Custom(
-                "La capacité divine a déjà remplacé une capacité de profil.".to_string(),
-            ));
-        }
+fn commit_level_up_step(
+    record: &mut CharacterRecord,
+    mut step: LevelProgressionStep,
+    next_level: u8,
+) {
+    if step.previous_half_hp_pending.is_none() {
+        step.previous_half_hp_pending = Some(record.half_hp_pending.unwrap_or(false));
     }
 
     record.level_up_hp_gains.push(step.hp_gain);
@@ -207,25 +205,20 @@ pub(crate) fn apply_level_up(
             record.acquired_abilities.push(ability.clone());
         }
     }
-
     for path_id in &step.selected_path_ids {
         if !record.selected_path_ids.contains(path_id) {
             record.selected_path_ids.push(path_id.clone());
         }
     }
-
     for (k, v) in &step.path_rank_choices {
         record.path_rank_choices.insert(k.clone(), v.clone());
     }
-
     for (k, v) in &step.external_ability_choices {
         record.external_ability_choices.insert(k.clone(), v.clone());
     }
-
-    for (stat, bonus) in &step.manual_stat_bonuses {
-        record.manual_stat_bonuses.add(*stat, *bonus);
+    for (&stat, &bonus) in &step.manual_stat_bonuses {
+        record.manual_stat_bonuses.add(stat, bonus);
     }
-
     for lang in &step.languages_learned {
         if !record
             .languages
@@ -244,7 +237,6 @@ pub(crate) fn apply_level_up(
             record.secondary_talents.push(talent.clone());
         }
     }
-
     if record.divine_ability_replaced_path_id.is_none() {
         if let Some(ref pid) = step.divine_ability_replaced_path_id {
             record.divine_ability_replaced_path_id = Some(pid.clone());
@@ -253,15 +245,138 @@ pub(crate) fn apply_level_up(
 
     record.progression_history.push(step);
     record.level = next_level;
+}
+
+/// Applique une montée de niveau avec validation des capacités et historisation complète.
+pub(crate) fn apply_level_up(
+    record: &mut CharacterRecord,
+    step: LevelProgressionStep,
+    rules: &RulesDatabase,
+) -> Result<ComputedCharacterSheet, RuleError> {
+    if record.level >= 20 {
+        return Err(RuleError::InvalidLevel(record.level));
+    }
+
+    let next_level = record.level + 1;
+    validate_level_up_step(record, &step, next_level, rules)?;
+    commit_level_up_step(record, step, next_level);
 
     let mut computed = RulesEngine::compute_sheet(record, rules)?;
     record.current_hp = computed.max_hp;
     record.current_dr = computed.max_dr;
     record.current_pc = computed.max_pc;
     record.current_pm = computed.max_pm;
-    computed.record = record.clone();
+    computed.record.current_hp = record.current_hp;
+    computed.record.current_dr = record.current_dr;
+    computed.record.current_pc = record.current_pc;
+    computed.record.current_pm = record.current_pm;
 
     Ok(computed)
+}
+
+fn revert_steps_data(
+    record: &mut CharacterRecord,
+    kept_slice: &[LevelProgressionStep],
+    reverted_slice: &[LevelProgressionStep],
+    target_level: u8,
+) {
+    let mut abilities_to_remove: HashSet<(&str, u8)> = HashSet::new();
+    let mut paths_from_reverted: HashSet<&str> = HashSet::new();
+    let mut languages_to_remove: Vec<&str> = Vec::new();
+    let mut talents_to_remove: Vec<&str> = Vec::new();
+    let mut stat_bonuses_to_revert: HashMap<StatCode, i32> = HashMap::new();
+    let mut reverted_divine_replacement = false;
+    let mut earliest_reverted_half_hp: Option<(u8, bool)> = None;
+
+    for step in reverted_slice {
+        for ab in &step.abilities_learned {
+            abilities_to_remove.insert((ab.path_id.as_str(), ab.rank));
+        }
+        for pid in &step.selected_path_ids {
+            paths_from_reverted.insert(pid.as_str());
+        }
+        languages_to_remove.extend(step.languages_learned.iter().map(String::as_str));
+        talents_to_remove.extend(step.secondary_talents_learned.iter().map(String::as_str));
+        if step.divine_ability_replaced_path_id.is_some() {
+            reverted_divine_replacement = true;
+        }
+        if let Some(prev_half) = step.previous_half_hp_pending {
+            if earliest_reverted_half_hp.is_none_or(|(lvl, _)| step.level < lvl) {
+                earliest_reverted_half_hp = Some((step.level, prev_half));
+            }
+        }
+        for (&stat, &bonus) in &step.manual_stat_bonuses {
+            *stat_bonuses_to_revert.entry(stat).or_insert(0) += bonus;
+        }
+    }
+
+    if let Some((_, prev_half)) = earliest_reverted_half_hp {
+        record.half_hp_pending = if prev_half { Some(true) } else { None };
+    }
+    if reverted_divine_replacement {
+        record.divine_ability_replaced_path_id = None;
+    }
+
+    record
+        .acquired_abilities
+        .retain(|ab| !abilities_to_remove.contains(&(ab.path_id.as_str(), ab.rank)));
+
+    let choices_to_remove: Vec<String> = reverted_slice
+        .iter()
+        .flat_map(|s| s.path_rank_choices.keys().cloned())
+        .collect();
+    for k in choices_to_remove {
+        record.path_rank_choices.remove(&k);
+    }
+
+    let external_choices_to_remove: Vec<String> = reverted_slice
+        .iter()
+        .flat_map(|s| s.external_ability_choices.keys().cloned())
+        .collect();
+    for k in external_choices_to_remove {
+        record.external_ability_choices.remove(&k);
+    }
+
+    record.languages.retain(|lang| {
+        let in_reverted = languages_to_remove.iter().any(|r| r.eq_ignore_ascii_case(lang));
+        let in_kept = kept_slice.iter().any(|s| s.languages_learned.iter().any(|k| k.eq_ignore_ascii_case(lang)));
+        !in_reverted || in_kept
+    });
+
+    record.secondary_talents.retain(|talent| {
+        let in_reverted = talents_to_remove.iter().any(|r| r.eq_ignore_ascii_case(talent));
+        let in_kept = kept_slice.iter().any(|s| s.secondary_talents_learned.iter().any(|k| k.eq_ignore_ascii_case(talent)));
+        !in_reverted || in_kept
+    });
+
+    let kept_paths: HashSet<&str> = kept_slice
+        .iter()
+        .flat_map(|s| s.selected_path_ids.iter().map(String::as_str))
+        .collect();
+    let remaining_ability_paths: HashSet<&str> = record
+        .acquired_abilities
+        .iter()
+        .map(|ab| ab.path_id.as_str())
+        .collect();
+    record.selected_path_ids = record
+        .selected_path_ids
+        .iter()
+        .filter(|pid| {
+            let s = pid.as_str();
+            !paths_from_reverted.contains(s)
+                || kept_paths.contains(s)
+                || remaining_ability_paths.contains(s)
+        })
+        .cloned()
+        .collect();
+
+    for (stat, bonus) in stat_bonuses_to_revert {
+        record.manual_stat_bonuses.add(stat, -bonus);
+    }
+
+    if record.level_up_hp_gains.len() > usize::from(target_level) {
+        record.level_up_hp_gains.truncate(usize::from(target_level));
+    }
 }
 
 /// Rétrograde le personnage à un niveau antérieur en annulant proprement les apprentissages.
@@ -277,109 +392,14 @@ pub(crate) fn rollback_to_level(
         )));
     }
 
-    let mut abilities_to_remove = Vec::new();
-    let mut paths_from_reverted_steps = Vec::new();
-    let mut choices_to_remove = Vec::new();
-    let mut external_choices_to_remove = Vec::new();
-    let mut languages_to_remove = Vec::new();
-    let mut talents_to_remove = Vec::new();
-    let mut stat_bonuses_to_revert: HashMap<StatCode, i32> = HashMap::new();
-    let mut reverted_divine_replacement = false;
+    let (kept_steps, reverted_steps): (Vec<LevelProgressionStep>, Vec<LevelProgressionStep>) =
+        std::mem::take(&mut record.progression_history)
+            .into_iter()
+            .partition(|s| s.level <= target_level);
 
-    for step in record
-        .progression_history
-        .iter()
-        .filter(|s| s.level > target_level)
-    {
-        abilities_to_remove.extend(step.abilities_learned.iter().cloned());
-        paths_from_reverted_steps.extend(step.selected_path_ids.iter().cloned());
-        choices_to_remove.extend(step.path_rank_choices.keys().cloned());
-        external_choices_to_remove.extend(step.external_ability_choices.keys().cloned());
-        languages_to_remove.extend(step.languages_learned.iter().cloned());
-        talents_to_remove.extend(step.secondary_talents_learned.iter().cloned());
-        if step.divine_ability_replaced_path_id.is_some() {
-            reverted_divine_replacement = true;
-        }
-        for (stat, bonus) in &step.manual_stat_bonuses {
-            *stat_bonuses_to_revert.entry(*stat).or_insert(0) += bonus;
-        }
-    }
+    revert_steps_data(record, &kept_steps, &reverted_steps, target_level);
 
-    if reverted_divine_replacement {
-        record.divine_ability_replaced_path_id = None;
-    }
-
-    record.acquired_abilities.retain(|ab| {
-        !abilities_to_remove
-            .iter()
-            .any(|rem| rem.path_id == ab.path_id && rem.rank == ab.rank)
-    });
-
-    for k in choices_to_remove {
-        record.path_rank_choices.remove(&k);
-    }
-
-    for k in external_choices_to_remove {
-        record.external_ability_choices.remove(&k);
-    }
-
-    // Ne retirer que les langues/talents non présents dans les étapes conservées
-    let kept_steps: Vec<&LevelProgressionStep> = record
-        .progression_history
-        .iter()
-        .filter(|s| s.level <= target_level)
-        .collect();
-
-    record.languages.retain(|lang| {
-        let in_reverted = languages_to_remove
-            .iter()
-            .any(|rem| rem.eq_ignore_ascii_case(lang));
-        let in_kept = kept_steps.iter().any(|s| {
-            s.languages_learned
-                .iter()
-                .any(|k| k.eq_ignore_ascii_case(lang))
-        });
-        !in_reverted || in_kept
-    });
-
-    record.secondary_talents.retain(|talent| {
-        let in_reverted = talents_to_remove
-            .iter()
-            .any(|rem| rem.eq_ignore_ascii_case(talent));
-        let in_kept = kept_steps.iter().any(|s| {
-            s.secondary_talents_learned
-                .iter()
-                .any(|k| k.eq_ignore_ascii_case(talent))
-        });
-        !in_reverted || in_kept
-    });
-
-    // Retirer les voies introduites uniquement aux niveaux annulés
-    record.selected_path_ids.retain(|path_id| {
-        let in_reverted = paths_from_reverted_steps.contains(path_id);
-        let in_kept = kept_steps
-            .iter()
-            .any(|s| s.selected_path_ids.contains(path_id));
-        let still_has_ability = record
-            .acquired_abilities
-            .iter()
-            .any(|ab| &ab.path_id == path_id);
-        !in_reverted || in_kept || still_has_ability
-    });
-
-    // Déduction des bonus manuels
-    for (stat, bonus) in stat_bonuses_to_revert {
-        record.manual_stat_bonuses.add(stat, -bonus);
-    }
-
-    if record.level_up_hp_gains.len() > target_level as usize {
-        record.level_up_hp_gains.truncate(target_level as usize);
-    }
-
-    record
-        .progression_history
-        .retain(|s| s.level <= target_level);
-
+    record.progression_history = kept_steps;
     record.level = target_level;
 
     let mut computed = RulesEngine::compute_sheet(record, rules)?;
@@ -387,7 +407,11 @@ pub(crate) fn rollback_to_level(
     record.current_dr = record.current_dr.min(computed.max_dr);
     record.current_pc = record.current_pc.min(computed.max_pc);
     record.current_pm = record.current_pm.min(computed.max_pm);
-    computed.record = record.clone();
+    computed.record.current_hp = record.current_hp;
+    computed.record.current_dr = record.current_dr;
+    computed.record.current_pc = record.current_pc;
+    computed.record.current_pm = record.current_pm;
+    computed.record.half_hp_pending = record.half_hp_pending;
 
     Ok(computed)
 }
@@ -445,26 +469,15 @@ pub fn calculate_creation_free_capability_points(
     let has_domain_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
             && (a.path_id == "voie-du-mage"
-                || rules
-                    .paths
-                    .get(&a.path_id)
-                    .and_then(|p| p.path_type.as_deref())
-                    == Some("domain"))
+                || rules.paths.get(&a.path_id).and_then(|p| p.path_type)
+                    == Some(PathType::Domain))
     });
     let has_racial_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
-            && rules
-                .paths
-                .get(&a.path_id)
-                .and_then(|p| p.path_type.as_deref())
-                == Some("racial")
+            && rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Racial)
     });
 
-    let mage_bonus = if has_mage_creation_bonus(record, rules) {
-        1
-    } else {
-        0
-    };
+    let mage_bonus = i32::from(has_mage_creation_bonus(record, rules));
     let age_bonus = crate::engine::age::age_creation_capability_points(record.starting_age_category);
     let base_points = if is_historical_mode(record, rules) {
         if has_domain_r1 && has_racial_r1 {
@@ -504,11 +517,7 @@ pub fn calculate_capability_points(
 }
 
 pub fn is_prestige_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules
-        .paths
-        .get(path_id)
-        .and_then(|p| p.path_type.as_deref())
-        == Some("prestige")
+    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::Prestige)
 }
 
 pub fn get_rank_point_cost(rank: u8) -> i32 {
@@ -565,20 +574,125 @@ pub fn get_rank_level_requirement(is_prestige: bool, rank: u8, path_id: Option<&
     }
 }
 
-fn family_label(f: &ProfileFamily) -> &'static str {
-    match f {
-        ProfileFamily::Aventuriers => "Aventuriers",
-        ProfileFamily::Combattants => "Combattants",
-        ProfileFamily::Mages => "Mages",
-        ProfileFamily::Mystiques => "Mystiques",
+struct PrestigePrereqContext<'a> {
+    non_racial_count: u32,
+    existing_prestige: Option<&'a PathStatic>,
+    profile: Option<&'a ProfileStatic>,
+    effective_family: ProfileFamily,
+}
+
+impl<'a> PrestigePrereqContext<'a> {
+    fn from_record(record: &CharacterRecord, rules: &'a RulesDatabase) -> Self {
+        let non_racial_count = get_non_racial_active_paths_count(record, rules);
+        let existing_prestige = record
+            .selected_path_ids
+            .iter()
+            .filter_map(|id| rules.paths.get(id))
+            .find(|p| p.path_type == Some(PathType::Prestige));
+        let profile = rules.profiles.get(&record.profile_id);
+        let effective_family = profile.map_or(ProfileFamily::Combattants, |p| {
+            rules.effective_family(p, record.profile_family)
+        });
+        Self {
+            non_racial_count,
+            existing_prestige,
+            profile,
+            effective_family,
+        }
     }
 }
 
-pub fn check_prestige_path_prerequisites(
+fn check_prestige_family_restriction(
+    path: &PathStatic,
+    effective_family: ProfileFamily,
+) -> Option<EligibilityCheck> {
+    let prereq = path.prerequisites.as_ref();
+    if let Some(allowed_rule) = prereq.and_then(|p| p.allowed_families.as_ref()) {
+        if let AllowedFamiliesRule::List(allowed_families) = allowed_rule {
+            if !allowed_families.is_empty() && !allowed_families.contains(&effective_family) {
+                let names: Vec<&str> = allowed_families.iter().map(|f| f.label()).collect();
+                return Some(EligibilityCheck {
+                    eligible: false,
+                    reason: Some(format!(
+                        "Réservé à la famille {} (vous êtes {}).",
+                        names.join(" / "),
+                        effective_family.label()
+                    )),
+                });
+            }
+        }
+        return None;
+    }
+
+    if path.id == "voie-de-l-entite" && effective_family != ProfileFamily::Mages {
+        return Some(EligibilityCheck {
+            eligible: false,
+            reason: Some("Réservé aux membres de la famille des Mages.".to_string()),
+        });
+    }
+    if path.id != "voie-des-mutations" {
+        if let Some(ref restriction) = path.family_restriction {
+            if restriction != "All" && restriction != effective_family.label() {
+                return Some(EligibilityCheck {
+                    eligible: false,
+                    reason: Some(format!(
+                        "Réservé à la famille {} (vous êtes {}).",
+                        restriction,
+                        effective_family.label()
+                    )),
+                });
+            }
+        }
+    }
+    None
+}
+
+fn check_prestige_rank_prereq(
+    path: &PathStatic,
+    profile: Option<&ProfileStatic>,
+    current_acquired: &[AcquiredAbility],
+) -> Option<EligibilityCheck> {
+    let min_req = path
+        .prerequisites
+        .as_ref()
+        .and_then(|p| p.min_profile_paths_at_rank.as_ref())?;
+    let profile_paths = profile.map_or(&[][..], |p| p.paths.as_slice());
+    let matching_count = profile_paths
+        .iter()
+        .filter(|pid| {
+            current_acquired
+                .iter()
+                .any(|a| &a.path_id == *pid && a.rank >= min_req.rank)
+        })
+        .count();
+
+    if matching_count >= min_req.count {
+        return None;
+    }
+
+    let reason = if min_req.count == 1 {
+        format!(
+            "Prérequis : avoir acquis au moins le rang {} dans une voie de votre profil principal.",
+            min_req.rank
+        )
+    } else {
+        format!(
+            "Prérequis : avoir acquis au moins le rang {} dans {} voies de votre profil principal ({}/{} actuellement).",
+            min_req.rank, min_req.count, matching_count, min_req.count
+        )
+    };
+    Some(EligibilityCheck {
+        eligible: false,
+        reason: Some(reason),
+    })
+}
+
+fn check_prestige_with_ctx(
     record: &CharacterRecord,
     path_id: &str,
     target_level: u8,
     current_acquired: &[AcquiredAbility],
+    ctx: &PrestigePrereqContext<'_>,
     rules: &RulesDatabase,
 ) -> EligibilityCheck {
     let Some(path) = rules.paths.get(path_id) else {
@@ -587,7 +701,7 @@ pub fn check_prestige_path_prerequisites(
             reason: Some("Cette voie n'est pas une voie de prestige.".to_string()),
         };
     };
-    if path.path_type.as_deref() != Some("prestige") {
+    if path.path_type != Some(PathType::Prestige) {
         return EligibilityCheck {
             eligible: false,
             reason: Some("Cette voie n'est pas une voie de prestige.".to_string()),
@@ -595,7 +709,7 @@ pub fn check_prestige_path_prerequisites(
     }
 
     let already_started = record.acquired_abilities.iter().any(|a| a.path_id == path_id);
-    if !already_started && get_non_racial_active_paths_count(record, rules) >= 6 {
+    if !already_started && ctx.non_racial_count >= 6 {
         return EligibilityCheck {
             eligible: false,
             reason: Some(
@@ -605,23 +719,19 @@ pub fn check_prestige_path_prerequisites(
         };
     }
 
-    if let Some(existing_prestige) = record
-        .selected_path_ids
-        .iter()
-        .filter_map(|id| rules.paths.get(id))
-        .find(|p| p.path_type.as_deref() == Some("prestige") && p.id != path_id)
-    {
-        return EligibilityCheck {
-            eligible: false,
-            reason: Some(format!(
-                "Vous possédez déjà une voie de prestige ({}). Un héros ne peut choisir qu'une seule voie de prestige dans sa carrière.",
-                existing_prestige.name
-            )),
-        };
+    if let Some(existing_prestige) = ctx.existing_prestige {
+        if existing_prestige.id != path_id {
+            return EligibilityCheck {
+                eligible: false,
+                reason: Some(format!(
+                    "Vous possédez déjà une voie de prestige ({}). Un héros ne peut choisir qu'une seule voie de prestige dans sa carrière.",
+                    existing_prestige.name
+                )),
+            };
+        }
     }
 
-    let prereq = path.prerequisites.as_ref();
-    let min_level = prereq.and_then(|p| p.min_level).unwrap_or(
+    let min_level = path.prerequisites.as_ref().and_then(|p| p.min_level).unwrap_or(
         if path_id == "voie-du-familier-fantastique" {
             3
         } else {
@@ -637,76 +747,11 @@ pub fn check_prestige_path_prerequisites(
         };
     }
 
-    let profile = rules.profiles.get(&record.profile_id);
-    let effective_family = profile
-        .map(|p| rules.effective_family(p, record.profile_family.as_ref()))
-        .unwrap_or(ProfileFamily::Combattants);
-
-    if let Some(allowed_rule) = prereq.and_then(|p| p.allowed_families.as_ref()) {
-        if let crate::rules::AllowedFamiliesRule::List(allowed_families) = allowed_rule {
-            if !allowed_families.is_empty() && !allowed_families.contains(&effective_family) {
-                let names: Vec<&str> = allowed_families.iter().map(family_label).collect();
-                return EligibilityCheck {
-                    eligible: false,
-                    reason: Some(format!(
-                        "Réservé à la famille {} (vous êtes {}).",
-                        names.join(" / "),
-                        family_label(&effective_family)
-                    )),
-                };
-            }
-        }
-    } else {
-        if path_id == "voie-de-l-entite" && effective_family != ProfileFamily::Mages {
-            return EligibilityCheck {
-                eligible: false,
-                reason: Some("Réservé aux membres de la famille des Mages.".to_string()),
-            };
-        }
-        if path_id != "voie-des-mutations" {
-            if let Some(ref restriction) = path.family_restriction {
-                if restriction != "All" && restriction != family_label(&effective_family) {
-                    return EligibilityCheck {
-                        eligible: false,
-                        reason: Some(format!(
-                            "Réservé à la famille {} (vous êtes {}).",
-                            restriction,
-                            family_label(&effective_family)
-                        )),
-                    };
-                }
-            }
-        }
+    if let Some(failed) = check_prestige_family_restriction(path, ctx.effective_family) {
+        return failed;
     }
-
-    if let Some(min_req) = prereq.and_then(|p| p.min_profile_paths_at_rank.as_ref()) {
-        let profile_paths = profile.map(|p| p.paths.as_slice()).unwrap_or(&[]);
-        let matching_count = profile_paths
-            .iter()
-            .filter(|pid| {
-                current_acquired
-                    .iter()
-                    .any(|a| &a.path_id == *pid && a.rank >= min_req.rank)
-            })
-            .count();
-
-        if matching_count < min_req.count {
-            let reason = if min_req.count == 1 {
-                format!(
-                    "Prérequis : avoir acquis au moins le rang {} dans une voie de votre profil principal.",
-                    min_req.rank
-                )
-            } else {
-                format!(
-                    "Prérequis : avoir acquis au moins le rang {} dans {} voies de votre profil principal ({}/{} actuellement).",
-                    min_req.rank, min_req.count, matching_count, min_req.count
-                )
-            };
-            return EligibilityCheck {
-                eligible: false,
-                reason: Some(reason),
-            };
-        }
+    if let Some(failed) = check_prestige_rank_prereq(path, ctx.profile, current_acquired) {
+        return failed;
     }
 
     EligibilityCheck {
@@ -715,25 +760,32 @@ pub fn check_prestige_path_prerequisites(
     }
 }
 
+pub fn check_prestige_path_prerequisites(
+    record: &CharacterRecord,
+    path_id: &str,
+    target_level: u8,
+    current_acquired: &[AcquiredAbility],
+    rules: &RulesDatabase,
+) -> EligibilityCheck {
+    let ctx = PrestigePrereqContext::from_record(record, rules);
+    check_prestige_with_ctx(record, path_id, target_level, current_acquired, &ctx, rules)
+}
+
 pub fn get_eligible_prestige_paths(
     record: &CharacterRecord,
     target_level: u8,
     current_acquired: &[AcquiredAbility],
     rules: &RulesDatabase,
 ) -> Vec<PrestigePathEligibility> {
+    let ctx = PrestigePrereqContext::from_record(record, rules);
     rules
         .paths_order
         .iter()
         .filter_map(|id| rules.paths.get(id))
-        .filter(|p| p.path_type.as_deref() == Some("prestige"))
+        .filter(|p| p.path_type == Some(PathType::Prestige))
         .map(|p| {
-            let check = check_prestige_path_prerequisites(
-                record,
-                &p.id,
-                target_level,
-                current_acquired,
-                rules,
-            );
+            let check =
+                check_prestige_with_ctx(record, &p.id, target_level, current_acquired, &ctx, rules);
             PrestigePathEligibility {
                 path_id: p.id.clone(),
                 eligible: check.eligible,
@@ -806,13 +858,18 @@ pub fn get_character_mastered_profile_ids(
         }
     }
 
+    let mut ranks_by_path: HashMap<&str, usize> = HashMap::new();
+    for a in &record.acquired_abilities {
+        *ranks_by_path.entry(a.path_id.as_str()).or_insert(0) += 1;
+    }
+
     for pid in &rules.profiles_order {
         if let Some(p) = rules.profiles.get(pid) {
-            let ranks_in_profile = record
-                .acquired_abilities
+            let ranks_in_profile: usize = p
+                .paths
                 .iter()
-                .filter(|a| p.paths.contains(&a.path_id))
-                .count();
+                .filter_map(|path_id| ranks_by_path.get(path_id.as_str()))
+                .sum();
             if ranks_in_profile >= 2 && seen.insert(p.id.clone()) {
                 ids.push(p.id.clone());
             }
@@ -830,9 +887,7 @@ pub fn is_racial_or_replacement_path(
     let Some(pth) = rules.paths.get(path_id) else {
         return false;
     };
-    let p_type = pth.path_type.as_deref();
-    p_type == Some("racial")
-        || p_type == Some("domain")
+    matches!(pth.path_type, Some(PathType::Racial | PathType::Domain))
         || path_id == "voie-du-mage"
         || path_id == get_racial_path_id(people_id, rules)
 }
@@ -880,8 +935,7 @@ pub fn can_character_adopt_hybrid_path(
 
     let current_non_racial_count = get_non_racial_active_paths_count(record, rules);
     let is_new_path = candidate_path_id
-        .map(|cid| !record.acquired_abilities.iter().any(|a| a.path_id == cid))
-        .unwrap_or(true);
+        .is_none_or(|cid| !record.acquired_abilities.iter().any(|a| a.path_id == cid));
 
     if is_new_path && current_non_racial_count >= 6 {
         return EligibilityCheck {
@@ -899,89 +953,46 @@ pub fn can_character_adopt_hybrid_path(
     }
 }
 
-pub fn calculate_level_up_hp_gain(
+fn resolve_path_hp(
     record: &CharacterRecord,
-    newly_acquired_ranks: &[AcquiredAbility],
-    pending_half_hp: bool,
+    path_id: &str,
+    profile_hp: i32,
+    profile_fam_label: &'static str,
     rules: &RulesDatabase,
-) -> Result<LevelUpHpGainResult, RuleError> {
-    let profile = rules
-        .profiles
-        .get(&record.profile_id)
-        .or_else(|| {
-            rules
-                .default_profile_id()
-                .and_then(|id| rules.profiles.get(id))
-        })
-        .ok_or_else(|| RuleError::ProfileNotFound(record.profile_id.clone()))?;
-
-    let computed = RulesEngine::compute_sheet(record, rules)?;
-    let con_bonus = computed.final_stats.get(StatCode::CON);
-
-    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family.as_ref());
-    let profile_fam_label = family_label(&rules.effective_family(profile, record.profile_family.as_ref()));
-
-    let get_path_hp = |path_id: &str| -> (i32, &'static str) {
-        if is_historical_path(path_id, rules) {
-            return (4, "Historique");
-        }
-        if is_racial_or_replacement_path(path_id, &record.people_id, rules) {
-            return (profile_hp, profile_fam_label);
-        }
-        if let Some(owning) = rules
-            .profiles
-            .values()
-            .find(|p| p.paths.iter().any(|pid| pid == path_id))
-        {
-            let owning_hp = rules.profile_hp_per_level(owning, record.profile_family.as_ref());
-            let owning_label = owning
-                .family
-                .as_ref()
-                .map(family_label)
-                .unwrap_or_else(|| {
-                    if owning.id == record.profile_id {
-                        profile_fam_label
-                    } else {
-                        "Psionique"
-                    }
-                });
-            return (owning_hp, owning_label);
-        }
-        (profile_hp, profile_fam_label)
-    };
-
-    if newly_acquired_ranks.is_empty() {
-        return Ok(LevelUpHpGainResult {
-            hp_gain: profile_hp + con_bonus,
-            base_hp: profile_hp,
-            con_bonus,
-            new_half_hp_pending: pending_half_hp,
-            details: format!("{profile_hp} base ({profile_fam_label}) + {con_bonus} CON"),
-        });
+) -> (i32, &'static str) {
+    if is_historical_path(path_id, rules) {
+        return (4, "Historique");
     }
-
-    let hp_infos: Vec<(i32, &'static str)> = newly_acquired_ranks
-        .iter()
-        .map(|r| get_path_hp(&r.path_id))
-        .collect();
-    let mut unique_families: Vec<&'static str> = Vec::new();
-    for (_, fam) in &hp_infos {
-        if !unique_families.contains(fam) {
-            unique_families.push(*fam);
-        }
+    if is_racial_or_replacement_path(path_id, &record.people_id, rules) {
+        return (profile_hp, profile_fam_label);
     }
-
-    if unique_families.len() <= 1 {
-        let base_hp = hp_infos[0].0;
-        return Ok(LevelUpHpGainResult {
-            hp_gain: base_hp + con_bonus,
-            base_hp,
-            con_bonus,
-            new_half_hp_pending: pending_half_hp,
-            details: format!("{} base ({}) + {} CON", base_hp, unique_families[0], con_bonus),
-        });
+    if let Some(owning) = rules
+        .path_owner_profile
+        .get(path_id)
+        .and_then(|pid| rules.profiles.get(pid))
+    {
+        let owning_hp = rules.profile_hp_per_level(owning, record.profile_family);
+        let owning_label = owning.family.map_or_else(
+            || {
+                if owning.id == record.profile_id {
+                    profile_fam_label
+                } else {
+                    "Psionique"
+                }
+            },
+            ProfileFamily::label,
+        );
+        return (owning_hp, owning_label);
     }
+    (profile_hp, profile_fam_label)
+}
 
+fn compute_hybrid_hp_average(
+    hp_infos: &[(i32, &'static str)],
+    unique_families: &[&'static str],
+    con_bonus: i32,
+    pending_half_hp: bool,
+) -> LevelUpHpGainResult {
     let total_hp: i32 = hp_infos.iter().map(|(hp, _)| *hp).sum();
     let count = hp_infos.len() as i32;
     let has_half_point = (total_hp * 2 / count) % 2 != 0 && (total_hp % count) * 2 == count;
@@ -1012,13 +1023,85 @@ pub fn calculate_level_up_hp_gain(
         unique_families.join("/")
     );
 
-    Ok(LevelUpHpGainResult {
+    LevelUpHpGainResult {
         hp_gain: base_hp + con_bonus,
         base_hp,
         con_bonus,
         new_half_hp_pending,
         details,
-    })
+    }
+}
+
+pub fn calculate_level_up_hp_gain(
+    record: &CharacterRecord,
+    newly_acquired_ranks: &[AcquiredAbility],
+    pending_half_hp: bool,
+    rules: &RulesDatabase,
+) -> Result<LevelUpHpGainResult, RuleError> {
+    if record.level < 1 || record.level > 20 {
+        return Err(RuleError::InvalidLevel(record.level));
+    }
+    let profile = rules
+        .profiles
+        .get(&record.profile_id)
+        .or_else(|| {
+            rules
+                .default_profile_id()
+                .and_then(|id| rules.profiles.get(id))
+        })
+        .ok_or_else(|| RuleError::ProfileNotFound(record.profile_id.clone()))?;
+    let people = rules
+        .peoples
+        .get(&record.people_id)
+        .ok_or_else(|| RuleError::PeopleNotFound(record.people_id.clone()))?;
+
+    let effective_abilities = resolve_effective_abilities(record, rules);
+    let stat_decomp = stats::compute_stats(record, people, &effective_abilities, rules);
+    let con_bonus = stat_decomp.final_stats.get(StatCode::CON);
+
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
+    let profile_fam_label = rules
+        .effective_family(profile, record.profile_family)
+        .label();
+
+    if newly_acquired_ranks.is_empty() {
+        return Ok(LevelUpHpGainResult {
+            hp_gain: profile_hp + con_bonus,
+            base_hp: profile_hp,
+            con_bonus,
+            new_half_hp_pending: pending_half_hp,
+            details: format!("{profile_hp} base ({profile_fam_label}) + {con_bonus} CON"),
+        });
+    }
+
+    let hp_infos: Vec<(i32, &'static str)> = newly_acquired_ranks
+        .iter()
+        .map(|r| resolve_path_hp(record, &r.path_id, profile_hp, profile_fam_label, rules))
+        .collect();
+    let mut unique_families: Vec<&'static str> = Vec::new();
+    for (_, fam) in &hp_infos {
+        if !unique_families.contains(fam) {
+            unique_families.push(*fam);
+        }
+    }
+
+    if unique_families.len() <= 1 {
+        let base_hp = hp_infos[0].0;
+        return Ok(LevelUpHpGainResult {
+            hp_gain: base_hp + con_bonus,
+            base_hp,
+            con_bonus,
+            new_half_hp_pending: pending_half_hp,
+            details: format!("{} base ({}) + {} CON", base_hp, unique_families[0], con_bonus),
+        });
+    }
+
+    Ok(compute_hybrid_hp_average(
+        &hp_infos,
+        &unique_families,
+        con_bonus,
+        pending_half_hp,
+    ))
 }
 
 pub fn calculate_armor_spell_mana_cost(
@@ -1037,8 +1120,7 @@ pub fn calculate_armor_spell_mana_cost(
         .ranks
         .iter()
         .find(|r| r.rank == rank)
-        .map(|r| r.is_spell)
-        .unwrap_or(false);
+        .is_some_and(|r| r.is_spell);
     if !is_spell {
         return 0;
     }
@@ -1049,23 +1131,20 @@ pub fn calculate_armor_spell_mana_cost(
     let Some(armor) = rules.armors.get(armor_id) else {
         return 0;
     };
-    if armor.def <= 0 {
-        return 0;
-    }
-    if pth.path_type.as_deref() == Some("domain") {
+    if armor.def <= 0 || pth.path_type == Some(PathType::Domain) {
         return 0;
     }
 
     let owning_profile = rules
-        .profiles
-        .values()
-        .find(|p| p.paths.iter().any(|pid| pid == path_id));
+        .path_owner_profile
+        .get(path_id)
+        .and_then(|pid| rules.profiles.get(pid));
 
     if let Some(er) = owning_profile.and_then(|p| p.equipment_rules.as_ref()) {
-        match er.max_spellcasting_armor_def {
-            None => return 0,
-            Some(max_def) => return (armor.def - max_def).max(0),
-        }
+        return match er.max_spellcasting_armor_def {
+            None => 0,
+            Some(max_def) => (armor.def - max_def).max(0),
+        };
     }
 
     armor.def
@@ -1076,6 +1155,16 @@ pub fn compute_armor_spell_costs(
     record: &CharacterRecord,
     rules: &RulesDatabase,
 ) -> HashMap<String, i32> {
+    let Some(armor_def) = record
+        .equipped_armor_id
+        .as_deref()
+        .and_then(|id| rules.armors.get(id))
+        .map(|a| a.def)
+        .filter(|&def| def > 0)
+    else {
+        return HashMap::new();
+    };
+
     let mut path_ids: HashSet<&str> = record
         .selected_path_ids
         .iter()
@@ -1090,15 +1179,33 @@ pub fn compute_armor_spell_costs(
         let Some(pth) = rules.paths.get(path_id) else {
             continue;
         };
+        if pth.path_type == Some(PathType::Domain) {
+            continue;
+        }
+        let max_allowed_def = rules
+            .path_owner_profile
+            .get(path_id)
+            .and_then(|pid| rules.profiles.get(pid))
+            .and_then(|p| p.equipment_rules.as_ref())
+            .map(|er| er.max_spellcasting_armor_def);
+
+        let path_cost = match max_allowed_def {
+            Some(None) => 0,
+            Some(Some(max_def)) => (armor_def - max_def).max(0),
+            None => armor_def,
+        };
+        if path_cost <= 0 {
+            continue;
+        }
+
         for r in &pth.ranks {
+            if is_divine_ability_slot(record, path_id, r.rank, rules) {
+                continue;
+            }
             let is_effective_spell = get_effective_rank(record, path_id, r.rank, rules)
-                .map(|er| er.is_spell)
-                .unwrap_or(r.is_spell);
+                .map_or(r.is_spell, |er| er.is_spell);
             if is_effective_spell {
-                let cost = calculate_armor_spell_mana_cost(record, path_id, r.rank, rules);
-                if cost > 0 {
-                    costs.insert(format!("{path_id}_{}", r.rank), cost);
-                }
+                costs.insert(format!("{path_id}_{}", r.rank), path_cost);
             }
         }
     }

@@ -612,7 +612,7 @@ Le moteur Rust (`crates/cof2-core`) calcule automatiquement les langues de dépa
   - `max(0, INT)` + `1` (*Voie de la noblesse R1*, Chevalier) + `rang - 1` (*Voie du diplomate R2–R5*, Caravanier *Polyglotte*).
   - **Coût de l'Argotien (`argotienSlotCost`)** : `1` emplacement pour `voleur`, `barde` ou *Voie de l'assassin R1*, sinon `2` emplacements.
   - **Talents secondaires (`secondaryTalents: string[]`)** : option MJ permettant de remplacer 1 langue bonus par un talent secondaire / loisir (`+3` sur les tests concernés).
-- **Montée de niveau & Rollback** : `LevelProgressionStep` trace `languagesLearned`, `secondaryTalentsLearned`, `pathRankChoices` et `externalAbilityChoices` afin d'appliquer et d'annuler proprement les apprentissages par niveau.
+- **Montée de niveau & Rollback** : `LevelProgressionStep` trace `languagesLearned`, `secondaryTalentsLearned`, `pathRankChoices`, `externalAbilityChoices` et `previousHalfHpPending` afin d'appliquer et d'annuler proprement les apprentissages et l'état de demi-PV en attente par niveau.
 
 ---
 
@@ -641,7 +641,8 @@ Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles
 
 Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](file:///Users/etienne/Developments/COF2/src/config/sourceBooks.ts)) est activée :
 - **`CharacterRecord`** persiste `useHistoricalPaths?: boolean | null`, `wildElfAlias?: boolean | null` (alias cosmétique *Elfe sauvage*), `expertProfession?: string | null`, `expertSpecialTalent?: string | null` et `humanDiversity.historicalTradeBonus?: string | null` (`originId === "historical"`).
-- **`LevelProgressionStep`** trace `externalAbilityChoices?: Partial<{ [key in string]: AcquiredAbility }>` pour permettre un rollback complet des capacités externes empruntées lors d'une montée de niveau (ex: *Voie du courtisan* R5).
+- **`LevelProgressionStep`** trace `externalAbilityChoices?: Partial<{ [key in string]: AcquiredAbility }>` et `previousHalfHpPending?: boolean | null` pour permettre un rollback complet des capacités externes empruntées (ex: *Voie du courtisan* R5) et du report de demi-PV des hybrides (`halfHpPending`).
+- **Validation stricte du compendium (`crates/cof2-core/src/rules.rs`)** : au chargement (`RulesDatabase::load_embedded()` / `RulesDatabase::global()`), les champs clés du compendium JSON (`type`, `category`, `shieldPermission`, `target`, `condition`, `weaponFilter`, `cap`, `damageStat`, `atRank`/`atLevel`) sont validés via des enums Serde stricts et des tables numériques pré-triées.
 - **`ComputedCharacterSheet`** expose `isHistoricalMode?: boolean`, `baseArmorPenalty?: number` (DEF de l'armure portée selon les règles officielles) et `armorPenalty?: number` (malus effectif aux tests d'AGI/CON après réductions par *Seconde peau* et division par 2 arrondie à l'inférieur par *Campagnes R4*).
 
 

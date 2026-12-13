@@ -231,7 +231,7 @@ pub fn is_human_diversity_valid_for_mode(
         return false;
     }
 
-    if matches!(choice.replaced_domain_index, Some(0) | Some(1)) {
+    if matches!(choice.replaced_domain_index, Some(0 | 1)) {
         return has_trade;
     }
 

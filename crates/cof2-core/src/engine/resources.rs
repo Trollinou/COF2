@@ -1,7 +1,7 @@
 use crate::engine::bonuses::EvaluatedBonuses;
-use crate::engine::paths::get_effective_rank;
-use crate::models::{AcquiredAbility, CharacterRecord, EnergyType, ProfileFamily, StatBlock, StatCode};
-use crate::rules::{ProfileStatic, RulesDatabase};
+use crate::engine::ComputeContext;
+use crate::models::{EnergyType, ProfileFamily, StatBlock, StatCode};
+use crate::rules::PathType;
 
 pub(crate) struct ResourcesSummary {
     pub max_hp: i32,
@@ -18,18 +18,18 @@ pub(crate) struct ResourcesSummary {
 }
 
 /// Calcule les ressources vitales et d'énergie (PV, DR, PC, PM/PE), incluant hybrides et sorts.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn compute_resources(
-    record: &CharacterRecord,
-    profile: &ProfileStatic,
+    ctx: &ComputeContext<'_>,
     final_stats: &StatBlock,
     bonuses: &EvaluatedBonuses,
     luck_stat_replacement: Option<StatCode>,
     mana_stat_replacement: Option<StatCode>,
-    effective_abilities: &[AcquiredAbility],
-    rules: &RulesDatabase,
+    spell_count: i32,
 ) -> ResourcesSummary {
-    let level = record.level as i32;
+    let record = ctx.record;
+    let profile = ctx.profile;
+    let rules = ctx.rules;
+    let level = i32::from(record.level);
     let stat_con = final_stats.get(StatCode::CON);
     let stat_cha = final_stats.get(StatCode::CHA);
     let stat_vol = final_stats.get(StatCode::VOL);
@@ -41,7 +41,7 @@ pub(crate) fn compute_resources(
                 .as_deref()
                 .is_some_and(|sec| sec != record.profile_id));
 
-    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family.as_ref());
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
     let base_hp: i32 = if !record.level_up_hp_gains.is_empty() {
         record.level_up_hp_gains.iter().sum()
     } else if is_hybrid_lvl1 {
@@ -49,8 +49,9 @@ pub(crate) fn compute_resources(
             .secondary_profile_id
             .as_deref()
             .and_then(|sec_id| rules.profiles.get(sec_id))
-            .map(|p| rules.profile_hp_per_level(p, record.profile_family.as_ref()))
-            .unwrap_or(profile_hp);
+            .map_or(profile_hp, |p| {
+                rules.profile_hp_per_level(p, record.profile_family)
+            });
         profile_hp + sec_hp
     } else {
         (level + 1) * profile_hp
@@ -58,8 +59,8 @@ pub(crate) fn compute_resources(
 
     let max_hp = (base_hp + (level * stat_con) + record.max_hp_bonus + bonuses.hp).max(1);
 
-    let effective_family = rules.effective_family(profile, record.profile_family.as_ref());
-    let fam_rules = rules.family_rules(&effective_family);
+    let effective_family = rules.effective_family(profile, record.profile_family);
+    let fam_rules = rules.family_rules(effective_family);
     let dr_dice = fam_rules.hd.clone();
     let bonus_dr = fam_rules.bonus_dr;
     let bonus_pc = fam_rules.bonus_pc;
@@ -70,22 +71,10 @@ pub(crate) fn compute_resources(
 
     let max_dr = (2 + stat_con + bonus_dr + bonuses.dr + age_bonus_dr).max(0);
 
-    let luck_stat_val = luck_stat_replacement
-        .map(|s| final_stats.get(s))
-        .unwrap_or(stat_cha);
+    let luck_stat_val = luck_stat_replacement.map_or(stat_cha, |s| final_stats.get(s));
     let max_pc = (2 + luck_stat_val + bonus_pc + bonuses.pc + age_bonus_pc).max(0);
 
-    let spell_count = effective_abilities
-        .iter()
-        .filter(|acq| {
-            get_effective_rank(record, &acq.path_id, acq.rank, rules)
-                .is_some_and(|r| r.is_spell)
-        })
-        .count() as i32;
-
-    let mana_base_stat = mana_stat_replacement
-        .map(|s| final_stats.get(s))
-        .unwrap_or(stat_vol);
+    let mana_base_stat = mana_stat_replacement.map_or(stat_vol, |s| final_stats.get(s));
 
     let max_pm = if spell_count > 0 {
         (mana_base_stat + spell_count + bonuses.pm).max(0)
@@ -107,11 +96,7 @@ pub(crate) fn compute_resources(
             .as_deref()
             .is_some_and(|sec| sec != record.profile_id)
         || record.acquired_abilities.iter().any(|a| {
-            rules
-                .paths
-                .get(&a.path_id)
-                .and_then(|p| p.path_type.as_deref())
-                == Some("profile")
+            rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Profile)
                 && !profile.paths.contains(&a.path_id)
         });
 
@@ -128,7 +113,7 @@ pub(crate) fn compute_resources(
         max_pc,
         max_pm,
         energy_type,
-        effective_family: effective_family.clone(),
+        effective_family,
         is_hybrid,
         secondary_profile_name,
         age_bonus_pc,

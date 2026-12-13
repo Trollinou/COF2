@@ -36,7 +36,7 @@ pub fn age_creation_capability_points(category: Option<StartingAgeCategory>) -> 
     match category {
         Some(StartingAgeCategory::Mur) => 2,
         Some(StartingAgeCategory::Venerable) => 4,
-        Some(StartingAgeCategory::TresJeune) | Some(StartingAgeCategory::Jeune) | None => 0,
+        Some(StartingAgeCategory::TresJeune | StartingAgeCategory::Jeune) | None => 0,
     }
 }
 
@@ -45,7 +45,7 @@ pub fn age_creation_max_rank(category: Option<StartingAgeCategory>) -> u8 {
     match category {
         Some(StartingAgeCategory::Mur) => 2,
         Some(StartingAgeCategory::Venerable) => 3,
-        Some(StartingAgeCategory::TresJeune) | Some(StartingAgeCategory::Jeune) | None => 1,
+        Some(StartingAgeCategory::TresJeune | StartingAgeCategory::Jeune) | None => 1,
     }
 }
 
@@ -111,7 +111,7 @@ pub fn allowed_age_range(
 
     match category {
         Some(StartingAgeCategory::TresJeune) => {
-            let min = if start_min == 0 { 0 } else { 1 };
+            let min = u32::from(start_min != 0);
             let max = start_ref.saturating_sub(1).max(min);
             (min, max)
         }
@@ -131,7 +131,7 @@ pub fn default_age_string_for_people(
     let (min, max) = allowed_age_range(starting_age, life_expectancy, category);
     let value = match category {
         Some(StartingAgeCategory::TresJeune) => {
-            let delta = ((max as f64) * 0.15).round() as u32;
+            let delta = (max * 15 + 50) / 100;
             max.saturating_sub(delta).max(min)
         }
         Some(StartingAgeCategory::Mur) => (min + max) / 2,

@@ -91,63 +91,12 @@ fn list_replacement_options(
         .collect()
 }
 
-/// Résout les capacités effectives (acquises + empruntées via `grantExternalAbility`).
-pub(crate) fn resolve_effective_abilities(
+/// Résout en une passe les capacités effectives et les dons externes détaillés.
+pub(crate) fn resolve_abilities_and_grants(
     record: &CharacterRecord,
     rules: &RulesDatabase,
-) -> Vec<AcquiredAbility> {
+) -> (Vec<AcquiredAbility>, Vec<ResolvedExternalGrant>) {
     let mut effective = record.acquired_abilities.clone();
-    let mut owned: HashSet<(String, u8)> = record
-        .acquired_abilities
-        .iter()
-        .map(|a| ability_key(&a.path_id, a.rank))
-        .collect();
-
-    for acq in &record.acquired_abilities {
-        let grant_rule = get_effective_rank(record, &acq.path_id, acq.rank, rules)
-            .and_then(|r| r.modifiers.as_ref())
-            .and_then(|m| m.grant_external_ability.as_ref());
-
-        let Some(rule) = grant_rule else {
-            continue;
-        };
-
-        let source_key = rank_choice_key(&acq.path_id, acq.rank);
-        let choice = record.external_ability_choices.get(&source_key);
-
-        if let Some(ref def) = rule.default_ability {
-            let def_key = ability_key(&def.path_id, def.rank);
-            if !owned.contains(&def_key) {
-                owned.insert(def_key);
-                effective.push(AcquiredAbility {
-                    path_id: def.path_id.clone(),
-                    rank: def.rank,
-                });
-            } else if let Some(chosen) = choice {
-                let options = list_replacement_options(rule, &owned, rules);
-                let chosen_key = ability_key(&chosen.path_id, chosen.rank);
-                if options.contains(&chosen_key) {
-                    owned.insert(chosen_key);
-                    effective.push(chosen.clone());
-                }
-            }
-        } else if let Some(chosen) = choice {
-            if !chosen.path_id.is_empty() && chosen.rank > 0 {
-                let chosen_key = ability_key(&chosen.path_id, chosen.rank);
-                owned.insert(chosen_key);
-                effective.push(chosen.clone());
-            }
-        }
-    }
-
-    effective
-}
-
-/// Résout les dons externes détaillés (source, capacité effective, options disponibles).
-pub fn resolve_external_grants(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> Vec<ResolvedExternalGrant> {
     let mut owned: HashSet<(String, u8)> = record
         .acquired_abilities
         .iter()
@@ -171,12 +120,14 @@ pub fn resolve_external_grants(
             let def_key = ability_key(&def.path_id, def.rank);
             if !owned.contains(&def_key) {
                 owned.insert(def_key);
+                let granted = AcquiredAbility {
+                    path_id: def.path_id.clone(),
+                    rank: def.rank,
+                };
+                effective.push(granted.clone());
                 grants.push(ResolvedExternalGrant {
                     source_key,
-                    ability: Some(AcquiredAbility {
-                        path_id: def.path_id.clone(),
-                        rank: def.rank,
-                    }),
+                    ability: Some(granted),
                     available_options: Vec::new(),
                     is_auto_granted: true,
                 });
@@ -197,6 +148,16 @@ pub fn resolve_external_grants(
         });
         if let Some(ref sel) = selected {
             owned.insert(ability_key(&sel.path_id, sel.rank));
+            effective.push(sel.clone());
+        } else if rule.default_ability.is_none() {
+            if let Some(chosen) = choice {
+                if !chosen.path_id.is_empty() && chosen.rank > 0 {
+                    let chosen_key = ability_key(&chosen.path_id, chosen.rank);
+                    if owned.insert(chosen_key) {
+                        effective.push(chosen.clone());
+                    }
+                }
+            }
         }
 
         grants.push(ResolvedExternalGrant {
@@ -207,5 +168,21 @@ pub fn resolve_external_grants(
         });
     }
 
-    grants
+    (effective, grants)
+}
+
+/// Résout les capacités effectives (acquises + empruntées via `grantExternalAbility`).
+pub(crate) fn resolve_effective_abilities(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> Vec<AcquiredAbility> {
+    resolve_abilities_and_grants(record, rules).0
+}
+
+/// Résout les dons externes détaillés (source, capacité effective, options disponibles).
+pub fn resolve_external_grants(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> Vec<ResolvedExternalGrant> {
+    resolve_abilities_and_grants(record, rules).1
 }
