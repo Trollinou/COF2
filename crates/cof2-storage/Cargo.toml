@@ -7,7 +7,6 @@ license.workspace = true
 
 [dependencies]
 cof2-core = { path = "../cof2-core" }
-serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tempfile.workspace = true

@@ -75,10 +75,12 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
 
 1. **Écriture Atomique & Résilience aux Collisions (`save_atomic` / `save_atomic_with_backup`)** :
    - Création d'un fichier temporaire unique dans le répertoire cible via `tempfile::NamedTempFile::new_in` (`O_EXCL`), évitant les collisions en écriture concurrente et garantissant la suppression automatique en cas d'erreur.
-   - Synchronisation disque (`sync_all()`), persistance atomique (`persist_with_retry()` : jusqu'à 6 tentatives avec backoff exponentiel sur `ErrorKind::PermissionDenied` pour absorber les verrous transitoires NTFS sous Windows), et création d'une copie de secours `.bak` avant écrasement dans `save_character_file`.
-2. **Protection Anti-DoS & Suppression du TOCTOU (`load`)** :
-   - Ouverture directe du fichier sans pré-vérification `exists()`.
-   - Plafonnement strict à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) via contrôle des métadonnées et `Read::take(MAX_CHARACTER_FILE_BYTES + 1)`.
+   - Sérialisation JSON streamée via `BufWriter` + `serde_json::to_writer_pretty`, synchronisation disque (`sync_all()`), persistance atomique (`persist_with_retry()` : retry borné sous `#[cfg(windows)]` sur `PermissionDenied` et codes OS NTFS `5`, `32`, `33` ; persistance directe sur Unix) et synchronisation du répertoire parent (`sync_parent_dir`).
+   - Dans `save_atomic_with_backup`, ouverture directe du fichier existant sans TOCTOU (`try_exists()` supprimé), vérification `metadata.is_file()`, puis création atomique de la copie de secours `.bak` via `NamedTempFile` + `sync_all()` + `persist_with_retry` + `sync_parent_dir` avant d'écrire la nouvelle version.
+2. **Protection Anti-DoS & Suppression du TOCTOU (`load` / `load_raw_json`)** :
+   - Ouverture directe du fichier via `read_checked_bytes` sans pré-vérification `exists()`.
+   - Rejet explicite des chemins qui ne pointent pas vers un fichier régulier (`!metadata.is_file()` $\to$ `ErrorKind::InvalidInput`).
+   - Plafonnement strict à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) via contrôle des métadonnées puis lecture binaire bornée (`Read::take(MAX_CHARACTER_FILE_BYTES + 1)`) et vérification de taille sur octets bruts avant tout décodage UTF-8 (avec retrait du BOM UTF-8 et désérialisation directe via `serde_json::from_slice`).
    - Validation post-désérialisation (`validate_loaded_record`) vérifiant l'intégrité minimale (`id` non vide, `level >= 1`).
 3. **Dialogues Natifs & Erreurs IPC Typées (`src-tauri/src/commands.rs`)** :
    - Les commandes `save_character_file` et `load_character_file` ouvrent directement les sélecteurs de fichiers natifs côté Rust (`tauri_plugin_dialog::DialogExt`), empêchant la WebView de fournir un chemin disque arbitraire en lecture ou en écriture.

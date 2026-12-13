@@ -375,7 +375,6 @@ name = "cof2-storage"
 version = "0.9.7"
 dependencies = [
  "cof2-core",
- "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",

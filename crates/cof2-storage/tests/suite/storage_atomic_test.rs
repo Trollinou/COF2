@@ -2,7 +2,7 @@ use cof2_core::{CharacterRecord, Coins, StatBlock, StatCode};
 use cof2_storage::{CharacterStorage, StorageError, MAX_CHARACTER_FILE_BYTES};
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::io::ErrorKind;
 use std::sync::Arc;
 use std::thread;
 use tempfile::tempdir;
@@ -75,14 +75,6 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
     }
 }
 
-struct FileCleanupGuard(PathBuf);
-
-impl Drop for FileCleanupGuard {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
 #[test]
 fn test_atomic_save_and_load() {
     let dir = tempdir().expect("Création dossier temporaire");
@@ -123,7 +115,7 @@ fn test_overwrite_existing_file_leaves_no_temp_files() {
 }
 
 #[test]
-fn test_backup_created_on_overwrite() {
+fn test_backup_created_and_rotated_on_overwrite() {
     let dir = tempdir().expect("Création dossier temporaire");
     let file_path = dir.path().join("heros_backup.cof2");
     let backup_path = dir.path().join("heros_backup.cof2.bak");
@@ -133,26 +125,108 @@ fn test_backup_created_on_overwrite() {
     assert!(!backup_path.exists(), "Pas de .bak à la création initiale");
 
     let v2 = sample_character("hero-bak", "Kael v2", 3);
-    CharacterStorage::save_atomic_with_backup(&file_path, &v2).expect("Sauvegarde avec backup");
+    CharacterStorage::save_atomic_with_backup(&file_path, &v2).expect("Deuxième sauvegarde");
     assert!(backup_path.exists(), "Le fichier .bak doit être créé lors d'un écrasement");
 
-    let loaded_main = CharacterStorage::load(&file_path).expect("Chargement principal");
-    let loaded_bak = CharacterStorage::load(&backup_path).expect("Chargement backup");
+    let loaded_main = CharacterStorage::load(&file_path).expect("Chargement principal v2");
+    let loaded_bak = CharacterStorage::load(&backup_path).expect("Chargement backup v1");
     assert_eq!(loaded_main.name, "Kael v2");
     assert_eq!(loaded_main.level, 3);
     assert_eq!(loaded_bak.name, "Kael v1");
     assert_eq!(loaded_bak.level, 1);
+
+    let v3 = sample_character("hero-bak", "Kael v3", 5);
+    CharacterStorage::save_atomic_with_backup(&file_path, &v3).expect("Troisième sauvegarde");
+
+    let loaded_main = CharacterStorage::load(&file_path).expect("Chargement principal v3");
+    let loaded_bak = CharacterStorage::load(&backup_path).expect("Chargement backup v2");
+    assert_eq!(loaded_main.name, "Kael v3");
+    assert_eq!(loaded_main.level, 5);
+    assert_eq!(loaded_bak.name, "Kael v2");
+    assert_eq!(loaded_bak.level, 3);
+
+    let mut entries: Vec<String> = fs::read_dir(dir.path())
+        .expect("Lecture dossier")
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    entries.sort();
+    assert_eq!(
+        entries,
+        vec![
+            "heros_backup.cof2".to_string(),
+            "heros_backup.cof2.bak".to_string()
+        ]
+    );
 }
 
 #[test]
-fn test_save_relative_filename_without_parent() {
-    let filename = format!("cof2_storage_rel_test_{}.cof2", std::process::id());
-    let _guard = FileCleanupGuard(PathBuf::from(&filename));
-    let original = sample_character("hero-rel", "Relatif", 1);
+fn test_save_creates_nested_parent_dirs() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let nested_path = dir.path().join("a").join("b").join("c").join("hero.cof2");
+    let original = sample_character("hero-nested", "Imbriqué", 4);
 
-    CharacterStorage::save_atomic(&filename, &original).expect("Sauvegarde sans dossier parent");
-    let loaded = CharacterStorage::load(&filename).expect("Chargement sans dossier parent");
-    assert_eq!(loaded.id, "hero-rel");
+    CharacterStorage::save_atomic(&nested_path, &original)
+        .expect("Création automatique des dossiers parents");
+    let loaded = CharacterStorage::load(&nested_path).expect("Chargement réussi");
+    assert_eq!(loaded.id, "hero-nested");
+    assert_eq!(loaded.level, 4);
+}
+
+#[test]
+fn test_load_raw_json() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let file_path = dir.path().join("raw.json");
+    let original = sample_character("hero-raw", "Brut", 2);
+
+    CharacterStorage::save_atomic(&file_path, &original).expect("Sauvegarde réussie");
+    let raw = CharacterStorage::load_raw_json(&file_path).expect("Chargement JSON brut");
+    assert_eq!(raw["id"].as_str(), Some("hero-raw"));
+    assert_eq!(raw["level"].as_u64(), Some(2));
+}
+
+#[test]
+fn test_load_with_utf8_bom() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let file_path = dir.path().join("bom.cof2");
+    let original = sample_character("hero-bom", "Éléonore", 2);
+    let json = serde_json::to_vec_pretty(&original).expect("Sérialisation JSON");
+
+    let mut with_bom = Vec::with_capacity(3 + json.len());
+    with_bom.extend_from_slice(b"\xEF\xBB\xBF");
+    with_bom.extend_from_slice(&json);
+    fs::write(&file_path, &with_bom).expect("Écriture avec BOM UTF-8");
+
+    let loaded = CharacterStorage::load(&file_path).expect("Chargement avec BOM UTF-8");
+    assert_eq!(loaded.id, "hero-bom");
+    assert_eq!(loaded.name, "Éléonore");
+
+    let raw = CharacterStorage::load_raw_json(&file_path).expect("Chargement brut avec BOM UTF-8");
+    assert_eq!(raw["id"].as_str(), Some("hero-bom"));
+}
+
+#[test]
+fn test_load_invalid_record_empty_or_whitespace_id() {
+    let dir = tempdir().expect("Création dossier temporaire");
+
+    for (filename, invalid_id) in [("empty_id.cof2", ""), ("whitespace_id.cof2", "   ")] {
+        let path = dir.path().join(filename);
+        let invalid_record = sample_character(invalid_id, "SansId", 1);
+        CharacterStorage::save_atomic(&path, &invalid_record).expect("Écriture JSON");
+
+        let err = CharacterStorage::load(&path).expect_err("ID vide ou blanc doit être rejeté");
+        assert!(matches!(err, StorageError::InvalidRecord(_)));
+    }
+}
+
+#[test]
+fn test_load_directory_rejected() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let err = CharacterStorage::load(dir.path()).expect_err("Un dossier doit être rejeté");
+    assert!(matches!(
+        err,
+        StorageError::Io(ref io_err) if io_err.kind() == ErrorKind::InvalidInput
+    ));
 }
 
 #[test]
@@ -230,6 +304,50 @@ fn test_concurrent_atomic_saves() {
         .filter(|name| name != "concurrent.cof2")
         .collect();
     assert!(temp_files.is_empty(), "Aucun fichier temporaire résiduel : {temp_files:?}");
+}
+
+#[test]
+fn test_concurrent_saves_with_backup() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let file_path = Arc::new(dir.path().join("concurrent_bak.cof2"));
+    let backup_path = dir.path().join("concurrent_bak.cof2.bak");
+
+    let initial = sample_character("hero-concurrent-bak", "Héros 0", 1);
+    CharacterStorage::save_atomic_with_backup(&*file_path, &initial)
+        .expect("Sauvegarde initiale réussie");
+
+    let mut handles = Vec::new();
+    for idx in 1..=8u8 {
+        let path = Arc::clone(&file_path);
+        handles.push(thread::spawn(move || {
+            let record = sample_character("hero-concurrent-bak", &format!("Héros {idx}"), idx);
+            CharacterStorage::save_atomic_with_backup(&*path, &record)
+                .expect("Sauvegarde concurrente avec backup réussie");
+        }));
+    }
+
+    for handle in handles {
+        handle.join().expect("Thread terminé sans panique");
+    }
+
+    let loaded_main = CharacterStorage::load(&*file_path).expect("JSON principal valide");
+    assert_eq!(loaded_main.id, "hero-concurrent-bak");
+    assert!((1..=8).contains(&loaded_main.level));
+
+    let loaded_bak = CharacterStorage::load(&backup_path).expect("JSON backup valide");
+    assert_eq!(loaded_bak.id, "hero-concurrent-bak");
+    assert!((1..=8).contains(&loaded_bak.level));
+
+    let temp_files: Vec<String> = fs::read_dir(dir.path())
+        .expect("Lecture dossier")
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|name| name != "concurrent_bak.cof2" && name != "concurrent_bak.cof2.bak")
+        .collect();
+    assert!(
+        temp_files.is_empty(),
+        "Aucun fichier temporaire résiduel : {temp_files:?}"
+    );
 }
 
 #[test]

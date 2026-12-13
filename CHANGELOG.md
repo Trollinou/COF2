@@ -81,9 +81,17 @@
   - Typage fort par enums Serde dans `rules.rs` (`ShieldPermission`, `ArmorItemType`, `PathType`, `RacialStatOption`, `BonusTarget`, `SubstitutionTarget`, `BonusCondition`, `WeaponFilter`, `CapRule`, `DamageStatOverride`), pré-tri numérique de `at_rank`/`at_level`, singleton `RulesDatabase::global()` (`OnceLock`) et index déterministes `O(1)` (`armor_rank`, `deity_aliases`, `deity_domain_paths`, `path_owner_profile`).
   - Optimisations du chemin chaud : `Copy` sur `ProfileFamily`/`Coins`/`AttackBonuses`, `ComputeContext<'a>` + résolution en 1 passe `resolve_abilities_and_grants` (`grants.rs`), comptage `spell_count` en Passe 1 (`stats.rs` $\to$ `resources.rs`), zéro allocation dans `bonuses.rs`, pré-filtrage rapide `WeaponProficiencyContext` et tests `O(1)` d'armures/boucliers (`equipment.rs`), chemins légers pour `validate_step_6_identity` (`wizard.rs`) et `calculate_level_up_hp_gain` (`progression.rs`), passage par référence `&Value` de `validate_and_migrate_record`, et découpage modulaire complet (0 warning Clippy strict).
   - Ajout de 5 tests de non-régression dans `crates/cof2-core/tests/suite/migrated_rules_test.rs`.
+- **Optimisation et durcissement de la persistance locale `cof2-storage` (`crates/cof2-storage/`, `Cargo.lock`)** :
+  - Sérialisation JSON streamée bufferisée (`BufWriter` + `serde_json::to_writer_pretty`) dans `save_atomic` sans allocation intermédiaire de chaîne, et retrait de la dépendance directe inutilisée `serde` dans `crates/cof2-storage/Cargo.toml`.
+  - Lecture binaire pré-allouée (`read_checked_bytes` + `serde_json::from_slice`) avec prise en charge transparente du BOM UTF-8 (`strip_utf8_bom`).
+  - Ciblage OS de `persist_with_retry` : retry borné sur verrous transitoires NTFS (`PermissionDenied` et codes OS `5`, `32`, `33`) restreint à `#[cfg(windows)]` sans `unreachable!()`, et persistance directe sans latence sur non-Windows.
+  - Extension de la couverture de tests (`3` tests unitaires dans `src/lib.rs` et `15` tests d'intégration dans `tests/suite/storage_atomic_test.rs`, couvrant `load_raw_json`, BOM UTF-8, rejet de répertoire, dossiers imbriqués, rotation `.bak` sur 3 sauvegardes et écritures concurrentes avec backup, sans écriture dans le CWD).
 
 ### Corrigé
 
+- **Atomicité du `.bak` et sécurité de lecture dans `cof2-storage` (`crates/cof2-storage/src/lib.rs`)** :
+  - Suppression du TOCTOU (`try_exists()` + `fs::copy()`) dans `save_atomic_with_backup` au profit d'une ouverture directe suivie d'une copie atomique via `NamedTempFile` (`io::copy` $\to$ `sync_all()` $\to$ `persist_with_retry` $\to$ `sync_parent_dir`).
+  - Contrôle strict `metadata.is_file()` à l'ouverture (rejet des répertoires/fichiers spéciaux avec `ErrorKind::InvalidInput`) et contrôle de la limite `MAX_CHARACTER_FILE_BYTES` sur octets bruts avant tout décodage UTF-8 (évite une fausse erreur `InvalidData` sur coupure multi-octets).
 - **Arme sacrée du Prêtre dans `equipmentOptions` (`crates/cof2-core/src/engine/equipment.rs`)** : résolution du contexte de divinité (`resolve_deity_context`) dans `get_allowed_weapons_for_record` afin d'inclure les armes sacrées dérogatoires dans `sheet.equipment_options.allowed_weapons`.
 - **Montée de niveau & Rollback (`crates/cof2-core/src/engine/progression.rs`, `crates/cof2-core/src/models.rs`, `src/hooks/useLevelUpState.ts`, `src/bindings.ts`)** :
   - Préservation des armes enrichies (`computed.record.weapons` : `attack_stat_used` / `attack_stat_source`) lors de `apply_level_up` et `rollback_to_level`.

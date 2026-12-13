@@ -116,11 +116,11 @@ COF2/
 ### C. Persistance Locale & Sécurité I/O (`crates/cof2-storage`)
 
 1. **Sauvegardes Atomiques (Zéro Corruption)** :
-   - Lors de la sauvegarde d'un fichier `.cof2`, écrire dans un fichier temporaire unique (`tempfile::NamedTempFile::new_in` avec `O_EXCL` et nettoyage RAII en cas d'erreur), forcer la synchronisation disque (`sync_all()`), puis persister atomiquement (`persist_with_retry` : jusqu'à 6 tentatives avec backoff exponentiel sur `ErrorKind::PermissionDenied` pour absorber les verrous transitoires NTFS sous Windows).
-   - Lors d'un écrasement depuis l'application desktop (`save_atomic_with_backup`), créer une copie de secours `<nom>.cof2.bak` avant d'écrire la nouvelle version.
+   - Lors de la sauvegarde d'un fichier `.cof2`, sérialiser en streaming via `BufWriter` + `serde_json::to_writer_pretty` dans un fichier temporaire unique (`tempfile::NamedTempFile::new_in` avec `O_EXCL` et nettoyage RAII en cas d'erreur), forcer la synchronisation disque (`sync_all()`), puis persister atomiquement (`persist_with_retry` : retry borné sous `#[cfg(windows)]` jusqu'à 6 tentatives avec backoff exponentiel sur `PermissionDenied` et codes NTFS `5 | 32 | 33`, persistance directe sans latence sur Unix) suivi de `sync_parent_dir`.
+   - Lors d'un écrasement depuis l'application desktop (`save_atomic_with_backup`), ouvrir directement le fichier cible (`File::open`, sans `try_exists()` TOCTOU), vérifier `metadata.is_file()`, puis créer de manière atomique la copie de secours `<nom>.cof2.bak` via `NamedTempFile` + `sync_all()` + `persist_with_retry` + `sync_parent_dir` avant d'écrire la nouvelle version.
 2. **Sécurité I/O & Validation** :
    - Validation d'extension (`.cof2` / `.json`) côté Rust (`validate_character_extension`) avant toute opération disque dans `src-tauri/src/commands.rs`.
-   - Plafonnement de lecture à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) et ouverture directe sans check TOCTOU (`exists()`).
+   - Lecture sécurisée (`read_checked_bytes`) avec ouverture directe sans check TOCTOU (`exists()`), rejet des fichiers non réguliers (`!metadata.is_file()`), plafonnement à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) contrôlé sur octets bruts avant tout décodage UTF-8, retrait du BOM UTF-8 (`strip_utf8_bom`) et désérialisation directe par `serde_json::from_slice`.
 3. **Aucune Dépendance Réseau** :
    - La persistance s'effectue exclusivement sur le système de fichiers local.
 
