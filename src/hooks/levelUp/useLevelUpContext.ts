@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  commands,
-  type LevelUpContext,
-  type LevelUpHpGainResult,
+import { commands } from '@platform';
+import type {
+  LevelUpContext,
+  LevelUpHpGainResult,
 } from '../../bindings';
 import {
   getPathById,

@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { commands, type EquipmentOptionsResult } from '../../../bindings';
+import { commands } from '@platform';
+import type { EquipmentOptionsResult } from '../../../bindings';
 import type {
   ArmorItem,
   CharacterSheet,

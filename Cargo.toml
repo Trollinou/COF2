@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/cof2-core",
     "crates/cof2-storage",
+    "crates/cof2-wasm",
     "src-tauri",
 ]
 
@@ -20,6 +21,7 @@ tempfile = "3.10"
 specta = { version = "=2.0.0-rc.22", features = ["derive"] }
 specta-typescript = "0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["javascript", "typescript"] }
+wasm-bindgen = "0.2"
 
 [profile.dev.package."*"]
 debug = 0

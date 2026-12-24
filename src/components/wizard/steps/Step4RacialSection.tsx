@@ -1,5 +1,6 @@
 import type React from 'react';
-import { commands, type ResolvedExternalGrant } from '../../../bindings';
+import { commands } from '@platform';
+import type { ResolvedExternalGrant } from '../../../bindings';
 import type { CharacterSheet, HumanDiversityChoice, PeopleData, PathData } from '../../../types/cof2';
 import { getEffectivePathRank, getPathById, isHistoricalMode } from '../../../engine/compendium';
 import { ChevronDown, ChevronUp } from 'lucide-react';

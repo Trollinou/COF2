@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
-import { commands, type StepValidationResult } from '../../bindings';
+import { commands } from '@platform';
+import type { StepValidationResult } from '../../bindings';
 import { ALL_STAT_CODES } from '../../engine/compendium';
 import type {
   CharacterSheet,

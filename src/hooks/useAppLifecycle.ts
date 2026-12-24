@@ -1,11 +1,11 @@
-import { listen } from '@tauri-apps/api/event';
+import { commands, subscribeMenuActions } from '@platform';
 import { useEffect, useRef, useState } from 'react';
-import { commands } from '../bindings';
 import type { CharacterSheet } from '../types/cof2';
 
 const STORAGE_KEY = 'cof2_active_character';
 
-export type MenuActionType = 'new' | 'load' | 'save' | 'print' | 'options';
+export type { MenuActionType } from '../platform/types';
+import type { MenuActionType } from '../platform/types';
 
 export const PLACEHOLDER_CHARACTER: CharacterSheet = {
   id: 'init',
@@ -74,20 +74,33 @@ export function useAppLifecycle({
   const menuHandlersRef = useRef(menuHandlers);
   menuHandlersRef.current = menuHandlers;
 
+  const characterRef = useRef(character);
+  characterRef.current = character;
+
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
       let initial: CharacterSheet | null = null;
+      let shouldClearCorrupted = false;
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const res = await commands.validateCharacter(saved);
           if (res.status === 'ok') {
             initial = res.data.character;
+          } else {
+            shouldClearCorrupted = true;
           }
         }
       } catch {
-        // Fallback below
+        shouldClearCorrupted = true;
+      }
+      if (shouldClearCorrupted) {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Ignore storage removal errors (private mode, quota, etc.)
+        }
       }
       if (!initial) {
         try {
@@ -132,32 +145,33 @@ export function useAppLifecycle({
     return () => clearTimeout(timer);
   }, [isHydrated, hydrationError, character]);
 
-  // Listen to native Tauri menu bar events
+  // Flush immédiat lors du masquage ou déchargement de la page (F5 / fermeture onglet).
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    let disposed = false;
-
-    listen<MenuActionType>('menu-action', (event) => {
-      const handler = menuHandlersRef.current[event.payload];
-      if (handler) handler();
-    })
-      .then((fn) => {
-        if (disposed) {
-          fn();
-        } else {
-          unlisten = fn;
-        }
-      })
-      .catch((err) => {
-        if (import.meta.env.DEV) {
-          console.error('[App] Failed to attach menu-action listener:', err);
-        }
-      });
-
-    return () => {
-      disposed = true;
-      if (unlisten) unlisten();
+    if (!isHydrated || hydrationError) return;
+    const flushNow = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(characterRef.current));
+      } catch (e) {
+        console.warn('LocalStorage flush failed', e);
+      }
     };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flushNow();
+    };
+    window.addEventListener('pagehide', flushNow);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isHydrated, hydrationError]);
+
+  // Listen to native Tauri menu bar events (no-op in Web mode)
+  useEffect(() => {
+    return subscribeMenuActions((action) => {
+      const handler = menuHandlersRef.current[action];
+      if (handler) handler();
+    });
   }, []);
 
   return { isHydrated, hydrationError };

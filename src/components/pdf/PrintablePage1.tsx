@@ -41,7 +41,7 @@ export const PrintablePage1: React.FC<PrintablePage1Props> = ({
 }) => {
   return (
     <div className="print-page flex flex-col justify-start font-sans select-text">
-      <div className="w-full h-[288mm] max-h-[288mm] border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
+      <div className="w-full h-full max-h-full border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
         <div className="w-full h-full border border-stone-700 p-1.5 flex flex-col justify-between overflow-hidden">
           {/* 5-Column Main Body: Col 1 (2/5) | Cols 2+3 (3/5) */}
           <div className="flex-1 grid grid-cols-5 gap-2 text-stone-900 pb-1 overflow-hidden">

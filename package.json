@@ -10,12 +10,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:web": "VITE_TARGET=web vite",
     "data:editor": "vite --config tools/data-editor/vite.config.mts",
     "test": "vitest run",
     "lint": "biome lint src",
     "lint:fix": "biome lint --write src",
     "build": "tsc && vite build",
+    "build:wasm": "wasm-pack build crates/cof2-wasm --target web --release --out-dir ../../src/platform/wasm-pkg",
+    "build:web": "npm run build:wasm && tsc && VITE_TARGET=web vite build",
+    "build:web:bundle": "tsc && VITE_TARGET=web vite build",
     "preview": "vite preview",
+    "preview:web": "vite preview --outDir dist-web",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },

@@ -55,11 +55,21 @@ npm run tauri:dev
 ```
 Une fenêtre d'application native ultra-légère s'ouvrira directement sur votre écran.
 
-### 2. Lancer l'application dans votre navigateur (Vite autonome)
+### 2. Lancer l'application en mode Web (WebAssembly autonome)
 ```bash
-npm run dev
+npm run build:wasm
+npm run dev:web
 ```
 Ouvrez ensuite l'URL indiquée (par défaut `http://localhost:1420`).
+
+### 3. Déployer le mode Web avec Docker & Caddy (Debian Trixie)
+Le mode Web est **100 % statique** : le moteur `cof2-core` tourne en WebAssembly dans le navigateur de chaque visiteur (zéro stockage serveur, zéro authentification, import/export `.cof2` interopérable avec la version Desktop et sauvegarde automatique dans le `localStorage` du navigateur).
+
+```bash
+# Construire et démarrer le conteneur Nginx non-root durci
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+Un exemple de configuration reverse proxy HTTPS est fourni dans `deploy/Caddyfile.example` (et la configuration Nginx/CSP dans `deploy/nginx.conf`).
 
 ---
 
@@ -81,9 +91,12 @@ Les installateurs natifs seront générés automatiquement :
 - `Cargo.toml` : Workspace racine Cargo liant les crates Rust avec profils `dev` allégés (`debug = 0` pour les dépendances) et profil `release` optimisé (`lto = true`, `codegen-units = 1`, `strip = true`, `panic = "abort"`).
 - `crates/cof2-core/` : Moteur de règles pur en Rust (sans dépendance UI/OS/Tauri), embarquant statiquement le compendium JSON via `include_str!`.
 - `crates/cof2-storage/` : Bibliothèque de persistance locale atomique (fichiers `.cof2` / `.json`).
+- `crates/cof2-wasm/` : Façade WebAssembly (`wasm-bindgen`) exposant `cof2-core` pour la cible Web statique.
+- `deploy/` : Configuration Nginx non-root (`nginx.conf`), `docker-compose.yml` durci et exemple Caddy (`Caddyfile.example`).
 - `src-tauri/` : Shell desktop Tauri v2 avec commandes IPC, bindings typés (`tauri-specta`), gestion d'impression native et localisation système (français).
 - `src/` : Interface utilisateur déclarative en React 19, TypeScript et Tailwind CSS.
   - `src/bindings.ts` : Contrats et fonctions IPC typées générées par `tauri-specta`.
+  - `src/platform/` : Adaptateurs bi-cibles (`@platform`) : `tauri.ts` (Desktop) et `web.ts` / `webFileIo.ts` (Web WASM).
   - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `deities.json`, `equipment.json`, `tables.json`).
   - `src/config/` : Registre déclaratif des extensions et règles optionnelles (`sourceBooks.ts`).
   - `src/engine/` : Pont IPC Rust (`rustBridge.ts`) et compendium modulaire (`compendium/{data,historical,profiles,deities}.ts` via `compendium.ts`).

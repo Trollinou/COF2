@@ -18,8 +18,23 @@ use crate::rules::{PeopleStatic, RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
+#[cfg(target_arch = "wasm32")]
+use std::sync::atomic::{AtomicU64, Ordering};
 
+#[cfg(target_arch = "wasm32")]
+static WASM_CLOCK_MILLIS: AtomicU64 = AtomicU64::new(0);
+#[cfg(target_arch = "wasm32")]
+static WASM_ID_SEQ: AtomicU64 = AtomicU64::new(1);
+
+/// Met à jour l'horloge UTC (millisecondes depuis l'époque Unix) utilisée sous `wasm32`.
+#[cfg(target_arch = "wasm32")]
+pub fn set_wasm_clock_millis(millis: u64) {
+    WASM_CLOCK_MILLIS.store(millis, Ordering::Relaxed);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn generate_character_id_and_timestamp() -> (String, String) {
     let duration = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -29,6 +44,17 @@ pub(crate) fn generate_character_id_and_timestamp() -> (String, String) {
     let id = format!("char_{millis}_{sub_nanos:09x}");
     let secs = duration.as_secs();
     let iso = format_unix_secs_iso(secs, duration.subsec_millis());
+    (id, iso)
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn generate_character_id_and_timestamp() -> (String, String) {
+    let millis = u128::from(WASM_CLOCK_MILLIS.load(Ordering::Relaxed));
+    let seq = WASM_ID_SEQ.fetch_add(1, Ordering::Relaxed);
+    let id = format!("char_{millis}_{seq:09x}");
+    let secs = (millis / 1_000) as u64;
+    let sub_millis = (millis % 1_000) as u32;
+    let iso = format_unix_secs_iso(secs, sub_millis);
     (id, iso)
 }
 

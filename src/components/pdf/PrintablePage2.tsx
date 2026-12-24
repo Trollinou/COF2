@@ -22,7 +22,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
 }) => {
   return (
       <div className="print-page flex flex-col justify-start font-sans select-text">
-        <div className="w-full h-[288mm] max-h-[288mm] border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
+        <div className="w-full h-full max-h-full border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
           <div className="w-full h-full border border-stone-700 p-1.5 flex flex-col justify-between overflow-hidden">
             {/* Header Block Page 2 (Height: ~16mm) */}
             <div className="flex items-center justify-between border-b-2 border-amber-900 pb-1 flex-shrink-0">
@@ -45,8 +45,8 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
               </div>
             </div>
 
-            {/* 6 Path Slots Grid: Always exactly 3 Columns x 2 Rows (Height: ~258mm) */}
-            <div className="h-[258mm] max-h-[258mm] py-1 overflow-hidden grid grid-cols-3 grid-rows-2 gap-1.5 text-stone-900">
+            {/* 6 Path Slots Grid: Always exactly 3 Columns x 2 Rows */}
+            <div className="flex-1 min-h-0 py-1 overflow-hidden grid grid-cols-3 grid-rows-2 gap-1.5 text-stone-900">
               {/* 1. All paths actually learned/chosen */}
               {learnedPaths.map(path => {
                 const badgeLabel = getPathCategoryLabel(path);
@@ -81,7 +81,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                     </div>
 
                     {/* Ranks List */}
-                    <div className="p-1 flex-1 flex flex-col justify-between divide-y divide-stone-200 overflow-hidden">
+                    <div className="p-1 flex-1 flex flex-col justify-start divide-y divide-stone-200 overflow-hidden">
                       {path.ranks.map(r => {
                         const isAcquired = character.acquiredAbilities.some(
                           a => a.pathId === path.id && a.rank === r.rank
@@ -89,7 +89,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                         const effective = getEffectivePathRank(character, path.id, r.rank);
                         const effRank = effective.rankData ?? r;
                         return (
-                          <div key={r.rank} className="py-0.5 flex items-start gap-1 text-[7px] leading-[1.16]">
+                          <div key={r.rank} className="py-[1.5px] flex items-start gap-1 text-[6.5px] leading-[1.12]">
                             <span
                               className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
                                 isAcquired ? 'bg-amber-700 text-white' : 'bg-white text-transparent'
@@ -105,7 +105,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                               <ActionBadges rank={effRank} variant="print" />
                               <span className="text-stone-700"> : {effRank.description}</span>
                             {effRank.companions && effRank.companions.length > 0 && (
-                              <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
+                              <div className="mt-0.5 text-[6px] leading-[1.08] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
                                 {(isAcquired && effRank.companions.length > 1
                                   ? [
                                       effRank.companions.find(

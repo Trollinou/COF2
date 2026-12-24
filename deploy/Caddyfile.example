@@ -1,0 +1,12 @@
+# Exemple de bloc Caddy pour Debian Trixie (OVH KS-LE-1).
+# Remplacer `cof2.exemple.tld` par votre nom de domaine réel.
+
+cof2.exemple.tld {
+    encode zstd gzip
+
+    # Si Caddy tourne en conteneur sur le même réseau Docker externe `caddy` :
+    reverse_proxy cof2-web:8080
+
+    # Si Caddy tourne directement sur l'hôte (avec `ports: "127.0.0.1:8080:8080"`) :
+    # reverse_proxy 127.0.0.1:8080
+}

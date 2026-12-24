@@ -3,10 +3,23 @@
 ## [Unreleased]
 
 ### Ajouté
+- **Double cible Desktop Tauri + Web statique WebAssembly (Docker / Caddy / Debian Trixie)** :
+  - **Nouveau crate `crates/cof2-wasm`** (`wasm-bindgen`, `cdylib`/`rlib`) exposant les 23 commandes métier pures de `cof2-core` avec des enveloppes JSON strictement alignées sur `Result<T, IpcError>` (limite 10 Mo, retrait BOM UTF-8, zéro `.unwrap()` en production, tests unitaires natifs) et `sync_clock(now_ms: f64)`.
+  - **Horloge UTC compatible `wasm32` (`crates/cof2-core/src/engine/creation.rs`, `crates/cof2-core/src/lib.rs`, `crates/cof2-wasm/src/lib.rs`, `src/platform/web.ts`, `src/platform/cof2-wasm.d.ts`)** : conservation de `SystemTime::now()` hors `wasm32`, et remplacement sous `wasm32` par une horloge atomique synchronisée via `Date.now()` (`set_wasm_clock_millis` / `sync_clock`) afin d'éviter le panic `unreachable` au démarrage WebAssembly.
+  - **Couche d'abstraction Frontend (`src/platform/`)** : sélection à la compilation Vite via l'alias `@platform` (`VITE_TARGET=tauri|web`) entre `tauri.ts` (Desktop inchangé, `src/bindings.ts` intact) et `web.ts` + `webFileIo.ts` (chargement paresseux du `.wasm`, export `Blob`, import `<input type="file">` borné à 10 Mo avec gestion d'annulation, `window.print()`).
+  - **CSP conditionnelle Web WASM (`vite.config.mts`)** : ajout du plugin `cof2-web-wasm-csp` (`transformIndexHtml`) autorisant `'wasm-unsafe-eval'` uniquement sur `VITE_TARGET=web` (`dist-web/index.html`) tout en préservant `script-src 'self'` strict sur la cible Desktop (`dist/index.html`).
+  - **Robustesse `localStorage` (`src/hooks/useAppLifecycle.ts`)** : nettoyage automatique des entrées corrompues à l'hydratation et flush immédiat sur `pagehide` / `visibilitychange`.
+  - **Packaging Docker & Caddy** : ajout de `.dockerignore`, `Dockerfile` multi-stage (`rust:1-slim` + `node:22-slim` + `nginxinc/nginx-unprivileged:1-alpine`), `deploy/nginx.conf` (MIME `application/wasm` via `mime.types`, gzip, cache immuable, CSP avec `'wasm-unsafe-eval'`), `deploy/docker-compose.yml` durci (`read_only`, `cap_drop: ALL`, `no-new-privileges`) et `deploy/Caddyfile.example`.
+  - **Tests & Configuration** : ajout de `src/platform/webFileIo.test.ts`, scripts npm `build:wasm` / `dev:web` / `build:web` / `build:web:bundle` / `preview:web`, mise à jour de `vite.config.mts`, `tsconfig.json`, `biome.json`, `.gitignore`, `AGENTS.md`, `docs/SECURITY.md` et `README.md`.
 - **Filtrage par caractéristiques dans l'assistant de création (Étapes 1 & 2)** :
   - **Peuples (`Step1Peoples.tsx`, `WizardStatFilterBar.tsx`, `wizardHelpers.ts`, `useWizardState.ts`, `CharacterWizard.tsx`)** : ajout d'une barre de puces cliquables à cycle tri-état (`neutre` → `+bonus` → `-malus` → `neutre`) et prise en charge dans la recherche texte des modificateurs fixes et au choix (`+FOR`, `-INT`, `−FOR`, `+choix`, `-choix`, codes nus `AGI` ou multi-critères `"+AGI -FOR"` sans faux positifs sur les descriptions).
   - **Profils (`Step2Profiles.tsx`, `WizardStatFilterBar.tsx`, `wizardHelpers.ts`)** : ajout d'une barre de puces multi-sélection sur les caractéristiques clés (`primaryStats`) et prise en charge des jetons `+CARAC` ou codes nus dans la barre de recherche.
   - **Tests unitaires (`src/hooks/wizard/__tests__/wizardHelpers.test.ts`)** : couverture de `peopleHasStatModifier`, `filterPeoplesList` et `filterProfilesList`.
+
+### Corrigé
+- **Pagination A4 `@media print` et densité Page 2 (`src/index.css`, `src/components/pdf/PrintablePage1.tsx`, `src/components/pdf/PrintablePage2.tsx`, `src/components/pdf/PrintableCharacterSheet.tsx`)** :
+  - Neutralisation des conteneurs `flex` à l'impression (`display: block`, `overflow: visible`), `@page { size: A4 portrait; margin: 5mm; }`, `.print-page` cadrée à `max-width: 199mm; height: 284mm;` avec saut de page placé uniquement entre la page 1 et la page 2 (`.print-page + .print-page`).
+  - Passages des cadres externes de Page 1/Page 2 en `h-full max-h-full` et de la grille 3×2 en `flex-1 min-h-0`, resserrement typographique des rangs de Page 2 (`justify-start`, `text-[6.5px] leading-[1.12]`, encart compagnon `text-[6px] leading-[1.08]`) et ajout d'une astuce Safari dans le bandeau `.no-print` pour les imprimantes physiques à marges fixes.
 
 ## 0.9.8
 

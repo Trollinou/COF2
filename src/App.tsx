@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { commands } from './bindings';
+import { commands } from '@platform';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { OptionsModal } from './components/modals/OptionsModal';

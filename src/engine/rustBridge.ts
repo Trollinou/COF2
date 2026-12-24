@@ -1,9 +1,9 @@
-import {
-  commands,
-  type CharacterRecord,
-  type ComputedCharacterSheet,
-  type IpcError,
-  type LevelProgressionStep,
+import { commands } from "@platform";
+import type {
+  CharacterRecord,
+  ComputedCharacterSheet,
+  IpcError,
+  LevelProgressionStep,
 } from "../bindings";
 import { seedComputedSheetCache } from "../hooks/useComputedSheet";
 

@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+target
+src-tauri/target
+dist
+dist-web
+src/platform/wasm-pkg
+tools/**/dist
+coverage
+regles
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

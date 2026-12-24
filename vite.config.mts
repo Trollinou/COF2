@@ -1,12 +1,43 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import packageJson from './package.json' with { type: 'json' };
 
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const isWebTarget = process.env.VITE_TARGET === 'web';
 const host = process.env.TAURI_DEV_HOST;
+
+const platformAlias = isWebTarget
+  ? {
+      '@platform': path.resolve(rootDir, 'src/platform/web.ts'),
+      '@cof2-wasm': path.resolve(rootDir, 'src/platform/wasm-pkg/cof2_wasm.js'),
+    }
+  : {
+      '@platform': path.resolve(rootDir, 'src/platform/tauri.ts'),
+    };
+
+/**
+ * Autorise `'wasm-unsafe-eval'` uniquement dans la balise meta CSP du build Web WASM,
+ * tout en préservant `script-src 'self'` strict sur la cible Desktop Tauri.
+ */
+const webWasmCspPlugin = {
+  name: 'cof2-web-wasm-csp',
+  transformIndexHtml(html: string) {
+    if (!isWebTarget) return html;
+    return html.replace(
+      "script-src 'self';",
+      "script-src 'self' 'wasm-unsafe-eval';",
+    );
+  },
+};
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), webWasmCspPlugin],
+  resolve: {
+    alias: platformAlias,
+  },
   define: {
     // Injection dynamique de la version depuis package.json accessible partout dans l'application
     __APP_VERSION__: JSON.stringify(packageJson.version),
@@ -19,11 +50,16 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
     watch: {
-      ignored: ['**/src-tauri/**', '**/crates/**', '**/target/**'],
+      ignored: ['**/src-tauri/**', '**/crates/**', '**/target/**', '**/dist-web/**'],
     },
   },
   build: {
-    target: process.env.TAURI_ENV_PLATFORM === 'windows' ? 'chrome105' : 'safari15',
+    outDir: isWebTarget ? 'dist-web' : 'dist',
+    target: isWebTarget
+      ? ['chrome105', 'firefox115', 'safari16']
+      : process.env.TAURI_ENV_PLATFORM === 'windows'
+        ? 'chrome105'
+        : 'safari15',
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

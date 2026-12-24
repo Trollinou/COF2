@@ -13,7 +13,7 @@ L'application web et desktop applique une Content Security Policy stricte via la
 ```
 
 ### Principes appliqués :
-- **`script-src 'self'`** : Aucun script inline (`'unsafe-inline'`) ni évaluation dynamique (`eval()`, `new Function()`) n'est autorisé. Tous les scripts sont regroupés et hachés par Vite.
+- **`script-src 'self'`** : Aucun script inline (`'unsafe-inline'`) ni évaluation dynamique (`eval()`, `new Function()`) n'est autorisé. Tous les scripts sont regroupés et hachés par Vite. En cible Web uniquement (`VITE_TARGET=web`), le plugin `transformIndexHtml` de `vite.config.mts` ajoute `'wasm-unsafe-eval'` (nécessaire à `WebAssembly.instantiateStreaming`), tandis que la cible Desktop Tauri conserve `script-src 'self'` strict.
 - **`object-src 'none'`** : Interdiction absolue d'exécuter des plugins obsolètes ou non sécurisés (Flash, Java, Silverlight, applets).
 - **`base-uri 'self'`** : Prévention des attaques de type *Base-Tag Hijacking* (altération des URLs relatives de chargement des chunks ES modules).
 - **`style-src 'self' 'unsafe-inline'`** : Autorisé uniquement pour les styles injectés dynamiquement par le moteur d'animation Tailwind CSS et les transitions UI.
@@ -89,3 +89,18 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
    - L'extension du fichier sélectionné (`.cof2` ou `.json`) est vérifiée directement sur `&Path` via `validate_character_extension` avant tout accès disque, et `validate_character` rejette tout payload dépassant `MAX_CHARACTER_FILE_BYTES`.
    - Les erreurs IPC retournées à la WebView utilisent l'enum typé `IpcError` (`tauri-specta`), évitant l'exposition de traces internes brutes.
    - La CSP Tauri (`src-tauri/tauri.conf.json`) applique en complément `connect-src 'none'`, `img-src 'self' data:`, `font-src 'self'`, `base-uri 'none'`, `form-action 'none'` et `frame-ancestors 'none'`.
+
+---
+
+## 6. 🌍 Sécurité du Mode Web Statique (WebAssembly / Docker / Caddy)
+
+1. **Exécution 100 % Client & Zéro État Serveur** :
+   - Le moteur `cof2-core` est compilé en WebAssembly (`crates/cof2-wasm`) et exécuté localement dans le navigateur de chaque visiteur.
+   - Aucune fiche de personnage n'est transmise ni stockée sur le serveur (zéro base de données, zéro authentification requise, isolation totale entre utilisateurs).
+   - La persistance automatique optionnelle reste confinée au `localStorage` local (`cof2_active_character`, clé fixe versionnée par `CharacterRecord.version`), nettoyée automatiquement si les données sont invalides ou corrompues.
+2. **Import / Export Navigateur Durci (`src/platform/webFileIo.ts` & `crates/cof2-wasm`)** :
+   - Plafond strict de **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) appliqué à la fois avant lecture côté JS (`file.size`) et dans `cof2-wasm::validate_character` avant désérialisation JSON.
+   - Retrait du BOM UTF-8, validation et migration via `cof2_core::validate_and_migrate_record`, et erreurs typées alignées sur `IpcError`.
+3. **Politique CSP & Durcissement Conteneur (`deploy/nginx.conf`, `deploy/docker-compose.yml`)** :
+   - En-têtes HTTP : `Content-Security-Policy` identique au mode Desktop à l'exception de `'wasm-unsafe-eval'` dans `script-src` (requis pour instancier le module WASM) et `connect-src 'self'`, accompagnés de `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer` (répétés dans les blocs `location` utilisant `add_header`).
+   - Conteneur runtime `nginxinc/nginx-unprivileged:1-alpine` (non-root), système de fichiers `read_only: true`, `tmpfs` dédiés, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, et exposition TLS terminée par Caddy.

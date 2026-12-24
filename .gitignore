@@ -8,6 +8,8 @@ regles/
 
 # Production & Distribution builds
 dist/
+dist-web/
+src/platform/wasm-pkg/
 dist-electron/
 release/
 out/

@@ -1,0 +1,19 @@
+[package]
+name = "cof2-wasm"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Façade WebAssembly (wasm-bindgen) exposant le moteur pur cof2-core pour la cible Web"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cof2-core = { path = "../cof2-core" }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { commands } from '../bindings';
+import { commands } from '@platform';
 import { type AppOptions, isBookSourceEnabled } from '../config/sourceBooks';
 import {
   ALL_STAT_CODES,

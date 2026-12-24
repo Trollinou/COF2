@@ -1,0 +1,32 @@
+services:
+  cof2-web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: cof2-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+      - /var/cache/nginx:size=16m
+      - /var/run:size=4m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Option 1 (recommandée avec Caddy en conteneur sur le même réseau Docker) :
+    # décommenter la section `networks` ci-dessous et retirer `ports`.
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    # networks:
+    #   - caddy
+
+# networks:
+#   caddy:
+#     external: true

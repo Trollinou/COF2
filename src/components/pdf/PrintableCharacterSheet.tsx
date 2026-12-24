@@ -159,6 +159,9 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
           <p className="text-xs text-stone-400">
             Mise en page exacte en 2 pages A4 sur fond blanc, affichant uniquement vos voies réellement apprises.
           </p>
+          <p className="text-[11px] text-stone-500 mt-1">
+            Astuce Safari : si une imprimante physique ajoute des pages blanches à cause de ses marges matérielles, choisissez <em>PDF → Enregistrer au format PDF</em> (ou <em>A4 sans bordures</em> / échelle ~95&nbsp;%).
+          </p>
         </div>
         <button
           onClick={onPrint}

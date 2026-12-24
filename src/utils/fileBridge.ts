@@ -1,4 +1,4 @@
-import { commands } from "../bindings";
+import { commands } from "@platform";
 import { formatIpcError } from "../engine/rustBridge";
 import { seedComputedSheetCache } from "../hooks/useComputedSheet";
 import type { CharacterSheet } from "../types/cof2";

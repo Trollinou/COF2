@@ -1,0 +1,135 @@
+mod error;
+mod progression;
+mod wizard;
+
+use wasm_bindgen::prelude::*;
+
+/// Synchronise l'horloge UTC interne de `cof2-core` depuis le navigateur (`Date.now()`).
+#[wasm_bindgen]
+pub fn sync_clock(now_ms: f64) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        if now_ms.is_finite() && now_ms >= 0.0 {
+            cof2_core::set_wasm_clock_millis(now_ms as u64);
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = now_ms;
+    }
+}
+
+pub use progression::{
+    apply_level_up_character, calculate_armor_spell_mana_cost_character,
+    calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
+    get_level_up_context_character, rollback_character_level, validate_character,
+};
+pub use wizard::{
+    apply_racial_defaults_character, auto_assign_stat_array_character,
+    create_blank_wizard_character, create_default_character, detect_stat_array_preset,
+    evaluate_point_buy, get_default_equipment_character, get_equipment_options_character,
+    resolve_external_grants_character, resolve_human_diversity_choice,
+    sanitize_equipment_character, sanitize_wizard_paths_character,
+    select_profile_with_defaults_character, toggle_wizard_profile_path_character,
+    validate_wizard_state_character,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::error::MAX_CHARACTER_FILE_BYTES;
+    use super::progression::{
+        apply_level_up_character_json, compute_character_json, get_level_up_context_character_json,
+        rollback_character_level_json, validate_character_json,
+    };
+    use super::wizard::{
+        create_default_character_json, evaluate_point_buy_json,
+        validate_wizard_state_character_json,
+    };
+    use serde_json::Value;
+
+    fn parse_envelope(raw: &str) -> Value {
+        serde_json::from_str(raw).expect("valid envelope JSON")
+    }
+
+    #[test]
+    fn default_character_and_compute_round_trip() {
+        let created = parse_envelope(&create_default_character_json());
+        assert_eq!(created["status"], "ok");
+        let record_json = serde_json::to_string(&created["data"]).expect("serialize record");
+
+        let computed = parse_envelope(&compute_character_json(&record_json));
+        assert_eq!(computed["status"], "ok");
+        assert_eq!(computed["data"]["record"]["level"], 1);
+    }
+
+    #[test]
+    fn validate_character_rejects_oversized_and_invalid_json() {
+        let oversized = "a".repeat((MAX_CHARACTER_FILE_BYTES as usize) + 1);
+        let too_large = parse_envelope(&validate_character_json(&oversized));
+        assert_eq!(too_large["status"], "error");
+        assert_eq!(too_large["error"]["kind"], "FileTooLarge");
+
+        let invalid = parse_envelope(&validate_character_json("{not json"));
+        assert_eq!(invalid["status"], "error");
+        assert_eq!(invalid["error"]["kind"], "InvalidFormat");
+    }
+
+    #[test]
+    fn validate_character_accepts_utf8_bom() {
+        let created = parse_envelope(&create_default_character_json());
+        let raw = format!(
+            "\u{feff}{}",
+            serde_json::to_string(&created["data"]).expect("serialize record")
+        );
+        let validated = parse_envelope(&validate_character_json(&raw));
+        assert_eq!(validated["status"], "ok");
+        assert_eq!(validated["data"]["isValid"], true);
+    }
+
+    #[test]
+    fn level_up_and_rollback_round_trip() {
+        let created = parse_envelope(&create_default_character_json());
+        let record_json = serde_json::to_string(&created["data"]).expect("serialize record");
+
+        let ctx = parse_envelope(&get_level_up_context_character_json(&record_json, 2));
+        assert_eq!(ctx["status"], "ok");
+
+        let step = serde_json::json!({
+            "level": 2,
+            "hpGain": 5,
+            "abilitiesLearned": [],
+            "selectedPathIds": [],
+            "pathRankChoices": {},
+            "manualStatBonuses": {},
+            "languagesLearned": [],
+            "secondaryTalentsLearned": [],
+            "externalAbilityChoices": {}
+        })
+        .to_string();
+
+        let leveled = parse_envelope(&apply_level_up_character_json(&record_json, &step));
+        assert_eq!(leveled["status"], "ok");
+        assert_eq!(leveled["data"]["record"]["level"], 2);
+
+        let leveled_record_json =
+            serde_json::to_string(&leveled["data"]["record"]).expect("serialize leveled record");
+        let rolled_back = parse_envelope(&rollback_character_level_json(&leveled_record_json, 1));
+        assert_eq!(rolled_back["status"], "ok");
+        assert_eq!(rolled_back["data"]["record"]["level"], 1);
+    }
+
+    #[test]
+    fn evaluate_point_buy_and_wizard_validation_succeed() {
+        let stats = serde_json::json!({
+            "FOR": 2, "AGI": 1, "CON": 1, "PER": 0, "INT": 0, "VOL": 0, "CHA": 0
+        })
+        .to_string();
+        let eval = parse_envelope(&evaluate_point_buy_json(&stats));
+        assert_eq!(eval["status"], "ok");
+
+        let created = parse_envelope(&create_default_character_json());
+        let record_json = serde_json::to_string(&created["data"]).expect("serialize record");
+        let wizard = parse_envelope(&validate_wizard_state_character_json(&record_json, 1));
+        assert_eq!(wizard["status"], "ok");
+    }
+}

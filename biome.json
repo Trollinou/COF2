@@ -6,6 +6,8 @@
       "!**/src/bindings.ts",
       "!**/src/data/**",
       "!**/dist/**",
+      "!**/dist-web/**",
+      "!**/src/platform/wasm-pkg/**",
       "!**/node_modules/**"
     ]
   },

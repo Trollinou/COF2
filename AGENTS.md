@@ -6,7 +6,7 @@ Ce document rassemble les conventions d'architecture, règles de développement,
 
 ## 1. 🎯 Vue d'Ensemble & Philosophie du Projet
 
-- **Produit :** Application hybride Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19 / Tailwind CSS**) dédiée à la création, la gestion et la progression de personnages pour le jeu de rôle **Chroniques Oubliées Fantasy 2 (COF2)**.
+- **Produit :** Application hybride Desktop (**Rust + Tauri v2**) et Web statique (**Vite / React 19 / Tailwind CSS + WebAssembly**) dédiée à la création, la gestion et la progression de personnages pour le jeu de rôle **Chroniques Oubliées Fantasy 2 (COF2)**.
 - **Principes cardinaux :**
   1. **Fidélité stricte aux règles officielles COF2** : Le moteur de règles Rust (`crates/cof2-core`) est l'unique autorité de calcul (*Single Source of Truth*) pour les formules, profils, peuples, voies, armes et armures.
   2. **Offline-First & Autonomie Totale (Air-Gapped)** : L'application fonctionne à 100% hors-ligne (en convention, en déplacement, etc.). Aucune ressource critique ne dépend d'un CDN ou d'un réseau sortant (`connect-src 'none'`).
@@ -28,9 +28,11 @@ COF2/
 │   ├── cof2-core/             # Moteur de règles COF2 pur en Rust (ZÉRO dépendance UI/OS/Tauri)
 │   │   ├── src/               # Modèles, compendium statique embarqué, moteur modulaire (engine/{age,stats,grants,bonuses,combat,resources,languages,progression})
 │   │   └── tests/             # Tests d'intégration monobinaires (tests/integration_tests.rs -> tests/suite/)
-│   └── cof2-storage/          # Bibliothèque de persistance locale atomique (.tmp -> rename)
-│       ├── src/               # Sauvegarde et chargement non-bloquants zéro-corruption
-│       └── tests/             # Tests de persistance atomique
+│   ├── cof2-storage/          # Bibliothèque de persistance locale atomique (.tmp -> rename)
+│   │   ├── src/               # Sauvegarde et chargement non-bloquants zéro-corruption
+│   │   └── tests/             # Tests de persistance atomique
+│   └── cof2-wasm/             # Façade WebAssembly (wasm-bindgen) exposant cof2-core pour la cible Web
+├── deploy/                    # Configuration Nginx non-root, docker-compose et exemple Caddy
 ├── src-tauri/                 # Shell Desktop Tauri v2 (air-gapped, connect-src 'none')
 │   ├── capabilities/          # Permissions granulaires (default.json)
 │   ├── src/                   # Commandes IPC (commands/{mod,wizard,progression,io}.rs), builder tauri-specta (lib.rs, main.rs)
@@ -39,6 +41,7 @@ COF2/
 │   └── Info.plist             # Déclaration des langues et localisation macOS (fr_FR)
 ├── src/
 │   ├── bindings.ts            # Définitions TypeScript et fonctions IPC générées par tauri-specta
+│   ├── platform/              # Adaptateurs bi-cibles (@platform) : tauri.ts (Desktop), web.ts + webFileIo.ts (Web WASM)
 │   ├── config/                # Registre déclaratif des extensions et règles optionnelles (sourceBooks.ts)
 │   ├── data/                  # Données statiques JSON (peoples, profiles, paths, deities, equipment, tables)
 │   ├── engine/                # Pont Rust/Tauri (rustBridge.ts) et compendium modulaire (compendium/{data,historical,profiles,deities}.ts + barrel compendium.ts)
@@ -154,7 +157,7 @@ COF2/
 ### E. Frontend React 19 ("Dumb UI")
 
 1. **Interface Déclarative Pure** :
-   - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via `useComputedSheet` (`src/hooks/useComputedSheet.ts`, doté d'un cache LRU partagé alimenté via `seedComputedSheetCache` lors des chargements et montées de niveau), `rustBridge.ts` (`src/engine/rustBridge.ts`) et `src/bindings.ts` (application Desktop Tauri standalone exclusive, sans repli Web TS).
+   - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via l'alias de compilation `@platform` (`src/platform/tauri.ts` en mode Desktop, `src/platform/web.ts` en mode Web WASM via `VITE_TARGET=web`), `useComputedSheet` (`src/hooks/useComputedSheet.ts`, doté d'un cache LRU partagé alimenté via `seedComputedSheetCache` lors des chargements et montées de niveau), `rustBridge.ts` (`src/engine/rustBridge.ts`) et les types de `src/bindings.ts` (sans réécriture des règles en TypeScript).
    - **Synchronisation `CharacterRecord` ↔ `useComputedSheet`** : tout nouveau champ mécanique ajouté sur `CharacterRecord` doit être ajouté à `MechanicalFingerprintInput` / `serializeMechanicalFields` et aux dépendances destructurées de `useMemo` dans `src/hooks/useComputedSheet.ts` (ne jamais utiliser `eslint-disable`, ignoré par Biome). Toute commande IPC renvoyant un `ComputedCharacterSheet` complet doit pré-alimenter le cache via `seedComputedSheetCache` (avec garde `sheet?.record` pour les mocks de tests).
    - Le suivi des modifications non sauvegardées (`isDirty`) s'effectue en $O(1)$ via `useCharacterHistory` (`src/utils/useCharacterHistory.ts`, action `MARK_SAVED`).
    - **Voies de profil & Atlas** : toujours utiliser `isPathInProfilePool(profile, pathId)` (jamais `profile.paths.includes(pathId)` seul) afin d'inclure les `optionalPaths`.
@@ -189,7 +192,11 @@ COF2/
 | `cargo test --workspace` | Exécute l'intégralité des tests unitaires et d'intégration Rust |
 | `npm test` | Exécute la suite de tests unitaires Vitest |
 | `npm run lint` | Vérifie la qualité et les règles React/TS via Biome |
-| `npm run build` | Vérifie les types (`tsc`) et génère le bundle de production Vite |
+| `npm run build` | Vérifie les types (`tsc`) et génère le bundle de production Vite Desktop (`dist/`) |
+| `npm run build:wasm` | Compile `crates/cof2-wasm` via `wasm-pack` vers `src/platform/wasm-pkg/` |
+| `npm run build:web` | Compile WASM + bundle Vite Web statique (`dist-web/`) |
+| `npm run dev:web` | Lance le serveur Vite en mode Web WASM (`VITE_TARGET=web`) |
+| `npm run preview:web` | Prévisualise le bundle Web statique `dist-web/` |
 | `npm run tauri:build` | Génère les installateurs et paquets natifs de production (macOS / Windows / Linux) |
 | `npm run dev` | Lance le serveur Vite en mode développement web autonome |
 | `npm run data:editor` | Lance l'éditeur de données autonome pour `src/data/*.json` |

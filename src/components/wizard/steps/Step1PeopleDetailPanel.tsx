@@ -1,6 +1,6 @@
 import type React from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { commands } from '../../../bindings';
+import { commands } from '@platform';
 import { isBookSourceEnabled } from '../../../config/sourceBooks';
 import { STAT_NAMES, getPathById } from '../../../engine/compendium';
 import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';

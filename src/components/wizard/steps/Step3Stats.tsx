@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import { commands, type PointBuyEvaluation } from '../../../bindings';
+import { commands } from '@platform';
+import type { PointBuyEvaluation } from '../../../bindings';
 import type { CharacterSheet, StatCode, ProfileData, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
 import { STAT_NAMES } from '../../../engine/compendium';
 import { POINT_BUY_COSTS, POINT_BUY_MAX_WEAK_STATS } from '../../../utils/uiConstants';

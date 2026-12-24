@@ -1,7 +1,8 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { BookOpen, AlertTriangle } from 'lucide-react';
-import { commands, type ResolvedExternalGrant } from '../../bindings';
+import { commands } from '@platform';
+import type { ResolvedExternalGrant } from '../../bindings';
 import type { CharacterSheet, ActionRank, AbilityRef } from '../../types/cof2';
 import { isBookSourceEnabled } from '../../config/sourceBooks';
 import {

@@ -6,6 +6,8 @@ pub mod validation;
 /// Version applicative unique alignée sur `[workspace.package].version` (`Cargo.toml`).
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+#[cfg(target_arch = "wasm32")]
+pub use engine::creation::set_wasm_clock_millis;
 pub use engine::RulesEngine;
 pub use models::*;
 pub use rules::{RuleError, RulesDatabase};
