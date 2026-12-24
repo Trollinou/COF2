@@ -30,7 +30,6 @@ interface OptionsModalProps {
   unlockedBooks: UnlockedBooks;
   initialUnlockBook?: ExtensionBookId | null;
   onUnlockBook: (book: ExtensionBookId) => void;
-  onLockBook: (book: ExtensionBookId) => void;
   onToggleAtlasRule: (rule: AtlasRuleId) => void;
   onToggleCompagnonRule: (rule: CompagnonRuleId) => void;
   onSetAllAtlasRules: (enabled: boolean) => void;
@@ -45,7 +44,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   unlockedBooks,
   initialUnlockBook = null,
   onUnlockBook,
-  onLockBook,
   onToggleAtlasRule,
   onToggleCompagnonRule,
   onSetAllAtlasRules,
@@ -167,24 +165,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
               <div className="flex items-center gap-1.5">
                 {isAtlasUnlocked ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
-                      className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
-                    >
-                      {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onLockBook('atlas')}
-                      title="Verrouiller l'ouvrage Atlas"
-                      aria-label="Verrouiller l'ouvrage Atlas"
-                      className="p-1 rounded border border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition"
-                    >
-                      <Lock className="w-3 h-3" />
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
+                    className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
+                  >
+                    {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
+                  </button>
                 ) : (
                   <button
                     type="button"
@@ -267,24 +254,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
               <div className="flex items-center gap-1.5">
                 {isCompagnonUnlocked ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
-                      className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
-                    >
-                      {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onLockBook('compagnon')}
-                      title="Verrouiller l'ouvrage Compagnon"
-                      aria-label="Verrouiller l'ouvrage Compagnon"
-                      className="p-1 rounded border border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition"
-                    >
-                      <Lock className="w-3 h-3" />
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
+                    className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
+                  >
+                    {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
+                  </button>
                 ) : (
                   <button
                     type="button"

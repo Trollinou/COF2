@@ -74,7 +74,6 @@ export function App() {
     options: appOptions,
     unlockedBooks,
     unlockBook,
-    lockBook,
     toggleAtlasRule,
     toggleCompagnonRule,
     setAllAtlasRules,
@@ -364,7 +363,6 @@ export function App() {
             unlockedBooks={unlockedBooks}
             initialUnlockBook={optionsInitialBook}
             onUnlockBook={unlockBook}
-            onLockBook={lockBook}
             onToggleAtlasRule={toggleAtlasRule}
             onToggleCompagnonRule={toggleCompagnonRule}
             onSetAllAtlasRules={setAllAtlasRules}

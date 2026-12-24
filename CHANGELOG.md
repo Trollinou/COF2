@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Modifié
+- **Suppression du bouton de reverrouillage manuel des ouvrages (`src/components/modals/OptionsModal.tsx`, `src/hooks/useAppOptions.ts`, `src/App.tsx`)** : retrait du cadenas de reverrouillage et du callback `lockBook` afin d'éviter toute perte accidentelle du déverrouillage *Book Check* (le bouton « Tout désactiver » reste disponible pour désactiver temporairement les règles d'Atlas ou de Compagnon).
+
 ## 0.9.9
 
 ### Ajouté

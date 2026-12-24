@@ -65,21 +65,6 @@ export function useAppOptions() {
     }));
   }, []);
 
-  const lockBook = useCallback((book: ExtensionBookId) => {
-    setUnlockedBooks((prev) => ({
-      ...prev,
-      [book]: false,
-    }));
-    setRawOptions((prev) =>
-      book === 'atlas'
-        ? { ...prev, atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules } }
-        : {
-            ...prev,
-            compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
-          },
-    );
-  }, []);
-
   const toggleAtlasRule = useCallback(
     (rule: AtlasRuleId) => {
       if (!unlockedBooks.atlas) return;
@@ -162,7 +147,6 @@ export function useAppOptions() {
     options,
     unlockedBooks,
     unlockBook,
-    lockBook,
     toggleAtlasRule,
     toggleCompagnonRule,
     setAllAtlasRules,
