@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.9
+
 ### Ajouté
 - **Verrouillage des extensions Atlas & Compagnon par « Book Check » et mode lecture seule** :
   - **Moteur Rust (`crates/cof2-core/src/{books.rs,books/sha256.rs,rules.rs,models.rs,engine/mod.rs,lib.rs}`, `crates/cof2-core/tests/suite/books_test.rs`)** : implémentation SHA-256 FIPS 180-4 autonome sans dépendance externe, 10 défis salés par ouvrage (`atlas` / `compagnon`) sans aucune réponse en clair dans le dépôt ni les binaires, normalisation tolérante (casse, accents, ligatures `œ`/`æ`, ponctuation/espaces), vérification stricte `verify_book_challenge` (2 questions distinctes requises du même ouvrage) et détection `detect_required_books` exposée sur `ComputedCharacterSheet.requiredBooks` (avec désérialisation de `source` sur `PeopleStatic` et `ProfileStatic`, sans faux positif sur `voie-du-mage`).
