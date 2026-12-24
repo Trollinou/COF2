@@ -94,6 +94,10 @@ COF2/
    - **Déterminisme strict** : interdiction d'utiliser `HashMap::values().find(...)` pour une décision métier (ordre `RandomState` aléatoire) ; utiliser `*_order` ou les index pré-calculés de `RulesDatabase` (`armor_rank`, `deity_aliases`, `deity_domain_paths`, `path_owner_profile`).
    - **Chemins légers** : ne jamais appeler `RulesEngine::compute_sheet` en entier lorsqu'une seule donnée dérivée suffit (ex. `stats::compute_stats` pour la CON dans `calculate_level_up_hp_gain` ou l'INT dans la validation d'étape 6).
    - **Contrat rollback UI ↔ Rust** : `useLevelUpState.ts` mute `baseCharForRust` avant `applyLevelUpAsync` ; tout état pré-montée devant être restauré par `rollback_to_level` (ex. `halfHpPending`) doit être transmis dans `LevelProgressionStep` côté frontend (avec repli sur l'état `record` côté Rust).
+6. **Compatibilité WebAssembly (`wasm32-unknown-unknown`) & Parité `cof2-wasm`** :
+   - Ne jamais introduire d'appel système OS non gaté (`std::time::SystemTime::now()`, `std::fs`, `std::net`, `std::thread`, `std::process`, `std::env`) dans `crates/cof2-core`. Tout accès à l'horloge doit passer par `generate_character_id_and_timestamp()` (`SystemTime::now()` hors `wasm32`, horloge atomique `set_wasm_clock_millis` synchronisée via `cof2_wasm::sync_clock(Date.now())` sous `wasm32`).
+   - Toute nouvelle commande métier ajoutée dans `src-tauri/src/commands/` doit être exposée en miroir dans `crates/cof2-wasm`, déclarée dans `src/platform/cof2-wasm.d.ts` et implémentée dans `src/platform/web.ts` (garanti par `PlatformCommands`).
+   - L'accès à `RulesDatabase::global()` dans `cof2-wasm` doit passer par le helper `rules()` (retourne `WasmIpcError::Rules`, zéro `.unwrap()` / `.expect()`).
 
 ---
 
@@ -159,6 +163,7 @@ COF2/
 1. **Interface Déclarative Pure** :
    - Le frontend consomme exclusivement `ComputedCharacterSheet` et les commandes métier retournées par le moteur Rust (`cof2-core`) via l'alias de compilation `@platform` (`src/platform/tauri.ts` en mode Desktop, `src/platform/web.ts` en mode Web WASM via `VITE_TARGET=web`), `useComputedSheet` (`src/hooks/useComputedSheet.ts`, doté d'un cache LRU partagé alimenté via `seedComputedSheetCache` lors des chargements et montées de niveau), `rustBridge.ts` (`src/engine/rustBridge.ts`) et les types de `src/bindings.ts` (sans réécriture des règles en TypeScript).
    - **Synchronisation `CharacterRecord` ↔ `useComputedSheet`** : tout nouveau champ mécanique ajouté sur `CharacterRecord` doit être ajouté à `MechanicalFingerprintInput` / `serializeMechanicalFields` et aux dépendances destructurées de `useMemo` dans `src/hooks/useComputedSheet.ts` (ne jamais utiliser `eslint-disable`, ignoré par Biome). Toute commande IPC renvoyant un `ComputedCharacterSheet` complet doit pré-alimenter le cache via `seedComputedSheetCache` (avec garde `sheet?.record` pour les mocks de tests).
+   - **Isolation `@platform` & `localStorage`** : importer la valeur `commands` exclusivement depuis `@platform` (jamais depuis `src/bindings.ts`, réservé à `src/platform/tauri.ts` et aux `import type`). Garder l'alias `@cof2-wasm` confiné à `VITE_TARGET=web` avec `src/platform/cof2-wasm.d.ts` commité afin de ne jamais casser `npm run build` (Desktop) sans `wasm-pack`. Conserver une clé `localStorage` fixe (`cof2_active_character`, jamais `__APP_VERSION__` dans le nom de clé — la version vit dans `CharacterRecord.version` et passe par `validateCharacter`), avec nettoyage si corrompue et flush sur `pagehide` / `visibilitychange`.
    - Le suivi des modifications non sauvegardées (`isDirty`) s'effectue en $O(1)$ via `useCharacterHistory` (`src/utils/useCharacterHistory.ts`, action `MARK_SAVED`).
    - **Voies de profil & Atlas** : toujours utiliser `isPathInProfilePool(profile, pathId)` (jamais `profile.paths.includes(pathId)` seul) afin d'inclure les `optionalPaths`.
    - **UX Desktop Tauri & Impression** : interdiction d'`alert()` et `window.confirm()` bloquants dans la WebView (utiliser un bandeau inline ou une confirmation UI dédiée) ; déclencher l'impression PDF de façon déterministe (double `requestAnimationFrame` une fois `stats` prêt, jamais de `setTimeout` fixe).
@@ -170,6 +175,8 @@ COF2/
 3. **Gabarit A4 et Impression (`@media print`)** :
    - Respect strict du format 210mm x 297mm en 2 pages pour la fiche officielle.
    - Classe utilitaire `no-print` sur tous les contrôles d'interface interactive.
+   - **Invariants `@media print` (anti pages blanches)** : neutraliser les ancêtres `flex` (`display: block !important; overflow: visible !important;`), utiliser `@page { size: A4 portrait; margin: 5mm; }`, cadrer `.print-page` à `height: 284mm; max-height: 284mm;` (cadres internes en `h-full` / `flex-1 min-h-0`), et poser le saut de page **uniquement** entre les pages (`.print-page + .print-page { break-before: page }`, jamais `break-after: page` ni `break-inside: avoid`).
+   - **CSP Web WASM** : ne jamais ajouter `'wasm-unsafe-eval'` directement dans `index.html` (la cible Desktop conserve `script-src 'self'` strict) ; laisser le plugin Vite `cof2-web-wasm-csp` (`transformIndexHtml`) l'injecter uniquement lorsque `VITE_TARGET=web`.
 
 ---
 
