@@ -10,7 +10,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
    - **25 Peuples** complets (8 du Livre de Base + 17 du Compagnon) avec leurs modificateurs raciaux déclaratifs (`stats` fixes et `statChoices` au choix), contraintes morphologiques et Voies de peuple.
    - **19 Profils** répartis dans les 4 familles (Aventuriers, Combattants, Mages, Mystiques).
    - **231 Voies, Capacités & 52 Divinités** (Voies de profil, de peuple, de domaine divin, de prestige, génériques, d'origine géographique et professionnelles ; mode *Prêtre généraliste* ou *Prêtre spécialiste* avec arme sacrée et capacité divine ou Voie de Domaine) avec textes intégraux, modificateurs déclaratifs V2, compagnons dynamiques, types d'actions (A, L, G, M) et marqueurs de sorts (*).
-   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et les options activables individuellement dans **Options** pour l'**Atlas** (*Méthode par achat*, *Voies supplémentaires de profil*, *Âge de départ variable*, *Divinités maléfiques ou discrètes*, *Voies d'historique*) et le **Compagnon** (*Peuples*, *Profils*, *Voies de prestige*, *Voies de domaines de prêtre*).
+   - Les **7 Caractéristiques de COF2** (AGI, CON, FOR, PER, INT, VOL, CHA) avec séries de valeurs officielles (*Polyvalent, Expert, Spécialiste*) et les options activables individuellement dans **Options** pour l'**Atlas** (*Méthode par achat*, *Voies supplémentaires de profil*, *Âge de départ variable*, *Divinités maléfiques ou discrètes*, *Voies d'historique*) et le **Compagnon** (*Peuples*, *Profils*, *Voies de prestige*, *Voies de domaines de prêtre*). Les extensions payantes se déverrouillent hors-ligne via un **Book Check** (2 questions tirées au sort dans l'ouvrage papier ou PDF, vérifiées par empreintes SHA-256 salées) ; les fiches `.cof2` existantes utilisant un ouvrage verrouillé restent consultables et imprimables en lecture seule.
    - Moteur de règles déterministe en Rust (`crates/cof2-core`) calculant fidèlement :
      - Points de Vie : `PV = (2 x PV famille) + CON` (et gain rétroactif par niveau).
      - Dés de Récupération (DR) : type de dé selon la famille et `[2 + CON]` (+1 pour les Mystiques).
@@ -107,7 +107,7 @@ Les installateurs natifs seront générés automatiquement :
   - `src/components/wizard/` : Assistant guidé pas-à-pas (`Step1Peoples` à `Step7Summary`).
   - `src/components/sheet/` : Fiche de personnage interactive.
   - `src/components/pdf/` : Gabarit A4 imprimable et exportable en PDF.
-  - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), confirmation de sauvegarde (`UnsavedChangesModal`) et préférences d'extensions/règles (`OptionsModal`).
+  - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), confirmation de sauvegarde (`UnsavedChangesModal`), préférences d'extensions/règles (`OptionsModal`) et vérification de possession d'ouvrages (`BookUnlockPanel`).
 - `docs/DATA_MODELS.md` : Documentation exhaustive des modèles de données JSON.
 - `docs/SECURITY.md` : Politique et architecture de sécurité DevSecOps.
 

@@ -5,12 +5,13 @@ import { Navbar } from './components/Navbar';
 import { OptionsModal } from './components/modals/OptionsModal';
 import { UnsavedChangesModal } from './components/modals/UnsavedChangesModal';
 import { CharacterSheetView } from './components/sheet/CharacterSheetView';
-import { countActiveOptions } from './config/sourceBooks';
+import { countActiveOptions, type ExtensionBookId, getExtensionBookLabel } from './config/sourceBooks';
 import {
   PLACEHOLDER_CHARACTER,
   useAppLifecycle,
 } from './hooks/useAppLifecycle';
 import { useAppOptions } from './hooks/useAppOptions';
+import { useComputedSheet } from './hooks/useComputedSheet';
 import { useToast } from './hooks/useToast';
 import {
   loadCharacterFile,
@@ -57,6 +58,8 @@ export function App() {
   const [pendingAutoPrint, setPendingAutoPrint] = useState<boolean>(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState<boolean>(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState<boolean>(false);
+  const [optionsInitialBook, setOptionsInitialBook] =
+    useState<ExtensionBookId | null>(null);
   const shouldScrollSheetTopRef = useRef<boolean>(false);
 
   useLayoutEffect(() => {
@@ -69,6 +72,9 @@ export function App() {
   const { toastMessage, showToast } = useToast();
   const {
     options: appOptions,
+    unlockedBooks,
+    unlockBook,
+    lockBook,
     toggleAtlasRule,
     toggleCompagnonRule,
     setAllAtlasRules,
@@ -76,7 +82,31 @@ export function App() {
     resetOptions,
   } = useAppOptions();
 
+  const computedSheet = useComputedSheet(character);
+
+  const missingBooks = useMemo<ExtensionBookId[]>(
+    () =>
+      (computedSheet?.requiredBooks ?? []).filter(
+        (book) => !unlockedBooks[book],
+      ),
+    [computedSheet, unlockedBooks],
+  );
+  const isCharacterLocked = missingBooks.length > 0;
+
   const isCreationCompleted = character.creationCompleted !== false;
+
+  const handleCharacterChange = useCallback(
+    (updated: typeof character, record?: boolean) => {
+      if (isCharacterLocked) return;
+      setCharacter(updated, record);
+    },
+    [isCharacterLocked, setCharacter],
+  );
+
+  const handleOpenOptions = useCallback((book?: ExtensionBookId) => {
+    setOptionsInitialBook(book ?? null);
+    setIsOptionsOpen(true);
+  }, []);
 
   const executeNewCharacter = useCallback(async () => {
     try {
@@ -143,8 +173,22 @@ export function App() {
       );
       return;
     }
+    if (isCharacterLocked) {
+      const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
+      showToast(
+        `Déverrouillez ${labels} pour faire progresser ce personnage.`,
+      );
+      handleOpenOptions(missingBooks[0]);
+      return;
+    }
     setIsLevelUpOpen(true);
-  }, [isCreationCompleted, showToast]);
+  }, [
+    isCreationCompleted,
+    isCharacterLocked,
+    missingBooks,
+    showToast,
+    handleOpenOptions,
+  ]);
 
   const handleExportPdf = useCallback(() => {
     if (!isCreationCompleted) {
@@ -156,10 +200,6 @@ export function App() {
     setPendingAutoPrint(true);
     setActiveTab('pdf');
   }, [isCreationCompleted, showToast]);
-
-  const handleOpenOptions = useCallback(() => {
-    setIsOptionsOpen(true);
-  }, []);
 
   const activeOptionsCount = useMemo(
     () => countActiveOptions(appOptions),
@@ -215,6 +255,14 @@ export function App() {
               );
               return;
             }
+            if (isCreationCompleted && isCharacterLocked && tab === 'wizard') {
+              const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
+              showToast(
+                `Déverrouillez ${labels} pour modifier ce personnage dans l'Assistant.`,
+              );
+              handleOpenOptions(missingBooks[0]);
+              return;
+            }
             setActiveTab(tab);
           }}
           onNewCharacter={handleNewCharacter}
@@ -222,13 +270,14 @@ export function App() {
           onLoad={handleLoad}
           onExportPdf={handleExportPdf}
           onOpenLevelUp={handleOpenLevelUp}
-          onOpenOptions={handleOpenOptions}
+          onOpenOptions={() => handleOpenOptions()}
           activeOptionsCount={activeOptionsCount}
-          canUndo={canUndo}
-          canRedo={canRedo}
+          canUndo={!isCharacterLocked && canUndo}
+          canRedo={!isCharacterLocked && canRedo}
           onUndo={undo}
           onRedo={redo}
           isCreationCompleted={isCreationCompleted}
+          isCharacterLocked={isCharacterLocked}
           isDirty={isDirty}
         />
 
@@ -244,7 +293,10 @@ export function App() {
               <CharacterSheetView
                 key={character.id}
                 character={character}
-                onChange={setCharacter}
+                onChange={handleCharacterChange}
+                isReadOnly={isCharacterLocked}
+                missingBooks={missingBooks}
+                onUnlockBook={(book) => handleOpenOptions(book)}
               />
             )}
 
@@ -252,9 +304,12 @@ export function App() {
               <CharacterWizard
                 key={character.id}
                 character={character}
-                onChange={setCharacter}
+                onChange={handleCharacterChange}
                 appOptions={appOptions}
-                onOpenOptions={handleOpenOptions}
+                onOpenOptions={() => handleOpenOptions()}
+                isReadOnly={isCharacterLocked}
+                missingBooks={missingBooks}
+                onUnlockBook={(book) => handleOpenOptions(book)}
                 onFinish={() => {
                   shouldScrollSheetTopRef.current = true;
                   setActiveTab('sheet');
@@ -301,8 +356,15 @@ export function App() {
         {isOptionsOpen && (
           <OptionsModal
             isOpen={isOptionsOpen}
-            onClose={() => setIsOptionsOpen(false)}
+            onClose={() => {
+              setIsOptionsOpen(false);
+              setOptionsInitialBook(null);
+            }}
             options={appOptions}
+            unlockedBooks={unlockedBooks}
+            initialUnlockBook={optionsInitialBook}
+            onUnlockBook={unlockBook}
+            onLockBook={lockBook}
             onToggleAtlasRule={toggleAtlasRule}
             onToggleCompagnonRule={toggleCompagnonRule}
             onSetAllAtlasRules={setAllAtlasRules}

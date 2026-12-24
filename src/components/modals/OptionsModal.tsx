@@ -1,20 +1,36 @@
 import type React from 'react';
-import { useEffect } from 'react';
-import { BookOpen, RotateCcw, Settings, Sparkles, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  KeyRound,
+  Lock,
+  LockOpen,
+  RotateCcw,
+  Settings,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import {
   ATLAS_RULES,
   type AppOptions,
   type AtlasRuleId,
   COMPAGNON_RULES,
   type CompagnonRuleId,
+  type ExtensionBookId,
+  type UnlockedBooks,
   countActiveOptions,
 } from '../../config/sourceBooks';
 import { SourceBadge } from '../shared/SourceBadge';
+import { BookUnlockPanel } from './BookUnlockPanel';
 
 interface OptionsModalProps {
   isOpen: boolean;
   onClose: () => void;
   options: AppOptions;
+  unlockedBooks: UnlockedBooks;
+  initialUnlockBook?: ExtensionBookId | null;
+  onUnlockBook: (book: ExtensionBookId) => void;
+  onLockBook: (book: ExtensionBookId) => void;
   onToggleAtlasRule: (rule: AtlasRuleId) => void;
   onToggleCompagnonRule: (rule: CompagnonRuleId) => void;
   onSetAllAtlasRules: (enabled: boolean) => void;
@@ -26,12 +42,25 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   isOpen,
   onClose,
   options,
+  unlockedBooks,
+  initialUnlockBook = null,
+  onUnlockBook,
+  onLockBook,
   onToggleAtlasRule,
   onToggleCompagnonRule,
   onSetAllAtlasRules,
   onSetAllCompagnonRules,
   onReset,
 }) => {
+  const [unlockingBook, setUnlockingBook] = useState<ExtensionBookId | null>(
+    initialUnlockBook,
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setUnlockingBook(initialUnlockBook ?? null);
+  }, [isOpen, initialUnlockBook]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -50,6 +79,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   const allCompagnonEnabled = COMPAGNON_RULES.every(
     (r) => options.compagnonRules[r.id],
   );
+  const isAtlasUnlocked = unlockedBooks.atlas;
+  const isCompagnonUnlocked = unlockedBooks.compagnon;
+
+  const handleBookUnlocked = (book: ExtensionBookId) => {
+    onUnlockBook(book);
+    setUnlockingBook(null);
+  };
 
   return (
     <div
@@ -77,7 +113,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 Options &amp; Extensions
               </h3>
               <p className="text-xs text-stone-400">
-                Sélectionnez les extensions et règles optionnelles prises en compte dans l'application.
+                Sélectionnez les extensions et règles optionnelles prises en compte dans l&apos;application.
               </p>
             </div>
           </div>
@@ -100,7 +136,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 Livre de Base (COF2)
               </div>
               <p className="text-xs text-stone-400">
-                8 peuples, 14 profils (dont l'option Profil Hybride) et règles fondamentales.
+                8 peuples, 14 profils (dont l&apos;option Profil Hybride) et règles fondamentales.
               </p>
             </div>
             <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
@@ -110,21 +146,65 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
           {/* Section 1: Atlas & Optional Rules */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-sky-400" />
                 <h4 className="font-serif font-bold text-sm text-sky-200 uppercase tracking-wider">
                   Atlas &amp; Règles Optionnelles
                 </h4>
+                {isAtlasUnlocked ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold">
+                    <LockOpen className="w-2.5 h-2.5" />
+                    Déverrouillé
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700 font-mono font-semibold">
+                    <Lock className="w-2.5 h-2.5" />
+                    Verrouillé
+                  </span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
-                className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
-              >
-                {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
-              </button>
+
+              <div className="flex items-center gap-1.5">
+                {isAtlasUnlocked ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
+                      className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
+                    >
+                      {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onLockBook('atlas')}
+                      title="Verrouiller l'ouvrage Atlas"
+                      aria-label="Verrouiller l'ouvrage Atlas"
+                      className="p-1 rounded border border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition"
+                    >
+                      <Lock className="w-3 h-3" />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setUnlockingBook('atlas')}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-200 hover:text-white px-2.5 py-1 rounded border border-sky-600/70 bg-sky-950/60 hover:bg-sky-900/70 transition"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>Déverrouiller</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {unlockingBook === 'atlas' && !isAtlasUnlocked && (
+              <BookUnlockPanel
+                book="atlas"
+                onUnlocked={handleBookUnlocked}
+                onCancel={() => setUnlockingBook(null)}
+              />
+            )}
 
             <div className="space-y-2">
               {ATLAS_RULES.map((rule) => {
@@ -132,10 +212,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 return (
                   <label
                     key={rule.id}
-                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
-                      checked
-                        ? 'bg-sky-950/25 border-sky-600/70 shadow-sm'
-                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
+                      !isAtlasUnlocked
+                        ? 'opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800'
+                        : checked
+                          ? 'cursor-pointer bg-sky-950/25 border-sky-600/70 shadow-sm'
+                          : 'cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700'
                     }`}
                   >
                     <div className="space-y-1 flex-1">
@@ -151,9 +233,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     </div>
                     <input
                       type="checkbox"
+                      disabled={!isAtlasUnlocked}
                       checked={checked}
                       onChange={() => onToggleAtlasRule(rule.id)}
-                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer shrink-0"
+                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                   </label>
                 );
@@ -163,21 +246,65 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
           {/* Section 2: Compagnon */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-stone-800 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-amber-400" />
                 <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
                   Compagnon
                 </h4>
+                {isCompagnonUnlocked ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold">
+                    <LockOpen className="w-2.5 h-2.5" />
+                    Déverrouillé
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700 font-mono font-semibold">
+                    <Lock className="w-2.5 h-2.5" />
+                    Verrouillé
+                  </span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
-                className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
-              >
-                {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
-              </button>
+
+              <div className="flex items-center gap-1.5">
+                {isCompagnonUnlocked ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
+                      className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
+                    >
+                      {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onLockBook('compagnon')}
+                      title="Verrouiller l'ouvrage Compagnon"
+                      aria-label="Verrouiller l'ouvrage Compagnon"
+                      className="p-1 rounded border border-stone-700 bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition"
+                    >
+                      <Lock className="w-3 h-3" />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setUnlockingBook('compagnon')}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>Déverrouiller</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {unlockingBook === 'compagnon' && !isCompagnonUnlocked && (
+              <BookUnlockPanel
+                book="compagnon"
+                onUnlocked={handleBookUnlocked}
+                onCancel={() => setUnlockingBook(null)}
+              />
+            )}
 
             <div className="space-y-2">
               {COMPAGNON_RULES.map((rule) => {
@@ -185,10 +312,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 return (
                   <label
                     key={rule.id}
-                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border cursor-pointer transition ${
-                      checked
-                        ? 'bg-amber-950/30 border-amber-600/70 shadow-sm'
-                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
+                      !isCompagnonUnlocked
+                        ? 'opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800'
+                        : checked
+                          ? 'cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-sm'
+                          : 'cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700'
                     }`}
                   >
                     <div className="space-y-1 flex-1">
@@ -204,9 +333,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     </div>
                     <input
                       type="checkbox"
+                      disabled={!isCompagnonUnlocked}
                       checked={checked}
                       onChange={() => onToggleCompagnonRule(rule.id)}
-                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                   </label>
                 );

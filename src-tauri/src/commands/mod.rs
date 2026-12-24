@@ -1,3 +1,4 @@
+pub mod books;
 pub mod io;
 pub mod progression;
 pub mod wizard;
@@ -5,6 +6,7 @@ pub mod wizard;
 use cof2_core::RulesDatabase;
 use cof2_storage::StorageError;
 
+pub use books::{get_book_challenge_questions, verify_book_challenge};
 pub use io::{
     load_character_file, print_character_sheet, sanitize_default_filename, save_character_file,
 };

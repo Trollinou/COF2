@@ -1,6 +1,11 @@
 import type React from 'react';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { KeyRound, Lock } from 'lucide-react';
 import type { CharacterSheet } from '../../types/cof2';
+import {
+  type ExtensionBookId,
+  getExtensionBookLabel,
+} from '../../config/sourceBooks';
 import {
   getPeopleById,
   getProfileById,
@@ -20,11 +25,17 @@ import { BioTab } from './tabs/BioTab';
 interface CharacterSheetViewProps {
   character: CharacterSheet;
   onChange: (updated: CharacterSheet, record?: boolean) => void;
+  isReadOnly?: boolean;
+  missingBooks?: ExtensionBookId[];
+  onUnlockBook?: (book: ExtensionBookId) => void;
 }
 
 export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   character,
   onChange,
+  isReadOnly = false,
+  missingBooks = [],
+  onUnlockBook,
 }) => {
   const stats = useComputedSheet(character);
   const is2xl = useMediaQuery('(min-width: 1536px)');
@@ -47,6 +58,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
   const updateCharacter = useCallback(
     (partial: Partial<CharacterSheet>, record = true) => {
+      if (isReadOnly) return;
       onChange(
         {
           ...latestCharacterRef.current,
@@ -56,7 +68,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
         record,
       );
     },
-    [onChange],
+    [isReadOnly, onChange],
   );
 
   const togglePathExpand = useCallback((pathId: string) => {
@@ -65,7 +77,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
   // Auto-clamp resources if max changed or current value exceeds max
   useEffect(() => {
-    if (!stats) return;
+    if (!stats || isReadOnly) return;
     let needsUpdate = false;
     const patch: Partial<CharacterSheet> = {};
     if (character.currentDr !== undefined && character.currentDr > stats.maxDr) {
@@ -89,6 +101,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     }
   }, [
     stats,
+    isReadOnly,
     character.currentDr,
     character.currentHp,
     character.currentPc,
@@ -189,28 +202,69 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
   return (
     <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {isReadOnly && (
+        <div
+          role="status"
+          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow"
+        >
+          <div className="flex items-start gap-3">
+            <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-serif font-bold text-sm text-amber-200">
+                Fiche en lecture seule — ouvrage(s) requis :{' '}
+                {missingBooks.map(getExtensionBookLabel).join(', ')}
+              </p>
+              <p className="text-xs text-stone-300">
+                La consultation et l&apos;impression PDF restent disponibles.
+                Déverrouillez l&apos;ouvrage correspondant pour modifier ou faire
+                progresser ce personnage.
+              </p>
+            </div>
+          </div>
+          {onUnlockBook && (
+            <div className="flex flex-wrap items-center gap-2">
+              {missingBooks.map((book) => (
+                <button
+                  key={book}
+                  type="button"
+                  onClick={() => onUnlockBook(book)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>Déverrouiller {getExtensionBookLabel(book)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Top Banner: Hero Card */}
-      <HeroBanner
-        character={character}
-        stats={stats}
-        people={people}
-        profile={profile}
-        updateCharacter={updateCharacter}
-        adjustHp={adjustHp}
-        adjustDr={adjustDr}
-        adjustPc={adjustPc}
-        adjustPm={adjustPm}
-      />
+      <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+        <HeroBanner
+          character={character}
+          stats={stats}
+          people={people}
+          profile={profile}
+          updateCharacter={updateCharacter}
+          adjustHp={adjustHp}
+          adjustDr={adjustDr}
+          adjustPc={adjustPc}
+          adjustPm={adjustPm}
+        />
+      </fieldset>
 
       {/* Main Content Layout: 1 col on mobile, 2 cols on lg, 3 cols on 2xl */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* COLUMN 1: Characteristics (and Combat & Defenses on < 2xl) */}
         <div className="lg:col-span-4 2xl:col-span-3 space-y-6">
-          <CharacteristicsCard
-            character={character}
-            stats={stats}
-            updateCharacter={updateCharacter}
-          />
+          <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+            <CharacteristicsCard
+              character={character}
+              stats={stats}
+              updateCharacter={updateCharacter}
+            />
+          </fieldset>
 
           {/* Combat & Defenses is here on screens < 2xl */}
           {!is2xl && <CombatDefensesCard stats={stats} />}
@@ -276,33 +330,39 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
           {/* Tab 1: Combat (Armes & Armures) */}
           {visibleCenterTab === 'combat' && (
-            <CombatTab
-              character={character}
-              stats={stats}
-              people={people}
-              profile={profile}
-              updateCharacter={updateCharacter}
-              addWeapon={addWeapon}
-              removeWeapon={removeWeapon}
-            />
+            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+              <CombatTab
+                character={character}
+                stats={stats}
+                people={people}
+                profile={profile}
+                updateCharacter={updateCharacter}
+                addWeapon={addWeapon}
+                removeWeapon={removeWeapon}
+              />
+            </fieldset>
           )}
 
           {/* Tab 3: Inventory */}
           {visibleCenterTab === 'inventory' && (
-            <InventoryTab
-              character={character}
-              updateCharacter={updateCharacter}
-            />
+            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+              <InventoryTab
+                character={character}
+                updateCharacter={updateCharacter}
+              />
+            </fieldset>
           )}
 
           {/* Tab 4: Bio */}
           {visibleCenterTab === 'bio' && (
-            <BioTab
-              character={character}
-              stats={stats}
-              people={people}
-              updateCharacter={updateCharacter}
-            />
+            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+              <BioTab
+                character={character}
+                stats={stats}
+                people={people}
+                updateCharacter={updateCharacter}
+              />
+            </fieldset>
           )}
         </div>
 

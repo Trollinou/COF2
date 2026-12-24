@@ -139,6 +139,7 @@ impl RulesEngine {
             None
         };
         sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
+        sheet.required_books = crate::books::detect_required_books(&sheet.record, rules);
         combat::enrich_situational_notes(&mut sheet, record, armor, rules);
         Ok(sheet)
     }
@@ -236,5 +237,6 @@ fn build_base_sheet(
         armor_penalty: combat_summary.armor_penalty,
         base_armor_penalty: combat_summary.base_armor_penalty,
         is_historical_mode,
+        required_books: Vec::new(),
     }
 }

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_APP_OPTIONS,
+  DEFAULT_UNLOCKED_BOOKS,
   countActiveOptions,
   formatActiveSourcesSummary,
+  getExtensionBookLabel,
   getExtensionMeta,
   isBookSourceEnabled,
   parseAppOptions,
+  parseUnlockedBooks,
+  sanitizeOptionsForUnlocks,
 } from '../sourceBooks';
 
 describe('sourceBooks config', () => {
@@ -155,5 +159,53 @@ describe('sourceBooks config', () => {
     expect(formatActiveSourcesSummary(withAll)).toBe(
       'Base + Atlas + Compagnon',
     );
+  });
+
+  it('parses unlocked books safely and enforces unlock gating on options', () => {
+    expect(DEFAULT_UNLOCKED_BOOKS).toEqual({ atlas: false, compagnon: false });
+    expect(parseUnlockedBooks(null)).toEqual(DEFAULT_UNLOCKED_BOOKS);
+    expect(parseUnlockedBooks('not-json')).toEqual(DEFAULT_UNLOCKED_BOOKS);
+    expect(parseUnlockedBooks('42')).toEqual(DEFAULT_UNLOCKED_BOOKS);
+    expect(
+      parseUnlockedBooks(JSON.stringify({ atlas: true, compagnon: 'yes' })),
+    ).toEqual({ atlas: true, compagnon: false });
+    expect(
+      parseUnlockedBooks(JSON.stringify({ atlas: false, compagnon: true })),
+    ).toEqual({ atlas: false, compagnon: true });
+
+    const allEnabled = {
+      atlasRules: {
+        pointBuy: true,
+        optionalPaths: true,
+        variableStartingAge: true,
+        evilDeities: true,
+        historicalPaths: true,
+      },
+      compagnonRules: {
+        peoples: true,
+        profiles: true,
+        prestigePaths: true,
+        priestDomains: true,
+      },
+    };
+
+    expect(
+      sanitizeOptionsForUnlocks(allEnabled, { atlas: false, compagnon: false }),
+    ).toEqual(DEFAULT_APP_OPTIONS);
+    expect(
+      sanitizeOptionsForUnlocks(allEnabled, { atlas: true, compagnon: false }),
+    ).toEqual({
+      atlasRules: allEnabled.atlasRules,
+      compagnonRules: DEFAULT_APP_OPTIONS.compagnonRules,
+    });
+    expect(
+      sanitizeOptionsForUnlocks(allEnabled, { atlas: false, compagnon: true }),
+    ).toEqual({
+      atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
+      compagnonRules: allEnabled.compagnonRules,
+    });
+
+    expect(getExtensionBookLabel('atlas')).toBe('Atlas');
+    expect(getExtensionBookLabel('compagnon')).toBe('Compagnon');
   });
 });

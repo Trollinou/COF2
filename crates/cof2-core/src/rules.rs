@@ -123,6 +123,8 @@ pub struct PeopleStatic {
     pub id: String,
     pub name: String,
     #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
     pub default_languages: String,
     #[serde(default)]
     pub starting_age: String,
@@ -313,6 +315,8 @@ impl FamilyRulesTable {
 pub struct ProfileStatic {
     pub id: String,
     pub name: String,
+    #[serde(default)]
+    pub source: Option<String>,
     #[serde(default)]
     pub family: Option<ProfileFamily>,
     #[serde(default)]

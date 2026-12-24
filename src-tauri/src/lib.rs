@@ -31,6 +31,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::progression::compute_character,
         commands::progression::apply_level_up_character,
         commands::progression::rollback_character_level,
+        commands::books::get_book_challenge_questions,
+        commands::books::verify_book_challenge,
         commands::io::save_character_file,
         commands::io::load_character_file,
         commands::io::print_character_sheet

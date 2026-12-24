@@ -645,5 +645,16 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
 - **Validation stricte du compendium (`crates/cof2-core/src/rules.rs`)** : au chargement (`RulesDatabase::load_embedded()` / `RulesDatabase::global()`), les champs clés du compendium JSON (`type`, `category`, `shieldPermission`, `target`, `condition`, `weaponFilter`, `cap`, `damageStat`, `atRank`/`atLevel`) sont validés via des enums Serde stricts et des tables numériques pré-triées.
 - **`ComputedCharacterSheet`** expose `isHistoricalMode?: boolean`, `baseArmorPenalty?: number` (DEF de l'armure portée selon les règles officielles) et `armorPenalty?: number` (malus effectif aux tests d'AGI/CON après réductions par *Seconde peau* et division par 2 arrondie à l'inférieur par *Campagnes R4*).
 
+---
+
+## 12. 🔐 Détection des Ouvrages Requis & Déverrouillage (`ExtensionBookId`)
+
+- **`ComputedCharacterSheet.requiredBooks?: ExtensionBookId[]`** (`"atlas" | "compagnon"`, ordre canonique) est calculé par `detect_required_books` dans [`crates/cof2-core/src/books.rs`](file:///Users/etienne/Developments/COF2/crates/cof2-core/src/books.rs) :
+  - **Atlas (`"atlas"`)** : `statArrayPreset` valant `"achat"` ou `"libre"`, `startingAgeCategory` renseigné, `useHistoricalPaths === true`, divinité résolue avec `source === "atlas"`, ou toute voie référencée (`selectedPathIds`, `acquiredAbilities`, `externalAbilityChoices`, `progressionHistory`) ayant `source === "atlas"`.
+  - **Compagnon (`"compagnon"`)** : peuple (`peopleId`), profil principal (`profileId`), profil secondaire hybride (`secondaryProfileId`) ou toute voie référencée ayant `source === "compagnon"` (sans faux positif sur `voie-du-mage`, dont `source === "base"`).
+- **Source des peuples et profils (`crates/cof2-core/src/rules.rs`)** : `PeopleStatic` et `ProfileStatic` désérialisent désormais le champ `#[serde(default)] pub source: Option<String>`.
+- **Persistance locale du déverrouillage (`localStorage`)** : la clé `cof2_unlocked_books` (`UnlockedBooks = Record<ExtensionBookId, boolean>`) est stockée séparément de `cof2_app_options` (`src/config/sourceBooks.ts`). Lorsque un ouvrage est verrouillé, `sanitizeOptionsForUnlocks` force toutes ses règles à `false` dans les options effectives.
+
+
 
 

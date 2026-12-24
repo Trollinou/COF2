@@ -104,3 +104,16 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
 3. **Politique CSP & Durcissement Conteneur (`deploy/nginx.conf`, `deploy/docker-compose.yml`)** :
    - En-têtes HTTP : `Content-Security-Policy` identique au mode Desktop à l'exception de `'wasm-unsafe-eval'` dans `script-src` (requis pour instancier le module WASM) et `connect-src 'self'`, accompagnés de `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer` (répétés dans les blocs `location` utilisant `add_header`).
    - Conteneur runtime `nginxinc/nginx-unprivileged:1-alpine` (non-root), système de fichiers `read_only: true`, `tmpfs` dédiés, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, et exposition TLS terminée par Caddy.
+
+---
+
+## 7. 🔐 Contrôle de Possession d'Ouvrages (« Book Check » — `crates/cof2-core/src/books.rs`)
+
+1. **Aucun Secret en Clair dans le Dépôt ni les Binaires** :
+   - Les 20 défis de vérification (10 **Atlas**, 10 **Compagnon**) stockent exclusivement leurs empreintes **SHA-256 salées** (`cof2-grimoire-bookcheck-v1:<question_id>:<normalized_answer>`) calculées par une implémentation FIPS 180-4 autonome en Rust pur (`crates/cof2-core/src/books/sha256.rs`, zéro dépendance externe, zéro `unsafe`).
+   - Les questions transmises à l'interface (`get_book_challenge_questions`) n'exposent que `id` et `prompt`, jamais les empreintes attendues.
+2. **Vérification Stricte côté Moteur (Desktop & WebAssembly)** :
+   - `verify_book_challenge` (exposé en parité sur Tauri IPC `src-tauri/src/commands/books.rs` et `crates/cof2-wasm/src/books.rs`) exige au moins **2 réponses valides** correspondant à des questions **distinctes** issues du pool de l'ouvrage demandé (rejet des doublons, des identifiants inconnus et des réponses inter-ouvrages).
+   - La normalisation préalable (`normalize_book_answer`) ignore la casse, les accents, les ligatures (`œ`/`æ`) et la ponctuation.
+3. **Portée & Mode Lecture Seule** :
+   - Le Book Check constitue une barrière de possession hors-ligne compatible avec `connect-src 'none'` (sans serveur de licences ni télémétrie) : il n'empêche pas la lecture ou l'impression PDF des fiches `.cof2` existantes, mais bloque toute modification tant que l'ouvrage requis n'est pas déverrouillé.

@@ -488,4 +488,6 @@ pub struct ComputedCharacterSheet {
     pub base_armor_penalty: i32,
     #[serde(default)]
     pub is_historical_mode: bool,
+    #[serde(default)]
+    pub required_books: Vec<crate::books::ExtensionBookId>,
 }

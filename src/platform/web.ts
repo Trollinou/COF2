@@ -1,10 +1,14 @@
 import type {
   AcquiredAbility,
+  BookChallengeAnswer,
+  BookChallengeQuestion,
+  BookChallengeVerification,
   CharacterRecord,
   ComputedCharacterSheet,
   DefaultEquipmentResult,
   EligibilityCheck,
   EquipmentOptionsResult,
+  ExtensionBookId,
   HumanDiversityChoice,
   IpcError,
   LevelProgressionStep,
@@ -298,6 +302,25 @@ export const commands: PlatformCommands = {
     const wasm = await ensureWasmReady();
     return parseResult<ComputedCharacterSheet>(
       wasm.rollback_character_level(JSON.stringify(record), targetLevel),
+    );
+  },
+
+  async getBookChallengeQuestions(
+    book: ExtensionBookId,
+  ): Promise<BookChallengeQuestion[]> {
+    const wasm = await ensureWasmReady();
+    return unwrapInfallible<BookChallengeQuestion[]>(
+      wasm.get_book_challenge_questions(JSON.stringify(book)),
+    );
+  },
+
+  async verifyBookChallenge(
+    book: ExtensionBookId,
+    answers: BookChallengeAnswer[],
+  ): Promise<BookChallengeVerification> {
+    const wasm = await ensureWasmReady();
+    return unwrapInfallible<BookChallengeVerification>(
+      wasm.verify_book_challenge(JSON.stringify(book), JSON.stringify(answers)),
     );
   },
 

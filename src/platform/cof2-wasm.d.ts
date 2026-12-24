@@ -68,4 +68,9 @@ declare module "@cof2-wasm" {
     recordJson: string,
     targetLevel: number,
   ): string;
+  export function get_book_challenge_questions(bookJson: string): string;
+  export function verify_book_challenge(
+    bookJson: string,
+    answersJson: string,
+  ): string;
 }

@@ -1,5 +1,7 @@
+import type { ExtensionBookId } from '../bindings';
 import type { BookSource } from '../types/cof2';
 
+export type { ExtensionBookId };
 export type ExtensionSource = Exclude<BookSource, 'base'>;
 
 export type AtlasRuleId =
@@ -128,6 +130,51 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
 };
 
 export const APP_OPTIONS_STORAGE_KEY = 'cof2_app_options';
+export const BOOK_UNLOCKS_STORAGE_KEY = 'cof2_unlocked_books';
+
+export type UnlockedBooks = Record<ExtensionBookId, boolean>;
+
+export const DEFAULT_UNLOCKED_BOOKS: UnlockedBooks = {
+  atlas: false,
+  compagnon: false,
+};
+
+export function parseUnlockedBooks(raw: string | null): UnlockedBooks {
+  if (!raw) {
+    return { ...DEFAULT_UNLOCKED_BOOKS };
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      return { ...DEFAULT_UNLOCKED_BOOKS };
+    }
+    const record = parsed as Record<string, unknown>;
+    return {
+      atlas: record.atlas === true,
+      compagnon: record.compagnon === true,
+    };
+  } catch {
+    return { ...DEFAULT_UNLOCKED_BOOKS };
+  }
+}
+
+export function sanitizeOptionsForUnlocks(
+  options: AppOptions,
+  unlockedBooks: UnlockedBooks,
+): AppOptions {
+  return {
+    atlasRules: unlockedBooks.atlas
+      ? { ...options.atlasRules }
+      : { ...DEFAULT_APP_OPTIONS.atlasRules },
+    compagnonRules: unlockedBooks.compagnon
+      ? { ...options.compagnonRules }
+      : { ...DEFAULT_APP_OPTIONS.compagnonRules },
+  };
+}
+
+export function getExtensionBookLabel(book: ExtensionBookId): string {
+  return book === 'atlas' ? 'Atlas' : 'Compagnon';
+}
 
 export function parseAppOptions(raw: string | null): AppOptions {
   const createDefault = (): AppOptions => ({

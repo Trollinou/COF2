@@ -30,6 +30,7 @@ interface NavbarProps {
   onUndo?: () => void;
   onRedo?: () => void;
   isCreationCompleted?: boolean;
+  isCharacterLocked?: boolean;
   isDirty?: boolean;
 }
 
@@ -48,6 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onUndo,
   onRedo,
   isCreationCompleted = true,
+  isCharacterLocked = false,
   isDirty = false,
 }) => {
   return (
@@ -77,8 +79,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center space-x-1.5 shrink-0">
               <button
                 onClick={() => setActiveTab('wizard')}
-                title="Assistant de Création"
-                className={`flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all ${
+                disabled={isCreationCompleted && isCharacterLocked}
+                title={
+                  isCreationCompleted && isCharacterLocked
+                    ? 'Ouvrage requis non déverrouillé — impossible de modifier ce personnage'
+                    : 'Assistant de Création'
+                }
+                className={`flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   activeTab === 'wizard'
                     ? 'bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm border border-indigo-400/70'
                     : 'bg-indigo-950/70 hover:bg-indigo-900/90 text-indigo-300 border border-indigo-700/60 shadow-sm font-semibold'
@@ -90,11 +97,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <button
                 onClick={onOpenLevelUp}
-                disabled={!isCreationCompleted}
+                disabled={!isCreationCompleted || isCharacterLocked}
                 title={
-                  isCreationCompleted
-                    ? 'Faire progresser le personnage au niveau supérieur'
-                    : "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau"
+                  !isCreationCompleted
+                    ? "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau"
+                    : isCharacterLocked
+                      ? 'Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage'
+                      : 'Faire progresser le personnage au niveau supérieur'
                 }
                 className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-semibold whitespace-nowrap bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-950/70 transition"
               >

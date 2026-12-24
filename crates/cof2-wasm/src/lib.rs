@@ -1,3 +1,4 @@
+mod books;
 mod error;
 mod progression;
 mod wizard;
@@ -19,6 +20,7 @@ pub fn sync_clock(now_ms: f64) {
     }
 }
 
+pub use books::{get_book_challenge_questions, verify_book_challenge};
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
     calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
@@ -36,6 +38,7 @@ pub use wizard::{
 
 #[cfg(test)]
 mod tests {
+    use super::books::{get_book_challenge_questions_json, verify_book_challenge_json};
     use super::error::MAX_CHARACTER_FILE_BYTES;
     use super::progression::{
         apply_level_up_character_json, compute_character_json, get_level_up_context_character_json,
@@ -131,5 +134,27 @@ mod tests {
         let record_json = serde_json::to_string(&created["data"]).expect("serialize record");
         let wizard = parse_envelope(&validate_wizard_state_character_json(&record_json, 1));
         assert_eq!(wizard["status"], "ok");
+    }
+
+    #[test]
+    fn book_challenge_round_trip() {
+        let questions = parse_envelope(&get_book_challenge_questions_json("\"atlas\""));
+        assert_eq!(questions["status"], "ok");
+        assert_eq!(questions["data"].as_array().map(Vec::len), Some(10));
+
+        let answers = serde_json::json!([
+            { "questionId": "atlas-01", "answer": "inconnue" },
+            { "questionId": "atlas-02", "answer": "inconnue" }
+        ])
+        .to_string();
+        let verification = parse_envelope(&verify_book_challenge_json("\"atlas\"", &answers));
+        assert_eq!(verification["status"], "ok");
+        assert_eq!(verification["data"]["valid"], false);
+        assert_eq!(
+            verification["data"]["questionResults"]
+                .as_array()
+                .map(Vec::len),
+            Some(2)
+        );
     }
 }

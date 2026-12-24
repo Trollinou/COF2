@@ -99,6 +99,12 @@ async rollbackCharacterLevel(record: CharacterRecord, targetLevel: number) : Pro
     else return { status: "error", error: e  as any };
 }
 },
+async getBookChallengeQuestions(book: ExtensionBookId) : Promise<BookChallengeQuestion[]> {
+    return await TAURI_INVOKE("get_book_challenge_questions", { book });
+},
+async verifyBookChallenge(book: ExtensionBookId, answers: BookChallengeAnswer[]) : Promise<BookChallengeVerification> {
+    return await TAURI_INVOKE("verify_book_challenge", { book, answers });
+},
 /**
  * Ouvre le dialogue natif d'enregistrement côté Rust et sauvegarde atomiquement la fiche avec copie `.bak`.
  */
@@ -144,6 +150,10 @@ async printCharacterSheet() : Promise<Result<null, IpcError>> {
 export type AcquiredAbility = { pathId: string; rank: number }
 export type AllowedWeaponOption = { weaponId: string; requiresTwoHands: boolean }
 export type AttackBonuses = { contact: number; distance: number; magique: number }
+export type BookChallengeAnswer = { questionId: string; answer: string }
+export type BookChallengeQuestion = { id: string; prompt: string }
+export type BookChallengeVerification = { valid: boolean; questionResults: BookQuestionCheckResult[] }
+export type BookQuestionCheckResult = { questionId: string; valid: boolean }
 export type CapabilityPointsSummary = { totalEarned: number; spent: number; available: number }
 /**
  * Modèle persistant officiel d'un personnage COF2 (compatible avec les fichiers .cof2)
@@ -155,7 +165,7 @@ export type CharacterRecord = { id: string; version?: string; updatedAt: string;
 progressionHistory: LevelProgressionStep[]; currentHp: number; maxHpBonus: number; levelUpHpGains: number[]; halfHpPending?: boolean | null; currentDr: number; currentPc: number; currentPm: number; equippedArmorId?: string | null; equippedShieldId?: string | null; weapons: CharacterWeaponInstance[]; inventory: InventoryItem[]; coins: Coins }
 export type CharacterWeaponInstance = { id: string; weaponRefId: string; name: string; damage: string; range: string; category: WeaponCategory; bonusAttack?: number; bonusDamage?: number; requiresTwoHands?: boolean; attackStatUsed?: StatCode | null; attackStatSource?: string | null }
 export type Coins = { pa: number; pc: number; po: number }
-export type ComputedCharacterSheet = { record: CharacterRecord; baseStats: StatBlock; racialBonusStats: StatBlock; pathBonusStats: StatBlock; manualBonusStats: StatBlock; ageBonusStats: StatBlock; otherBonusStats: StatBlock; finalStats: StatBlock; bab: number; defense: number; defenseStat: StatCode; defenseStatSource: string | null; effectiveAgi: number; armorDefense: number; shieldDefense: number; initiative: number; maxHp: number; maxDr: number; drDice: string; maxPc: number; maxPm: number; energyType: EnergyType; effectiveFamily: ProfileFamily; isHybrid: boolean; secondaryProfileName: string | null; attacks: AttackBonuses; contactAttackStat: StatCode; contactAttackStatSource: string | null; distanceAttackStat: StatCode; distanceAttackStatSource: string | null; pathBonusDefense: number; pathBonusInitiative: number; pathBonusHp: number; pathBonusAttacks: AttackBonuses; pathBonusDamage: AttackBonuses; pathCritRangeBonus: number; pathBonusPc: number; pathBonusDr: number; pathBonusPm: number; ageBonusPc: number; ageBonusDr: number; activeWeaponModifiers: WeaponModifierRule[]; situationalNotes: string[]; languagesInfo: LanguageSummary; companions?: ResolvedCompanionStats[]; computedWeapons?: ComputedWeaponInfo[]; capabilityPoints?: CapabilityPointsSummary; equipmentOptions?: EquipmentOptionsResult; externalGrants?: ResolvedExternalGrant[]; resolvedHumanDiversity?: ResolvedHumanDiversity | null; armorSpellCosts?: Partial<{ [key in string]: number }>; armorPenalty?: number; baseArmorPenalty?: number; isHistoricalMode?: boolean }
+export type ComputedCharacterSheet = { record: CharacterRecord; baseStats: StatBlock; racialBonusStats: StatBlock; pathBonusStats: StatBlock; manualBonusStats: StatBlock; ageBonusStats: StatBlock; otherBonusStats: StatBlock; finalStats: StatBlock; bab: number; defense: number; defenseStat: StatCode; defenseStatSource: string | null; effectiveAgi: number; armorDefense: number; shieldDefense: number; initiative: number; maxHp: number; maxDr: number; drDice: string; maxPc: number; maxPm: number; energyType: EnergyType; effectiveFamily: ProfileFamily; isHybrid: boolean; secondaryProfileName: string | null; attacks: AttackBonuses; contactAttackStat: StatCode; contactAttackStatSource: string | null; distanceAttackStat: StatCode; distanceAttackStatSource: string | null; pathBonusDefense: number; pathBonusInitiative: number; pathBonusHp: number; pathBonusAttacks: AttackBonuses; pathBonusDamage: AttackBonuses; pathCritRangeBonus: number; pathBonusPc: number; pathBonusDr: number; pathBonusPm: number; ageBonusPc: number; ageBonusDr: number; activeWeaponModifiers: WeaponModifierRule[]; situationalNotes: string[]; languagesInfo: LanguageSummary; companions?: ResolvedCompanionStats[]; computedWeapons?: ComputedWeaponInfo[]; capabilityPoints?: CapabilityPointsSummary; equipmentOptions?: EquipmentOptionsResult; externalGrants?: ResolvedExternalGrant[]; resolvedHumanDiversity?: ResolvedHumanDiversity | null; armorSpellCosts?: Partial<{ [key in string]: number }>; armorPenalty?: number; baseArmorPenalty?: number; isHistoricalMode?: boolean; requiredBooks?: ExtensionBookId[] }
 /**
  * Fiche de statistiques dérivées calculée à la volée par le moteur Rust
  */
@@ -164,6 +174,7 @@ export type DefaultEquipmentResult = { armorId?: string | null; shieldId?: strin
 export type EligibilityCheck = { eligible: boolean; reason?: string | null }
 export type EnergyType = "PM" | "PE"
 export type EquipmentOptionsResult = { allowedArmorIds: string[]; allowedShieldIds: string[]; allowedWeapons: AllowedWeaponOption[] }
+export type ExtensionBookId = "atlas" | "compagnon"
 /**
  * Choix structuré pour la capacité « Diversité » (Voie de l'humain, Rang 1)
  */

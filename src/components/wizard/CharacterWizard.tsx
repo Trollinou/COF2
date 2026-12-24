@@ -1,10 +1,12 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type React from 'react';
 import type { CharacterSheet } from '../../types/cof2';
-import { ChevronRight, ChevronLeft, CheckCircle2, Lock, Settings } from 'lucide-react';
+import { ChevronRight, ChevronLeft, CheckCircle2, KeyRound, Lock, Settings } from 'lucide-react';
 import {
   type AppOptions,
+  type ExtensionBookId,
   formatActiveSourcesSummary,
+  getExtensionBookLabel,
 } from '../../config/sourceBooks';
 import { useWizardState } from '../../hooks/useWizardState';
 import { Step1Peoples } from './steps/Step1Peoples';
@@ -22,6 +24,9 @@ interface CharacterWizardProps {
   onFinish: () => void;
   appOptions: AppOptions;
   onOpenOptions: () => void;
+  isReadOnly?: boolean;
+  missingBooks?: ExtensionBookId[];
+  onUnlockBook?: (book: ExtensionBookId) => void;
 }
 
 export const CharacterWizard: React.FC<CharacterWizardProps> = ({
@@ -30,6 +35,9 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
   onFinish,
   appOptions,
   onOpenOptions,
+  isReadOnly = false,
+  missingBooks = [],
+  onUnlockBook,
 }) => {
   const {
     currentStep,
@@ -151,7 +159,44 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
         </div>
       </div>
 
+      {isReadOnly && (
+        <div
+          role="status"
+          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow"
+        >
+          <div className="flex items-start gap-3">
+            <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-serif font-bold text-sm text-amber-200">
+                Personnage en lecture seule — ouvrage(s) requis :{' '}
+                {missingBooks.map(getExtensionBookLabel).join(', ')}
+              </p>
+              <p className="text-xs text-stone-300">
+                Déverrouillez l&apos;ouvrage correspondant pour poursuivre la
+                création ou modifier ce personnage.
+              </p>
+            </div>
+          </div>
+          {onUnlockBook && (
+            <div className="flex flex-wrap items-center gap-2">
+              {missingBooks.map((book) => (
+                <button
+                  key={book}
+                  type="button"
+                  onClick={() => onUnlockBook(book)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>Déverrouiller {getExtensionBookLabel(book)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Step 1: Peoples */}
+      <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0 space-y-6">
       {currentStep === 1 && (
         <Step1Peoples
           character={character}
@@ -329,6 +374,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
           )}
         </div>
       </div>
+      </fieldset>
     </div>
   );
 };
