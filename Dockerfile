@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1 — Compilation du moteur pur cof2-core en WebAssembly (wasm-pack)
 # ---------------------------------------------------------------------------
-FROM rust:1-slim AS wasm-builder
+FROM --platform=$BUILDPLATFORM rust:1-slim AS wasm-builder
 
 WORKDIR /app
 
@@ -23,7 +23,7 @@ RUN wasm-pack build crates/cof2-wasm --target web --release --out-dir /app/wasm-
 # ---------------------------------------------------------------------------
 # Stage 2 — Build du frontend React 19 en mode Web (VITE_TARGET=web)
 # ---------------------------------------------------------------------------
-FROM node:22-slim AS web-builder
+FROM --platform=$BUILDPLATFORM node:22-slim AS web-builder
 
 WORKDIR /app
 

@@ -66,9 +66,11 @@ Ouvrez ensuite l'URL indiquée (par défaut `http://localhost:1420`).
 Le mode Web est **100 % statique** : le moteur `cof2-core` tourne en WebAssembly dans le navigateur de chaque visiteur (zéro stockage serveur, zéro authentification, import/export `.cof2` interopérable avec la version Desktop et sauvegarde automatique dans le `localStorage` du navigateur).
 
 ```bash
-# Construire et démarrer le conteneur Nginx non-root durci
+# Construire et démarrer localement le conteneur Nginx non-root durci
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
+Une image multi-arch (`linux/amd64`, `linux/arm64`) est publiée automatiquement sur `ghcr.io/trollinou/cof2-web:latest` via GitHub Actions (`.github/workflows/docker-web.yml`) à chaque `push` sur `main` ou tag `v*` : sur le serveur, il suffit de retirer/commenter le bloc `build:` dans `deploy/docker-compose.yml` puis d'exécuter `docker compose -f deploy/docker-compose.yml pull && docker compose -f deploy/docker-compose.yml up -d` (sans recompiler). Grâce à `--platform=$BUILDPLATFORM` dans `Dockerfile`, un cross-build manuel `docker buildx build --platform linux/amd64` depuis un Mac Apple Silicon compile aussi en natif.
+
 Un exemple de configuration reverse proxy HTTPS est fourni dans `deploy/Caddyfile.example` (et la configuration Nginx/CSP dans `deploy/nginx.conf`).
 
 ---

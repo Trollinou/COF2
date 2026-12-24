@@ -1,5 +1,8 @@
 services:
   cof2-web:
+    # Sur le serveur OVH, supprimer ou commenter le bloc `build:` ci-dessous
+    # pour récupérer l'image pré-compilée via `docker compose pull && docker compose up -d`.
+    image: ghcr.io/trollinou/cof2-web:latest
     build:
       context: ..
       dockerfile: Dockerfile

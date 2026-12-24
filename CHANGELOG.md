@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Ajouté
+- **Publication Docker GHCR multi-arch & cross-build natif (`Dockerfile`, `.github/workflows/docker-web.yml`, `deploy/docker-compose.yml`, `README.md`, `.agents/skills/cof2-web-deploy/SKILL.md`)** :
+  - Ajout de `--platform=$BUILDPLATFORM` sur les stages `wasm-builder` et `web-builder` de `Dockerfile` (compilation native rapide sur Apple Silicon, seul le stage Nginx final ciblant `$TARGETPLATFORM`).
+  - Ajout du workflow GitHub Actions `.github/workflows/docker-web.yml` construisant et publiant `ghcr.io/trollinou/cof2-web` (`linux/amd64,linux/arm64`, cache GHA) sur `push main`, tags `v*` et `workflow_dispatch`.
+  - Référencement de `image: ghcr.io/trollinou/cof2-web:latest` dans `deploy/docker-compose.yml` pour permettre le déploiement sans compilation (`docker compose pull && docker compose up -d`).
 - **Double cible Desktop Tauri + Web statique WebAssembly (Docker / Caddy / Debian Trixie)** :
   - **Nouveau crate `crates/cof2-wasm`** (`wasm-bindgen`, `cdylib`/`rlib`) exposant les 23 commandes métier pures de `cof2-core` avec des enveloppes JSON strictement alignées sur `Result<T, IpcError>` (limite 10 Mo, retrait BOM UTF-8, zéro `.unwrap()` en production, tests unitaires natifs) et `sync_clock(now_ms: f64)`.
   - **Horloge UTC compatible `wasm32` (`crates/cof2-core/src/engine/creation.rs`, `crates/cof2-core/src/lib.rs`, `crates/cof2-wasm/src/lib.rs`, `src/platform/web.ts`, `src/platform/cof2-wasm.d.ts`)** : conservation de `SystemTime::now()` hors `wasm32`, et remplacement sous `wasm32` par une horloge atomique synchronisée via `Date.now()` (`set_wasm_clock_millis` / `sync_clock`) afin d'éviter le panic `unreachable` au démarrage WebAssembly.

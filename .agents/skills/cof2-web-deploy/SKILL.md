@@ -57,10 +57,19 @@ description: >-
 1. DNS : entrée `A` (et `AAAA` si IPv6) de `cof2.egsoft.fr` vers le serveur (`dig +short cof2.egsoft.fr`).
 2. Si Caddy tourne dans Docker : inspecter son réseau externe, décommenter `networks:` dans `deploy/docker-compose.yml`, commenter `ports:`, et utiliser `reverse_proxy cof2-web:8080` (`deploy/Caddyfile.example`). Sinon (Caddy système) : garder `127.0.0.1:8080:8080` et utiliser `reverse_proxy 127.0.0.1:8080`.
 3. Déploiement / mise à jour :
-   ```bash
-   git pull
-   docker compose -f deploy/docker-compose.yml up -d --build
-   ```
+   - **Image pré-compilée GHCR (recommandé)** : l'image `ghcr.io/trollinou/cof2-web:latest` (`linux/amd64,linux/arm64`) est publiée par `.github/workflows/docker-web.yml`. Sur le serveur, retirer/commenter le bloc `build:` de `deploy/docker-compose.yml` puis lancer :
+     ```bash
+     docker compose -f deploy/docker-compose.yml pull && docker compose -f deploy/docker-compose.yml up -d
+     ```
+   - **Build manuel depuis macOS Apple Silicon vers serveur `amd64`** : grâce à `--platform=$BUILDPLATFORM` dans `Dockerfile`, les stages Rust/Node compilent en natif :
+     ```bash
+     docker buildx build --platform linux/amd64 -t ghcr.io/trollinou/cof2-web:latest --push .
+     ```
+   - **Build sur le serveur** :
+     ```bash
+     git pull
+     docker compose -f deploy/docker-compose.yml up -d --build
+     ```
 4. Contrôle final : `curl -sI https://cof2.egsoft.fr/`.
 
 ## 5. Impression PDF sous Safari macOS
