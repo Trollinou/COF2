@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.10
+
 ### Ajouté
 - **Personnalisation d'équipement et objets magiques LDB / Compagnon (hors Durium)** :
   - **Modèles & moteur Rust (`crates/cof2-core/src/{models,rules,books,validation}.rs`, `crates/cof2-core/src/engine/{magic_items,mod,stats,combat,resources,equipment,creation,progression,wizard}.rs`, `crates/cof2-core/tests/suite/magic_equipment.rs`)** :
