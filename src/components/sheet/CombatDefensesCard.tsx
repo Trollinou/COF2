@@ -1,6 +1,16 @@
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import type { ComputedCharacterStats } from '../../types/cof2';
-import { AlertTriangle, Shield, Zap, Swords, Crosshair, Wand2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Dices,
+  Info,
+  Shield,
+  Zap,
+  Swords,
+  Crosshair,
+  Wand2,
+} from 'lucide-react';
 
 interface CombatDefensesCardProps {
   stats: ComputedCharacterStats;
@@ -11,6 +21,39 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
   const magicDef = stats.magicBonusDefense ?? 0;
   const parryDef = stats.parryingBonusDefense ?? 0;
   const magicAtk = stats.magicBonusAttackMagic ?? 0;
+  const scalingDie = stats.scalingDie;
+  const scalingLabel = scalingDie?.label ?? 'd4';
+  const scalingTierRange = scalingDie?.tierRange ?? '1-5';
+  const scalingBonusSteps = scalingDie?.bonusSteps ?? 0;
+  const scalingSources = scalingDie?.bonusSources ?? [];
+  const [isDiePopoverOpen, setIsDiePopoverOpen] = useState(false);
+  const [isDieHovered, setIsDieHovered] = useState(false);
+  const dieCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isDiePopoverOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        dieCardRef.current &&
+        !dieCardRef.current.contains(event.target as Node)
+      ) {
+        setIsDiePopoverOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsDiePopoverOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDiePopoverOpen]);
+
+  const showDiePopover = isDiePopoverOpen || isDieHovered;
 
   return (
     <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
@@ -27,9 +70,9 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        {/* Defense */}
-        <div className="bg-stone-950/70 border border-stone-800 rounded-lg p-3 text-center">
+      <div className="grid grid-cols-12 gap-2.5">
+        {/* Defense (50%) */}
+        <div className="col-span-6 bg-stone-950/70 border border-stone-800 rounded-lg p-3 text-center">
           <div className="flex items-center justify-center space-x-1 text-xs text-amber-300 font-semibold mb-1">
             <Shield className="w-3.5 h-3.5" />
             <span>DÉFENSE</span>
@@ -57,19 +100,125 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
           </div>
         </div>
 
-        {/* Initiative */}
-        <div className="bg-stone-950/70 border border-stone-800 rounded-lg p-3 text-center">
-          <div className="flex items-center justify-center space-x-1 text-xs text-amber-300 font-semibold mb-1">
-            <Zap className="w-3.5 h-3.5" />
-            <span>INITIATIVE</span>
+        {/* Initiative (25%) */}
+        <div className="col-span-3 bg-stone-950/70 border border-stone-800 rounded-lg p-2.5 text-center">
+          <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300 font-semibold mb-1">
+            <Zap className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">INITIATIVE</span>
           </div>
           <div className="text-3xl font-extrabold text-amber-100 font-mono">
             {stats.initiative}
           </div>
-          <div className="text-[10px] text-stone-400 mt-1">
+          <div className="text-[10px] text-stone-400 mt-1 leading-tight">
             10 + PER({stats.finalStats.PER >= 0 ? `+${stats.finalStats.PER}` : stats.finalStats.PER})
-            {stats.pathBonusInitiative > 0 && ` + Voies(+${stats.pathBonusInitiative})`}
+            {stats.pathBonusInitiative > 0 && ` +${stats.pathBonusInitiative}`}
           </div>
+        </div>
+
+        {/* Scaling Die (25%) */}
+        <div
+          ref={dieCardRef}
+          className="col-span-3 relative"
+          onMouseEnter={() => setIsDieHovered(true)}
+          onMouseLeave={() => setIsDieHovered(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setIsDiePopoverOpen((prev) => !prev)}
+            onBlur={() => setIsDiePopoverOpen(false)}
+            aria-expanded={showDiePopover}
+            aria-label={`Dé évolutif ${scalingLabel}, niveau ${scalingTierRange}`}
+            className={`w-full h-full bg-stone-950/70 border rounded-lg p-2.5 text-center transition focus:outline-none focus:ring-2 focus:ring-amber-500/70 ${
+              scalingBonusSteps > 0
+                ? 'border-amber-700/70 hover:border-amber-500/80'
+                : 'border-stone-800 hover:border-stone-700'
+            }`}
+          >
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300 font-semibold mb-1">
+              <Dices className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">DÉ ÉVOL.</span>
+              <Info className="w-3 h-3 text-stone-500 shrink-0" />
+            </div>
+            <div
+              className={`text-3xl font-extrabold font-mono ${
+                scalingBonusSteps > 0 ? 'text-amber-300' : 'text-amber-100'
+              }`}
+            >
+              {scalingLabel}
+            </div>
+            <div className="text-[10px] text-stone-400 mt-1 leading-tight">
+              Niv. {scalingTierRange}
+              {scalingBonusSteps > 0 && (
+                <span className="text-amber-300 font-semibold">
+                  {` +${scalingBonusSteps}`}
+                </span>
+              )}
+              {scalingBonusSteps < 0 && (
+                <span className="text-red-300 font-semibold">
+                  {` ${scalingBonusSteps}`}
+                </span>
+              )}
+            </div>
+          </button>
+
+          {showDiePopover && (
+            <div
+              role="tooltip"
+              className="absolute right-0 top-full mt-2 z-30 w-64 rounded-xl border border-amber-700/70 bg-stone-950 p-3 text-left text-[11px] text-stone-200 shadow-2xl space-y-2"
+            >
+              <div className="font-serif font-bold text-amber-200 flex items-center justify-between border-b border-stone-800 pb-1">
+                <span>Dé évolutif (d4°)</span>
+                <span className="font-mono text-amber-300">{scalingLabel}</span>
+              </div>
+
+              <div className="space-y-1 text-stone-300">
+                <div className="flex items-center justify-between">
+                  <span className="text-stone-400">Palier de niveau</span>
+                  <span className="font-mono">
+                    Niv. {scalingTierRange} → {scalingDie?.baseLabel ?? 'd4'}
+                  </span>
+                </div>
+
+                {scalingSources.map((src, idx) => (
+                  <div
+                    key={`${src.label}-${idx}`}
+                    className="flex items-center justify-between gap-2 text-amber-200"
+                  >
+                    <span className="truncate">{src.label}</span>
+                    <span className="font-mono shrink-0">
+                      {src.steps >= 0 ? `+${src.steps}` : src.steps} cran
+                      {Math.abs(src.steps) > 1 ? 's' : ''}
+                    </span>
+                  </div>
+                ))}
+
+                <div className="flex items-center justify-between border-t border-stone-800 pt-1 font-semibold">
+                  <span className="text-stone-400">Valeur active</span>
+                  <span className="font-mono text-amber-100">{scalingLabel}</span>
+                </div>
+
+                {(scalingDie?.diceCount ?? 1) > 1 && (
+                  <div className="text-[10px] text-amber-300/90 font-mono">
+                    Multiples : ex. 2d4° → {2 * (scalingDie?.diceCount ?? 1)}d
+                    {scalingDie?.diceSides ?? 6}
+                  </div>
+                )}
+              </div>
+
+              <div className="text-[10px] text-stone-400 border-t border-stone-800 pt-1.5">
+                {scalingDie?.nextTierLevel && scalingDie?.nextTierLabel ? (
+                  <span>
+                    Prochain palier :{' '}
+                    <strong className="text-stone-200 font-mono">
+                      Niv. {scalingDie.nextTierLevel} → {scalingDie.nextTierLabel}
+                    </strong>
+                  </span>
+                ) : (
+                  <span>Palier maximum atteint</span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

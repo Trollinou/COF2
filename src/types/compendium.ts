@@ -51,6 +51,8 @@ export interface ActionRank {
   isMovement?: boolean;
   isFreeAction?: boolean;
   isPassive?: boolean;
+  /** True when the rank's d4° scales with the target/ally level or NC instead of the hero's. */
+  scalingDieTargetIndexed?: boolean;
   description: string;
   modifiers?: RankModifiers;
   companions?: CompanionStatBlock[];

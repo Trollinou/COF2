@@ -12,6 +12,7 @@ import type {
   WeaponItem,
 } from '../../../types/cof2';
 import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from '../../../engine/compendium';
+import { ScalingDiceText } from '../../shared/ScalingDiceText';
 import {
   AlertTriangle,
   Crosshair,
@@ -569,11 +570,22 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                         Portée : {atkInfo.effectiveRange || w.range || 'Contact'}
                         {w.ammo?.kind === 'quality' && ' • Munitions qualité (+1 DM)'}
                         {w.ammo?.kind === 'magic' && ` • Munitions +${w.ammo.bonus}`}
-                        {baseW?.notes ? ` • ${baseW.notes}` : ''}
+                        {baseW?.notes ? (
+                          <>
+                            {' • '}
+                            <ScalingDiceText
+                              text={baseW.notes}
+                              scalingDie={stats.scalingDie}
+                            />
+                          </>
+                        ) : null}
                       </div>
                       {(atkInfo.extraDamageNotes?.length ?? 0) > 0 && (
                         <div className="text-[11px] text-purple-300">
-                          {atkInfo.extraDamageNotes?.join(' • ')}
+                          <ScalingDiceText
+                            text={atkInfo.extraDamageNotes?.join(' • ') ?? ''}
+                            scalingDie={stats.scalingDie}
+                          />
                         </div>
                       )}
                     </div>
@@ -589,12 +601,18 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                       </div>
                       <div className="text-xs text-stone-300">
                         <span className="font-semibold">
-                          {atkInfo.effectiveDamage || w.damage}
+                          <ScalingDiceText
+                            text={atkInfo.effectiveDamage || w.damage}
+                            scalingDie={stats.scalingDie}
+                          />
                         </span>{' '}
                         {atkInfo.dmBonus}
                         {elemSuffix && (
                           <span className="ml-1 text-purple-300 font-semibold">
-                            {elemSuffix}
+                            <ScalingDiceText
+                              text={elemSuffix}
+                              scalingDie={stats.scalingDie}
+                            />
                           </span>
                         )}
                       </div>

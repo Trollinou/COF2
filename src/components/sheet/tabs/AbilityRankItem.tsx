@@ -11,6 +11,7 @@ import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
 import { HistoricalRankExtrasSelector } from '../../shared/HistoricalRankExtrasSelector';
 import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
 import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
+import { ScalingDiceText } from '../../shared/ScalingDiceText';
 import { ActionBadges } from '../ActionBadges';
 import { CompanionCard } from '../CompanionCard';
 
@@ -29,6 +30,7 @@ const TARGET_LABELS: Record<string, string> = {
   dmDistance: 'DM Distance',
   dmMagic: 'DM Magique',
   critRange: 'Crit',
+  scalingDieStep: 'Dé évolutif',
 };
 
 function renderModifierBadges(modifiers?: RankModifiers) {
@@ -179,7 +181,11 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
       </div>
 
       <p className="text-xs text-stone-400 leading-relaxed pl-7">
-        {rank.description}
+        <ScalingDiceText
+          text={rank.description}
+          scalingDie={stats.scalingDie}
+          disabled={Boolean(rank.scalingDieTargetIndexed)}
+        />
       </p>
 
       {rank.companions && rank.companions.length > 0 && (
@@ -267,7 +273,11 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
           </div>
 
           <p className="text-xs text-stone-300 pl-7 leading-relaxed">
-            {replacedRacial.rank1.description}
+            <ScalingDiceText
+              text={replacedRacial.rank1.description}
+              scalingDie={stats.scalingDie}
+              disabled={Boolean(replacedRacial.rank1.scalingDieTargetIndexed)}
+            />
           </p>
 
           {replacedRacial.rank1.companions &&

@@ -7317,6 +7317,15 @@
         "actionType": "Action",
         "isSpell": false,
         "description": "Confronté dès son enfance à un héritage multiple et à de grandes différences culturelles, le demi-elfe devient capable de s'adapter et d'apprendre plus vite que les autres. Il augmente la valeur de son dé évolutif d'une catégorie : jusqu'au niveau 5, il obtient le d6 au lieu du d4 ; et il obtient le d8 au niveau 6. Lorsqu'il doit obtenir le d12 (au niveau 15), il passe à 2d6.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "scalingDieStep",
+              "flat": 1,
+              "note": "Capacité d'apprentissage"
+            }
+          ]
+        },
         "isLimited": false,
         "isAttack": false,
         "isMovement": false,
@@ -11109,6 +11118,7 @@
         "title": "Puissance de l'esprit",
         "actionType": "Attaque",
         "isSpell": true,
+        "scalingDieTargetIndexed": true,
         "description": "Le psionique peut soulever et déplacer une charge équivalente à [attaque magique × 1000] kg ou une créature de taille énorme ou moins pendant [VOL] rounds. S'il s'agit d'une créature, il doit réussir un test opposé d'attaque magique. En cas de succès, la créature est alors immobilisée. Le psionique peut déplacer l'objet ou la créature de 3 m par action de mouvement dans la direction de son choix. Si la créature est d'un NC supérieur au niveau du psionique, elle peut tenter de se libérer chaque round au prix d'une action de mouvement en remportant un test opposé d'attaque magique. Si elle est relâchée en hauteur, les DM sont de 1d4° (indexé sur le NC de la créature) par tranche de 3 m atteinte (10d4° max); cela met fin au sort. Si le psionique utilise un objet lourd pour le précipiter sur une cible, les DM sont équivalents (1d4° par tranche de 3 m de hauteur), mais la cible peut faire un test d'AGI difficulté 10 pour éviter totalement les DM.",
         "isLimited": false,
         "isAttack": true,
@@ -12204,13 +12214,6 @@
               "INT": "+1",
               "VOL": "+2",
               "CHA": "-2"
-            },
-            "defense": "14 + rang dans la voie",
-            "hp": "Niv. du personnage × 2",
-            "initiative": "Init. du personnage",
-            "defenseFormula": {
-              "base": 14,
-              "perRank": 1
             },
             "hpFormula": {
               "base": 0,
@@ -17647,6 +17650,7 @@
         "title": "Banquet",
         "actionType": "Action",
         "isSpell": true,
+        "scalingDieTargetIndexed": true,
         "description": "Le prêtre invoque des mets et des boissons, un véritable banquet de qualité pour un nombre de convives égal à son niveau. Toutes les créatures qui participent au banquet sont rassasiées pour 24 h, et les halfelins récupèrent 1d4° PV (le dé évolutif est basé sur le niveau du halfelin). Ce sort ne peut pas être utilisé plus d'une fois par jour.",
         "isLimited": false,
         "isAttack": false,
@@ -19318,6 +19322,7 @@
         "title": "Coup de foudre",
         "actionType": "Limitée",
         "isSpell": true,
+        "scalingDieTargetIndexed": true,
         "description": "Le prêtre doit réussir un test opposé d'attaque magique contre une cible humanoïde vivante à une distance maximale de 20 m. S'il l'emporte, la cible est victime d'une violente douleur cardiaque, comme si son cœur venait de s'arrêter en voyant le prêtre : elle subit [1d4° + CHA] DM et est étourdie durant 1 round (le dé évolutif est basé sur le NC de la cible). Désormais, chaque fois qu'elle veut attaquer le prêtre, elle doit réussir un test de VOL difficulté [10 + CHA du prêtre] ou subir 1d4° DM et rater son attaque! Le sort prend immédiatement fin si le prêtre attaque la cible; sinon, sa durée est de [CHA] jours.",
         "isLimited": true,
         "isAttack": false,
@@ -19893,6 +19898,7 @@
         "title": "Agrandissement",
         "actionType": "Attaque",
         "isSpell": true,
+        "scalingDieTargetIndexed": true,
         "description": "Le magicien (A) ou une cible volontaire (L) qu'il touche voit sa taille augmenter d'une catégorie pendant INT minutes (pour un humain, taille grande, soit environ 1 m de plus). La cible reçoit un bonus de +3 à ses tests de FOR, à ses DM ainsi qu'une RD de la même valeur. Si une créature grandit dans un endroit qui n'est pas approprié, elle subit 2d4° DM (basés sur le niveau de la victime) et le sort est un échec.",
         "isLimited": true,
         "isAttack": true,
@@ -19905,6 +19911,7 @@
         "title": "Inversion de la gravité",
         "actionType": "Attaque",
         "isSpell": true,
+        "scalingDieTargetIndexed": true,
         "description": "Le personnage désigne une zone d'un maximum de 10 x 10 m à une portée de 10 m dans laquelle la gravité s'inverse. Toutes les créatures au sol chutent vers le haut et subissent des DM comme si elles tombaient au sol lorsqu'elles rencontrent un obstacle (plafond). Si elles ne rencontrent aucun obstacle, elles s'élèvent dans les airs jusqu'à une hauteur de 6 m. Juste après, toutes les victimes chutent à nouveau lorsque la gravité reprend son sens normal. Les DM de chute sont égaux à 1d4° tous les 3 m (dé évolutif selon le niveau de la cible, DM max 4d4°) et à la fin du sort les victimes doivent réussir un test d'AGI difficulté 20 ou être *renversées*.",
         "isLimited": false,
         "isAttack": true,

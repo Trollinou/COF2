@@ -1226,3 +1226,63 @@ fn test_enriched_situational_notes_all_sources() {
         sheet_priest.situational_notes
     );
 }
+
+#[test]
+fn test_scaling_die_demi_elfe_progression() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // Demi-elfe level 5 WITHOUT voie-du-demi-elfe rank 3 -> standard d4
+    let mut rec = create_test_record("guerrier", "demi-elfe", 5);
+    rec.selected_path_ids.push("voie-du-demi-elfe".into());
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-demi-elfe".into(),
+        rank: 1,
+    });
+    let sheet_l5_base = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_l5_base.scaling_die.label, "d4");
+    assert_eq!(sheet_l5_base.scaling_die.dice_count, 1);
+    assert_eq!(sheet_l5_base.scaling_die.dice_sides, 4);
+    assert_eq!(sheet_l5_base.scaling_die.bonus_steps, 0);
+    assert_eq!(sheet_l5_base.scaling_die.effective_step, 0);
+    assert_eq!(sheet_l5_base.scaling_die.next_tier_level, Some(6));
+    assert_eq!(sheet_l5_base.scaling_die.next_tier_label.as_deref(), Some("d6"));
+
+    // Demi-elfe level 5 WITH voie-du-demi-elfe rank 3 -> d6 (+1 step)
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-demi-elfe".into(),
+        rank: 3,
+    });
+    let sheet_l5_r3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_l5_r3.scaling_die.label, "d6");
+    assert_eq!(sheet_l5_r3.scaling_die.base_label, "d4");
+    assert_eq!(sheet_l5_r3.scaling_die.tier_range, "1-5");
+    assert_eq!(sheet_l5_r3.scaling_die.bonus_steps, 1);
+    assert_eq!(sheet_l5_r3.scaling_die.effective_step, 1);
+    assert_eq!(sheet_l5_r3.scaling_die.bonus_sources.len(), 1);
+    assert_eq!(
+        sheet_l5_r3.scaling_die.bonus_sources[0].label,
+        "Capacité d'apprentissage"
+    );
+    assert_eq!(sheet_l5_r3.scaling_die.bonus_sources[0].steps, 1);
+    assert_eq!(sheet_l5_r3.scaling_die.next_tier_level, Some(6));
+    assert_eq!(sheet_l5_r3.scaling_die.next_tier_label.as_deref(), Some("d8"));
+
+    // Demi-elfe level 6 WITH rank 3 -> d8
+    rec.level = 6;
+    let sheet_l6_r3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_l6_r3.scaling_die.label, "d8");
+    assert_eq!(sheet_l6_r3.scaling_die.tier_range, "6-8");
+    assert_eq!(sheet_l6_r3.scaling_die.next_tier_level, Some(9));
+    assert_eq!(sheet_l6_r3.scaling_die.next_tier_label.as_deref(), Some("d10"));
+
+    // Demi-elfe level 15 WITH rank 3 -> 2d6 (max tier)
+    rec.level = 15;
+    let sheet_l15_r3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_l15_r3.scaling_die.label, "2d6");
+    assert_eq!(sheet_l15_r3.scaling_die.dice_count, 2);
+    assert_eq!(sheet_l15_r3.scaling_die.dice_sides, 6);
+    assert_eq!(sheet_l15_r3.scaling_die.tier_range, "15+");
+    assert_eq!(sheet_l15_r3.scaling_die.effective_step, 5);
+    assert_eq!(sheet_l15_r3.scaling_die.next_tier_level, None);
+    assert_eq!(sheet_l15_r3.scaling_die.next_tier_label, None);
+}

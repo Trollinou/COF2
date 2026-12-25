@@ -207,6 +207,7 @@ pub enum BonusTarget {
     Initiative,
     Pc,
     Pm,
+    ScalingDieStep,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -594,6 +595,8 @@ pub struct ActionRankStatic {
     pub title: String,
     #[serde(default)]
     pub is_spell: bool,
+    #[serde(default)]
+    pub scaling_die_target_indexed: bool,
     pub modifiers: Option<RankModifiersStatic>,
     #[serde(default)]
     pub companions: Option<Vec<CompanionStatBlockStatic>>,

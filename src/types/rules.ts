@@ -81,7 +81,8 @@ export type BonusTarget =
   | 'dmContact'
   | 'dmDistance'
   | 'dmMagic'
-  | 'critRange';
+  | 'critRange'
+  | 'scalingDieStep';
 
 export interface ScalingBonusRule {
   target: BonusTarget;

@@ -830,6 +830,50 @@ pub struct ComputedWeaponInfo {
     pub quality_label: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScalingDieBonusSource {
+    pub label: String,
+    pub steps: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ScalingDieInfo {
+    pub label: String,
+    pub dice_count: u8,
+    pub dice_sides: u8,
+    pub base_step: u8,
+    pub base_label: String,
+    pub tier_range: String,
+    pub bonus_steps: i32,
+    pub effective_step: u8,
+    #[serde(default)]
+    pub bonus_sources: Vec<ScalingDieBonusSource>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_tier_level: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_tier_label: Option<String>,
+}
+
+impl Default for ScalingDieInfo {
+    fn default() -> Self {
+        Self {
+            label: "d4".to_string(),
+            dice_count: 1,
+            dice_sides: 4,
+            base_step: 0,
+            base_label: "d4".to_string(),
+            tier_range: "1-5".to_string(),
+            bonus_steps: 0,
+            effective_step: 0,
+            bonus_sources: Vec::new(),
+            next_tier_level: Some(6),
+            next_tier_label: Some("d6".to_string()),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ComputedCharacterSheet {
@@ -919,4 +963,6 @@ pub struct ComputedCharacterSheet {
     pub required_books: Vec<crate::books::ExtensionBookId>,
     #[serde(default)]
     pub magic_summary: MagicEquipmentSummary,
+    #[serde(default)]
+    pub scaling_die: ScalingDieInfo,
 }

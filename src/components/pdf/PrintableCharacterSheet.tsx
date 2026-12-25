@@ -196,6 +196,7 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
         learnedPaths={learnedPaths}
         emptySlotsCount={emptySlotsCount}
         getPathCategoryLabel={getPathCategoryLabel}
+        scalingDie={stats.scalingDie}
       />
     </div>
   );

@@ -13,6 +13,7 @@ import {
   isRacialReplacementPath,
 } from '../../../engine/compendium';
 import type { CharacterSheet, ComputedCharacterStats } from '../../../types/cof2';
+import { ScalingDiceText } from '../../shared/ScalingDiceText';
 import { AbilityRankItem } from './AbilityRankItem';
 
 interface AbilitiesTabProps {
@@ -239,7 +240,9 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                 <span className="text-amber-500 font-bold leading-none mt-0.5">
                   •
                 </span>
-                <span>{note}</span>
+                <span>
+                  <ScalingDiceText text={note} scalingDie={stats.scalingDie} />
+                </span>
               </div>
             ))}
           </div>

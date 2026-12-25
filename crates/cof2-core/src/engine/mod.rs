@@ -11,6 +11,7 @@ pub mod magic_items;
 pub mod paths;
 pub mod progression;
 mod resources;
+mod scaling_die;
 pub(crate) mod stats;
 pub mod wizard;
 
@@ -125,6 +126,8 @@ impl RulesEngine {
             rules,
         );
 
+        let scaling_die = scaling_die::compute_scaling_die(record.level, &evaluated_bonuses);
+
         let mut sheet = build_base_sheet(
             updated_record,
             stat_decomp,
@@ -135,6 +138,7 @@ impl RulesEngine {
             external_grants,
             paths::is_historical_mode(record, rules),
             &magic_eval,
+            scaling_die,
         );
 
         finalize_sheet(&mut sheet, record, armor, rules);
@@ -195,6 +199,7 @@ fn build_base_sheet(
     external_grants: Vec<grants::ResolvedExternalGrant>,
     is_historical_mode: bool,
     magic_eval: &magic_items::MagicEquipmentEvaluation,
+    scaling_die: crate::models::ScalingDieInfo,
 ) -> ComputedCharacterSheet {
     ComputedCharacterSheet {
         record,
@@ -270,5 +275,6 @@ fn build_base_sheet(
         is_historical_mode,
         required_books: Vec::new(),
         magic_summary: magic_eval.summary.clone(),
+        scaling_die,
     }
 }

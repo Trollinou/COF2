@@ -6,7 +6,12 @@ import {
   isHistoricalProPath,
   type SpecialistDivineAbilityInfo,
 } from '../../engine/compendium';
-import type { PathData, CharacterSheet, ActionRank } from '../../types/cof2';
+import type {
+  ActionRank,
+  CharacterSheet,
+  PathData,
+  ScalingDieInfo,
+} from '../../types/cof2';
 import {
   getPathRankLevelRequirement,
   getPathRankPointCost,
@@ -24,12 +29,14 @@ import { CompanionCard } from '../sheet/CompanionCard';
 import { ExternalAbilitySelector } from '../shared/ExternalAbilitySelector';
 import { HistoricalRankExtrasSelector } from '../shared/HistoricalRankExtrasSelector';
 import { RankChoiceSelector } from '../shared/RankChoiceSelector';
+import { ScalingDiceText } from '../shared/ScalingDiceText';
 
 interface LevelUpPathCardProps {
   pathData: PathData;
   character: CharacterSheet;
   draftCharacter?: CharacterSheet;
   externalGrants?: ResolvedExternalGrant[];
+  scalingDie?: ScalingDieInfo | null;
   acquired: Array<{ pathId: string; rank: number }>;
   newLevel: number;
   pointsToSpend: number;
@@ -56,6 +63,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
   character,
   draftCharacter,
   externalGrants,
+  scalingDie,
   acquired,
   newLevel,
   pointsToSpend,
@@ -458,7 +466,11 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                 )}
 
                 <p className="text-stone-300 pl-7 leading-relaxed whitespace-pre-line text-[11px]">
-                  {displayRank.description}
+                  <ScalingDiceText
+                    text={displayRank.description}
+                    scalingDie={scalingDie}
+                    disabled={Boolean(displayRank.scalingDieTargetIndexed)}
+                  />
                 </p>
 
                 {displayRank.companions && displayRank.companions.length > 0 && (

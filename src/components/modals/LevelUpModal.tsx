@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Dices,
   Heart,
   Sparkles,
   TrendingUp,
@@ -50,6 +51,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     draftDivineReplacedPathId,
     specialistInfo,
     draftCharacter,
+    oldStats,
     projectedStats,
     showLanguageSection,
     modalPathIds,
@@ -100,6 +102,30 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   });
 
   if (!isOpen) return null;
+
+  const oldDie = oldStats?.scalingDie;
+  const newDie = projectedStats?.scalingDie;
+  const scalingDieChanged = Boolean(
+    oldDie &&
+      newDie &&
+      (oldDie.label !== newDie.label ||
+        oldDie.effectiveStep !== newDie.effectiveStep),
+  );
+  const oldSourceLabels = new Set(
+    (oldDie?.bonusSources ?? []).map((src) => src.label),
+  );
+  const addedScalingSources = (newDie?.bonusSources ?? []).filter(
+    (src) => !oldSourceLabels.has(src.label),
+  );
+  const tierCrossed = Boolean(
+    oldDie && newDie && oldDie.baseStep !== newDie.baseStep,
+  );
+  const scalingDieChangeReason = [
+    tierCrossed && newDie ? `Palier Niv. ${newDie.tierRange}` : null,
+    ...addedScalingSources.map((src) => src.label),
+  ]
+    .filter(Boolean)
+    .join(' • ');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -155,7 +181,11 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           )}
 
           {/* Gains Summary */}
-          <div className="grid grid-cols-2 gap-4">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              scalingDieChanged ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+            }`}
+          >
             <div className="bg-stone-950 p-4 rounded-xl border border-red-900/40 flex items-center space-x-3">
               <div className="p-2 rounded-lg bg-red-950/60 text-red-400 border border-red-800/50">
                 <Heart className="w-5 h-5" />
@@ -182,6 +212,25 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {scalingDieChanged && oldDie && newDie && (
+              <div className="bg-stone-950 p-4 rounded-xl border border-amber-600/60 flex items-center space-x-3 shadow-inner">
+                <div className="p-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-600/50">
+                  <Dices className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs text-amber-200/80">Dé évolutif</div>
+                  <div className="font-mono font-bold text-lg text-amber-300">
+                    {oldDie.label} → {newDie.label}
+                  </div>
+                  {scalingDieChangeReason && (
+                    <div className="text-[11px] text-stone-400">
+                      {scalingDieChangeReason}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {newLevel >= 3 && !hasPrestige && (
@@ -271,6 +320,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                     character={character}
                     draftCharacter={draftCharacter}
                     externalGrants={projectedStats?.externalGrants}
+                    scalingDie={projectedStats?.scalingDie}
                     acquired={acquired}
                     newLevel={newLevel}
                     pointsToSpend={pointsToSpend}

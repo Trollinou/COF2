@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## 0.9.13
+
+### Ajouté
+- **Calcul, traçabilité et annotation du dé évolutif (`d4°`) de bout en bout** :
+  - **Moteur Rust & règles (`crates/cof2-core/src/{rules,models}.rs`, `crates/cof2-core/src/engine/{scaling_die,bonuses,mod}.rs`, `crates/cof2-core/tests/suite/rules_calculation_test.rs`, `src/data/paths.json`, `src/types/{rules,compendium,character}.ts`, `src/bindings.ts`)** : calcul centralisé du dé évolutif dans `ComputedCharacterSheet.scalingDie` (`ScalingDieInfo` avec `#[serde(default)]`, paliers `1-5: d4` → `15+: d12`, cran max `5: 2d6`, sources actives et prochain palier), ajout de `BonusTarget::ScalingDieStep` activé sur *Voie du Demi-elfe — Rang 3 (Capacité d'apprentissage)* (`+1` cran jusqu'à `2d6`), et drapeau `scalingDieTargetIndexed` sur les 5 capacités indexées sur la cible ou un allié (*Puissance de l'esprit*, *Banquet*, *Coup de foudre*, *Agrandissement*, *Inversion de la gravité*).
+  - **Fiche interactive, PDF A4 & montée de niveau (`src/utils/scalingDie.ts`, `src/utils/__tests__/scalingDie.test.ts`, `src/components/shared/ScalingDiceText.tsx`, `src/components/sheet/{CombatDefensesCard,CompanionCard}.tsx`, `src/components/sheet/tabs/{AbilityRankItem,AbilitiesTab,CombatTab,InventoryTab}.tsx`, `src/components/pdf/{PrintableCenterColumn,PrintablePage2,PrintableCharacterSheet}.tsx`, `src/hooks/useLevelUpState.ts`, `src/components/modals/{LevelUpModal,LevelUpPathCard}.tsx`)** : case dédiée *Dé évolutif* alignée avec *Initiative* et *Défense* (popover de traçabilité sur la fiche `50/25/25 %`, bloc compact sur le PDF A4 `22/22/56 %`), composant `ScalingDiceText` (masqué en `d4`, badge inline `[2d8]` à l'écran et `(2d8)` en impression dès `d6+`, multiples résolus directement en `2d6`), encart de changement de palier et prévisualisation live dans `LevelUpModal`.
+  - **Documentation (`docs/DATA_MODELS.md`, `AGENTS.md`)** : documentation de `scalingDieStep`, `scalingDieTargetIndexed`, `ComputedCharacterSheet.scalingDie` et du module `engine/scaling_die.rs`.
+
 ## 0.9.12
 
 ### Corrigé

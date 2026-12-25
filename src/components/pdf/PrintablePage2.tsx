@@ -1,6 +1,12 @@
 import type React from 'react';
 import { getEffectivePathRank } from '../../engine/compendium';
-import type { CharacterSheet, PathData, ProfileData } from '../../types/cof2';
+import type {
+  CharacterSheet,
+  PathData,
+  ProfileData,
+  ScalingDieInfo,
+} from '../../types/cof2';
+import { ScalingDiceText } from '../shared/ScalingDiceText';
 import { ActionBadges } from '../sheet/ActionBadges';
 
 interface PrintablePage2Props {
@@ -10,6 +16,7 @@ interface PrintablePage2Props {
   learnedPaths: PathData[];
   emptySlotsCount: number;
   getPathCategoryLabel: (path: PathData) => string;
+  scalingDie?: ScalingDieInfo | null;
 }
 
 export const PrintablePage2: React.FC<PrintablePage2Props> = ({
@@ -19,6 +26,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
   learnedPaths,
   emptySlotsCount,
   getPathCategoryLabel,
+  scalingDie,
 }) => {
   return (
       <div className="print-page flex flex-col justify-start font-sans select-text">
@@ -103,7 +111,17 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                                 {effective.isDivineAbility ? ` (Divin)` : ''}
                               </strong>{' '}
                               <ActionBadges rank={effRank} variant="print" />
-                              <span className="text-stone-700"> : {effRank.description}</span>
+                              <span className="text-stone-700">
+                                {' : '}
+                                <ScalingDiceText
+                                  text={effRank.description}
+                                  scalingDie={scalingDie}
+                                  disabled={Boolean(
+                                    effRank.scalingDieTargetIndexed,
+                                  )}
+                                  variant="print"
+                                />
+                              </span>
                             {effRank.companions && effRank.companions.length > 0 && (
                               <div className="mt-0.5 text-[6px] leading-[1.08] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
                                 {(isAcquired && effRank.companions.length > 1
@@ -123,7 +141,21 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                                     {comp.hp ? `• PV: ${comp.hp} ` : ''}
                                     {comp.defense ? `• DEF: ${comp.defense} ` : ''}
                                     {comp.initiative ? `• Init: ${comp.initiative} ` : ''}
-                                    {comp.attacks && comp.attacks.length > 0 && `• Atk: ${comp.attacks.map(a => `${a.name} [DM ${a.damage}]`).join(', ')}`}
+                                    {comp.attacks && comp.attacks.length > 0 && (
+                                      <>
+                                        {'• Atk: '}
+                                        <ScalingDiceText
+                                          text={comp.attacks
+                                            .map(
+                                              (a) =>
+                                                `${a.name} [DM ${a.damage}]`,
+                                            )
+                                            .join(', ')}
+                                          scalingDie={scalingDie}
+                                          variant="print"
+                                        />
+                                      </>
+                                    )}
                                   </div>
                                 ))}
                               </div>

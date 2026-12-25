@@ -252,6 +252,7 @@ export function useLevelUpState({
     draftDivineReplacedPathId,
     specialistInfo,
     draftCharacter,
+    oldStats,
     projectedStats,
     showLanguageSection,
     modalPathIds: ctx.modalPathIds,

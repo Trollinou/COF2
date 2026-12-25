@@ -6,6 +6,7 @@ import type {
   StatCode,
 } from '../../types/cof2';
 import { PawPrint, Shield, Heart, Zap, Swords, Sparkles } from 'lucide-react';
+import { ScalingDiceText } from '../shared/ScalingDiceText';
 
 interface CompanionCardProps {
   companion: CompanionStatBlock;
@@ -127,7 +128,13 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
                     {atkBonusLabel && (
                       <span className="text-amber-300">[{atkBonusLabel}]</span>
                     )}
-                    <span className="text-rose-300 font-bold">DM {atk.damage}</span>
+                    <span className="text-rose-300 font-bold">
+                      DM{' '}
+                      <ScalingDiceText
+                        text={atk.damage}
+                        scalingDie={stats?.scalingDie}
+                      />
+                    </span>
                   </div>
                 </div>
               );
@@ -146,7 +153,7 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
           <ul className="list-disc list-inside text-[11px] text-stone-300 space-y-0.5 leading-relaxed">
             {companion.specialFeatures.map((feat, idx) => (
               <li key={idx} className="text-stone-300">
-                {feat}
+                <ScalingDiceText text={feat} scalingDie={stats?.scalingDie} />
               </li>
             ))}
           </ul>
@@ -156,7 +163,9 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
       {companion.notes && companion.notes.length > 0 && (
         <div className="text-[10px] text-stone-400 italic pt-1">
           {companion.notes.map((n, idx) => (
-            <p key={idx}>{n}</p>
+            <p key={idx}>
+              <ScalingDiceText text={n} scalingDie={stats?.scalingDie} />
+            </p>
           ))}
         </div>
       )}

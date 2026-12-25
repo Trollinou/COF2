@@ -1,4 +1,4 @@
-use crate::models::{AcquiredAbility, StatBlock};
+use crate::models::{AcquiredAbility, ScalingDieBonusSource, StatBlock};
 use crate::rules::{
     ArmorStatic, BonusCondition, BonusTarget, CapRule, FallbackDefenseBonusStatic, PathType,
     RulesDatabase, ScalingBonusRuleStatic,
@@ -29,6 +29,8 @@ pub(crate) struct EvaluatedBonuses {
     pub dm_magic: i32,
     pub crit_range: i32,
     pub rd_notes: Vec<String>,
+    pub scaling_die_steps: i32,
+    pub scaling_die_sources: Vec<ScalingDieBonusSource>,
 }
 
 fn condition_met(
@@ -148,6 +150,17 @@ fn apply_bonus_to_target(b: &ScalingBonusRuleStatic, val: i32, out: &mut Evaluat
         BonusTarget::DmDistance => out.dm_distance += val,
         BonusTarget::DmMagic => out.dm_magic += val,
         BonusTarget::CritRange => out.crit_range += val,
+        BonusTarget::ScalingDieStep if val != 0 => {
+            out.scaling_die_steps += val;
+            out.scaling_die_sources.push(ScalingDieBonusSource {
+                label: b
+                    .note
+                    .clone()
+                    .unwrap_or_else(|| "Bonus de voie".to_string()),
+                steps: val,
+            });
+        }
+        BonusTarget::ScalingDieStep => {}
     }
 }
 

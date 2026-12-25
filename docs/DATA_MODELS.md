@@ -281,6 +281,7 @@ Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/s
 | `isMovement` | `boolean` | ✅ | `true` si la capacité est une action de **Mouvement (M)**. |
 | `isFreeAction` | `boolean` | ✅ | `true` si la capacité est une action **Gratuite (G)**. |
 | `isPassive` | `boolean` | ✅ | `true` si la capacité est purement passive (aucune action requise). |
+| `scalingDieTargetIndexed` | `boolean` | ❌ | `true` si le dé évolutif `d4°` de la capacité est indexé sur le niveau/NC de la cible ou d'un allié plutôt que sur le PJ (reste affiché en `d4°` brut). |
 | `description` | `string` | ✅ | Texte complet des règles de la capacité. |
 | `modifiers` | `RankModifiers` | ❌ | Objet déclaratif V2 permettant au moteur d'appliquer automatiquement tous les bonus de la capacité (voir section 4.3). |
 | `companions` | `CompanionStatBlock[]` | ❌ | Cartes de créatures, familiers, montures ou invocations associées à ce rang (voir section 4.4). |
@@ -304,7 +305,7 @@ Chaque règle de `bonuses` cible une statistique dérivée (`target`) et peut co
 
 | Clé de `ScalingBonusRule` | Valeurs possibles | Exemple d'usage |
 | :--- | :--- | :--- |
-| `target` | `'defense'`, `'hp'`, `'initiative'`, `'pc'`, `'dr'`, `'pm'`, `'damageReduction'`, `'atkContact'`, `'atkDistance'`, `'atkMagic'`, `'dmContact'`, `'dmDistance'`, `'dmMagic'`, `'critRange'` | Statistique dérivée à modifier. |
+| `target` | `'defense'`, `'hp'`, `'initiative'`, `'pc'`, `'dr'`, `'pm'`, `'damageReduction'`, `'atkContact'`, `'atkDistance'`, `'atkMagic'`, `'dmContact'`, `'dmDistance'`, `'dmMagic'`, `'critRange'`, `'scalingDieStep'` | Statistique dérivée à modifier (`scalingDieStep` augmente le cran du dé évolutif `d4°`, ex. *Capacité d'apprentissage* du Demi-elfe). |
 | `flat` | `number` | Bonus fixe (ex: `flat: 2`). |
 | `stat` | `StatCode` | Ajoute le modificateur d'une caractéristique (ex: `stat: "CHA"` pour *Dentelles et rapière* ou `stat: "VOL"` pour *Ki*). |
 | `perRank` | `number` | Multiplié par le nombre de rangs acquis dans cette voie (ex: `perRank: 1` pour `+1 PV par rang dans la voie`). |
@@ -314,7 +315,7 @@ Chaque règle de `bonuses` cible une statistique dérivée (`target`) et peut co
 | `cap` | `'rank' \| number` | Plafonne le bonus au rang atteint dans la voie (`"rank"`) ou à un nombre fixe. |
 | `condition` | `'noArmor' \| 'noShield' \| 'lightArmor'` | Condition d'équipement requise pour activer le bonus (`noArmor`: DEF armure = 0 ; `lightArmor`: DEF armure <= 3). |
 | `nonStackingGroup` | `string` | Identifiant de groupe de non-cumul : pour un même `(target, nonStackingGroup)`, seul le bonus le plus élevé est appliqué (ex: `"familier_defense"` entre *Petit compagnon* et *Familier*). |
-| `note` | `string` | Précision affichée pour la réduction des dommages (`damageReduction`), ex: `"sauf fer froid"`. |
+| `note` | `string` | Libellé de source affiché pour `damageReduction` (ex: `"sauf fer froid"`) ou `scalingDieStep` (ex: `"Capacité d'apprentissage"`). |
 
 **Exemples concrets de `bonuses` :**
 ```json
@@ -674,6 +675,15 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
   - `magicBonusStats`, `magicBonusDefense`, `parryingBonusDefense`, `magicBonusHp`, `magicBonusDr`, `magicBonusPc`, `magicBonusPm`, `magicBonusAttackMagic`, `magicBonusDamageMagic`, `magicSummary` (`MagicEquipmentSummary` : `setting`, `maxStack`, `totalMagicLevel`, `recommendedTotalLimit`, `recommendedMajorItemCap`, `supersededBonuses`, `slotWarnings`, `propertyWarnings`, `shieldOverflowCritRd`, `brulepestePenalty`, niveaux de magie et prix estimés par objet).
   - Sur chaque arme : `effectiveDamage`, `effectiveRange`, `extraDamageNotes`, `magicLevel`, `estimatedPrice`, `qualityLabel`.
 - **Règle Brûlepeste** : purement informative (bandeau d'alerte + note situationnelle dans `situationalNotes`, sans soustraction automatique sur les attaques ou caractéristiques).
+
+---
+
+### 6.9. Dé évolutif (`ComputedCharacterSheet.scalingDie`)
+
+- **`ComputedCharacterSheet.scalingDie?: ScalingDieInfo`** (`#[serde(default)]`, calculé par `crates/cof2-core/src/engine/scaling_die.rs`) :
+  - `label` (`"d4"`..`"d12"` ou `"2d6"`), `diceCount`, `diceSides`, `baseStep` (`0..=4`), `baseLabel`, `tierRange` (`"1-5"`, `"6-8"`, `"9-11"`, `"12-14"`, `"15+"`), `bonusSteps`, `effectiveStep` (`0..=5`), `bonusSources: ScalingDieBonusSource[]` (`{ label, steps }`), `nextTierLevel?: number | null`, `nextTierLabel?: string | null`.
+  - Paliers de base : `1-5: d4`, `6-8: d6`, `9-11: d8`, `12-14: d10`, `15+: d12`. Les bonus `BonusTarget::ScalingDieStep` (ex. *Voie du Demi-elfe — Rang 3*, `+1` cran) décalent la catégorie jusqu'à `2d6` (cran `5`).
+  - Les rangs marqués `scalingDieTargetIndexed: true` dans `paths.json` conservent la notation brute `d4°` dans l'UI et l'export PDF (dé indexé sur le niveau/NC de la cible ou d'un allié).
 
 
 

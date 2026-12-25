@@ -9,6 +9,7 @@ import { ADVENTURER_GEAR } from '../../../engine/compendium';
 import { Edit2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { MagicItemModal } from './MagicItemModal';
 import { MagicSummaryBanner } from './MagicSummaryBanner';
+import { ScalingDiceText } from '../../shared/ScalingDiceText';
 import {
   EQUIPMENT_SLOT_LABELS,
   formatMagicItemCategoryLabel,
@@ -244,7 +245,10 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-semibold text-xs text-stone-100">
-                          {item.name}
+                          <ScalingDiceText
+                            text={item.name}
+                            scalingDie={stats.scalingDie}
+                          />
                         </span>
                         <span className="text-[10px] px-1.5 py-0.2 rounded bg-stone-800 text-stone-300 border border-stone-700">
                           {formatMagicItemCategoryLabel(item)}
@@ -264,11 +268,17 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                         )}
                       </div>
                       <div className="text-[11px] text-purple-200/90">
-                        {summarizeMagicItemEffect(item)}
+                        <ScalingDiceText
+                          text={summarizeMagicItemEffect(item)}
+                          scalingDie={stats.scalingDie}
+                        />
                       </div>
                       {item.notes && (
                         <div className="text-[10px] text-stone-400 italic">
-                          {item.notes}
+                          <ScalingDiceText
+                            text={item.notes}
+                            scalingDie={stats.scalingDie}
+                          />
                         </div>
                       )}
                     </div>
