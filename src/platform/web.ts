@@ -19,9 +19,15 @@ import type {
   ResolvedHumanDiversity,
   Result,
   StatBlock,
+  UnlockedBooksState,
   ValidationResult,
   WizardValidationState,
 } from "../bindings";
+import {
+  BOOK_UNLOCKS_STORAGE_KEY,
+  mergeUnlockedBooks,
+  parseUnlockedBooks,
+} from "../config/sourceBooks";
 import type { MenuActionType, PlatformAdapter, PlatformCommands } from "./types";
 import {
   loadCharacterFileWeb,
@@ -322,6 +328,38 @@ export const commands: PlatformCommands = {
     return unwrapInfallible<BookChallengeVerification>(
       wasm.verify_book_challenge(JSON.stringify(book), JSON.stringify(answers)),
     );
+  },
+
+  async getUnlockedBooks(): Promise<UnlockedBooksState> {
+    try {
+      return parseUnlockedBooks(localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY));
+    } catch {
+      return { atlas: false, compagnon: false };
+    }
+  },
+
+  async syncUnlockedBooks(
+    incoming: UnlockedBooksState,
+  ): Promise<UnlockedBooksState> {
+    let rawCurrent: string | null = null;
+    try {
+      rawCurrent = localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY);
+    } catch {
+      return incoming;
+    }
+    const current = parseUnlockedBooks(rawCurrent);
+    const merged = mergeUnlockedBooks(current, incoming);
+    const hasAny = merged.atlas || merged.compagnon;
+    const changed =
+      merged.atlas !== current.atlas || merged.compagnon !== current.compagnon;
+    if (hasAny && (changed || rawCurrent === null)) {
+      try {
+        localStorage.setItem(BOOK_UNLOCKS_STORAGE_KEY, JSON.stringify(merged));
+      } catch {
+        // Ignore storage quota or private-mode errors
+      }
+    }
+    return merged;
   },
 
   saveCharacterFile(

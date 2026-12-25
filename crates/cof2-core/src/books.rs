@@ -16,6 +16,33 @@ pub enum ExtensionBookId {
     Compagnon,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UnlockedBooksState {
+    pub atlas: bool,
+    pub compagnon: bool,
+}
+
+impl UnlockedBooksState {
+    pub const fn unlock(&mut self, book: ExtensionBookId) {
+        match book {
+            ExtensionBookId::Atlas => self.atlas = true,
+            ExtensionBookId::Compagnon => self.compagnon = true,
+        }
+    }
+
+    pub const fn merge(self, other: Self) -> Self {
+        Self {
+            atlas: self.atlas || other.atlas,
+            compagnon: self.compagnon || other.compagnon,
+        }
+    }
+
+    pub const fn has_any(self) -> bool {
+        self.atlas || self.compagnon
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct BookChallengeQuestion {

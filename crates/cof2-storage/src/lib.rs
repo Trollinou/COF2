@@ -1,4 +1,5 @@
 use cof2_core::models::CharacterRecord;
+use cof2_core::{ExtensionBookId, UnlockedBooksState};
 use std::fs;
 use std::io::{self, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
@@ -7,6 +8,8 @@ use thiserror::Error;
 
 /// Taille maximale autorisée pour un fichier de personnage (10 Mo, aligné sur SECURITY.md).
 pub const MAX_CHARACTER_FILE_BYTES: u64 = 10 * 1024 * 1024;
+/// Taille maximale autorisée pour le fichier de déverrouillage des ouvrages (64 Ko).
+pub const MAX_UNLOCKED_BOOKS_FILE_BYTES: u64 = 64 * 1024;
 
 #[derive(Debug, Error)]
 pub enum StorageError {
@@ -32,21 +35,10 @@ impl CharacterStorage {
     /// Note : la validation d'extension et de contenu est déléguée à la couche appelante (IPC),
     /// afin de permettre notamment la lecture et l'écriture de copies `.bak`.
     pub fn save_atomic<P: AsRef<Path>>(path: P, record: &CharacterRecord) -> Result<(), StorageError> {
-        let target_path = path.as_ref();
-        let parent = resolve_parent_dir(target_path);
-        fs::create_dir_all(parent)?;
-
-        let mut tmp = NamedTempFile::new_in(parent)?;
-        {
-            let mut writer = BufWriter::new(tmp.as_file_mut());
-            serde_json::to_writer_pretty(&mut writer, record)?;
-            writer.flush()?;
-        }
-        tmp.as_file().sync_all()?;
-
-        persist_with_retry(tmp, target_path)?;
-        sync_parent_dir(parent);
-        Ok(())
+        write_atomic_with(path, |writer| {
+            serde_json::to_writer_pretty(writer, record)?;
+            Ok(())
+        })
     }
 
     /// Sauvegarde atomique avec création d'une copie de secours `.bak` atomique si le fichier cible existe déjà.
@@ -96,46 +88,7 @@ impl CharacterStorage {
     }
 
     fn read_checked_bytes<P: AsRef<Path>>(path: P) -> Result<Vec<u8>, StorageError> {
-        let target_path = path.as_ref();
-        let file = fs::File::open(target_path).map_err(|err| {
-            if err.kind() == ErrorKind::NotFound {
-                StorageError::NotFound(target_path.display().to_string())
-            } else {
-                StorageError::Io(err)
-            }
-        })?;
-
-        let metadata = file.metadata()?;
-        if !metadata.is_file() {
-            return Err(StorageError::Io(io::Error::new(
-                ErrorKind::InvalidInput,
-                format!(
-                    "Le chemin n'est pas un fichier régulier : {}",
-                    target_path.display()
-                ),
-            )));
-        }
-
-        let metadata_len = metadata.len();
-        if metadata_len > MAX_CHARACTER_FILE_BYTES {
-            return Err(StorageError::FileTooLarge {
-                size: metadata_len,
-                max: MAX_CHARACTER_FILE_BYTES,
-            });
-        }
-
-        let mut bytes = Vec::with_capacity(usize::try_from(metadata_len).unwrap_or(0));
-        file.take(MAX_CHARACTER_FILE_BYTES + 1)
-            .read_to_end(&mut bytes)?;
-
-        if bytes.len() as u64 > MAX_CHARACTER_FILE_BYTES {
-            return Err(StorageError::FileTooLarge {
-                size: bytes.len() as u64,
-                max: MAX_CHARACTER_FILE_BYTES,
-            });
-        }
-
-        Ok(bytes)
+        read_checked_bytes_with_limit(path, MAX_CHARACTER_FILE_BYTES)
     }
 
     /// Vérifie que le chemin pointe vers un fichier `.cof2` ou `.json`.
@@ -154,6 +107,133 @@ impl CharacterStorage {
             ))
         }
     }
+}
+
+/// Persistance atomique dédiée à l'état de déverrouillage des ouvrages (Desktop Tauri).
+pub struct UnlockedBooksStorage;
+
+impl UnlockedBooksStorage {
+    /// Charge l'état de déverrouillage (retourne l'état verrouillé par défaut si absent).
+    pub fn load<P: AsRef<Path>>(path: P) -> Result<UnlockedBooksState, StorageError> {
+        match read_checked_bytes_with_limit(path, MAX_UNLOCKED_BOOKS_FILE_BYTES) {
+            Ok(bytes) => Ok(serde_json::from_slice(strip_utf8_bom(&bytes))?),
+            Err(StorageError::NotFound(_)) => Ok(UnlockedBooksState::default()),
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Sauvegarde atomiquement l'état de déverrouillage.
+    pub fn save_atomic<P: AsRef<Path>>(
+        path: P,
+        state: &UnlockedBooksState,
+    ) -> Result<(), StorageError> {
+        write_atomic_with(path, |writer| {
+            serde_json::to_writer_pretty(writer, state)?;
+            Ok(())
+        })
+    }
+
+    /// Déverrouille de façon monotone un ouvrage et persiste atomiquement l'état.
+    pub fn unlock_and_save<P: AsRef<Path>>(
+        path: P,
+        book: ExtensionBookId,
+    ) -> Result<UnlockedBooksState, StorageError> {
+        let target_path = path.as_ref();
+        let mut current = Self::load(target_path).unwrap_or_default();
+        current.unlock(book);
+        Self::save_atomic(target_path, &current)?;
+        Ok(current)
+    }
+
+    /// Fusionne de façon monotone un état entrant avec le fichier disque (jamais `true` -> `false`).
+    pub fn merge_and_save<P: AsRef<Path>>(
+        path: P,
+        incoming: UnlockedBooksState,
+    ) -> Result<UnlockedBooksState, StorageError> {
+        let target_path = path.as_ref();
+        let (existing, file_existed) =
+            match read_checked_bytes_with_limit(target_path, MAX_UNLOCKED_BOOKS_FILE_BYTES) {
+                Ok(bytes) => {
+                    let parsed =
+                        serde_json::from_slice::<UnlockedBooksState>(strip_utf8_bom(&bytes))
+                            .unwrap_or_default();
+                    (parsed, true)
+                }
+                Err(StorageError::NotFound(_)) => (UnlockedBooksState::default(), false),
+                Err(_) => (UnlockedBooksState::default(), false),
+            };
+        let merged = existing.merge(incoming);
+        if merged != existing || (!file_existed && merged.has_any()) {
+            Self::save_atomic(target_path, &merged)?;
+        }
+        Ok(merged)
+    }
+}
+
+fn write_atomic_with<P: AsRef<Path>, F>(path: P, write_fn: F) -> Result<(), StorageError>
+where
+    F: FnOnce(&mut BufWriter<&mut fs::File>) -> Result<(), StorageError>,
+{
+    let target_path = path.as_ref();
+    let parent = resolve_parent_dir(target_path);
+    fs::create_dir_all(parent)?;
+
+    let mut tmp = NamedTempFile::new_in(parent)?;
+    {
+        let mut writer = BufWriter::new(tmp.as_file_mut());
+        write_fn(&mut writer)?;
+        writer.flush()?;
+    }
+    tmp.as_file().sync_all()?;
+
+    persist_with_retry(tmp, target_path)?;
+    sync_parent_dir(parent);
+    Ok(())
+}
+
+fn read_checked_bytes_with_limit<P: AsRef<Path>>(
+    path: P,
+    max_bytes: u64,
+) -> Result<Vec<u8>, StorageError> {
+    let target_path = path.as_ref();
+    let file = fs::File::open(target_path).map_err(|err| {
+        if err.kind() == ErrorKind::NotFound {
+            StorageError::NotFound(target_path.display().to_string())
+        } else {
+            StorageError::Io(err)
+        }
+    })?;
+
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Err(StorageError::Io(io::Error::new(
+            ErrorKind::InvalidInput,
+            format!(
+                "Le chemin n'est pas un fichier régulier : {}",
+                target_path.display()
+            ),
+        )));
+    }
+
+    let metadata_len = metadata.len();
+    if metadata_len > max_bytes {
+        return Err(StorageError::FileTooLarge {
+            size: metadata_len,
+            max: max_bytes,
+        });
+    }
+
+    let mut bytes = Vec::with_capacity(usize::try_from(metadata_len).unwrap_or(0));
+    file.take(max_bytes + 1).read_to_end(&mut bytes)?;
+
+    if bytes.len() as u64 > max_bytes {
+        return Err(StorageError::FileTooLarge {
+            size: bytes.len() as u64,
+            max: max_bytes,
+        });
+    }
+
+    Ok(bytes)
 }
 
 fn resolve_parent_dir(path: &Path) -> &Path {

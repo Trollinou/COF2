@@ -1,5 +1,6 @@
 use cof2_core::{CharacterRecord, Coins, StatBlock, StatCode};
-use cof2_storage::{CharacterStorage, StorageError, MAX_CHARACTER_FILE_BYTES};
+use cof2_core::{ExtensionBookId, UnlockedBooksState};
+use cof2_storage::{CharacterStorage, StorageError, UnlockedBooksStorage, MAX_CHARACTER_FILE_BYTES};
 use std::collections::HashMap;
 use std::fs;
 use std::io::ErrorKind;
@@ -369,4 +370,56 @@ fn test_validate_character_extension() {
         CharacterStorage::validate_character_extension("sans_extension"),
         Err(StorageError::InvalidExtension(_))
     ));
+}
+
+#[test]
+fn test_unlocked_books_storage_round_trip_and_monotone_merge() {
+    let dir = tempdir().expect("Création dossier temporaire");
+    let file_path = dir.path().join("config").join("unlocked-books.json");
+
+    let initial = UnlockedBooksStorage::load(&file_path).expect("Chargement absent -> défaut");
+    assert_eq!(initial, UnlockedBooksState::default());
+
+    let no_write = UnlockedBooksStorage::merge_and_save(&file_path, UnlockedBooksState::default())
+        .expect("Merge vide");
+    assert_eq!(no_write, UnlockedBooksState::default());
+    assert!(!file_path.exists());
+
+    let saved = UnlockedBooksStorage::unlock_and_save(&file_path, ExtensionBookId::Atlas)
+        .expect("Déverrouillage Atlas");
+    assert_eq!(
+        saved,
+        UnlockedBooksState {
+            atlas: true,
+            compagnon: false,
+        }
+    );
+
+    let loaded = UnlockedBooksStorage::load(&file_path).expect("Rechargement disque");
+    assert_eq!(loaded, saved);
+
+    let downgraded_attempt =
+        UnlockedBooksStorage::merge_and_save(&file_path, UnlockedBooksState::default())
+            .expect("Merge ne doit jamais rétrograder");
+    assert_eq!(downgraded_attempt, saved);
+
+    let merged = UnlockedBooksStorage::merge_and_save(
+        &file_path,
+        UnlockedBooksState {
+            atlas: false,
+            compagnon: true,
+        },
+    )
+    .expect("Merge Compagnon");
+    assert_eq!(
+        merged,
+        UnlockedBooksState {
+            atlas: true,
+            compagnon: true,
+        }
+    );
+    assert_eq!(
+        UnlockedBooksStorage::load(&file_path).expect("Rechargement final"),
+        merged
+    );
 }

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## 0.9.12
+
+### Corrigé
+- **Persistance durcie du déverrouillage *Book Check* (Web & Desktop Tauri)** :
+  - **Modèle & stockage atomique (`crates/cof2-core/src/{books.rs,lib.rs}`, `crates/cof2-storage/src/lib.rs`, `crates/cof2-storage/tests/suite/storage_atomic_test.rs`)** : ajout de `UnlockedBooksState` (`merge`, `unlock`, `has_any`) et de `UnlockedBooksStorage` (`MAX_UNLOCKED_BOOKS_FILE_BYTES` = 64 Ko, `write_atomic_with` / `read_checked_bytes_with_limit` factorisés avec `CharacterStorage`) garantissant une fusion monotone sans régression `true` → `false`.
+  - **IPC Desktop & parité Web (`src-tauri/src/commands/{books.rs,mod.rs}`, `src-tauri/src/lib.rs`, `src/bindings.ts`, `src/platform/web.ts`)** : sauvegarde immédiate et atomique dans `app_config_dir()/unlocked-books.json` lors de `verify_book_challenge`, ajout de `get_unlocked_books` et `sync_unlocked_books` (migration automatique depuis `localStorage` sur Desktop, fusion monotone côté Web).
+  - **Durcissement Frontend (`src/config/sourceBooks.ts`, `src/config/__tests__/sourceBooks.test.ts`, `src/hooks/useAppOptions.ts`, `docs/DATA_MODELS.md`, `docs/SECURITY.md`, `AGENTS.md`)** : suppression de la réécriture automatique à vide de `cof2_unlocked_books` au montage, écriture synchrone monotone dans `unlockBook`, ajout de `mergeUnlockedBooks` et synchronisation temps réel inter-onglets via l'événement `storage` (sans impacter `npm run tauri:dev:unlocked`).
+
 ### Ajouté
 - **Script de développement `npm run tauri:dev:unlocked` (`package.json`, `src/hooks/useAppOptions.ts`, `src/vite-env.d.ts`, `AGENTS.md`, `docs/SECURITY.md`)** : déverrouillage en mémoire des ouvrages **Atlas** et **Compagnon** pendant `tauri dev` via `VITE_DEV_UNLOCK_BOOKS=true`, sans écrire dans `cof2_unlocked_books` (`localStorage`) et éliminé des builds de production par `import.meta.env.DEV`.
 

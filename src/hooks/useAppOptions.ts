@@ -1,3 +1,4 @@
+import { commands } from '@platform';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   APP_OPTIONS_STORAGE_KEY,
@@ -11,6 +12,7 @@ import {
   type ExtensionBookId,
   type MagicSetting,
   type UnlockedBooks,
+  mergeUnlockedBooks,
   parseAppOptions,
   parseUnlockedBooks,
   sanitizeOptionsForUnlocks,
@@ -19,6 +21,24 @@ import {
 const DEV_UNLOCKED_BOOKS: UnlockedBooks = { atlas: true, compagnon: true };
 const IS_DEV_BOOKS_UNLOCKED =
   import.meta.env.DEV && import.meta.env.VITE_DEV_UNLOCK_BOOKS === 'true';
+
+function readStoredUnlockedBooks(): UnlockedBooks {
+  try {
+    return parseUnlockedBooks(localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY));
+  } catch {
+    return { ...DEFAULT_UNLOCKED_BOOKS };
+  }
+}
+
+function persistUnlockedBooksToLocalStorage(next: UnlockedBooks): void {
+  const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), next);
+  if (!merged.atlas && !merged.compagnon) return;
+  try {
+    localStorage.setItem(BOOK_UNLOCKS_STORAGE_KEY, JSON.stringify(merged));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
 
 export function useAppOptions() {
   const [rawOptions, setRawOptions] = useState<AppOptions>(() => {
@@ -34,15 +54,7 @@ export function useAppOptions() {
   });
 
   const [persistedUnlockedBooks, setPersistedUnlockedBooks] =
-    useState<UnlockedBooks>(() => {
-      try {
-        return parseUnlockedBooks(
-          localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY),
-        );
-      } catch {
-        return { ...DEFAULT_UNLOCKED_BOOKS };
-      }
-    });
+    useState<UnlockedBooks>(readStoredUnlockedBooks);
 
   useEffect(() => {
     try {
@@ -52,16 +64,51 @@ export function useAppOptions() {
     }
   }, [rawOptions]);
 
+  // Hydrate et migre de façon monotone (jamais true -> false) entre localStorage et le disque Desktop.
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        BOOK_UNLOCKS_STORAGE_KEY,
-        JSON.stringify(persistedUnlockedBooks),
-      );
-    } catch {
-      // Ignore storage quota or private-mode errors
-    }
-  }, [persistedUnlockedBooks]);
+    if (IS_DEV_BOOKS_UNLOCKED) return;
+    let cancelled = false;
+    commands
+      .syncUnlockedBooks(readStoredUnlockedBooks())
+      .then((synced) => {
+        if (cancelled) return;
+        const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), synced);
+        if (merged.atlas || merged.compagnon) {
+          persistUnlockedBooksToLocalStorage(merged);
+        }
+        setPersistedUnlockedBooks((prev) => {
+          const next = mergeUnlockedBooks(prev, merged);
+          if (next.atlas === prev.atlas && next.compagnon === prev.compagnon) {
+            return prev;
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Ignore platform sync failures and rely on localStorage state.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Synchronisation temps réel entre onglets navigateur (merge monotone uniquement).
+  useEffect(() => {
+    if (IS_DEV_BOOKS_UNLOCKED) return;
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== BOOK_UNLOCKS_STORAGE_KEY || !event.newValue) return;
+      const incoming = parseUnlockedBooks(event.newValue);
+      setPersistedUnlockedBooks((prev) => {
+        const next = mergeUnlockedBooks(prev, incoming);
+        if (next.atlas === prev.atlas && next.compagnon === prev.compagnon) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const unlockedBooks = IS_DEV_BOOKS_UNLOCKED
     ? DEV_UNLOCKED_BOOKS
@@ -73,10 +120,15 @@ export function useAppOptions() {
   );
 
   const unlockBook = useCallback((book: ExtensionBookId) => {
-    setPersistedUnlockedBooks((prev) => ({
-      ...prev,
-      [book]: true,
-    }));
+    const next = mergeUnlockedBooks(readStoredUnlockedBooks(), {
+      atlas: book === 'atlas',
+      compagnon: book === 'compagnon',
+    });
+    if (!IS_DEV_BOOKS_UNLOCKED) {
+      persistUnlockedBooksToLocalStorage(next);
+      void commands.syncUnlockedBooks(next).catch(() => {});
+    }
+    setPersistedUnlockedBooks((prev) => mergeUnlockedBooks(prev, next));
   }, []);
 
   const toggleAtlasRule = useCallback(

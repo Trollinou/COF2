@@ -186,6 +186,16 @@ export function sanitizeOptionsForUnlocks(
   };
 }
 
+export function mergeUnlockedBooks(
+  a: UnlockedBooks,
+  b: UnlockedBooks,
+): UnlockedBooks {
+  return {
+    atlas: a.atlas || b.atlas,
+    compagnon: a.compagnon || b.compagnon,
+  };
+}
+
 export function getExtensionBookLabel(book: ExtensionBookId): string {
   return book === 'atlas' ? 'Atlas' : 'Compagnon';
 }

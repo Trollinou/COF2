@@ -7,6 +7,7 @@ import {
   getExtensionBookLabel,
   getExtensionMeta,
   isBookSourceEnabled,
+  mergeUnlockedBooks,
   parseAppOptions,
   parseUnlockedBooks,
   sanitizeOptionsForUnlocks,
@@ -239,5 +240,24 @@ describe('sourceBooks config', () => {
 
     expect(getExtensionBookLabel('atlas')).toBe('Atlas');
     expect(getExtensionBookLabel('compagnon')).toBe('Compagnon');
+
+    expect(
+      mergeUnlockedBooks(
+        { atlas: true, compagnon: false },
+        { atlas: false, compagnon: false },
+      ),
+    ).toEqual({ atlas: true, compagnon: false });
+    expect(
+      mergeUnlockedBooks(
+        { atlas: false, compagnon: true },
+        { atlas: true, compagnon: false },
+      ),
+    ).toEqual({ atlas: true, compagnon: true });
+    expect(
+      mergeUnlockedBooks(
+        { atlas: false, compagnon: false },
+        { atlas: false, compagnon: false },
+      ),
+    ).toEqual({ atlas: false, compagnon: false });
   });
 });

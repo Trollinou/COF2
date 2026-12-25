@@ -105,6 +105,12 @@ async getBookChallengeQuestions(book: ExtensionBookId) : Promise<BookChallengeQu
 async verifyBookChallenge(book: ExtensionBookId, answers: BookChallengeAnswer[]) : Promise<BookChallengeVerification> {
     return await TAURI_INVOKE("verify_book_challenge", { book, answers });
 },
+async getUnlockedBooks() : Promise<UnlockedBooksState> {
+    return await TAURI_INVOKE("get_unlocked_books");
+},
+async syncUnlockedBooks(incoming: UnlockedBooksState) : Promise<UnlockedBooksState> {
+    return await TAURI_INVOKE("sync_unlocked_books", { incoming });
+},
 /**
  * Ouvre le dialogue natif d'enregistrement côté Rust et sauvegarde atomiquement la fiche avec copie `.bak`.
  */
@@ -220,6 +226,7 @@ export type StatBlock = { FOR: number; AGI: number; CON: number; PER: number; IN
 export type StatCode = "FOR" | "AGI" | "CON" | "PER" | "INT" | "VOL" | "CHA"
 export type StepValidationResult = { valid: boolean; reason?: string | null }
 export type SupersededBonusInfo = { parameter: string; supersededSource: string; supersededValue: number; keptSources: string[]; keptValue: number; note?: string | null }
+export type UnlockedBooksState = { atlas: boolean; compagnon: boolean }
 export type ValidationResult = { isValid: boolean; character: CharacterRecord; warnings: string[] }
 export type VeryYoungBonus = "pc" | "dr"
 export type WeaponAmmoConfig = { kind: "standard" } | { kind: "quality" } | { kind: "magic"; bonus: number }

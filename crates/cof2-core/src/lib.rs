@@ -10,7 +10,7 @@ pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub use books::{
     detect_required_books, get_book_challenge_questions, verify_book_challenge,
     BookChallengeAnswer, BookChallengeQuestion, BookChallengeVerification, BookQuestionCheckResult,
-    ExtensionBookId,
+    ExtensionBookId, UnlockedBooksState,
 };
 
 #[cfg(target_arch = "wasm32")]
