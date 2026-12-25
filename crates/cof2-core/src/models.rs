@@ -177,8 +177,349 @@ pub struct AcquiredAbility {
     pub rank: u8,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum MagicSetting {
+    #[default]
+    Classic,
+    HighFantasy,
+    LowFantasy,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MagicRulesConfig {
+    pub setting: MagicSetting,
+    pub shield_overflow_crit_rd: bool,
+    pub brulepeste: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub brulepeste_threshold_override: Option<i32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum EquipmentTier {
+    #[default]
+    Standard,
+    Quality,
+    Magic,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum WeaponQualityTarget {
+    #[default]
+    Attack,
+    Damage,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum WeaponWieldMode {
+    #[default]
+    OneHand,
+    TwoHands,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum WeaponAmmoConfig {
+    #[default]
+    Standard,
+    Quality,
+    Magic {
+        bonus: i32,
+    },
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_u8_one() -> u8 {
+    1
+}
+
+fn default_i32_one() -> i32 {
+    1
+}
+
+fn default_i32_five() -> i32 {
+    5
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum WeaponMagicProperty {
+    Keen {
+        #[serde(default = "default_u8_one")]
+        intensity: u8,
+    },
+    Elemental {
+        element: String,
+        #[serde(default = "default_u8_one")]
+        intensity: u8,
+    },
+    Bane {
+        target: String,
+        #[serde(default = "default_u8_one")]
+        intensity: u8,
+    },
+    Parrying {
+        #[serde(rename = "defenseBonus")]
+        defense_bonus: i32,
+    },
+    Custom {
+        label: String,
+        description: String,
+        #[serde(rename = "magicLevel")]
+        magic_level: i32,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum DefenseMagicProperty {
+    FreeAction,
+    DefenseRd,
+    SuperiorDefenseRd,
+    Mobile,
+    Swimming,
+    Shadow,
+    Protection,
+    MagicResistance,
+    SubstanceResistance {
+        substance: String,
+        amount: i32,
+    },
+    Custom {
+        label: String,
+        description: String,
+        #[serde(rename = "magicLevel")]
+        magic_level: i32,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ArmorCustomization {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub custom_name: Option<String>,
+    pub tier: EquipmentTier,
+    pub magic_bonus: i32,
+    pub properties: Vec<DefenseMagicProperty>,
+    #[serde(default = "default_true")]
+    pub identified: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+impl Default for ArmorCustomization {
+    fn default() -> Self {
+        Self {
+            custom_name: None,
+            tier: EquipmentTier::Standard,
+            magic_bonus: 0,
+            properties: Vec::new(),
+            identified: true,
+            notes: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum EquipmentSlot {
+    #[default]
+    None,
+    Head,
+    Neck,
+    Back,
+    Body,
+    Hands,
+    Ring,
+    Waist,
+    Feet,
+    Held,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum MagicResourceTarget {
+    Hp,
+    Dr,
+    Pc,
+    Pm,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum GrimoireSchool {
+    Profane,
+    Divine,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
+pub struct GrimoireSpellEntry {
+    pub name: String,
+    pub rank: u8,
+    pub uses_per_day: u8,
+    pub remaining_uses: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ConsumableKind {
+    Potion,
+    Scroll,
+    Ammo,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "category", rename_all = "snake_case")]
+pub enum MagicItemEffect {
+    Defense {
+        #[serde(rename = "defenseBonus")]
+        defense_bonus: i32,
+        #[serde(default, rename = "replacesArmorDef")]
+        replaces_armor_def: bool,
+        #[serde(default)]
+        properties: Vec<DefenseMagicProperty>,
+    },
+    PowerStat {
+        stat: StatCode,
+        bonus: i32,
+    },
+    PowerResource {
+        resource: MagicResourceTarget,
+        bonus: i32,
+    },
+    Scepter {
+        #[serde(rename = "magicAttackBonus")]
+        magic_attack_bonus: i32,
+        #[serde(rename = "magicDamageBonus")]
+        magic_damage_bonus: i32,
+        #[serde(
+            default,
+            rename = "elementRestriction",
+            skip_serializing_if = "Option::is_none"
+        )]
+        element_restriction: Option<String>,
+    },
+    Skill {
+        #[serde(rename = "skillLabel")]
+        skill_label: String,
+        #[serde(default = "default_i32_five", rename = "skillBonus")]
+        skill_bonus: i32,
+    },
+    PowerAbility {
+        #[serde(rename = "abilityLabel")]
+        ability_label: String,
+        description: String,
+        #[serde(rename = "abilityRank")]
+        ability_rank: u8,
+        #[serde(default)]
+        permanent: bool,
+        #[serde(default, rename = "usesPerDay")]
+        uses_per_day: Option<u8>,
+        #[serde(default, rename = "remainingUses")]
+        remaining_uses: Option<u8>,
+    },
+    Wand {
+        #[serde(rename = "spellName")]
+        spell_name: String,
+        #[serde(rename = "spellRank")]
+        spell_rank: u8,
+        #[serde(rename = "maxCharges")]
+        max_charges: u16,
+        #[serde(rename = "currentCharges")]
+        current_charges: u16,
+        #[serde(
+            default,
+            rename = "commandWord",
+            skip_serializing_if = "Option::is_none"
+        )]
+        command_word: Option<String>,
+    },
+    Grimoire {
+        school: GrimoireSchool,
+        #[serde(default)]
+        spells: Vec<GrimoireSpellEntry>,
+    },
+    Consumable {
+        kind: ConsumableKind,
+        #[serde(
+            default,
+            rename = "spellRank",
+            skip_serializing_if = "Option::is_none"
+        )]
+        spell_rank: Option<u8>,
+        #[serde(default = "default_i32_one")]
+        quantity: i32,
+        #[serde(default)]
+        description: String,
+    },
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
+pub struct MagicItem {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub slot: EquipmentSlot,
+    #[serde(default = "default_true")]
+    pub equipped: bool,
+    #[serde(default = "default_true")]
+    pub identified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magic_level_override: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    pub effect: MagicItemEffect,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SupersededBonusInfo {
+    pub parameter: String,
+    pub superseded_source: String,
+    pub superseded_value: i32,
+    pub kept_sources: Vec<String>,
+    pub kept_value: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MagicEquipmentSummary {
+    pub setting: MagicSetting,
+    pub max_stack: u8,
+    pub total_magic_level: i32,
+    pub recommended_total_limit: i32,
+    pub recommended_major_item_cap: i32,
+    pub exceeds_total_limit: bool,
+    pub over_cap_items: Vec<String>,
+    pub slot_warnings: Vec<String>,
+    pub property_warnings: Vec<String>,
+    pub superseded_bonuses: Vec<SupersededBonusInfo>,
+    pub shield_overflow_crit_rd: i32,
+    pub brulepeste_active: bool,
+    pub brulepeste_threshold: i32,
+    pub brulepeste_penalty: i32,
+    pub parrying_defense_bonus: i32,
+    pub armor_magic_level: i32,
+    pub shield_magic_level: i32,
+    pub armor_estimated_price: Option<String>,
+    pub shield_estimated_price: Option<String>,
+    pub item_magic_levels: HashMap<String, i32>,
+    pub item_estimated_prices: HashMap<String, String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(default, rename_all = "camelCase")]
 pub struct CharacterWeaponInstance {
     pub id: String,
     pub weapon_ref_id: String,
@@ -196,6 +537,51 @@ pub struct CharacterWeaponInstance {
     pub attack_stat_used: Option<StatCode>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attack_stat_source: Option<String>,
+    #[serde(default = "default_true")]
+    pub is_equipped: bool,
+    #[serde(default)]
+    pub wield_mode: WeaponWieldMode,
+    #[serde(default)]
+    pub tier: EquipmentTier,
+    #[serde(default)]
+    pub quality_target: WeaponQualityTarget,
+    #[serde(default)]
+    pub magic_bonus: i32,
+    #[serde(default)]
+    pub magic_properties: Vec<WeaponMagicProperty>,
+    #[serde(default)]
+    pub ammo: WeaponAmmoConfig,
+    #[serde(default = "default_true")]
+    pub identified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+impl Default for CharacterWeaponInstance {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            weapon_ref_id: String::new(),
+            name: String::new(),
+            damage: String::new(),
+            range: String::new(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            attack_stat_used: None,
+            attack_stat_source: None,
+            is_equipped: true,
+            wield_mode: WeaponWieldMode::OneHand,
+            tier: EquipmentTier::Standard,
+            quality_target: WeaponQualityTarget::Attack,
+            magic_bonus: 0,
+            magic_properties: Vec::new(),
+            ammo: WeaponAmmoConfig::Standard,
+            identified: true,
+            notes: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -209,11 +595,12 @@ pub struct InventoryItem {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
+#[serde(default, rename_all = "camelCase")]
 pub struct Coins {
     pub pa: i32,
     pub pc: i32,
     pub po: i32,
+    pub pp: i32,
 }
 
 /// Choix structuré pour la capacité « Diversité » (Voie de l'humain, Rang 1)
@@ -344,9 +731,17 @@ pub struct CharacterRecord {
     pub equipped_armor_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub equipped_shield_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipped_armor_custom: Option<ArmorCustomization>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipped_shield_custom: Option<ArmorCustomization>,
 
     pub weapons: Vec<CharacterWeaponInstance>,
     pub inventory: Vec<InventoryItem>,
+    #[serde(default)]
+    pub magic_items: Vec<MagicItem>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub magic_rules: Option<MagicRulesConfig>,
     pub coins: Coins,
 }
 
@@ -419,6 +814,18 @@ pub struct ComputedWeaponInfo {
     pub dm_bonus: String,
     pub crit_min: i32,
     pub crit_range: String,
+    #[serde(default)]
+    pub effective_damage: String,
+    #[serde(default)]
+    pub effective_range: String,
+    #[serde(default)]
+    pub extra_damage_notes: Vec<String>,
+    #[serde(default)]
+    pub magic_level: i32,
+    #[serde(default)]
+    pub estimated_price: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quality_label: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -430,6 +837,8 @@ pub struct ComputedCharacterSheet {
     pub path_bonus_stats: StatBlock,
     pub manual_bonus_stats: StatBlock,
     pub age_bonus_stats: StatBlock,
+    #[serde(default)]
+    pub magic_bonus_stats: StatBlock,
     pub other_bonus_stats: StatBlock,
     pub final_stats: StatBlock,
     pub bab: i32,
@@ -439,6 +848,10 @@ pub struct ComputedCharacterSheet {
     pub effective_agi: i32,
     pub armor_defense: i32,
     pub shield_defense: i32,
+    #[serde(default)]
+    pub magic_bonus_defense: i32,
+    #[serde(default)]
+    pub parrying_bonus_defense: i32,
     pub initiative: i32,
     pub max_hp: i32,
     pub max_dr: i32,
@@ -463,6 +876,18 @@ pub struct ComputedCharacterSheet {
     pub path_bonus_pc: i32,
     pub path_bonus_dr: i32,
     pub path_bonus_pm: i32,
+    #[serde(default)]
+    pub magic_bonus_hp: i32,
+    #[serde(default)]
+    pub magic_bonus_dr: i32,
+    #[serde(default)]
+    pub magic_bonus_pc: i32,
+    #[serde(default)]
+    pub magic_bonus_pm: i32,
+    #[serde(default)]
+    pub magic_bonus_attack_magic: i32,
+    #[serde(default)]
+    pub magic_bonus_damage_magic: i32,
     pub age_bonus_pc: i32,
     pub age_bonus_dr: i32,
     pub active_weapon_modifiers: Vec<WeaponModifierRule>,
@@ -490,4 +915,6 @@ pub struct ComputedCharacterSheet {
     pub is_historical_mode: bool,
     #[serde(default)]
     pub required_books: Vec<crate::books::ExtensionBookId>,
+    #[serde(default)]
+    pub magic_summary: MagicEquipmentSummary,
 }

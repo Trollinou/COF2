@@ -46,7 +46,7 @@ function makeMinimalRecord(): CharacterRecord {
     currentPm: 0,
     weapons: [],
     inventory: [],
-    coins: { pa: 0, pc: 0, po: 0 },
+    coins: { pa: 0, pc: 0, po: 0, pp: 0 },
   };
 }
 

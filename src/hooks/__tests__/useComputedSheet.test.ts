@@ -60,7 +60,8 @@ function makeBaseCharacter(): CharacterSheet {
     equippedShieldId: null,
     weapons: [],
     inventory: [],
-    coins: { pa: 5, pc: 0, po: 0 },
+    magicItems: [],
+    coins: { pa: 5, pc: 0, po: 0, pp: 0 },
   };
 }
 
@@ -76,7 +77,7 @@ describe('useComputedSheet helpers', () => {
       currentDr: 1,
       currentPc: 0,
       currentPm: 0,
-      coins: { pa: 10, pc: 4, po: 2 },
+      coins: { pa: 10, pc: 4, po: 2, pp: 1 },
     };
 
     expect(getMechanicalFingerprint(narrativeEdited)).toBe(
@@ -127,6 +128,33 @@ describe('useComputedSheet helpers', () => {
       getMechanicalFingerprint({
         ...base,
         veryYoungBonus: 'pc',
+      }),
+    ).not.toBe(baseFp);
+
+    expect(
+      getMechanicalFingerprint({
+        ...base,
+        magicItems: [
+          {
+            id: 'ring_1',
+            name: 'Anneau +1',
+            slot: 'ring',
+            equipped: true,
+            identified: true,
+            effect: { category: 'defense', defenseBonus: 1 },
+          },
+        ],
+      }),
+    ).not.toBe(baseFp);
+
+    expect(
+      getMechanicalFingerprint({
+        ...base,
+        magicRules: {
+          setting: 'high_fantasy',
+          shieldOverflowCritRd: false,
+          brulepeste: false,
+        },
       }),
     ).not.toBe(baseFp);
   });

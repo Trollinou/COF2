@@ -35,16 +35,20 @@ erDiagram
 
 ## 1. 🛡️ `src/data/equipment.json`
 
-Le fichier [`src/data/equipment.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/equipment.json) est un objet JSON racine contenant **4 clés principales** :
+Le fichier [`src/data/equipment.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/src/data/equipment.json) est un objet JSON racine contenant **5 clés principales** :
 
 ```json
 {
   "armorHierarchy": ["tissus", "cuir-simple", "..."],
   "armors": [ ... ],
   "weapons": [ ... ],
-  "startingAdventurerKit": [ ... ]
+  "startingAdventurerKit": [ ... ],
+  "adventurerGear": [ ... ]
 }
 ```
+
+- `adventurerGear` (`AdventurerGearItem[]`) : catalogue officiel LDB de matériel d'aventurier et de montures/véhicules (`id`, `name`, `price`, `category: "materiel" | "monture"`, `notes?`) utilisé pour l'ajout rapide dans l'inventaire.
+- Côté Rust (`crates/cof2-core/src/rules.rs`), `ArmorStatic` expose `price` et `WeaponStatic` expose `price` et `two_handed_damage` pour le calcul des prix de qualité et des DM polyvalents à 2 mains.
 
 ### 1.1. `armorHierarchy` (`string[]`)
 Liste ordonnée des identifiants d'armures de la plus légère à la plus lourde.
@@ -504,7 +508,7 @@ Afin de garantir une traçabilité totale et une reconstruction déterministe à
 
 $$\text{Total (finalStats)} = \text{Valeur Initiale (baseStats)} + \text{Modificateur Peuple (racialBonusStats)} + \text{Autres Modificateurs (otherBonusStats)}$$
 
-où $\text{otherBonusStats} = \text{pathBonusStats (capacités de voies)} + \text{manualBonusStats (ajustements manuels)}$.
+où $\text{otherBonusStats} = \text{pathBonusStats (capacités de voies)} + \text{manualBonusStats (ajustements manuels)} + \text{ageBonusStats (âge variable)} + \text{magicBonusStats (objets de puissance magiques)}$.
 
 ### 6.1. Stockage Unitaire Persistant (`CharacterSheet` / `CharacterRecord`)
 - `baseStats: Record<StatCode, number>` : Valeurs initiales choisies lors de la création (issue d'une série officielle *Polyvalent*, *Expert*, *Spécialiste* ou saisie *Libre*).
@@ -654,6 +658,21 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
   - **Compagnon (`"compagnon"`)** : peuple (`peopleId`), profil principal (`profileId`), profil secondaire hybride (`secondaryProfileId`) ou toute voie référencée ayant `source === "compagnon"` (sans faux positif sur `voie-du-mage`, dont `source === "base"`).
 - **Source des peuples et profils (`crates/cof2-core/src/rules.rs`)** : `PeopleStatic` et `ProfileStatic` désérialisent désormais le champ `#[serde(default)] pub source: Option<String>`.
 - **Persistance locale du déverrouillage (`localStorage`)** : la clé `cof2_unlocked_books` (`UnlockedBooks = Record<ExtensionBookId, boolean>`) est stockée séparément de `cof2_app_options` (`src/config/sourceBooks.ts`). Lorsque un ouvrage est verrouillé, `sanitizeOptionsForUnlocks` force toutes ses règles à `false` dans les options effectives.
+
+---
+
+## 13. ✨ Personnalisation d'Équipement & Objets Magiques (`magic_items.rs`)
+
+- **Champs persistés sur `CharacterRecord`** (tous `#[serde(default)]` pour rétrocompatibilité totale des fichiers `.cof2`) :
+  - `equippedArmorCustom?: ArmorCustomization | null` & `equippedShieldCustom?: ArmorCustomization | null` (`customName`, `tier: "standard" | "quality" | "magic"`, `magicBonus`, `properties: DefenseMagicProperty[]`, `identified`, `notes`).
+  - `magicItems: MagicItem[]` (`id`, `name`, `slot: EquipmentSlot`, `equipped`, `identified`, `magicLevelOverride?`, `notes?`, `effect: MagicItemEffect` couvrant `defense` avec `replacesArmorDef`, `power_stat`, `power_resource`, `scepter`, `skill`, `power_ability`, `wand`, `grimoire`, `consumable`).
+  - `magicRules?: MagicRulesConfig | null` (`setting: "classic" | "high_fantasy" | "low_fantasy"`, `shieldOverflowCritRd`, `brulepeste`, `brulepesteThresholdOverride?`). Un `setting` différent de `"classic"` déclenche la détection `Atlas` dans `detect_required_books`.
+  - `coins.pp` : pièces de platine ajoutées à `Coins` (défaut `0`).
+- **Champs persistés sur `CharacterWeaponInstance`** : `isEquipped` (défaut `true`), `wieldMode: "one_hand" | "two_hands"`, `tier`, `qualityTarget: "attack" | "damage"`, `magicBonus`, `magicProperties: WeaponMagicProperty[]`, `ammo: WeaponAmmoConfig`, `identified` (défaut `true`), `notes?`.
+- **Champs calculés sur `ComputedCharacterSheet` & `ComputedWeaponInfo`** :
+  - `magicBonusStats`, `magicBonusDefense`, `parryingBonusDefense`, `magicBonusHp`, `magicBonusDr`, `magicBonusPc`, `magicBonusPm`, `magicBonusAttackMagic`, `magicBonusDamageMagic`, `magicSummary` (`MagicEquipmentSummary` : `setting`, `maxStack`, `totalMagicLevel`, `recommendedTotalLimit`, `recommendedMajorItemCap`, `supersededBonuses`, `slotWarnings`, `propertyWarnings`, `shieldOverflowCritRd`, `brulepestePenalty`, niveaux de magie et prix estimés par objet).
+  - Sur chaque arme : `effectiveDamage`, `effectiveRange`, `extraDamageNotes`, `magicLevel`, `estimatedPrice`, `qualityLabel`.
+- **Règle Brûlepeste** : purement informative (bandeau d'alerte + note situationnelle dans `situationalNotes`, sans soustraction automatique sur les attaques ou caractéristiques).
 
 
 

@@ -187,6 +187,39 @@ fn migrate_weapons(
                                 .get("attackStatSource")
                                 .and_then(Value::as_str)
                                 .map(ToString::to_string),
+                            is_equipped: w
+                                .get("isEquipped")
+                                .and_then(Value::as_bool)
+                                .unwrap_or(true),
+                            wield_mode: w
+                                .get("wieldMode")
+                                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                                .unwrap_or_default(),
+                            tier: w
+                                .get("tier")
+                                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                                .unwrap_or_default(),
+                            quality_target: w
+                                .get("qualityTarget")
+                                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                                .unwrap_or_default(),
+                            magic_bonus: as_finite_i32(w.get("magicBonus")).unwrap_or(0),
+                            magic_properties: w
+                                .get("magicProperties")
+                                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                                .unwrap_or_default(),
+                            ammo: w
+                                .get("ammo")
+                                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                                .unwrap_or_default(),
+                            identified: w
+                                .get("identified")
+                                .and_then(Value::as_bool)
+                                .unwrap_or(true),
+                            notes: w
+                                .get("notes")
+                                .and_then(Value::as_str)
+                                .map(ToString::to_string),
                         })
                     })
                     .collect()
@@ -392,6 +425,7 @@ fn migrate_coins(raw: &Map<String, Value>) -> Coins {
         pa: as_finite_i32(raw_coins.and_then(|c| c.get("pa"))).unwrap_or(0),
         pc: as_finite_i32(raw_coins.and_then(|c| c.get("pc"))).unwrap_or(0),
         po: as_finite_i32(raw_coins.and_then(|c| c.get("po"))).unwrap_or(0),
+        pp: as_finite_i32(raw_coins.and_then(|c| c.get("pp"))).unwrap_or(0),
     }
 }
 
@@ -506,8 +540,21 @@ fn build_migrated_record(
         current_pm: as_finite_i32(raw.get("currentPm")).unwrap_or(default_char.current_pm),
         equipped_armor_id: opt_str(raw, "equippedArmorId"),
         equipped_shield_id: opt_str(raw, "equippedShieldId"),
+        equipped_armor_custom: raw
+            .get("equippedArmorCustom")
+            .and_then(|v| serde_json::from_value(v.clone()).ok()),
+        equipped_shield_custom: raw
+            .get("equippedShieldCustom")
+            .and_then(|v| serde_json::from_value(v.clone()).ok()),
         weapons: migrate_weapons(raw, &default_char.weapons),
         inventory: migrate_inventory(raw, &default_char.inventory),
+        magic_items: raw
+            .get("magicItems")
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .unwrap_or_default(),
+        magic_rules: raw
+            .get("magicRules")
+            .and_then(|v| serde_json::from_value(v.clone()).ok()),
         coins: migrate_coins(raw),
     }
 }

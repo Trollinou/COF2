@@ -29,6 +29,7 @@ pub(crate) struct StatDecomposition<'a> {
     pub path_bonus_stats: StatBlock,
     pub manual_bonus_stats: StatBlock,
     pub age_bonus_stats: StatBlock,
+    pub magic_bonus_stats: StatBlock,
     pub other_bonus_stats: StatBlock,
     pub final_stats: StatBlock,
     pub collected_bonuses: Vec<CollectedBonus<'a>>,
@@ -206,6 +207,7 @@ pub(crate) fn compute_stats<'a>(
     record: &CharacterRecord,
     people: &PeopleStatic,
     effective_abilities: &[AcquiredAbility],
+    magic_bonus_stats: &StatBlock,
     rules: &'a RulesDatabase,
 ) -> StatDecomposition<'a> {
     let base_stats = record.base_stats;
@@ -243,7 +245,8 @@ pub(crate) fn compute_stats<'a>(
         let path = collector.path_bonus_stats.get(stat);
         let manual = manual_bonus_stats.get(stat);
         let age = age_bonus_stats.get(stat);
-        let other = path + manual + age;
+        let magic = magic_bonus_stats.get(stat);
+        let other = path + manual + age + magic;
         other_bonus_stats.set(stat, other);
         final_stats.set(stat, base + racial + other);
     }
@@ -254,6 +257,7 @@ pub(crate) fn compute_stats<'a>(
         path_bonus_stats: collector.path_bonus_stats,
         manual_bonus_stats,
         age_bonus_stats,
+        magic_bonus_stats: *magic_bonus_stats,
         other_bonus_stats,
         final_stats,
         collected_bonuses: collector.collected_bonuses,

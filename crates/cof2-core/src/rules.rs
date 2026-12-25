@@ -344,6 +344,8 @@ pub struct ArmorStatic {
     pub name: String,
     pub def: i32,
     pub max_agi: Option<i32>,
+    #[serde(default)]
+    pub price: String,
     #[serde(rename = "type")]
     pub item_type: ArmorItemType,
     pub notes: Option<String>,
@@ -382,9 +384,13 @@ pub struct WeaponStatic {
     #[serde(default)]
     pub damage: String,
     #[serde(default)]
+    pub two_handed_damage: Option<String>,
+    #[serde(default)]
     pub damage_type: String,
     #[serde(default)]
     pub range: String,
+    #[serde(default)]
+    pub price: Option<String>,
     #[serde(default = "default_crit_min")]
     pub crit_min: i32,
     #[serde(default)]

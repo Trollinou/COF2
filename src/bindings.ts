@@ -149,6 +149,7 @@ async printCharacterSheet() : Promise<Result<null, IpcError>> {
 
 export type AcquiredAbility = { pathId: string; rank: number }
 export type AllowedWeaponOption = { weaponId: string; requiresTwoHands: boolean }
+export type ArmorCustomization = { customName?: string | null; tier: EquipmentTier; magicBonus: number; properties: DefenseMagicProperty[]; identified?: boolean; notes?: string | null }
 export type AttackBonuses = { contact: number; distance: number; magique: number }
 export type BookChallengeAnswer = { questionId: string; answer: string }
 export type BookChallengeQuestion = { id: string; prompt: string }
@@ -162,19 +163,25 @@ export type CharacterRecord = { id: string; version?: string; updatedAt: string;
 /**
  * Historique des apprentissages niveau par niveau (permet de tracer et de revenir en arrière)
  */
-progressionHistory: LevelProgressionStep[]; currentHp: number; maxHpBonus: number; levelUpHpGains: number[]; halfHpPending?: boolean | null; currentDr: number; currentPc: number; currentPm: number; equippedArmorId?: string | null; equippedShieldId?: string | null; weapons: CharacterWeaponInstance[]; inventory: InventoryItem[]; coins: Coins }
-export type CharacterWeaponInstance = { id: string; weaponRefId: string; name: string; damage: string; range: string; category: WeaponCategory; bonusAttack?: number; bonusDamage?: number; requiresTwoHands?: boolean; attackStatUsed?: StatCode | null; attackStatSource?: string | null }
-export type Coins = { pa: number; pc: number; po: number }
-export type ComputedCharacterSheet = { record: CharacterRecord; baseStats: StatBlock; racialBonusStats: StatBlock; pathBonusStats: StatBlock; manualBonusStats: StatBlock; ageBonusStats: StatBlock; otherBonusStats: StatBlock; finalStats: StatBlock; bab: number; defense: number; defenseStat: StatCode; defenseStatSource: string | null; effectiveAgi: number; armorDefense: number; shieldDefense: number; initiative: number; maxHp: number; maxDr: number; drDice: string; maxPc: number; maxPm: number; energyType: EnergyType; effectiveFamily: ProfileFamily; isHybrid: boolean; secondaryProfileName: string | null; attacks: AttackBonuses; contactAttackStat: StatCode; contactAttackStatSource: string | null; distanceAttackStat: StatCode; distanceAttackStatSource: string | null; pathBonusDefense: number; pathBonusInitiative: number; pathBonusHp: number; pathBonusAttacks: AttackBonuses; pathBonusDamage: AttackBonuses; pathCritRangeBonus: number; pathBonusPc: number; pathBonusDr: number; pathBonusPm: number; ageBonusPc: number; ageBonusDr: number; activeWeaponModifiers: WeaponModifierRule[]; situationalNotes: string[]; languagesInfo: LanguageSummary; companions?: ResolvedCompanionStats[]; computedWeapons?: ComputedWeaponInfo[]; capabilityPoints?: CapabilityPointsSummary; equipmentOptions?: EquipmentOptionsResult; externalGrants?: ResolvedExternalGrant[]; resolvedHumanDiversity?: ResolvedHumanDiversity | null; armorSpellCosts?: Partial<{ [key in string]: number }>; armorPenalty?: number; baseArmorPenalty?: number; isHistoricalMode?: boolean; requiredBooks?: ExtensionBookId[] }
+progressionHistory: LevelProgressionStep[]; currentHp: number; maxHpBonus: number; levelUpHpGains: number[]; halfHpPending?: boolean | null; currentDr: number; currentPc: number; currentPm: number; equippedArmorId?: string | null; equippedShieldId?: string | null; equippedArmorCustom?: ArmorCustomization | null; equippedShieldCustom?: ArmorCustomization | null; weapons: CharacterWeaponInstance[]; inventory: InventoryItem[]; magicItems?: MagicItem[]; magicRules?: MagicRulesConfig | null; coins: Coins }
+export type CharacterWeaponInstance = { id: string; weaponRefId: string; name: string; damage: string; range: string; category: WeaponCategory; bonusAttack?: number; bonusDamage?: number; requiresTwoHands?: boolean; attackStatUsed?: StatCode | null; attackStatSource?: string | null; isEquipped?: boolean; wieldMode?: WeaponWieldMode; tier?: EquipmentTier; qualityTarget?: WeaponQualityTarget; magicBonus?: number; magicProperties?: WeaponMagicProperty[]; ammo?: WeaponAmmoConfig; identified?: boolean; notes?: string | null }
+export type Coins = { pa: number; pc: number; po: number; pp: number }
+export type ComputedCharacterSheet = { record: CharacterRecord; baseStats: StatBlock; racialBonusStats: StatBlock; pathBonusStats: StatBlock; manualBonusStats: StatBlock; ageBonusStats: StatBlock; magicBonusStats?: StatBlock; otherBonusStats: StatBlock; finalStats: StatBlock; bab: number; defense: number; defenseStat: StatCode; defenseStatSource: string | null; effectiveAgi: number; armorDefense: number; shieldDefense: number; magicBonusDefense?: number; parryingBonusDefense?: number; initiative: number; maxHp: number; maxDr: number; drDice: string; maxPc: number; maxPm: number; energyType: EnergyType; effectiveFamily: ProfileFamily; isHybrid: boolean; secondaryProfileName: string | null; attacks: AttackBonuses; contactAttackStat: StatCode; contactAttackStatSource: string | null; distanceAttackStat: StatCode; distanceAttackStatSource: string | null; pathBonusDefense: number; pathBonusInitiative: number; pathBonusHp: number; pathBonusAttacks: AttackBonuses; pathBonusDamage: AttackBonuses; pathCritRangeBonus: number; pathBonusPc: number; pathBonusDr: number; pathBonusPm: number; magicBonusHp?: number; magicBonusDr?: number; magicBonusPc?: number; magicBonusPm?: number; magicBonusAttackMagic?: number; magicBonusDamageMagic?: number; ageBonusPc: number; ageBonusDr: number; activeWeaponModifiers: WeaponModifierRule[]; situationalNotes: string[]; languagesInfo: LanguageSummary; companions?: ResolvedCompanionStats[]; computedWeapons?: ComputedWeaponInfo[]; capabilityPoints?: CapabilityPointsSummary; equipmentOptions?: EquipmentOptionsResult; externalGrants?: ResolvedExternalGrant[]; resolvedHumanDiversity?: ResolvedHumanDiversity | null; armorSpellCosts?: Partial<{ [key in string]: number }>; armorPenalty?: number; baseArmorPenalty?: number; isHistoricalMode?: boolean; requiredBooks?: ExtensionBookId[]; magicSummary?: MagicEquipmentSummary }
 /**
  * Fiche de statistiques dérivées calculée à la volée par le moteur Rust
  */
-export type ComputedWeaponInfo = { weaponId: string; atkBonus: number; statUsed: StatCode; sourceName?: string | null; isSubstituted: boolean; dmBonus: string; critMin: number; critRange: string }
+export type ComputedWeaponInfo = { weaponId: string; atkBonus: number; statUsed: StatCode; sourceName?: string | null; isSubstituted: boolean; dmBonus: string; critMin: number; critRange: string; effectiveDamage?: string; effectiveRange?: string; extraDamageNotes?: string[]; magicLevel?: number; estimatedPrice?: string; qualityLabel?: string | null }
+export type ConsumableKind = "potion" | "scroll" | "ammo"
 export type DefaultEquipmentResult = { armorId?: string | null; shieldId?: string | null; weapons: CharacterWeaponInstance[] }
+export type DefenseMagicProperty = { kind: "free_action" } | { kind: "defense_rd" } | { kind: "superior_defense_rd" } | { kind: "mobile" } | { kind: "swimming" } | { kind: "shadow" } | { kind: "protection" } | { kind: "magic_resistance" } | { kind: "substance_resistance"; substance: string; amount: number } | { kind: "custom"; label: string; description: string; magicLevel: number }
 export type EligibilityCheck = { eligible: boolean; reason?: string | null }
 export type EnergyType = "PM" | "PE"
 export type EquipmentOptionsResult = { allowedArmorIds: string[]; allowedShieldIds: string[]; allowedWeapons: AllowedWeaponOption[] }
+export type EquipmentSlot = "none" | "head" | "neck" | "back" | "body" | "hands" | "ring" | "waist" | "feet" | "held"
+export type EquipmentTier = "standard" | "quality" | "magic"
 export type ExtensionBookId = "atlas" | "compagnon"
+export type GrimoireSchool = "profane" | "divine"
+export type GrimoireSpellEntry = { name: string; rank: number; usesPerDay: number; remainingUses: number }
 /**
  * Choix structuré pour la capacité « Diversité » (Voie de l'humain, Rang 1)
  */
@@ -192,6 +199,12 @@ export type LevelProgressionStep = { level: number; hpGain: number; abilitiesLea
 export type LevelUpContext = { capabilityPoints: CapabilityPointsSummary; accessiblePathIds: string[]; prestigePaths: PrestigePathEligibility[]; masteredProfileIds: string[]; nonRacialActivePathsCount: number; hybridEligibility: EligibilityCheck }
 export type LevelUpHpGainResult = { hpGain: number; baseHp: number; conBonus: number; newHalfHpPending: boolean; details: string }
 export type LiteracyStatus = "illiterate" | "hesitant" | "literate"
+export type MagicEquipmentSummary = { setting: MagicSetting; maxStack: number; totalMagicLevel: number; recommendedTotalLimit: number; recommendedMajorItemCap: number; exceedsTotalLimit: boolean; overCapItems: string[]; slotWarnings: string[]; propertyWarnings: string[]; supersededBonuses: SupersededBonusInfo[]; shieldOverflowCritRd: number; brulepesteActive: boolean; brulepesteThreshold: number; brulepestePenalty: number; parryingDefenseBonus: number; armorMagicLevel: number; shieldMagicLevel: number; armorEstimatedPrice: string | null; shieldEstimatedPrice: string | null; itemMagicLevels: Partial<{ [key in string]: number }>; itemEstimatedPrices: Partial<{ [key in string]: string }> }
+export type MagicItem = { id: string; name: string; slot?: EquipmentSlot; equipped?: boolean; identified?: boolean; magicLevelOverride?: number | null; notes?: string | null; effect: MagicItemEffect }
+export type MagicItemEffect = { category: "defense"; defenseBonus: number; replacesArmorDef?: boolean; properties?: DefenseMagicProperty[] } | { category: "power_stat"; stat: StatCode; bonus: number } | { category: "power_resource"; resource: MagicResourceTarget; bonus: number } | { category: "scepter"; magicAttackBonus: number; magicDamageBonus: number; elementRestriction?: string | null } | { category: "skill"; skillLabel: string; skillBonus?: number } | { category: "power_ability"; abilityLabel: string; description: string; abilityRank: number; permanent?: boolean; usesPerDay?: number | null; remainingUses?: number | null } | { category: "wand"; spellName: string; spellRank: number; maxCharges: number; currentCharges: number; commandWord?: string | null } | { category: "grimoire"; school: GrimoireSchool; spells?: GrimoireSpellEntry[] } | { category: "consumable"; kind: ConsumableKind; spellRank?: number | null; quantity?: number; description?: string }
+export type MagicResourceTarget = "hp" | "dr" | "pc" | "pm"
+export type MagicRulesConfig = { setting: MagicSetting; shieldOverflowCritRd: boolean; brulepeste: boolean; brulepesteThresholdOverride?: number | null }
+export type MagicSetting = "classic" | "high_fantasy" | "low_fantasy"
 export type PointBuyEvaluation = { baseBudget: number; weakCount: number; bonusBudget: number; totalBudget: number; spent: number; remaining: number; tooManyWeakStats: boolean; hasOutOfRangeValues: boolean; isValid: boolean; isComplete: boolean }
 export type PrestigePathEligibility = { pathId: string; eligible: boolean; reason?: string | null }
 export type ProfileFamily = "Aventuriers" | "Combattants" | "Mages" | "Mystiques"
@@ -206,10 +219,15 @@ export type StartingAgeCategory = "tres_jeune" | "jeune" | "mur" | "venerable"
 export type StatBlock = { FOR: number; AGI: number; CON: number; PER: number; INT: number; VOL: number; CHA: number }
 export type StatCode = "FOR" | "AGI" | "CON" | "PER" | "INT" | "VOL" | "CHA"
 export type StepValidationResult = { valid: boolean; reason?: string | null }
+export type SupersededBonusInfo = { parameter: string; supersededSource: string; supersededValue: number; keptSources: string[]; keptValue: number; note?: string | null }
 export type ValidationResult = { isValid: boolean; character: CharacterRecord; warnings: string[] }
 export type VeryYoungBonus = "pc" | "dr"
+export type WeaponAmmoConfig = { kind: "standard" } | { kind: "quality" } | { kind: "magic"; bonus: number }
 export type WeaponCategory = "contact" | "distance"
+export type WeaponMagicProperty = { kind: "keen"; intensity?: number } | { kind: "elemental"; element: string; intensity?: number } | { kind: "bane"; target: string; intensity?: number } | { kind: "parrying"; defenseBonus: number } | { kind: "custom"; label: string; description: string; magicLevel: number }
 export type WeaponModifierRule = { tags?: string[] | null; weaponIds?: string[] | null; category?: WeaponCategory | null; grantProficiency?: boolean | null; attackBonus?: number | null; damageBonus?: number | null; damageStatBonus?: StatCode | null; critRangeBonus?: number | null; sourceName?: string | null; note?: string | null }
+export type WeaponQualityTarget = "attack" | "damage"
+export type WeaponWieldMode = "one_hand" | "two_hands"
 export type WizardValidationState = { stepResult: StepValidationResult; maxUnlockedStep: number }
 
 /** tauri-specta globals **/

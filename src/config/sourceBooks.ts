@@ -1,7 +1,7 @@
-import type { ExtensionBookId } from '../bindings';
+import type { ExtensionBookId, MagicSetting } from '../bindings';
 import type { BookSource } from '../types/cof2';
 
-export type { ExtensionBookId };
+export type { ExtensionBookId, MagicSetting };
 export type ExtensionSource = Exclude<BookSource, 'base'>;
 
 export type AtlasRuleId =
@@ -108,18 +108,31 @@ export const COMPAGNON_RULES: readonly CompagnonRuleMeta[] = [
   },
 ] as const;
 
+export interface BaseRulesOptions {
+  shieldOverflowCritRd: boolean;
+  brulepeste: boolean;
+  brulepesteThresholdOverride: number | null;
+}
+
 export interface AppOptions {
-  atlasRules: Record<AtlasRuleId, boolean>;
+  baseRules: BaseRulesOptions;
+  atlasRules: Record<AtlasRuleId, boolean> & { magicSetting: MagicSetting };
   compagnonRules: Record<CompagnonRuleId, boolean>;
 }
 
 export const DEFAULT_APP_OPTIONS: AppOptions = {
+  baseRules: {
+    shieldOverflowCritRd: false,
+    brulepeste: false,
+    brulepesteThresholdOverride: null,
+  },
   atlasRules: {
     pointBuy: false,
     optionalPaths: false,
     variableStartingAge: false,
     evilDeities: false,
     historicalPaths: false,
+    magicSetting: 'classic',
   },
   compagnonRules: {
     peoples: false,
@@ -163,6 +176,7 @@ export function sanitizeOptionsForUnlocks(
   unlockedBooks: UnlockedBooks,
 ): AppOptions {
   return {
+    baseRules: { ...options.baseRules },
     atlasRules: unlockedBooks.atlas
       ? { ...options.atlasRules }
       : { ...DEFAULT_APP_OPTIONS.atlasRules },
@@ -176,8 +190,14 @@ export function getExtensionBookLabel(book: ExtensionBookId): string {
   return book === 'atlas' ? 'Atlas' : 'Compagnon';
 }
 
+function parseMagicSetting(raw: unknown): MagicSetting {
+  if (raw === 'high_fantasy' || raw === 'low_fantasy') return raw;
+  return 'classic';
+}
+
 export function parseAppOptions(raw: string | null): AppOptions {
   const createDefault = (): AppOptions => ({
+    baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
     atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
     compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
   });
@@ -193,6 +213,10 @@ export function parseAppOptions(raw: string | null): AppOptions {
     }
 
     const record = parsed as Record<string, unknown>;
+    const rawBase =
+      record.baseRules && typeof record.baseRules === 'object'
+        ? (record.baseRules as Record<string, unknown>)
+        : {};
     const rawAtlas =
       record.atlasRules && typeof record.atlasRules === 'object'
         ? (record.atlasRules as Record<string, unknown>)
@@ -221,13 +245,25 @@ export function parseAppOptions(raw: string | null): AppOptions {
       compagnonRules = { ...DEFAULT_APP_OPTIONS.compagnonRules };
     }
 
+    const rawThreshold = rawBase.brulepesteThresholdOverride;
+    const brulepesteThresholdOverride =
+      typeof rawThreshold === 'number' && Number.isFinite(rawThreshold) && rawThreshold >= 0
+        ? Math.floor(rawThreshold)
+        : null;
+
     return {
+      baseRules: {
+        shieldOverflowCritRd: rawBase.shieldOverflowCritRd === true,
+        brulepeste: rawBase.brulepeste === true,
+        brulepesteThresholdOverride,
+      },
       atlasRules: {
         pointBuy: rawAtlas.pointBuy === true,
         optionalPaths: rawAtlas.optionalPaths === true,
         variableStartingAge: rawAtlas.variableStartingAge === true,
         evilDeities: rawAtlas.evilDeities === true,
         historicalPaths: rawAtlas.historicalPaths === true,
+        magicSetting: parseMagicSetting(rawAtlas.magicSetting),
       },
       compagnonRules,
     };
@@ -251,17 +287,22 @@ export function getExtensionMeta(
 }
 
 export function countActiveOptions(options: AppOptions): number {
-  const atlasCount = Object.values(options.atlasRules).filter(Boolean).length;
+  const baseCount =
+    (options.baseRules.shieldOverflowCritRd ? 1 : 0) +
+    (options.baseRules.brulepeste ? 1 : 0);
+  const atlasCount =
+    ATLAS_RULES.filter((r) => options.atlasRules[r.id]).length +
+    (options.atlasRules.magicSetting !== 'classic' ? 1 : 0);
   const compagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
-  return atlasCount + compagnonCount;
+  return baseCount + atlasCount + compagnonCount;
 }
 
 export function formatActiveSourcesSummary(options: AppOptions): string {
-  const activeAtlasCount = Object.values(options.atlasRules).filter(
-    Boolean,
-  ).length;
+  const activeAtlasCount =
+    ATLAS_RULES.filter((r) => options.atlasRules[r.id]).length +
+    (options.atlasRules.magicSetting !== 'classic' ? 1 : 0);
   const activeCompagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
@@ -272,9 +313,9 @@ export function formatActiveSourcesSummary(options: AppOptions): string {
   const parts = ['Base'];
   if (activeAtlasCount > 0) {
     parts.push(
-      activeAtlasCount === ATLAS_RULES.length
+      activeAtlasCount === ATLAS_RULES.length + 1
         ? 'Atlas'
-        : `Atlas (${activeAtlasCount}/${ATLAS_RULES.length})`,
+        : `Atlas (${activeAtlasCount}/${ATLAS_RULES.length + 1})`,
     );
   }
   if (activeCompagnonCount > 0) {

@@ -249,3 +249,11 @@ export interface WeaponItem {
   price?: string;
   notes: string;
 }
+
+export interface AdventurerGearItem {
+  id: string;
+  name: string;
+  price: string;
+  category: 'materiel' | 'monture';
+  notes?: string;
+}

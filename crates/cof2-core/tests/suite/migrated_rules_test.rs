@@ -436,6 +436,7 @@ fn test_deities_database_integrity_and_stylet_no_str_damage() {
         requires_two_hands: false,
         attack_stat_used: None,
         attack_stat_source: None,
+        ..cof2_core::models::CharacterWeaponInstance::default()
     });
 
     let prof = cof2_core::engine::equipment::check_weapon_proficiency(
@@ -614,6 +615,7 @@ fn test_level_up_and_rollback_preserve_computed_weapons() {
         requires_two_hands: false,
         attack_stat_used: None,
         attack_stat_source: None,
+        ..cof2_core::models::CharacterWeaponInstance::default()
     }];
 
     let step2 = LevelProgressionStep {

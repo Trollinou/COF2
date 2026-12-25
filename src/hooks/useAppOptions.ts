@@ -4,10 +4,12 @@ import {
   type AppOptions,
   type AtlasRuleId,
   BOOK_UNLOCKS_STORAGE_KEY,
+  type BaseRulesOptions,
   type CompagnonRuleId,
   DEFAULT_APP_OPTIONS,
   DEFAULT_UNLOCKED_BOOKS,
   type ExtensionBookId,
+  type MagicSetting,
   type UnlockedBooks,
   parseAppOptions,
   parseUnlockedBooks,
@@ -20,6 +22,7 @@ export function useAppOptions() {
       return parseAppOptions(localStorage.getItem(APP_OPTIONS_STORAGE_KEY));
     } catch {
       return {
+        baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
         atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
         compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
       };
@@ -93,6 +96,30 @@ export function useAppOptions() {
     [unlockedBooks.compagnon],
   );
 
+  const updateBaseRules = useCallback((patch: Partial<BaseRulesOptions>) => {
+    setRawOptions((prev) => ({
+      ...prev,
+      baseRules: {
+        ...prev.baseRules,
+        ...patch,
+      },
+    }));
+  }, []);
+
+  const setMagicSetting = useCallback(
+    (setting: MagicSetting) => {
+      if (!unlockedBooks.atlas) return;
+      setRawOptions((prev) => ({
+        ...prev,
+        atlasRules: {
+          ...prev.atlasRules,
+          magicSetting: setting,
+        },
+      }));
+    },
+    [unlockedBooks.atlas],
+  );
+
   const setAllAtlasRules = useCallback(
     (enabled: boolean) => {
       if (!unlockedBooks.atlas) return;
@@ -104,6 +131,7 @@ export function useAppOptions() {
           variableStartingAge: enabled,
           evilDeities: enabled,
           historicalPaths: enabled,
+          magicSetting: enabled ? prev.atlasRules.magicSetting : 'classic',
         },
       }));
     },
@@ -138,6 +166,7 @@ export function useAppOptions() {
 
   const resetOptions = useCallback(() => {
     setRawOptions({
+      baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
       compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
     });
@@ -147,6 +176,8 @@ export function useAppOptions() {
     options,
     unlockedBooks,
     unlockBook,
+    updateBaseRules,
+    setMagicSetting,
     toggleAtlasRule,
     toggleCompagnonRule,
     setAllAtlasRules,

@@ -14,12 +14,18 @@ import {
 
 describe('sourceBooks config', () => {
   it('defaults to Livre de Base only (all Atlas and Compagnon rules disabled)', () => {
+    expect(DEFAULT_APP_OPTIONS.baseRules).toEqual({
+      shieldOverflowCritRd: false,
+      brulepeste: false,
+      brulepesteThresholdOverride: null,
+    });
     expect(DEFAULT_APP_OPTIONS.atlasRules).toEqual({
       pointBuy: false,
       optionalPaths: false,
       variableStartingAge: false,
       evilDeities: false,
       historicalPaths: false,
+      magicSetting: 'classic',
     });
     expect(DEFAULT_APP_OPTIONS.compagnonRules).toEqual({
       peoples: false,
@@ -39,22 +45,34 @@ describe('sourceBooks config', () => {
     expect(
       parseAppOptions(
         JSON.stringify({
+          baseRules: {
+            shieldOverflowCritRd: true,
+            brulepeste: true,
+            brulepesteThresholdOverride: 8,
+          },
           enabledExtensions: ['compagnon', 'unknown-ext', 'compagnon', 123],
-        atlasRules: {
-          pointBuy: true,
-          optionalPaths: 'yes',
-          variableStartingAge: true,
-          historicalPaths: true,
-        },
+          atlasRules: {
+            pointBuy: true,
+            optionalPaths: 'yes',
+            variableStartingAge: true,
+            historicalPaths: true,
+            magicSetting: 'high_fantasy',
+          },
         }),
       ),
     ).toEqual({
+      baseRules: {
+        shieldOverflowCritRd: true,
+        brulepeste: true,
+        brulepesteThresholdOverride: 8,
+      },
       atlasRules: {
         pointBuy: true,
         optionalPaths: false,
         variableStartingAge: true,
         evilDeities: false,
         historicalPaths: true,
+        magicSetting: 'high_fantasy',
       },
       compagnonRules: {
         peoples: true,
@@ -68,7 +86,7 @@ describe('sourceBooks config', () => {
       parseAppOptions(
         JSON.stringify({
           enabledExtensions: [],
-          atlasRules: {},
+          atlasRules: { magicSetting: 'invalid_value' },
         }),
       ),
     ).toEqual(DEFAULT_APP_OPTIONS);
@@ -86,6 +104,7 @@ describe('sourceBooks config', () => {
         }),
       ),
     ).toEqual({
+      baseRules: DEFAULT_APP_OPTIONS.baseRules,
       atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
       compagnonRules: {
         peoples: true,
@@ -107,12 +126,14 @@ describe('sourceBooks config', () => {
 
   it('formats active sources summary in Base -> Atlas -> Compagnon order', () => {
     const partial = {
+      baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: {
         pointBuy: true,
         optionalPaths: false,
         variableStartingAge: true,
         evilDeities: false,
         historicalPaths: false,
+        magicSetting: 'classic' as const,
       },
       compagnonRules: {
         peoples: true,
@@ -123,10 +144,11 @@ describe('sourceBooks config', () => {
     };
     expect(countActiveOptions(partial)).toBe(3);
     expect(formatActiveSourcesSummary(partial)).toBe(
-      'Base + Atlas (2/5) + Compagnon (1/4)',
+      'Base + Atlas (2/6) + Compagnon (1/4)',
     );
 
     const withAllCompagnon = {
+      baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
       compagnonRules: {
         peoples: true,
@@ -141,12 +163,18 @@ describe('sourceBooks config', () => {
     );
 
     const withAll = {
+      baseRules: {
+        shieldOverflowCritRd: true,
+        brulepeste: true,
+        brulepesteThresholdOverride: null,
+      },
       atlasRules: {
         pointBuy: true,
         optionalPaths: true,
         variableStartingAge: true,
         evilDeities: true,
         historicalPaths: true,
+        magicSetting: 'high_fantasy' as const,
       },
       compagnonRules: {
         peoples: true,
@@ -155,7 +183,7 @@ describe('sourceBooks config', () => {
         priestDomains: true,
       },
     };
-    expect(countActiveOptions(withAll)).toBe(9);
+    expect(countActiveOptions(withAll)).toBe(12);
     expect(formatActiveSourcesSummary(withAll)).toBe(
       'Base + Atlas + Compagnon',
     );
@@ -174,12 +202,14 @@ describe('sourceBooks config', () => {
     ).toEqual({ atlas: false, compagnon: true });
 
     const allEnabled = {
+      baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: {
         pointBuy: true,
         optionalPaths: true,
         variableStartingAge: true,
         evilDeities: true,
         historicalPaths: true,
+        magicSetting: 'low_fantasy' as const,
       },
       compagnonRules: {
         peoples: true,
@@ -195,12 +225,14 @@ describe('sourceBooks config', () => {
     expect(
       sanitizeOptionsForUnlocks(allEnabled, { atlas: true, compagnon: false }),
     ).toEqual({
+      baseRules: DEFAULT_APP_OPTIONS.baseRules,
       atlasRules: allEnabled.atlasRules,
       compagnonRules: DEFAULT_APP_OPTIONS.compagnonRules,
     });
     expect(
       sanitizeOptionsForUnlocks(allEnabled, { atlas: false, compagnon: true }),
     ).toEqual({
+      baseRules: DEFAULT_APP_OPTIONS.baseRules,
       atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
       compagnonRules: allEnabled.compagnonRules,
     });

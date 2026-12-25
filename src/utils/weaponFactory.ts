@@ -24,5 +24,13 @@ export function createWeaponInstance(
     bonusAttack: 0,
     bonusDamage: 0,
     requiresTwoHands,
+    isEquipped: true,
+    wieldMode: requiresTwoHands ? 'two_hands' : 'one_hand',
+    tier: 'standard',
+    qualityTarget: 'attack',
+    magicBonus: 0,
+    magicProperties: [],
+    ammo: { kind: 'standard' },
+    identified: true,
   };
 }

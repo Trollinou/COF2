@@ -74,6 +74,8 @@ export function App() {
     options: appOptions,
     unlockedBooks,
     unlockBook,
+    updateBaseRules,
+    setMagicSetting,
     toggleAtlasRule,
     toggleCompagnonRule,
     setAllAtlasRules,
@@ -81,7 +83,7 @@ export function App() {
     resetOptions,
   } = useAppOptions();
 
-  const computedSheet = useComputedSheet(character);
+  const computedSheet = useComputedSheet(character, appOptions);
 
   const missingBooks = useMemo<ExtensionBookId[]>(
     () =>
@@ -292,6 +294,7 @@ export function App() {
               <CharacterSheetView
                 key={character.id}
                 character={character}
+                appOptions={appOptions}
                 onChange={handleCharacterChange}
                 isReadOnly={isCharacterLocked}
                 missingBooks={missingBooks}
@@ -320,6 +323,7 @@ export function App() {
             {activeTab === 'pdf' && (
               <PrintableCharacterSheet
                 character={character}
+                appOptions={appOptions}
                 autoPrint={pendingAutoPrint}
                 onAutoPrintComplete={() => setPendingAutoPrint(false)}
                 onPrint={async () => {
@@ -363,6 +367,8 @@ export function App() {
             unlockedBooks={unlockedBooks}
             initialUnlockBook={optionsInitialBook}
             onUnlockBook={unlockBook}
+            onUpdateBaseRules={updateBaseRules}
+            onSetMagicSetting={setMagicSetting}
             onToggleAtlasRule={toggleAtlasRule}
             onToggleCompagnonRule={toggleCompagnonRule}
             onSetAllAtlasRules={setAllAtlasRules}

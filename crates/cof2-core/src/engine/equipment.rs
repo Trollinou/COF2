@@ -1,7 +1,12 @@
+use crate::engine::magic_items::{
+    add_meters_to_range, compute_weapon_magic_level, format_magic_item_price,
+    format_quality_price, resolve_weapon_and_ammo_bonuses,
+};
 use crate::engine::paths::{KEY_SECONDE_PEAU, PATH_VOIE_DE_L_HOMME_D_ARMES};
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, ComputedCharacterSheet,
-    ComputedWeaponInfo, StatCode, WeaponCategory, WeaponModifierRule,
+    ComputedWeaponInfo, EquipmentTier, StatCode, WeaponCategory, WeaponMagicProperty,
+    WeaponModifierRule, WeaponWieldMode,
 };
 use crate::rules::{
     ArmorItemType, ArmorStatic, DamageStatOverride, DeityStatic, PathStatic, PathType,
@@ -995,6 +1000,7 @@ pub fn get_default_equipment_for_profile(
                     requires_two_hands,
                     attack_stat_used: None,
                     attack_stat_source: None,
+                    ..CharacterWeaponInstance::default()
                 });
             }
         }
@@ -1016,8 +1022,9 @@ pub fn sanitize_character_equipment(
     let allowed_shields = get_allowed_shield_ids(&record.profile_id, sec, rules);
 
     let mut equipped_armor_id = record.equipped_armor_id.clone();
-    if let Some(ref current_armor) = equipped_armor_id {
-        if !allowed_armors.contains(current_armor) {
+    let mut equipped_armor_custom = record.equipped_armor_custom.clone();
+    if let Some(current_armor) = equipped_armor_id.clone() {
+        if !allowed_armors.contains(&current_armor) {
             let def_armor =
                 get_default_equipment_for_profile(&record.profile_id, &record.people_id, rules)
                     .armor_id;
@@ -1026,14 +1033,25 @@ pub fn sanitize_character_equipment(
             } else {
                 equipped_armor_id = allowed_armors.last().cloned();
             }
+            if equipped_armor_id.as_deref() != Some(current_armor.as_str()) {
+                equipped_armor_custom = None;
+            }
         }
+    } else {
+        equipped_armor_custom = None;
     }
 
     let mut equipped_shield_id = record.equipped_shield_id.clone();
-    if let Some(ref current_shield) = equipped_shield_id {
-        if !allowed_shields.contains(current_shield) {
+    let mut equipped_shield_custom = record.equipped_shield_custom.clone();
+    if let Some(current_shield) = equipped_shield_id.clone() {
+        if !allowed_shields.contains(&current_shield) {
             equipped_shield_id = allowed_shields.first().cloned();
+            if equipped_shield_id.as_deref() != Some(current_shield.as_str()) {
+                equipped_shield_custom = None;
+            }
         }
+    } else {
+        equipped_shield_custom = None;
     }
 
     let grant_rules = collect_grant_proficiency_rules(
@@ -1072,6 +1090,8 @@ pub fn sanitize_character_equipment(
     let mut next = record.clone();
     next.equipped_armor_id = equipped_armor_id;
     next.equipped_shield_id = equipped_shield_id;
+    next.equipped_armor_custom = equipped_armor_custom;
+    next.equipped_shield_custom = equipped_shield_custom;
     next.weapons = sanitized_weapons;
     next
 }
@@ -1114,6 +1134,203 @@ pub fn get_equipment_options(
     }
 }
 
+fn collect_weapon_property_effects(
+    w: &CharacterWeaponInstance,
+) -> (i32, Vec<String>) {
+    if w.tier != EquipmentTier::Magic {
+        return (0, Vec::new());
+    }
+    let mut keen_bonus = 0;
+    let mut notes = Vec::new();
+    for prop in &w.magic_properties {
+        match prop {
+            WeaponMagicProperty::Keen { intensity } => {
+                let n = i32::from((*intensity).clamp(1, 2));
+                keen_bonus += n;
+                notes.push(format!("+{n}d4° DM critiques (Affûtée)"));
+            }
+            WeaponMagicProperty::Elemental { element, intensity } => {
+                let n = i32::from((*intensity).clamp(1, 2));
+                let elem = element.trim();
+                let label = if elem.is_empty() { "élément" } else { elem };
+                notes.push(format!("+{n}d4° {label}"));
+            }
+            WeaponMagicProperty::Bane { target, intensity } => {
+                let n = i32::from((*intensity).clamp(1, 2));
+                let tgt = target.trim();
+                let label = if tgt.is_empty() { "cible" } else { tgt };
+                notes.push(format!("+{n}d4° vs {label}"));
+            }
+            WeaponMagicProperty::Parrying { defense_bonus } if *defense_bonus > 0 => {
+                notes.push(format!("+{defense_bonus} DEF (Parade)"));
+            }
+            WeaponMagicProperty::Parrying { .. } => {}
+            WeaponMagicProperty::Custom {
+                label, description, ..
+            } => {
+                let desc = description.trim();
+                if desc.is_empty() {
+                    notes.push(label.clone());
+                } else {
+                    notes.push(format!("{label} : {desc}"));
+                }
+            }
+        }
+    }
+    (keen_bonus, notes)
+}
+
+fn resolve_effective_weapon_damage(
+    w: &CharacterWeaponInstance,
+    base_w: Option<&WeaponStatic>,
+) -> String {
+    let Some(bw) = base_w else {
+        return w.damage.clone();
+    };
+    let is_versatile = bw.tags.iter().any(|t| t == "polyvalente");
+    if is_versatile && (w.wield_mode == WeaponWieldMode::TwoHands || w.requires_two_hands) {
+        bw.two_handed_damage
+            .clone()
+            .unwrap_or_else(|| w.damage.clone())
+    } else if is_versatile {
+        w.damage
+            .split('/')
+            .next()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(&w.damage)
+            .to_string()
+    } else {
+        w.damage.clone()
+    }
+}
+
+fn accumulate_active_weapon_modifiers(
+    base_w: Option<&WeaponStatic>,
+    sheet: &ComputedCharacterSheet,
+) -> (i32, i32, i32) {
+    base_w.map_or((0, 0, 0), |bw| {
+        sheet
+            .active_weapon_modifiers
+            .iter()
+            .filter(|rule| does_weapon_match_modifier_rule(bw, rule))
+            .fold((0, 0, 0), |(atk, dm, crit), r| {
+                let stat_dm = r
+                    .damage_stat_bonus
+                    .map_or(0, |st| sheet.final_stats.get(st));
+                (
+                    atk + r.attack_bonus.unwrap_or(0),
+                    dm + r.damage_bonus.unwrap_or(0) + stat_dm,
+                    crit + r.crit_range_bonus.unwrap_or(0),
+                )
+            })
+    })
+}
+
+fn format_weapon_dm_bonus(total_dm_mod: i32) -> String {
+    if total_dm_mod > 0 {
+        format!("+ {total_dm_mod}")
+    } else if total_dm_mod < 0 {
+        format!("- {}", total_dm_mod.abs())
+    } else {
+        String::new()
+    }
+}
+
+fn resolve_single_weapon_info(
+    w: &CharacterWeaponInstance,
+    sheet: &ComputedCharacterSheet,
+    rules: &RulesDatabase,
+) -> ComputedWeaponInfo {
+    let base_w = rules.weapons.get(&w.weapon_ref_id);
+    let is_contact = w.category == WeaponCategory::Contact;
+    let default_stat = if is_contact {
+        StatCode::FOR
+    } else {
+        StatCode::AGI
+    };
+    let stat_used = w
+        .attack_stat_used
+        .or_else(|| base_w.and_then(|bw| bw.attack_stat))
+        .unwrap_or(default_stat);
+    let is_substituted = stat_used != default_stat;
+    let source_name = w
+        .attack_stat_source
+        .clone()
+        .or_else(|| base_w.and_then(|bw| bw.attack_stat.map(|_| bw.name.clone())));
+
+    let (weapon_atk_bonus, weapon_dm_bonus, weapon_crit_bonus) =
+        accumulate_active_weapon_modifiers(base_w, sheet);
+    let ammo_res = resolve_weapon_and_ammo_bonuses(w, sheet.magic_summary.setting);
+    let (keen_crit_bonus, extra_damage_notes) = collect_weapon_property_effects(w);
+    let magic_level = compute_weapon_magic_level(w);
+    let estimated_price = match w.tier {
+        EquipmentTier::Standard => base_w.and_then(|bw| bw.price.clone()).unwrap_or_default(),
+        EquipmentTier::Quality => base_w
+            .and_then(|bw| bw.price.as_deref())
+            .map(format_quality_price)
+            .unwrap_or_else(|| "100 pa".to_string()),
+        EquipmentTier::Magic => format_magic_item_price(magic_level),
+    };
+
+    let effective_damage = resolve_effective_weapon_damage(w, base_w);
+    let effective_range = if ammo_res.range_bonus_meters > 0 {
+        add_meters_to_range(&w.range, ammo_res.range_bonus_meters)
+    } else {
+        w.range.clone()
+    };
+
+    let (path_bonus, path_dm_bonus) = if is_contact {
+        (sheet.path_bonus_attacks.contact, sheet.path_bonus_damage.contact)
+    } else {
+        (sheet.path_bonus_attacks.distance, sheet.path_bonus_damage.distance)
+    };
+    let atk_bonus = sheet.bab
+        + sheet.final_stats.get(stat_used)
+        + path_bonus
+        + w.bonus_attack
+        + ammo_res.bonus_attack
+        + weapon_atk_bonus;
+    let base_dm_stat_mod =
+        match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
+            DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
+            DamageStatOverride::None => 0,
+            DamageStatOverride::Inherit if is_contact => sheet.final_stats.get(StatCode::FOR),
+            DamageStatOverride::Inherit => 0,
+        };
+    let dm_bonus = format_weapon_dm_bonus(
+        base_dm_stat_mod + w.bonus_damage + ammo_res.bonus_damage + weapon_dm_bonus + path_dm_bonus,
+    );
+
+    let crit_min = (base_w.map_or(20, |bw| bw.crit_min)
+        - sheet.path_crit_range_bonus
+        - weapon_crit_bonus
+        - keen_crit_bonus)
+        .max(2);
+    let crit_range = if crit_min < 20 {
+        format!("{crit_min}-20")
+    } else {
+        "20".to_string()
+    };
+
+    ComputedWeaponInfo {
+        weapon_id: w.id.clone(),
+        atk_bonus,
+        stat_used,
+        source_name,
+        is_substituted,
+        dm_bonus,
+        crit_min,
+        crit_range,
+        effective_damage,
+        effective_range,
+        extra_damage_notes,
+        magic_level,
+        estimated_price,
+        quality_label: ammo_res.quality_label,
+    }
+}
+
 /// Calcule les informations d'attaque, dégâts et critique de toutes les armes équipées.
 pub(crate) fn compute_weapons_info(
     sheet: &ComputedCharacterSheet,
@@ -1123,97 +1340,6 @@ pub(crate) fn compute_weapons_info(
         .record
         .weapons
         .iter()
-        .map(|w| {
-            let base_w = rules.weapons.get(&w.weapon_ref_id);
-            let is_contact = w.category == WeaponCategory::Contact;
-            let default_stat = if is_contact {
-                StatCode::FOR
-            } else {
-                StatCode::AGI
-            };
-            let stat_used = w
-                .attack_stat_used
-                .or_else(|| base_w.and_then(|bw| bw.attack_stat))
-                .unwrap_or(default_stat);
-            let is_substituted = stat_used != default_stat;
-            let source_name = w
-                .attack_stat_source
-                .clone()
-                .or_else(|| base_w.and_then(|bw| bw.attack_stat.map(|_| bw.name.clone())));
-
-            let (weapon_atk_bonus, weapon_dm_bonus, weapon_crit_bonus) = base_w.map_or(
-                (0, 0, 0),
-                |bw| {
-                    sheet
-                        .active_weapon_modifiers
-                        .iter()
-                        .filter(|rule| does_weapon_match_modifier_rule(bw, rule))
-                        .fold((0, 0, 0), |(atk, dm, crit), r| {
-                            let stat_dm = r
-                                .damage_stat_bonus
-                                .map_or(0, |st| sheet.final_stats.get(st));
-                            (
-                                atk + r.attack_bonus.unwrap_or(0),
-                                dm + r.damage_bonus.unwrap_or(0) + stat_dm,
-                                crit + r.crit_range_bonus.unwrap_or(0),
-                            )
-                        })
-                },
-            );
-
-            let stat_mod = sheet.final_stats.get(stat_used);
-            let path_bonus = if is_contact {
-                sheet.path_bonus_attacks.contact
-            } else {
-                sheet.path_bonus_attacks.distance
-            };
-            let atk_bonus = sheet.bab + stat_mod + path_bonus + w.bonus_attack + weapon_atk_bonus;
-
-            let path_dm_bonus = if is_contact {
-                sheet.path_bonus_damage.contact
-            } else {
-                sheet.path_bonus_damage.distance
-            };
-            let extra_dm = w.bonus_damage + weapon_dm_bonus + path_dm_bonus;
-            let base_dm_stat_mod = match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
-                DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
-                DamageStatOverride::None => 0,
-                DamageStatOverride::Inherit => {
-                    if is_contact {
-                        sheet.final_stats.get(StatCode::FOR)
-                    } else {
-                        0
-                    }
-                }
-            };
-            let total_dm_mod = base_dm_stat_mod + extra_dm;
-            let dm_bonus = if total_dm_mod > 0 {
-                format!("+ {total_dm_mod}")
-            } else if total_dm_mod < 0 {
-                format!("- {}", total_dm_mod.abs())
-            } else {
-                String::new()
-            };
-
-            let base_crit_min = base_w.map_or(20, |bw| bw.crit_min);
-            let crit_min =
-                (base_crit_min - sheet.path_crit_range_bonus - weapon_crit_bonus).max(2);
-            let crit_range = if crit_min < 20 {
-                format!("{crit_min}-20")
-            } else {
-                "20".to_string()
-            };
-
-            ComputedWeaponInfo {
-                weapon_id: w.id.clone(),
-                atk_bonus,
-                stat_used,
-                source_name,
-                is_substituted,
-                dm_bonus,
-                crit_min,
-                crit_range,
-            }
-        })
+        .map(|w| resolve_single_weapon_info(w, sheet, rules))
         .collect()
 }

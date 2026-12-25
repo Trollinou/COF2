@@ -33,7 +33,8 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
           const pathMod = stats.pathBonusStats?.[code] ?? 0;
           const manualMod = stats.manualBonusStats?.[code] ?? character.manualStatBonuses?.[code] ?? 0;
           const ageMod = stats.ageBonusStats?.[code] ?? 0;
-          const otherMod = stats.otherBonusStats?.[code] ?? (pathMod + manualMod + ageMod);
+          const magicMod = stats.magicBonusStats?.[code] ?? 0;
+          const otherMod = stats.otherBonusStats?.[code] ?? (pathMod + manualMod + ageMod + magicMod);
 
           const formatSigned = (v: number) => (v > 0 ? `+${v}` : `${v}`);
           const otherParts = [
@@ -42,6 +43,9 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
           ];
           if (ageMod !== 0) {
             otherParts.push(`Âge: ${formatSigned(ageMod)}`);
+          }
+          if (magicMod !== 0) {
+            otherParts.push(`Magie: ${formatSigned(magicMod)}`);
           }
           const otherTitle = otherParts.join(' | ');
 

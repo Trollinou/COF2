@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { KeyRound, Lock } from 'lucide-react';
 import type { CharacterSheet } from '../../types/cof2';
 import {
+  type AppOptions,
   type ExtensionBookId,
   getExtensionBookLabel,
 } from '../../config/sourceBooks';
@@ -24,6 +25,7 @@ import { BioTab } from './tabs/BioTab';
 
 interface CharacterSheetViewProps {
   character: CharacterSheet;
+  appOptions?: AppOptions;
   onChange: (updated: CharacterSheet, record?: boolean) => void;
   isReadOnly?: boolean;
   missingBooks?: ExtensionBookId[];
@@ -32,12 +34,13 @@ interface CharacterSheetViewProps {
 
 export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   character,
+  appOptions,
   onChange,
   isReadOnly = false,
   missingBooks = [],
   onUnlockBook,
 }) => {
-  const stats = useComputedSheet(character);
+  const stats = useComputedSheet(character, appOptions);
   const is2xl = useMediaQuery('(min-width: 1536px)');
   const people = useMemo(() => getPeopleById(character.peopleId), [character.peopleId]);
   const profile = useMemo(() => getProfileById(character.profileId), [character.profileId]);
@@ -348,6 +351,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
               <InventoryTab
                 character={character}
+                stats={stats}
                 updateCharacter={updateCharacter}
               />
             </fieldset>

@@ -293,6 +293,10 @@ pub fn detect_required_books(
         || record.starting_age_category.is_some()
         || record.use_historical_paths == Some(true)
         || record
+            .magic_rules
+            .as_ref()
+            .is_some_and(|mr| mr.setting != crate::models::MagicSetting::Classic)
+        || record
             .deity
             .as_deref()
             .and_then(|d| rules.find_deity(d))

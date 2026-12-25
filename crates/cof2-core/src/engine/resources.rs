@@ -1,4 +1,5 @@
 use crate::engine::bonuses::EvaluatedBonuses;
+use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::ComputeContext;
 use crate::models::{EnergyType, ProfileFamily, StatBlock, StatCode};
 use crate::rules::PathType;
@@ -25,6 +26,7 @@ pub(crate) fn compute_resources(
     luck_stat_replacement: Option<StatCode>,
     mana_stat_replacement: Option<StatCode>,
     spell_count: i32,
+    magic_eval: &MagicEquipmentEvaluation,
 ) -> ResourcesSummary {
     let record = ctx.record;
     let profile = ctx.profile;
@@ -57,7 +59,12 @@ pub(crate) fn compute_resources(
         (level + 1) * profile_hp
     };
 
-    let max_hp = (base_hp + (level * stat_con) + record.max_hp_bonus + bonuses.hp).max(1);
+    let max_hp = (base_hp
+        + (level * stat_con)
+        + record.max_hp_bonus
+        + bonuses.hp
+        + magic_eval.magic_bonus_hp)
+        .max(1);
 
     let effective_family = rules.effective_family(profile, record.profile_family);
     let fam_rules = rules.family_rules(effective_family);
@@ -69,17 +76,20 @@ pub(crate) fn compute_resources(
         record.very_young_bonus,
     );
 
-    let max_dr = (2 + stat_con + bonus_dr + bonuses.dr + age_bonus_dr).max(0);
+    let max_dr = (2 + stat_con + bonus_dr + bonuses.dr + magic_eval.magic_bonus_dr + age_bonus_dr)
+        .max(0);
 
     let luck_stat_val = luck_stat_replacement.map_or(stat_cha, |s| final_stats.get(s));
-    let max_pc = (2 + luck_stat_val + bonus_pc + bonuses.pc + age_bonus_pc).max(0);
+    let max_pc =
+        (2 + luck_stat_val + bonus_pc + bonuses.pc + magic_eval.magic_bonus_pc + age_bonus_pc)
+            .max(0);
 
     let mana_base_stat = mana_stat_replacement.map_or(stat_vol, |s| final_stats.get(s));
 
     let max_pm = if spell_count > 0 {
-        (mana_base_stat + spell_count + bonuses.pm).max(0)
-    } else if bonuses.has_direct_stat_pm_bonus {
-        bonuses.pm.max(0)
+        (mana_base_stat + spell_count + bonuses.pm + magic_eval.magic_bonus_pm).max(0)
+    } else if bonuses.has_direct_stat_pm_bonus || magic_eval.magic_bonus_pm > 0 {
+        (bonuses.pm + magic_eval.magic_bonus_pm).max(0)
     } else {
         0
     };

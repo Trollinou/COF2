@@ -142,6 +142,7 @@ fn default_starting_weapons() -> Vec<CharacterWeaponInstance> {
             requires_two_hands: false,
             attack_stat_used: None,
             attack_stat_source: None,
+            ..CharacterWeaponInstance::default()
         },
         CharacterWeaponInstance {
             id: "w_2".to_string(),
@@ -155,6 +156,7 @@ fn default_starting_weapons() -> Vec<CharacterWeaponInstance> {
             requires_two_hands: false,
             attack_stat_used: None,
             attack_stat_source: None,
+            ..CharacterWeaponInstance::default()
         },
     ]
 }
@@ -257,12 +259,17 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         current_pm: 0,
         equipped_armor_id: Some("cuir-simple".to_string()),
         equipped_shield_id: None,
+        equipped_armor_custom: None,
+        equipped_shield_custom: None,
         weapons: default_starting_weapons(),
         inventory: default_starting_inventory(rules),
+        magic_items: Vec::new(),
+        magic_rules: None,
         coins: Coins {
             pa: 12,
             pc: 0,
             po: 0,
+            pp: 0,
         },
     };
 
@@ -331,12 +338,17 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         current_pm: 0,
         equipped_armor_id: None,
         equipped_shield_id: None,
+        equipped_armor_custom: None,
+        equipped_shield_custom: None,
         weapons: Vec::new(),
         inventory: default_starting_inventory(rules),
+        magic_items: Vec::new(),
+        magic_rules: None,
         coins: Coins {
             pa: 0,
             pc: 0,
             po: 0,
+            pp: 0,
         },
     }
 }

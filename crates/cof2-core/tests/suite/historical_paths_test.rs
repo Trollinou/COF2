@@ -453,6 +453,7 @@ fn test_historical_equipment_armor_penalty_and_martial_training() {
         requires_two_hands: false,
         attack_stat_used: None,
         attack_stat_source: None,
+        ..cof2_core::CharacterWeaponInstance::default()
     });
     mage.weapons.push(cof2_core::CharacterWeaponInstance {
         id: "w_marteau".to_string(),
@@ -466,6 +467,7 @@ fn test_historical_equipment_armor_penalty_and_martial_training() {
         requires_two_hands: false,
         attack_stat_used: None,
         attack_stat_source: None,
+        ..cof2_core::CharacterWeaponInstance::default()
     });
 
     let opts = get_equipment_options(&mage, &rules);

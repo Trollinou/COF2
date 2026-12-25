@@ -8,6 +8,7 @@ use crate::engine::paths::{
     PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_DU_PEUPLE,
     PATH_VOIE_DU_NANTI,
 };
+use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::stats::CollectedSubstitution;
 use crate::engine::ComputeContext;
 use crate::models::{
@@ -116,12 +117,16 @@ fn collect_initial_combat_notes(
     ctx: &ComputeContext<'_>,
     bonuses: &EvaluatedBonuses,
     path_situational_notes: &[String],
+    magic_eval: &MagicEquipmentEvaluation,
 ) -> Vec<String> {
     let mut collector = NoteCollector::new();
     for n in path_situational_notes {
         collector.push_str(n);
     }
     for n in &bonuses.rd_notes {
+        collector.push_str(n);
+    }
+    for n in &magic_eval.situational_notes {
         collector.push_str(n);
     }
     if let Some(age_note) = crate::engine::age::age_situational_note(
@@ -188,6 +193,7 @@ fn resolve_defense(
     final_stats: &StatBlock,
     bonuses: &mut EvaluatedBonuses,
     substitutions: &[CollectedSubstitution<'_>],
+    magic_eval: &MagicEquipmentEvaluation,
 ) -> DefenseResult {
     let mut defense_stat = StatCode::AGI;
     let mut defense_stat_source: Option<String> = None;
@@ -227,7 +233,11 @@ fn resolve_defense(
         }
     }
 
-    let armor_defense = ctx.armor.map_or(0, |a| a.def);
+    let armor_defense = if magic_eval.replace_armor_base_with_zero {
+        0
+    } else {
+        ctx.armor.map_or(0, |a| a.def)
+    };
     let shield_defense = ctx.shield.map_or(0, |s| s.def);
     let size_bonus = ctx
         .people
@@ -235,7 +245,14 @@ fn resolve_defense(
         .as_ref()
         .and_then(|er| er.size_defense_bonus)
         .unwrap_or(0);
-    let defense = 10 + effective_agi + armor_defense + shield_defense + bonuses.defense + size_bonus;
+    let defense = 10
+        + effective_agi
+        + armor_defense
+        + shield_defense
+        + bonuses.defense
+        + magic_eval.magic_bonus_defense
+        + magic_eval.parrying_bonus_defense
+        + size_bonus;
 
     DefenseResult {
         defense,
@@ -247,9 +264,13 @@ fn resolve_defense(
     }
 }
 
-fn compute_armor_penalty(record: &CharacterRecord, armor: Option<&ArmorStatic>) -> (i32, i32) {
+fn compute_armor_penalty(
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    magic_reduction: i32,
+) -> (i32, i32) {
     let base_armor_penalty = armor.map_or(0, |a| a.def.max(0));
-    let mut armor_penalty = base_armor_penalty;
+    let mut armor_penalty = (base_armor_penalty - magic_reduction).max(0);
     if armor_penalty > 0 {
         if let Some(sp_id) = get_seconde_peau_armor_id(record) {
             if record.equipped_armor_id.as_deref() == Some(sp_id) {
@@ -343,11 +364,14 @@ pub(crate) fn compute_combat(
     bonuses: &mut EvaluatedBonuses,
     substitutions: &[CollectedSubstitution<'_>],
     path_situational_notes: &[String],
+    magic_eval: &MagicEquipmentEvaluation,
 ) -> CombatSummary {
     let bab = i32::from(ctx.record.level).min(10);
-    let situational_notes = collect_initial_combat_notes(ctx, bonuses, path_situational_notes);
-    let def_res = resolve_defense(ctx, final_stats, bonuses, substitutions);
-    let (base_armor_penalty, armor_penalty) = compute_armor_penalty(ctx.record, ctx.armor);
+    let situational_notes =
+        collect_initial_combat_notes(ctx, bonuses, path_situational_notes, magic_eval);
+    let def_res = resolve_defense(ctx, final_stats, bonuses, substitutions, magic_eval);
+    let (base_armor_penalty, armor_penalty) =
+        compute_armor_penalty(ctx.record, ctx.armor, magic_eval.armor_penalty_reduction);
 
     let (contact_attack_stat, contact_attack_stat_source) = best_general_attack_stat(
         StatCode::FOR,
@@ -365,7 +389,10 @@ pub(crate) fn compute_combat(
     let attacks = AttackBonuses {
         contact: bab + final_stats.get(contact_attack_stat) + bonuses.atk_contact,
         distance: bab + final_stats.get(distance_attack_stat) + bonuses.atk_distance,
-        magique: bab + final_stats.get(StatCode::VOL) + bonuses.atk_magic,
+        magique: bab
+            + final_stats.get(StatCode::VOL)
+            + bonuses.atk_magic
+            + magic_eval.magic_bonus_attack_magic,
     };
     let initiative = 10 + final_stats.get(StatCode::PER) + bonuses.initiative;
 

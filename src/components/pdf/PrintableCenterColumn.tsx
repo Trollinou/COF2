@@ -37,10 +37,26 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   filledWeapons,
 }) => {
   const resolvedDiversity = stats.resolvedHumanDiversity ?? null;
-  const contactWeapons = filledWeapons.filter((w) => w.category === 'contact');
-  const distanceWeapons = filledWeapons.filter((w) => w.category !== 'contact');
+  const contactWeapons = filledWeapons.filter(
+    (w) => w.isEquipped !== false && w.category === 'contact',
+  );
+  const distanceWeapons = filledWeapons.filter(
+    (w) => w.isEquipped !== false && w.category !== 'contact',
+  );
   const emptyContactCount = Math.max(0, 2 - contactWeapons.length);
   const emptyDistanceCount = Math.max(0, 2 - distanceWeapons.length);
+
+  const armorDisplayName =
+    character.equippedArmorCustom?.customName?.trim() || armor?.name || '';
+  const shieldDisplayName =
+    character.equippedShieldCustom?.customName?.trim() || shield?.name || '';
+  const extraDefenseBonus =
+    stats.pathBonusDefense +
+    (stats.magicBonusDefense ?? 0) +
+    (stats.parryingBonusDefense ?? 0);
+  const equippedMagicItems = (character.magicItems ?? []).filter(
+    (m) => m.equipped !== false,
+  );
 
   const pathCategoryTitle =
     racialPath?.type === 'domain' ? 'VOIE DE DOMAINE' : 'VOIE DU PEUPLE';
@@ -68,7 +84,14 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           statUsed: (defaultCategory === 'contact' ? 'FOR' : 'AGI') as StatCode,
           isSubstituted: false,
           dmBonus: '',
+          effectiveDamage: w.damage,
+          effectiveRange: w.range,
+          critMin: 20,
+          critRange: '20',
+          extraDamageNotes: [] as string[],
         };
+        const displayDmg = atkInfo.effectiveDamage || w.damage;
+        const displayRange = atkInfo.effectiveRange || w.range;
         return (
           <tr key={w.id} className="text-stone-900 border-b border-stone-200">
             <td className="py-0.5 px-1.5 font-semibold text-left">
@@ -76,6 +99,11 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               {atkInfo.isSubstituted && (
                 <span className="ml-1 text-[7px] bg-stone-200 text-stone-800 px-1 py-0.2 rounded font-mono">
                   {atkInfo.statUsed}
+                </span>
+              )}
+              {atkInfo.critMin < 20 && (
+                <span className="ml-1 text-[6.5px] text-rose-800 font-mono">
+                  ({atkInfo.critRange})
                 </span>
               )}
             </td>
@@ -87,11 +115,11 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             </td>
             <td className="py-0.5 px-1 text-center font-mono">
               <strong>
-                {w.damage} {atkInfo.dmBonus}
+                {displayDmg} {atkInfo.dmBonus}
               </strong>
-              {w.range && (
+              {displayRange && (
                 <span className="ml-1 text-[7.5px] text-stone-600 font-sans">
-                  ({w.range})
+                  ({displayRange})
                 </span>
               )}
             </td>
@@ -308,12 +336,12 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             </div>
             <div>
               <div className="text-[7px] font-semibold text-stone-500 uppercase">
-                VOIES/DIV.
+                VOIES/MAG.
               </div>
               <div className="font-mono text-xs font-bold text-stone-800">
-                {stats.pathBonusDefense >= 0
-                  ? `+${stats.pathBonusDefense}`
-                  : stats.pathBonusDefense}
+                {extraDefenseBonus >= 0
+                  ? `+${extraDefenseBonus}`
+                  : extraDefenseBonus}
               </div>
             </div>
           </div>
@@ -388,13 +416,19 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           <div>
             <span className="font-bold">Armure :</span>{' '}
             {armor
-              ? `${armor.name} (DEF +${armor.def}${
+              ? `${armorDisplayName} (DEF +${stats.armorDefense}${
                   (stats.baseArmorPenalty ?? 0) > 0
                     ? `, malus -${stats.armorPenalty ?? 0}`
                     : ''
                 })`
               : 'Aucune'}
-            {shield ? `, ${shield.name} (DEF +${shield.def})` : ''}.{' '}
+            {shield ? `, ${shieldDisplayName} (DEF +${shield.def})` : ''}.{' '}
+            {equippedMagicItems.length > 0 && (
+              <>
+                <span className="font-bold">Magie :</span>{' '}
+                {equippedMagicItems.map((m) => m.name).join(', ')}.{' '}
+              </>
+            )}
             <span className="font-bold">Sac :</span>{' '}
             {character.inventory && character.inventory.length > 0
               ? character.inventory

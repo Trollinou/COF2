@@ -14,9 +14,11 @@ import {
   ATLAS_RULES,
   type AppOptions,
   type AtlasRuleId,
+  type BaseRulesOptions,
   COMPAGNON_RULES,
   type CompagnonRuleId,
   type ExtensionBookId,
+  type MagicSetting,
   type UnlockedBooks,
   countActiveOptions,
 } from '../../config/sourceBooks';
@@ -30,6 +32,8 @@ interface OptionsModalProps {
   unlockedBooks: UnlockedBooks;
   initialUnlockBook?: ExtensionBookId | null;
   onUnlockBook: (book: ExtensionBookId) => void;
+  onUpdateBaseRules: (patch: Partial<BaseRulesOptions>) => void;
+  onSetMagicSetting: (setting: MagicSetting) => void;
   onToggleAtlasRule: (rule: AtlasRuleId) => void;
   onToggleCompagnonRule: (rule: CompagnonRuleId) => void;
   onSetAllAtlasRules: (enabled: boolean) => void;
@@ -44,6 +48,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   unlockedBooks,
   initialUnlockBook = null,
   onUnlockBook,
+  onUpdateBaseRules,
+  onSetMagicSetting,
   onToggleAtlasRule,
   onToggleCompagnonRule,
   onSetAllAtlasRules,
@@ -128,18 +134,91 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-6 flex-1">
           {/* Core book (always active) */}
-          <div className="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="font-serif font-bold text-sm text-stone-100">
-                Livre de Base (COF2)
+          <div className="bg-stone-950/80 border border-stone-800 rounded-xl p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="font-serif font-bold text-sm text-stone-100">
+                  Livre de Base (COF2)
+                </div>
+                <p className="text-xs text-stone-400">
+                  8 peuples, 14 profils (dont l&apos;option Profil Hybride) et règles fondamentales.
+                </p>
               </div>
-              <p className="text-xs text-stone-400">
-                8 peuples, 14 profils (dont l&apos;option Profil Hybride) et règles fondamentales.
-              </p>
+              <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
+                Toujours actif
+              </span>
             </div>
-            <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
-              Toujours actif
-            </span>
+
+            <div className="space-y-2 pt-2 border-t border-stone-800/80">
+              <label className="flex items-start justify-between gap-4 p-2.5 rounded-lg border border-stone-800 bg-stone-900/50 cursor-pointer hover:border-stone-700 transition">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-semibold text-stone-100">
+                    RD critiques bouclier / armure
+                  </div>
+                  <p className="text-[11px] text-stone-400 leading-relaxed">
+                    Si une armure et un bouclier sont tous deux magiques et non cumulés en DEF, le bonus non retenu est converti en RD contre les coups critiques.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={options.baseRules.shieldOverflowCritRd}
+                  onChange={() =>
+                    onUpdateBaseRules({
+                      shieldOverflowCritRd: !options.baseRules.shieldOverflowCritRd,
+                    })
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                />
+              </label>
+
+              <div className="p-2.5 rounded-lg border border-stone-800 bg-stone-900/50 space-y-2">
+                <label className="flex items-start justify-between gap-4 cursor-pointer">
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-semibold text-stone-100">
+                      Brûlepeste (alerte &amp; rappel)
+                    </div>
+                    <p className="text-[11px] text-stone-400 leading-relaxed">
+                      Signale un malus de -1 à tous les tests par niveau de magie excédant le seuil autorisé (bandeau d&apos;alerte et note situationnelle).
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={options.baseRules.brulepeste}
+                    onChange={() =>
+                      onUpdateBaseRules({
+                        brulepeste: !options.baseRules.brulepeste,
+                      })
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                  />
+                </label>
+                {options.baseRules.brulepeste && (
+                  <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-stone-800/70">
+                    <label className="text-[11px] text-stone-300">
+                      Seuil personnalisé (vide = plafond du cadre)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Auto"
+                      value={options.baseRules.brulepesteThresholdOverride ?? ''}
+                      onChange={(e) => {
+                        const raw = e.target.value.trim();
+                        if (raw === '') {
+                          onUpdateBaseRules({ brulepesteThresholdOverride: null });
+                        } else {
+                          const parsed = Number.parseInt(raw, 10);
+                          if (Number.isFinite(parsed) && parsed >= 0) {
+                            onUpdateBaseRules({ brulepesteThresholdOverride: parsed });
+                          }
+                        }
+                      }}
+                      className="w-20 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-xs font-mono text-amber-200 text-center focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Section 1: Atlas & Optional Rules */}
@@ -228,6 +307,53 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   </label>
                 );
               })}
+              <div
+                className={`p-3.5 rounded-xl border transition space-y-2.5 ${
+                  !isAtlasUnlocked
+                    ? 'opacity-50 bg-stone-950/50 border-stone-800'
+                    : options.atlasRules.magicSetting !== 'classic'
+                      ? 'bg-sky-950/25 border-sky-600/70 shadow-sm'
+                      : 'bg-stone-950/70 border-stone-800'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-serif font-bold text-sm text-stone-100">
+                      Cadre de magie (objets magiques)
+                    </span>
+                    <SourceBadge source="atlas" size="md" />
+                  </div>
+                  <p className="text-xs text-stone-400 leading-relaxed">
+                    Classique : 1 bonus magique max / paramètre (limite = niv.). High Fantasy : 2 bonus cumulables (limite = 2× niv.). Low Fantasy : magie rare (limite = niv. / 4).
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: 'classic', label: 'Classique' },
+                      { id: 'high_fantasy', label: 'High Fantasy' },
+                      { id: 'low_fantasy', label: 'Low Fantasy' },
+                    ] as const
+                  ).map((opt) => {
+                    const active = options.atlasRules.magicSetting === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={!isAtlasUnlocked}
+                        onClick={() => onSetMagicSetting(opt.id)}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition disabled:cursor-not-allowed ${
+                          active
+                            ? 'bg-sky-600 border-sky-400 text-stone-950 shadow'
+                            : 'bg-stone-900 border-stone-700 text-stone-300 hover:border-stone-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </section>
 

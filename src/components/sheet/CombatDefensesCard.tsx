@@ -1,17 +1,31 @@
 import type React from 'react';
 import type { ComputedCharacterStats } from '../../types/cof2';
-import { Shield, Zap, Swords, Crosshair, Wand2 } from 'lucide-react';
+import { AlertTriangle, Shield, Zap, Swords, Crosshair, Wand2 } from 'lucide-react';
 
 interface CombatDefensesCardProps {
   stats: ComputedCharacterStats;
 }
 
 export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats }) => {
+  const brulepestePenalty = stats.magicSummary?.brulepestePenalty ?? 0;
+  const magicDef = stats.magicBonusDefense ?? 0;
+  const parryDef = stats.parryingBonusDefense ?? 0;
+  const magicAtk = stats.magicBonusAttackMagic ?? 0;
+
   return (
     <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
       <h3 className="font-serif font-bold text-amber-200 text-base border-b border-stone-800 pb-2">
-        Combat & Défenses
+        Combat &amp; Défenses
       </h3>
+
+      {brulepestePenalty > 0 && (
+        <div className="p-2 rounded-lg bg-red-950/50 border border-red-700/70 flex items-center gap-2 text-[11px] text-red-200">
+          <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+          <span>
+            <strong>Brûlepeste : -{brulepestePenalty} à tous les tests</strong> (rappel)
+          </span>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         {/* Defense */}
@@ -29,6 +43,8 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ''})
             {stats.armorDefense > 0 && ` + Armure(+${stats.armorDefense})`}
             {stats.shieldDefense > 0 && ` + Bouclier(+${stats.shieldDefense})`}
+            {magicDef > 0 && ` + Magie(+${magicDef})`}
+            {parryDef > 0 && ` + Parade(+${parryDef})`}
             {stats.pathBonusDefense > 0 && ` + Voies(+${stats.pathBonusDefense})`}
           </div>
         </div>
@@ -89,7 +105,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
           <div className="font-mono font-bold text-purple-300">
             d20 {stats.attacks.magique >= 0 ? `+ ${stats.attacks.magique}` : `- ${Math.abs(stats.attacks.magique)}`}
             <span className="text-stone-500 font-normal ml-1 text-[10px]">
-              (Niv + VOL{stats.pathBonusAttacks.magique > 0 ? ` +${stats.pathBonusAttacks.magique} voie` : ''})
+              (Niv + VOL{stats.pathBonusAttacks.magique > 0 ? ` +${stats.pathBonusAttacks.magique} voie` : ''}{magicAtk > 0 ? ` +${magicAtk} sceptre` : ''})
             </span>
           </div>
         </div>

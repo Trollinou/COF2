@@ -77,12 +77,17 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         current_pm: 0,
         equipped_armor_id: None,
         equipped_shield_id: None,
+        equipped_armor_custom: None,
+        equipped_shield_custom: None,
         weapons: vec![],
         inventory: vec![],
+        magic_items: vec![],
+        magic_rules: None,
         coins: Coins {
             pa: 10,
             pc: 5,
             po: 2,
+            pp: 0,
         },
     }
 }
@@ -780,6 +785,7 @@ fn test_stat_substitutions_defense_attack_and_weapons() {
         requires_two_hands: false,
         attack_stat_used: None,
         attack_stat_source: None,
+        ..CharacterWeaponInstance::default()
     }];
     let sheet_weapon = RulesEngine::compute_sheet(&escrimeur, &rules).unwrap();
     assert_eq!(sheet_weapon.record.weapons[0].attack_stat_used, Some(StatCode::AGI));

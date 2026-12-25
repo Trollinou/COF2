@@ -7,6 +7,7 @@ pub mod diversity;
 pub mod equipment;
 pub mod grants;
 mod languages;
+pub mod magic_items;
 pub mod paths;
 pub mod progression;
 mod resources;
@@ -51,10 +52,6 @@ impl RulesEngine {
             .get(&record.people_id)
             .ok_or_else(|| RuleError::PeopleNotFound(record.people_id.clone()))?;
 
-        let (effective_abilities, external_grants) =
-            grants::resolve_abilities_and_grants(record, rules);
-        let stat_decomp = stats::compute_stats(record, people, &effective_abilities, rules);
-
         let armor = record
             .equipped_armor_id
             .as_ref()
@@ -63,6 +60,18 @@ impl RulesEngine {
             .equipped_shield_id
             .as_ref()
             .and_then(|id| rules.armors.get(id));
+
+        let magic_eval = magic_items::evaluate_magic_equipment(record, armor, shield);
+
+        let (effective_abilities, external_grants) =
+            grants::resolve_abilities_and_grants(record, rules);
+        let stat_decomp = stats::compute_stats(
+            record,
+            people,
+            &effective_abilities,
+            &magic_eval.magic_bonus_stats,
+            rules,
+        );
 
         let ctx = ComputeContext {
             record,
@@ -92,6 +101,7 @@ impl RulesEngine {
             &mut evaluated_bonuses,
             &stat_decomp.stat_substitutions,
             &stat_decomp.path_situational_notes,
+            &magic_eval,
         );
 
         let res_summary = resources::compute_resources(
@@ -101,6 +111,7 @@ impl RulesEngine {
             stat_decomp.luck_stat_replacement,
             stat_decomp.mana_stat_replacement,
             stat_decomp.spell_count,
+            &magic_eval,
         );
 
         let stat_int = stat_decomp.final_stats.get(StatCode::INT);
@@ -123,24 +134,10 @@ impl RulesEngine {
             languages_info,
             external_grants,
             paths::is_historical_mode(record, rules),
+            &magic_eval,
         );
 
-        sheet.companions = companion::resolve_character_companions(record, &sheet, rules);
-        sheet.computed_weapons = equipment::compute_weapons_info(&sheet, rules);
-        sheet.capability_points = progression::calculate_capability_points(&sheet.record, rules);
-        sheet.equipment_options = equipment::get_equipment_options_with_modifiers(
-            &sheet.record,
-            &sheet.active_weapon_modifiers,
-            rules,
-        );
-        sheet.resolved_human_diversity = if diversity::has_human_diversity_rank1(&sheet.record) {
-            diversity::resolve_human_diversity(sheet.record.human_diversity.as_ref())
-        } else {
-            None
-        };
-        sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
-        sheet.required_books = crate::books::detect_required_books(&sheet.record, rules);
-        combat::enrich_situational_notes(&mut sheet, record, armor, rules);
+        finalize_sheet(&mut sheet, record, armor, rules);
         Ok(sheet)
     }
 
@@ -163,6 +160,30 @@ impl RulesEngine {
     }
 }
 
+fn finalize_sheet(
+    sheet: &mut ComputedCharacterSheet,
+    record: &CharacterRecord,
+    armor: Option<&ArmorStatic>,
+    rules: &RulesDatabase,
+) {
+    sheet.companions = companion::resolve_character_companions(record, sheet, rules);
+    sheet.computed_weapons = equipment::compute_weapons_info(sheet, rules);
+    sheet.capability_points = progression::calculate_capability_points(&sheet.record, rules);
+    sheet.equipment_options = equipment::get_equipment_options_with_modifiers(
+        &sheet.record,
+        &sheet.active_weapon_modifiers,
+        rules,
+    );
+    sheet.resolved_human_diversity = if diversity::has_human_diversity_rank1(&sheet.record) {
+        diversity::resolve_human_diversity(sheet.record.human_diversity.as_ref())
+    } else {
+        None
+    };
+    sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
+    sheet.required_books = crate::books::detect_required_books(&sheet.record, rules);
+    combat::enrich_situational_notes(sheet, record, armor, rules);
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_base_sheet(
     record: CharacterRecord,
@@ -173,6 +194,7 @@ fn build_base_sheet(
     languages_info: crate::models::LanguageSummary,
     external_grants: Vec<grants::ResolvedExternalGrant>,
     is_historical_mode: bool,
+    magic_eval: &magic_items::MagicEquipmentEvaluation,
 ) -> ComputedCharacterSheet {
     ComputedCharacterSheet {
         record,
@@ -181,6 +203,7 @@ fn build_base_sheet(
         path_bonus_stats: stat_decomp.path_bonus_stats,
         manual_bonus_stats: stat_decomp.manual_bonus_stats,
         age_bonus_stats: stat_decomp.age_bonus_stats,
+        magic_bonus_stats: stat_decomp.magic_bonus_stats,
         other_bonus_stats: stat_decomp.other_bonus_stats,
         final_stats: stat_decomp.final_stats,
         bab: combat_summary.bab,
@@ -190,6 +213,8 @@ fn build_base_sheet(
         effective_agi: combat_summary.effective_agi,
         armor_defense: combat_summary.armor_defense,
         shield_defense: combat_summary.shield_defense,
+        magic_bonus_defense: magic_eval.magic_bonus_defense,
+        parrying_bonus_defense: magic_eval.parrying_bonus_defense,
         initiative: combat_summary.initiative,
         max_hp: res_summary.max_hp,
         max_dr: res_summary.max_dr,
@@ -222,6 +247,12 @@ fn build_base_sheet(
         path_bonus_pc: evaluated_bonuses.pc,
         path_bonus_dr: evaluated_bonuses.dr,
         path_bonus_pm: evaluated_bonuses.pm,
+        magic_bonus_hp: magic_eval.magic_bonus_hp,
+        magic_bonus_dr: magic_eval.magic_bonus_dr,
+        magic_bonus_pc: magic_eval.magic_bonus_pc,
+        magic_bonus_pm: magic_eval.magic_bonus_pm,
+        magic_bonus_attack_magic: magic_eval.magic_bonus_attack_magic,
+        magic_bonus_damage_magic: magic_eval.magic_bonus_damage_magic,
         age_bonus_pc: res_summary.age_bonus_pc,
         age_bonus_dr: res_summary.age_bonus_dr,
         active_weapon_modifiers: stat_decomp.active_weapon_modifiers,
@@ -238,5 +269,6 @@ fn build_base_sheet(
         base_armor_penalty: combat_summary.base_armor_penalty,
         is_historical_mode,
         required_books: Vec::new(),
+        magic_summary: magic_eval.summary.clone(),
     }
 }

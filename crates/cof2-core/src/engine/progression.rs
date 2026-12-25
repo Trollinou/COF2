@@ -1056,7 +1056,8 @@ pub fn calculate_level_up_hp_gain(
         .ok_or_else(|| RuleError::PeopleNotFound(record.people_id.clone()))?;
 
     let effective_abilities = resolve_effective_abilities(record, rules);
-    let stat_decomp = stats::compute_stats(record, people, &effective_abilities, rules);
+    let no_magic = crate::models::StatBlock::default();
+    let stat_decomp = stats::compute_stats(record, people, &effective_abilities, &no_magic, rules);
     let con_bonus = stat_decomp.final_stats.get(StatCode::CON);
 
     let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);

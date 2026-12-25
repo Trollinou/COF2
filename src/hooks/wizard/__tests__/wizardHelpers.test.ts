@@ -61,7 +61,7 @@ function makeWizardCharacter(): CharacterSheet {
     equippedShieldId: null,
     weapons: [],
     inventory: [],
-    coins: { pa: 5, pc: 0, po: 0 },
+    coins: { pa: 5, pc: 0, po: 0, pp: 0 },
   };
 }
 

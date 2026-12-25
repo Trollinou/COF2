@@ -1,6 +1,11 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import type { AppOptions } from "../config/sourceBooks";
 import { computeSheetAsync } from "../engine/rustBridge";
-import type { CharacterSheet, ComputedCharacterStats } from "../types/cof2";
+import type {
+  CharacterSheet,
+  ComputedCharacterStats,
+  MagicRulesConfig,
+} from "../types/cof2";
 
 const MAX_COMPUTED_CACHE = 8;
 const computedSheetCache = new Map<string, ComputedCharacterStats>();
@@ -31,7 +36,11 @@ interface MechanicalFingerprintInput {
   halfHpPending?: boolean | null;
   equippedArmorId?: string | null;
   equippedShieldId?: string | null;
+  equippedArmorCustom?: CharacterSheet["equippedArmorCustom"];
+  equippedShieldCustom?: CharacterSheet["equippedShieldCustom"];
   weapons: CharacterSheet["weapons"];
+  magicItems?: CharacterSheet["magicItems"];
+  magicRules?: CharacterSheet["magicRules"];
   languages: CharacterSheet["languages"];
   secondaryTalents: CharacterSheet["secondaryTalents"];
   deity?: string | null;
@@ -69,7 +78,11 @@ function serializeMechanicalFields(c: MechanicalFingerprintInput): string {
     halfHpPending: Boolean(c.halfHpPending),
     equippedArmorId: c.equippedArmorId ?? null,
     equippedShieldId: c.equippedShieldId ?? null,
+    equippedArmorCustom: c.equippedArmorCustom ?? null,
+    equippedShieldCustom: c.equippedShieldCustom ?? null,
     weapons: c.weapons,
+    magicItems: c.magicItems ?? [],
+    magicRules: c.magicRules ?? null,
     languages: c.languages,
     secondaryTalents: c.secondaryTalents,
     deity: c.deity ?? null,
@@ -130,12 +143,38 @@ export function clearComputedSheetCache(): void {
   computedSheetCache.clear();
 }
 
+function resolveEffectiveMagicRules(
+  charRules: CharacterSheet["magicRules"],
+  appOptions?: AppOptions,
+): MagicRulesConfig | null {
+  if (!appOptions) {
+    return charRules ?? null;
+  }
+  const setting =
+    charRules?.setting && charRules.setting !== "classic"
+      ? charRules.setting
+      : appOptions.atlasRules.magicSetting;
+  return {
+    setting,
+    shieldOverflowCritRd:
+      appOptions.baseRules.shieldOverflowCritRd ||
+      Boolean(charRules?.shieldOverflowCritRd),
+    brulepeste:
+      appOptions.baseRules.brulepeste || Boolean(charRules?.brulepeste),
+    brulepesteThresholdOverride:
+      appOptions.baseRules.brulepesteThresholdOverride ??
+      charRules?.brulepesteThresholdOverride ??
+      null,
+  };
+}
+
 /**
  * Hook React calculant les statistiques dérivées exclusivement via le moteur Rust (`cof2-core`).
  * Ne déclenche un appel IPC que lorsque les champs mécaniques du personnage changent et qu'ils sont absents du cache LRU.
  */
 export function useComputedSheet(
   character: CharacterSheet,
+  appOptions?: AppOptions,
 ): ComputedCharacterStats | null {
   const {
     id,
@@ -163,7 +202,11 @@ export function useComputedSheet(
     halfHpPending,
     equippedArmorId,
     equippedShieldId,
+    equippedArmorCustom,
+    equippedShieldCustom,
     weapons,
+    magicItems,
+    magicRules,
     languages,
     secondaryTalents,
     deity,
@@ -173,6 +216,11 @@ export function useComputedSheet(
     expertProfession,
     expertSpecialTalent,
   } = character;
+
+  const effectiveMagicRules = useMemo(
+    () => resolveEffectiveMagicRules(magicRules, appOptions),
+    [magicRules, appOptions],
+  );
 
   const mechanicalKey = useMemo(
     () =>
@@ -202,7 +250,11 @@ export function useComputedSheet(
         halfHpPending,
         equippedArmorId,
         equippedShieldId,
+        equippedArmorCustom,
+        equippedShieldCustom,
         weapons,
+        magicItems,
+        magicRules: effectiveMagicRules,
         languages,
         secondaryTalents,
         deity,
@@ -238,7 +290,11 @@ export function useComputedSheet(
       halfHpPending,
       equippedArmorId,
       equippedShieldId,
+      equippedArmorCustom,
+      equippedShieldCustom,
       weapons,
+      magicItems,
+      effectiveMagicRules,
       languages,
       secondaryTalents,
       deity,
@@ -259,6 +315,8 @@ export function useComputedSheet(
 
   const latestCharacterRef = useRef(character);
   latestCharacterRef.current = character;
+  const latestMagicRulesRef = useRef(effectiveMagicRules);
+  latestMagicRulesRef.current = effectiveMagicRules;
 
   useEffect(() => {
     const cached = getCachedComputedSheet(mechanicalKey);
@@ -272,7 +330,10 @@ export function useComputedSheet(
     }
 
     let cancelled = false;
-    computeSheetAsync(latestCharacterRef.current)
+    const payload: CharacterSheet = latestMagicRulesRef.current
+      ? { ...latestCharacterRef.current, magicRules: latestMagicRulesRef.current }
+      : latestCharacterRef.current;
+    computeSheetAsync(payload)
       .then((computed) => {
         if (cancelled) return;
         setCachedComputedSheet(mechanicalKey, computed);

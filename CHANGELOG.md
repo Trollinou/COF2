@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Ajouté
+- **Personnalisation d'équipement et objets magiques LDB / Compagnon (hors Durium)** :
+  - **Modèles & moteur Rust (`crates/cof2-core/src/{models,rules,books,validation}.rs`, `crates/cof2-core/src/engine/{magic_items,mod,stats,combat,resources,equipment,creation,progression,wizard}.rs`, `crates/cof2-core/tests/suite/magic_equipment.rs`)** :
+    - Tiers exclusifs (`standard` / `quality` / `magic`) sur armes et armures (`standard` / `magic` sur boucliers), prise en main polyvalente (`wieldMode`), bonus de qualité (`+1 ATQ` ou `+1 DM` arme, `-1` malus armure), bonus magiques et propriétés LDB doublables (*Affûtée*, *Élément*, *Fléau*, *Parade*, *Action libre*, *Défense RD 2 / Défense sup. RD 4* exclusives, *Mobile*, *Natation*, *Ombre*, *Protection*, *Résistance à la magie*, *Résistance [substance] X*, libre).
+    - Gestion des 9 catégories d'objets magiques (`MagicItem` : *Défense* avec `replacesArmorDef`, *Puissance carac.*, *Puissance ressource PV/DR/PC/PM*, *Sceptre*, *Compétence*, *Pouvoir*, *Baguette*, *Grimoire*, *Consommable*) avec calcul automatique du niveau de magie, de la valeur estimée (`po`/`pa`) et des plafonds LDB (niveaux 1–20).
+    - Moteur de non-cumul `top-k` (`1` en *Classique / Low Fantasy*, `2` en *High Fantasy*), cumul des bonus indirects (stats magiques intégrées dans `magicBonusStats`), exception officielle *Parade*, règles armes à distance / projectiles (qualité & magie + portée bonifiée), réduction d'encombrement armure même supplantée, option LDB *RD critiques bouclier/armure*, alertes d'emplacements (max 2 anneaux, conflit anneaux + mains) et de propriétés, et **Brûlepeste en bandeau d'alerte + note situationnelle uniquement** (attaques inchangées).
+    - Ajout de `Coins.pp` (pièces de platine), désérialisation rétrocompatible dans `validation.rs`, champs `price` / `two_handed_damage` sur `ArmorStatic` / `WeaponStatic` et détection `Atlas` dans `books::detect_required_books` pour `high_fantasy` / `low_fantasy`.
+  - **Catalogue, bindings & options (`src/data/equipment.json`, `src/types/{compendium,character}.ts`, `src/engine/compendium/data.ts`, `src/bindings.ts`, `src/config/sourceBooks.ts`, `src/hooks/{useAppOptions,useComputedSheet}.ts`, `src/utils/weaponFactory.ts`, `src/components/modals/OptionsModal.tsx`, `src/App.tsx`)** :
+    - Ajout du catalogue `adventurerGear` (13 articles de matériel d'aventurier + 6 montures/véhicules LDB).
+    - Régénération de `src/bindings.ts` via `--export-bindings` et mise à jour du fingerprint `useComputedSheet` (`equippedArmorCustom`, `equippedShieldCustom`, `magicItems`, `magicRules`).
+    - Ajout dans *Options* des règles LDB (`baseRules` : `shieldOverflowCritRd`, `brulepeste`, `brulepesteThresholdOverride`) et du cadre de magie Atlas (`atlasRules.magicSetting` verrouillé derrière *Atlas*).
+  - **Interface Fiche & Export PDF A4 (`src/components/sheet/{CharacterSheetView,CharacteristicsCard,CombatDefensesCard}.tsx`, `src/components/sheet/tabs/{CombatTab,InventoryTab,ArmorCustomizerPanel,WeaponEditorModal,MagicSummaryBanner,MagicItemModal,equipmentLabels}.tsx|.ts`, `src/components/pdf/{PrintableCharacterSheet,PrintableCenterColumn}.tsx`)** :
+    - Édition d'armure/bouclier (`ArmorCustomizerPanel`) et d'armes (`WeaponEditorModal`) dans *Armes & Armures*.
+    - Bourse 4 colonnes (`pp`, `po`, `pa`, `pc`), bandeau `MagicSummaryBanner`, liste d'objets magiques avec compteurs charges/utilisations/quantités, modale `MagicItemModal` (avec sélecteur exclusif *Défense RD 2 / Sup. RD 4*) et ajout rapide catalogue LDB dans *Équipement & Bourse*.
+    - Affichage des bonus magiques / *Parade* / sceptre / alerte Brûlepeste dans les cartes de la fiche et adaptation de la page 1 imprimable A4.
+  - **Tests (`crates/cof2-core/tests/suite/magic_equipment.rs`, `src/config/__tests__/sourceBooks.test.ts`, `src/hooks/__tests__/useComputedSheet.test.ts`)** : couverture des calculs de magie, non-cumuls, projectiles, emplacements, Brûlepeste, migration rétrocompatible, options LDB/Atlas et empreinte mécanique.
+
 ### Modifié
 - **Suppression du bouton de reverrouillage manuel des ouvrages (`src/components/modals/OptionsModal.tsx`, `src/hooks/useAppOptions.ts`, `src/App.tsx`)** : retrait du cadenas de reverrouillage et du callback `lockBook` afin d'éviter toute perte accidentelle du déverrouillage *Book Check* (le bouton « Tout désactiver » reste disponible pour désactiver temporairement les règles d'Atlas ou de Compagnon).
 

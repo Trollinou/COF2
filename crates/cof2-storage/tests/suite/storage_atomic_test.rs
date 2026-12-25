@@ -69,9 +69,13 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
         current_pm: 0,
         equipped_armor_id: None,
         equipped_shield_id: None,
+        equipped_armor_custom: None,
+        equipped_shield_custom: None,
         weapons: vec![],
         inventory: vec![],
-        coins: Coins { pa: 25, pc: 10, po: 5 },
+        magic_items: vec![],
+        magic_rules: None,
+        coins: Coins { pa: 25, pc: 10, po: 5, pp: 0 },
     }
 }
 

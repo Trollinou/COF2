@@ -627,5 +627,26 @@
     "Outre d'eau",
     "Gamelle",
     "Bourse de 2d6 pa"
+  ],
+  "adventurerGear": [
+    { "id": "briquet-silex", "name": "Briquet à silex", "price": "1 pa", "category": "materiel" },
+    { "id": "carquois-fleches", "name": "Carquois de 20 flèches", "price": "3 pa", "category": "materiel" },
+    { "id": "corde-15m", "name": "Corde 15 m", "price": "2 pa", "category": "materiel" },
+    { "id": "couverture", "name": "Couverture", "price": "1 pa", "category": "materiel" },
+    { "id": "grappin", "name": "Grappin", "price": "2 pa", "category": "materiel" },
+    { "id": "lanterne-huile", "name": "Lanterne à huile", "price": "3 pa", "category": "materiel", "notes": "Rayon 10 m pendant 6 h (1 dose d'huile)" },
+    { "id": "materiel-ecriture", "name": "Matériel d'écriture", "price": "5 pa", "category": "materiel" },
+    { "id": "huile-lanterne", "name": "Huile pour lanterne", "price": "1 pa", "category": "materiel", "notes": "1 dose = 6 h d'éclairage" },
+    { "id": "torches-x3", "name": "Torches (x3)", "price": "1 pa", "category": "materiel", "notes": "Rayon 10 m pendant 1 h par torche" },
+    { "id": "outils-crochetage", "name": "Outils de crochetage", "price": "5 pa", "category": "materiel", "notes": "Sans ces outils, pénalité -10 aux tests d'AGI (Crocheter)" },
+    { "id": "potion-soins", "name": "Potion de Soins (1d4° PV)", "price": "10 pa", "category": "materiel", "notes": "Max 1 potion par récupération rapide (30 min)" },
+    { "id": "ration-semaine", "name": "Ration (1 semaine)", "price": "4 pa", "category": "materiel" },
+    { "id": "sac-a-dos", "name": "Sac à dos", "price": "1 pa", "category": "materiel" },
+    { "id": "mule-ane", "name": "Mule ou âne", "price": "25 pa", "category": "monture" },
+    { "id": "poney", "name": "Poney", "price": "50 pa", "category": "monture" },
+    { "id": "cheval-selle", "name": "Cheval de selle", "price": "100 pa", "category": "monture", "notes": "Dé malus aux actions en combat en selle" },
+    { "id": "cheval-guerre", "name": "Cheval de guerre", "price": "300 pa", "category": "monture", "notes": "Apte au combat, attaque +4" },
+    { "id": "carriole", "name": "Carriole", "price": "50 pa", "category": "monture" },
+    { "id": "chariot", "name": "Chariot", "price": "90 pa", "category": "monture" }
   ]
 }
