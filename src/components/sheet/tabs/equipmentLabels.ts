@@ -1,4 +1,6 @@
 import type {
+  ArmorCustomization,
+  CharacterWeaponInstance,
   ConsumableKind,
   DefenseMagicProperty,
   EquipmentSlot,
@@ -232,6 +234,97 @@ export function summarizeMagicItemEffect(item: MagicItem): string {
     case 'consumable':
       return e.spellRank ? `Sort rang ${e.spellRank}` : e.description || 'Consommable';
   }
+}
+
+export function formatWeaponElementalSuffix(
+  weapon: CharacterWeaponInstance,
+): string {
+  if (weapon.tier !== 'magic') return '';
+  return (weapon.magicProperties ?? [])
+    .filter(
+      (p): p is Extract<WeaponMagicProperty, { kind: 'elemental' }> =>
+        p.kind === 'elemental',
+    )
+    .map((p) => `+ ${p.intensity ?? 1}d4° ${p.element}`)
+    .join(' ');
+}
+
+export function formatWeaponSecondaryNotes(
+  weapon: CharacterWeaponInstance,
+): string[] {
+  if (weapon.tier !== 'magic') return [];
+  const notes: string[] = [];
+  for (const p of weapon.magicProperties ?? []) {
+    switch (p.kind) {
+      case 'keen':
+        notes.push(`+${p.intensity ?? 1}d4° crit.`);
+        break;
+      case 'bane':
+        notes.push(`+${p.intensity ?? 1}d4° vs ${p.target}`);
+        break;
+      case 'parrying':
+        notes.push(`+${p.defenseBonus} DEF`);
+        break;
+      case 'custom':
+        if (p.label.trim()) notes.push(p.label.trim());
+        break;
+      case 'elemental':
+        break;
+    }
+  }
+  return notes;
+}
+
+export function formatArmorCustomizationSummary(
+  custom: ArmorCustomization | null | undefined,
+): string {
+  if (!custom) return '';
+  const parts: string[] = [];
+  if (custom.tier === 'quality') {
+    parts.push('Qualité');
+  } else if (custom.tier === 'magic') {
+    if (custom.magicBonus > 0) {
+      parts.push(`+${custom.magicBonus}`);
+    }
+    for (const p of custom.properties ?? []) {
+      parts.push(formatDefensePropertyBadge(p));
+    }
+  }
+  return parts.join(', ');
+}
+
+export function formatMagicItemForPrint(item: MagicItem): string {
+  const e = item.effect;
+  let detail = summarizeMagicItemEffect(item);
+
+  switch (e.category) {
+    case 'wand':
+      detail = `${detail}, ${e.currentCharges}/${e.maxCharges} ch.`;
+      break;
+    case 'power_ability': {
+      const freq =
+        e.permanent || !e.usesPerDay ? 'permanent' : `${e.usesPerDay} u/jour`;
+      detail = `${detail}, ${freq}`;
+      break;
+    }
+    case 'grimoire':
+      if (e.spells && e.spells.length > 0) {
+        detail = e.spells.map((s) => `${s.name} R${s.rank}`).join(', ');
+      }
+      break;
+    case 'consumable': {
+      const qty = e.quantity ?? 1;
+      if (qty > 1) {
+        detail = `${detail} ×${qty}`;
+      }
+      break;
+    }
+    default:
+      break;
+  }
+
+  const label = `${item.name} (${detail})`;
+  return item.equipped === false ? `${label} [rangé]` : label;
 }
 
 export function isProjectileWeapon(tags: string[] | undefined): boolean {

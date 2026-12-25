@@ -445,6 +445,32 @@ fn braces_of_defense_replace_armor_only_when_better() {
 }
 
 #[test]
+fn leather_armor_magic_plus_two_json_round_trip_and_map_restore() {
+    let (mut rec, rules) = base_char();
+    rec.equipped_armor_id = Some("cuir-simple".to_string());
+    let base_sheet = RulesEngine::compute_sheet(&rec, rules).expect("base");
+
+    let custom: ArmorCustomization = serde_json::from_str(
+        r#"{"customName":null,"tier":"magic","magicBonus":2,"properties":[],"identified":true,"notes":null}"#,
+    )
+    .expect("deserialize panel json");
+    rec.equipped_armor_custom = Some(custom.clone());
+
+    let magic_sheet = RulesEngine::compute_sheet(&rec, rules).expect("magic");
+    assert_eq!(magic_sheet.magic_bonus_defense, 2);
+    assert_eq!(magic_sheet.defense, base_sheet.defense + 2);
+    assert_eq!(magic_sheet.armor_penalty, 0); // cuir-simple base -2 reduced by +2
+
+    // Restoration from armor_customizations when equipped_armor_custom is cleared
+    rec.armor_customizations
+        .insert("cuir-simple".to_string(), custom);
+    rec.equipped_armor_custom = None;
+    let restored_sheet = RulesEngine::compute_sheet(&rec, rules).expect("restored");
+    assert_eq!(restored_sheet.magic_bonus_defense, 2);
+    assert_eq!(restored_sheet.defense, base_sheet.defense + 2);
+}
+
+#[test]
 fn legacy_cof2_json_without_magic_fields_migrates_cleanly() {
     let rules = RulesDatabase::global().expect("rules");
     let legacy_json = serde_json::json!({

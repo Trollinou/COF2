@@ -12,6 +12,12 @@ import type {
 import { getEffectivePathRank } from '../../engine/compendium';
 import { HUMAN_DIVERSITY_PATH_ID } from '../../utils/uiConstants';
 import { ActionBadges } from '../sheet/ActionBadges';
+import {
+  formatArmorCustomizationSummary,
+  formatMagicItemForPrint,
+  formatWeaponElementalSuffix,
+  formatWeaponSecondaryNotes,
+} from '../sheet/tabs/equipmentLabels';
 import { PrintableVitalsColumn } from './PrintableVitalsColumn';
 
 interface PrintableCenterColumnProps {
@@ -46,17 +52,33 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   const emptyContactCount = Math.max(0, 2 - contactWeapons.length);
   const emptyDistanceCount = Math.max(0, 2 - distanceWeapons.length);
 
-  const armorDisplayName =
-    character.equippedArmorCustom?.customName?.trim() || armor?.name || '';
+  const armorCustom =
+    character.equippedArmorCustom ??
+    (armor ? (character.armorCustomizations?.[armor.id] ?? null) : null);
+  const shieldCustom =
+    character.equippedShieldCustom ??
+    (shield ? (character.armorCustomizations?.[shield.id] ?? null) : null);
+  const armorDisplayName = armorCustom?.customName?.trim() || armor?.name || '';
   const shieldDisplayName =
-    character.equippedShieldCustom?.customName?.trim() || shield?.name || '';
+    shieldCustom?.customName?.trim() || shield?.name || '';
+  const armorCustomSummary = formatArmorCustomizationSummary(armorCustom);
+  const shieldCustomSummary = formatArmorCustomizationSummary(shieldCustom);
   const extraDefenseBonus =
     stats.pathBonusDefense +
     (stats.magicBonusDefense ?? 0) +
     (stats.parryingBonusDefense ?? 0);
-  const equippedMagicItems = (character.magicItems ?? []).filter(
-    (m) => m.equipped !== false,
-  );
+  const allMagicItems = character.magicItems ?? [];
+  const sortedMagicItems = [
+    ...allMagicItems.filter((m) => m.equipped !== false),
+    ...allMagicItems.filter((m) => m.equipped === false),
+  ];
+  const magicItemsPrintText = sortedMagicItems
+    .map(formatMagicItemForPrint)
+    .join(', ');
+  const estimatedExtraLines =
+    sortedMagicItems.length > 0
+      ? Math.min(3, Math.ceil(magicItemsPrintText.length / 75))
+      : 0;
 
   const pathCategoryTitle =
     racialPath?.type === 'domain' ? 'VOIE DE DOMAINE' : 'VOIE DU PEUPLE';
@@ -92,6 +114,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         };
         const displayDmg = atkInfo.effectiveDamage || w.damage;
         const displayRange = atkInfo.effectiveRange || w.range;
+        const elemSuffix = formatWeaponElementalSuffix(w);
+        const secondaryNotes = formatWeaponSecondaryNotes(w);
         return (
           <tr key={w.id} className="text-stone-900 border-b border-stone-200">
             <td className="py-0.5 px-1.5 font-semibold text-left">
@@ -115,12 +139,19 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             </td>
             <td className="py-0.5 px-1 text-center font-mono">
               <strong>
-                {displayDmg} {atkInfo.dmBonus}
+                {displayDmg}
+                {atkInfo.dmBonus ? ` ${atkInfo.dmBonus}` : ''}
+                {elemSuffix ? ` ${elemSuffix}` : ''}
               </strong>
               {displayRange && (
                 <span className="ml-1 text-[7.5px] text-stone-600 font-sans">
                   ({displayRange})
                 </span>
+              )}
+              {secondaryNotes.length > 0 && (
+                <div className="text-[6.5px] leading-tight text-amber-950 font-sans">
+                  {secondaryNotes.join(' • ')}
+                </div>
               )}
             </td>
           </tr>
@@ -416,17 +447,24 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           <div>
             <span className="font-bold">Armure :</span>{' '}
             {armor
-              ? `${armorDisplayName} (DEF +${stats.armorDefense}${
+              ? `${armorDisplayName}${
+                  armorCustomSummary ? ` [${armorCustomSummary}]` : ''
+                } (DEF +${stats.armorDefense}${
                   (stats.baseArmorPenalty ?? 0) > 0
                     ? `, malus -${stats.armorPenalty ?? 0}`
                     : ''
                 })`
               : 'Aucune'}
-            {shield ? `, ${shieldDisplayName} (DEF +${shield.def})` : ''}.{' '}
-            {equippedMagicItems.length > 0 && (
+            {shield
+              ? `, ${shieldDisplayName}${
+                  shieldCustomSummary ? ` [${shieldCustomSummary}]` : ''
+                } (DEF +${shield.def})`
+              : ''}
+            .{' '}
+            {sortedMagicItems.length > 0 && (
               <>
-                <span className="font-bold">Magie :</span>{' '}
-                {equippedMagicItems.map((m) => m.name).join(', ')}.{' '}
+                <span className="font-bold">Objets magiques :</span>{' '}
+                {magicItemsPrintText}.{' '}
               </>
             )}
             <span className="font-bold">Sac :</span>{' '}
@@ -440,12 +478,14 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               : 'Équipement de départ standard.'}
           </div>
           <div className="flex-1 flex flex-col justify-evenly pt-1">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="border-b border-dashed border-stone-300 h-3"
-              />
-            ))}
+            {Array.from({ length: Math.max(1, 4 - estimatedExtraLines) }).map(
+              (_, i) => (
+                <div
+                  key={i}
+                  className="border-b border-dashed border-stone-300 h-3"
+                />
+              ),
+            )}
           </div>
         </div>
       </div>

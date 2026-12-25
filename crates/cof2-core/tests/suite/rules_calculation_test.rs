@@ -79,6 +79,7 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         equipped_shield_id: None,
         equipped_armor_custom: None,
         equipped_shield_custom: None,
+        armor_customizations: HashMap::new(),
         weapons: vec![],
         inventory: vec![],
         magic_items: vec![],

@@ -261,16 +261,12 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         equipped_shield_id: None,
         equipped_armor_custom: None,
         equipped_shield_custom: None,
+        armor_customizations: HashMap::new(),
         weapons: default_starting_weapons(),
         inventory: default_starting_inventory(rules),
         magic_items: Vec::new(),
         magic_rules: None,
-        coins: Coins {
-            pa: 12,
-            pc: 0,
-            po: 0,
-            pp: 0,
-        },
+        coins: Coins { pa: 12, pc: 0, po: 0, pp: 0 },
     };
 
     if let Ok(computed) = RulesEngine::compute_sheet(&record, rules) {
@@ -340,6 +336,7 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         equipped_shield_id: None,
         equipped_armor_custom: None,
         equipped_shield_custom: None,
+        armor_customizations: HashMap::new(),
         weapons: Vec::new(),
         inventory: default_starting_inventory(rules),
         magic_items: Vec::new(),

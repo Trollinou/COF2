@@ -452,6 +452,11 @@ fn opt_str(raw: &Map<String, Value>, key: &str) -> Option<String> {
     raw.get(key).and_then(Value::as_str).map(ToString::to_string)
 }
 
+fn migrate_armor_custom(raw: &Map<String, Value>, key: &str) -> Option<crate::models::ArmorCustomization> {
+    raw.get(key)
+        .and_then(|v| serde_json::from_value(v.clone()).ok())
+}
+
 fn build_migrated_record(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
@@ -540,12 +545,12 @@ fn build_migrated_record(
         current_pm: as_finite_i32(raw.get("currentPm")).unwrap_or(default_char.current_pm),
         equipped_armor_id: opt_str(raw, "equippedArmorId"),
         equipped_shield_id: opt_str(raw, "equippedShieldId"),
-        equipped_armor_custom: raw
-            .get("equippedArmorCustom")
-            .and_then(|v| serde_json::from_value(v.clone()).ok()),
-        equipped_shield_custom: raw
-            .get("equippedShieldCustom")
-            .and_then(|v| serde_json::from_value(v.clone()).ok()),
+        equipped_armor_custom: migrate_armor_custom(raw, "equippedArmorCustom"),
+        equipped_shield_custom: migrate_armor_custom(raw, "equippedShieldCustom"),
+        armor_customizations: raw
+            .get("armorCustomizations")
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .unwrap_or_default(),
         weapons: migrate_weapons(raw, &default_char.weapons),
         inventory: migrate_inventory(raw, &default_char.inventory),
         magic_items: raw

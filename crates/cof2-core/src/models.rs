@@ -735,6 +735,8 @@ pub struct CharacterRecord {
     pub equipped_armor_custom: Option<ArmorCustomization>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub equipped_shield_custom: Option<ArmorCustomization>,
+    #[serde(default)]
+    pub armor_customizations: HashMap<String, ArmorCustomization>,
 
     pub weapons: Vec<CharacterWeaponInstance>,
     pub inventory: Vec<InventoryItem>,

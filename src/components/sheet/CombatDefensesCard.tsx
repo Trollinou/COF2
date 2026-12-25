@@ -43,8 +43,16 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ''})
             {stats.armorDefense > 0 && ` + Armure(+${stats.armorDefense})`}
             {stats.shieldDefense > 0 && ` + Bouclier(+${stats.shieldDefense})`}
-            {magicDef > 0 && ` + Magie(+${magicDef})`}
-            {parryDef > 0 && ` + Parade(+${parryDef})`}
+            {magicDef > 0 && (
+              <span className="text-purple-300 font-semibold">
+                {` + Magie(+${magicDef})`}
+              </span>
+            )}
+            {parryDef > 0 && (
+              <span className="text-purple-300 font-semibold">
+                {` + Parade(+${parryDef})`}
+              </span>
+            )}
             {stats.pathBonusDefense > 0 && ` + Voies(+${stats.pathBonusDefense})`}
           </div>
         </div>

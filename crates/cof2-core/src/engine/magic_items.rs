@@ -615,6 +615,24 @@ fn evaluate_armor_custom_piece(
     (nm, Some(format_magic_item_price(nm)), magic_bonus_opt)
 }
 
+fn effective_armor_custom(record: &CharacterRecord) -> Option<&ArmorCustomization> {
+    record.equipped_armor_custom.as_ref().or_else(|| {
+        record
+            .equipped_armor_id
+            .as_deref()
+            .and_then(|id| record.armor_customizations.get(id))
+    })
+}
+
+fn effective_shield_custom(record: &CharacterRecord) -> Option<&ArmorCustomization> {
+    record.equipped_shield_custom.as_ref().or_else(|| {
+        record
+            .equipped_shield_id
+            .as_deref()
+            .and_then(|id| record.armor_customizations.get(id))
+    })
+}
+
 fn evaluate_armor_and_shield_penalty_and_notes(
     record: &CharacterRecord,
     armor: Option<&ArmorStatic>,
@@ -626,7 +644,7 @@ fn evaluate_armor_and_shield_penalty_and_notes(
     let mut armor_magic_opt = None;
     let mut shield_magic_opt = None;
 
-    if let (Some(arm), Some(custom)) = (armor, record.equipped_armor_custom.as_ref()) {
+    if let (Some(arm), Some(custom)) = (armor, effective_armor_custom(record)) {
         let (nm, price, bonus_opt) =
             evaluate_armor_custom_piece(arm, custom, true, &mut normal_def_cands, eval);
         eval.summary.armor_magic_level = nm;
@@ -634,7 +652,7 @@ fn evaluate_armor_and_shield_penalty_and_notes(
         armor_magic_opt = bonus_opt;
     }
 
-    if let (Some(sh), Some(custom)) = (shield, record.equipped_shield_custom.as_ref()) {
+    if let (Some(sh), Some(custom)) = (shield, effective_shield_custom(record)) {
         let (nm, price, bonus_opt) =
             evaluate_armor_custom_piece(sh, custom, false, &mut normal_def_cands, eval);
         eval.summary.shield_magic_level = nm;
@@ -810,9 +828,7 @@ pub(crate) fn evaluate_magic_equipment(
     let cap = eval.summary.recommended_major_item_cap;
 
     if armor.is_some() && eval.summary.armor_magic_level > cap && cap >= 0 {
-        let name = record
-            .equipped_armor_custom
-            .as_ref()
+        let name = effective_armor_custom(record)
             .and_then(|c| c.custom_name.as_deref())
             .filter(|s| !s.trim().is_empty())
             .or_else(|| armor.map(|a| a.name.as_str()))
@@ -822,9 +838,7 @@ pub(crate) fn evaluate_magic_equipment(
             .push(format!("{name} (NM {})", eval.summary.armor_magic_level));
     }
     if shield.is_some() && eval.summary.shield_magic_level > cap && cap >= 0 {
-        let name = record
-            .equipped_shield_custom
-            .as_ref()
+        let name = effective_shield_custom(record)
             .and_then(|c| c.custom_name.as_deref())
             .filter(|s| !s.trim().is_empty())
             .or_else(|| shield.map(|s| s.name.as_str()))

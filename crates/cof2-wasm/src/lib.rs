@@ -157,4 +157,30 @@ mod tests {
             Some(2)
         );
     }
+
+    #[test]
+    fn compute_character_applies_leather_armor_magic_bonus_to_defense() {
+        let created = parse_envelope(&create_default_character_json());
+        let mut record = created["data"].clone();
+        record["equippedArmorId"] = serde_json::json!("cuir-simple");
+        record["equippedArmorCustom"] = serde_json::Value::Null;
+        let base_json = serde_json::to_string(&record).expect("serialize base");
+        let base_sheet = parse_envelope(&compute_character_json(&base_json));
+        assert_eq!(base_sheet["status"], "ok");
+        let base_def = base_sheet["data"]["defense"].as_i64().expect("base def");
+
+        record["equippedArmorCustom"] = serde_json::json!({
+            "customName": null,
+            "tier": "magic",
+            "magicBonus": 2,
+            "properties": [],
+            "identified": true,
+            "notes": null
+        });
+        let magic_json = serde_json::to_string(&record).expect("serialize magic");
+        let magic_sheet = parse_envelope(&compute_character_json(&magic_json));
+        assert_eq!(magic_sheet["status"], "ok");
+        assert_eq!(magic_sheet["data"]["magicBonusDefense"], 2);
+        assert_eq!(magic_sheet["data"]["defense"], base_def + 2);
+    }
 }

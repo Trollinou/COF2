@@ -1034,7 +1034,9 @@ pub fn sanitize_character_equipment(
                 equipped_armor_id = allowed_armors.last().cloned();
             }
             if equipped_armor_id.as_deref() != Some(current_armor.as_str()) {
-                equipped_armor_custom = None;
+                equipped_armor_custom = equipped_armor_id
+                    .as_deref()
+                    .and_then(|id| record.armor_customizations.get(id).cloned());
             }
         }
     } else {
@@ -1047,7 +1049,9 @@ pub fn sanitize_character_equipment(
         if !allowed_shields.contains(&current_shield) {
             equipped_shield_id = allowed_shields.first().cloned();
             if equipped_shield_id.as_deref() != Some(current_shield.as_str()) {
-                equipped_shield_custom = None;
+                equipped_shield_custom = equipped_shield_id
+                    .as_deref()
+                    .and_then(|id| record.armor_customizations.get(id).cloned());
             }
         }
     } else {

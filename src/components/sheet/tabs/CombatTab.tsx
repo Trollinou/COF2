@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import type {
+  ArmorCustomization,
   ArmorItem,
   CharacterSheet,
   CharacterWeaponInstance,
@@ -23,6 +24,7 @@ import { ArmorCustomizerPanel } from './ArmorCustomizerPanel';
 import { WeaponEditorModal } from './WeaponEditorModal';
 import {
   formatDefensePropertyBadge,
+  formatWeaponElementalSuffix,
   formatWeaponPropertyBadge,
 } from './equipmentLabels';
 
@@ -114,10 +116,92 @@ export const CombatTab: React.FC<CombatTabProps> = ({
     });
   };
 
-  const armorCustom = character.equippedArmorCustom;
-  const shieldCustom = character.equippedShieldCustom;
+  const armorCustomMap = character.armorCustomizations ?? {};
+  const armorCustom =
+    character.equippedArmorCustom ??
+    (character.equippedArmorId
+      ? armorCustomMap[character.equippedArmorId] ?? null
+      : null);
+  const shieldCustom =
+    character.equippedShieldCustom ??
+    (character.equippedShieldId
+      ? armorCustomMap[character.equippedShieldId] ?? null
+      : null);
   const armorMagicLevel = stats.magicSummary?.armorMagicLevel ?? 0;
   const shieldMagicLevel = stats.magicSummary?.shieldMagicLevel ?? 0;
+
+  const setArmorCustomForId = (
+    id: string | undefined,
+    next: ArmorCustomization | null,
+    isShield: boolean,
+  ) => {
+    const nextMap = { ...(character.armorCustomizations ?? {}) };
+    if (id) {
+      if (next) {
+        nextMap[id] = next;
+      } else {
+        delete nextMap[id];
+      }
+    }
+    if (isShield) {
+      updateCharacter({ equippedShieldCustom: next, armorCustomizations: nextMap });
+    } else {
+      updateCharacter({ equippedArmorCustom: next, armorCustomizations: nextMap });
+    }
+  };
+
+  const handleSelectArmor = (nextId: string | undefined) => {
+    const prevId = character.equippedArmorId;
+    const nextMap = { ...(character.armorCustomizations ?? {}) };
+    if (prevId) {
+      if (armorCustom) {
+        nextMap[prevId] = armorCustom;
+      } else {
+        delete nextMap[prevId];
+      }
+    }
+    updateCharacter({
+      equippedArmorId: nextId,
+      equippedArmorCustom: nextId ? nextMap[nextId] ?? null : null,
+      armorCustomizations: nextMap,
+    });
+    setEditingArmor(false);
+  };
+
+  const handleSelectShield = (nextId: string | undefined) => {
+    const prevId = character.equippedShieldId;
+    const nextMap = { ...(character.armorCustomizations ?? {}) };
+    if (prevId) {
+      if (shieldCustom) {
+        nextMap[prevId] = shieldCustom;
+      } else {
+        delete nextMap[prevId];
+      }
+    }
+    updateCharacter({
+      equippedShieldId: nextId,
+      equippedShieldCustom: nextId ? nextMap[nextId] ?? null : null,
+      armorCustomizations: nextMap,
+    });
+    setEditingShield(false);
+  };
+
+  const formatPieceOptionLabel = (piece: ArmorItem, includeMaxAgi: boolean) => {
+    const saved = armorCustomMap[piece.id];
+    const displayName = saved?.customName?.trim() || piece.name;
+    let suffix = '';
+    if (saved?.tier === 'magic') {
+      suffix = ` ★ +${saved.magicBonus}`;
+    } else if (saved?.tier === 'quality') {
+      suffix = ' ★ Qualité';
+    }
+    const defPart =
+      saved?.tier === 'magic' && saved.magicBonus > 0
+        ? `DEF +${piece.def} +${saved.magicBonus} mag.`
+        : `DEF +${piece.def}`;
+    const agiPart = includeMaxAgi ? `, AGI max ${piece.maxAgi ?? '—'}` : '';
+    return `${displayName}${suffix} (${defPart}${agiPart})`;
+  };
 
   return (
     <div className="space-y-6">
@@ -161,23 +245,13 @@ export const CombatTab: React.FC<CombatTabProps> = ({
               <>
                 <select
                   value={character.equippedArmorId || ''}
-                  onChange={(e) => {
-                    const nextId = e.target.value || undefined;
-                    updateCharacter({
-                      equippedArmorId: nextId,
-                      equippedArmorCustom:
-                        nextId === character.equippedArmorId
-                          ? character.equippedArmorCustom
-                          : null,
-                    });
-                    if (!nextId) setEditingArmor(false);
-                  }}
+                  onChange={(e) => handleSelectArmor(e.target.value || undefined)}
                   className="w-full bg-stone-950 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:border-amber-500 focus:outline-none"
                 >
                   <option value="">Aucune armure (DEF +0)</option>
                   {allowedArmors.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} (DEF +{a.def}, AGI max {a.maxAgi ?? '—'})
+                      {formatPieceOptionLabel(a, true)}
                     </option>
                   ))}
                 </select>
@@ -190,7 +264,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                     )}
                     {armorCustom.tier === 'magic' && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
-                        +{armorCustom.magicBonus} (NM {armorMagicLevel})
+                        DEF +{equippedArmor.def} + {armorCustom.magicBonus} mag. (NM {armorMagicLevel})
                       </span>
                     )}
                     {armorCustom.properties.map((p, idx) => (
@@ -222,6 +296,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 )}
                 {editingArmor && equippedArmor && (
                   <ArmorCustomizerPanel
+                    key={equippedArmor.id}
                     kind="armor"
                     baseName={equippedArmor.name}
                     baseArmorId={equippedArmor.id}
@@ -229,8 +304,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                     magicLevel={armorMagicLevel}
                     estimatedPrice={stats.magicSummary?.armorEstimatedPrice ?? null}
                     onChange={(next) =>
-                      updateCharacter({ equippedArmorCustom: next })
+                      setArmorCustomForId(equippedArmor.id, next, false)
                     }
+                    onClose={() => setEditingArmor(false)}
                   />
                 )}
               </>
@@ -262,23 +338,13 @@ export const CombatTab: React.FC<CombatTabProps> = ({
               <>
                 <select
                   value={character.equippedShieldId || ''}
-                  onChange={(e) => {
-                    const nextId = e.target.value || undefined;
-                    updateCharacter({
-                      equippedShieldId: nextId,
-                      equippedShieldCustom:
-                        nextId === character.equippedShieldId
-                          ? character.equippedShieldCustom
-                          : null,
-                    });
-                    if (!nextId) setEditingShield(false);
-                  }}
+                  onChange={(e) => handleSelectShield(e.target.value || undefined)}
                   className="w-full bg-stone-950 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:border-amber-500 focus:outline-none"
                 >
                   <option value="">Aucun bouclier (DEF +0)</option>
                   {allowedShields.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} (DEF +{a.def})
+                      {formatPieceOptionLabel(a, false)}
                     </option>
                   ))}
                 </select>
@@ -286,7 +352,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                     {shieldCustom.tier === 'magic' && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
-                        +{shieldCustom.magicBonus} (NM {shieldMagicLevel})
+                        DEF +{equippedShield.def} + {shieldCustom.magicBonus} mag. (NM {shieldMagicLevel})
                       </span>
                     )}
                     {shieldCustom.properties.map((p, idx) => (
@@ -301,6 +367,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 )}
                 {editingShield && equippedShield && (
                   <ArmorCustomizerPanel
+                    key={equippedShield.id}
                     kind="shield"
                     baseName={equippedShield.name}
                     baseArmorId={equippedShield.id}
@@ -308,8 +375,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                     magicLevel={shieldMagicLevel}
                     estimatedPrice={stats.magicSummary?.shieldEstimatedPrice ?? null}
                     onChange={(next) =>
-                      updateCharacter({ equippedShieldCustom: next })
+                      setArmorCustomForId(equippedShield.id, next, true)
                     }
+                    onClose={() => setEditingShield(false)}
                   />
                 )}
               </>
@@ -424,6 +492,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 w.requiresTwoHands &&
                 baseW?.hands === 1;
               const isEquipped = w.isEquipped !== false;
+              const elemSuffix = formatWeaponElementalSuffix(w);
 
               return (
                 <div
@@ -523,6 +592,11 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                           {atkInfo.effectiveDamage || w.damage}
                         </span>{' '}
                         {atkInfo.dmBonus}
+                        {elemSuffix && (
+                          <span className="ml-1 text-purple-300 font-semibold">
+                            {elemSuffix}
+                          </span>
+                        )}
                       </div>
                     </div>
 

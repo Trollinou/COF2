@@ -38,6 +38,7 @@ interface MechanicalFingerprintInput {
   equippedShieldId?: string | null;
   equippedArmorCustom?: CharacterSheet["equippedArmorCustom"];
   equippedShieldCustom?: CharacterSheet["equippedShieldCustom"];
+  armorCustomizations?: CharacterSheet["armorCustomizations"];
   weapons: CharacterSheet["weapons"];
   magicItems?: CharacterSheet["magicItems"];
   magicRules?: CharacterSheet["magicRules"];
@@ -80,6 +81,7 @@ function serializeMechanicalFields(c: MechanicalFingerprintInput): string {
     equippedShieldId: c.equippedShieldId ?? null,
     equippedArmorCustom: c.equippedArmorCustom ?? null,
     equippedShieldCustom: c.equippedShieldCustom ?? null,
+    armorCustomizations: c.armorCustomizations ?? {},
     weapons: c.weapons,
     magicItems: c.magicItems ?? [],
     magicRules: c.magicRules ?? null,
@@ -204,6 +206,7 @@ export function useComputedSheet(
     equippedShieldId,
     equippedArmorCustom,
     equippedShieldCustom,
+    armorCustomizations,
     weapons,
     magicItems,
     magicRules,
@@ -252,6 +255,7 @@ export function useComputedSheet(
         equippedShieldId,
         equippedArmorCustom,
         equippedShieldCustom,
+        armorCustomizations,
         weapons,
         magicItems,
         magicRules: effectiveMagicRules,
@@ -292,6 +296,7 @@ export function useComputedSheet(
       equippedShieldId,
       equippedArmorCustom,
       equippedShieldCustom,
+      armorCustomizations,
       weapons,
       magicItems,
       effectiveMagicRules,

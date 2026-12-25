@@ -665,6 +665,7 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
 
 - **Champs persistés sur `CharacterRecord`** (tous `#[serde(default)]` pour rétrocompatibilité totale des fichiers `.cof2`) :
   - `equippedArmorCustom?: ArmorCustomization | null` & `equippedShieldCustom?: ArmorCustomization | null` (`customName`, `tier: "standard" | "quality" | "magic"`, `magicBonus`, `properties: DefenseMagicProperty[]`, `identified`, `notes`).
+  - `armorCustomizations?: Partial<{ [key in string]: ArmorCustomization }>` (`HashMap<String, ArmorCustomization>` côté Rust, `#[serde(default)]`) : dictionnaire persistant indexé par identifiant d'armure/bouclier afin de conserver les personnalisations lors des changements dans les listes déroulantes ; synchronisé avec `equippedArmorCustom` / `equippedShieldCustom` par `sanitize_character_equipment` et `validation.rs`.
   - `magicItems: MagicItem[]` (`id`, `name`, `slot: EquipmentSlot`, `equipped`, `identified`, `magicLevelOverride?`, `notes?`, `effect: MagicItemEffect` couvrant `defense` avec `replacesArmorDef`, `power_stat`, `power_resource`, `scepter`, `skill`, `power_ability`, `wand`, `grimoire`, `consumable`).
   - `magicRules?: MagicRulesConfig | null` (`setting: "classic" | "high_fantasy" | "low_fantasy"`, `shieldOverflowCritRd`, `brulepeste`, `brulepesteThresholdOverride?`). Un `setting` différent de `"classic"` déclenche la détection `Atlas` dans `detect_required_books`.
   - `coins.pp` : pièces de platine ajoutées à `Coins` (défaut `0`).

@@ -5,6 +5,19 @@
 ### Ajouté
 - **Script de développement `npm run tauri:dev:unlocked` (`package.json`, `src/hooks/useAppOptions.ts`, `src/vite-env.d.ts`, `AGENTS.md`, `docs/SECURITY.md`)** : déverrouillage en mémoire des ouvrages **Atlas** et **Compagnon** pendant `tauri dev` via `VITE_DEV_UNLOCK_BOOKS=true`, sans écrire dans `cof2_unlocked_books` (`localStorage`) et éliminé des builds de production par `import.meta.env.DEV`.
 
+## 0.9.11
+
+### Ajouté
+- **Affichage des bonus de dégâts magiques et des objets magiques sur l'aperçu et le PDF (`src/components/sheet/tabs/equipmentLabels.ts`, `src/components/sheet/tabs/CombatTab.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`, `src/components/sheet/tabs/__tests__/equipmentLabels.test.ts`)** :
+  - Ajout des helpers `formatWeaponElementalSuffix`, `formatWeaponSecondaryNotes`, `formatArmorCustomizationSummary` et `formatMagicItemForPrint` (couverts par 10 tests unitaires).
+  - Affichage du suffixe élémentaire (`+ 1d4° Feu`, etc.) dans les dégâts des armes magiques sur `CombatTab` (aperçu) et dans le tableau `ARMES & ATTAQUES` du PDF, accompagné des propriétés secondaires (`keen`, `bane`, `parrying`, `custom`).
+  - Enrichissement de l'encadré `ÉQUIPEMENT & INVENTAIRE` du PDF avec le résumé de personnalisation d'armure/bouclier et la liste complète des `magicItems` (équipés en premier, non équipés marqués `[rangé]`, avec charges, fréquences, sorts de grimoire et quantités), avec ajustement dynamique des lignes pointillées.
+
+### Corrigé
+- **Persistance par identifiant et calcul du bonus magique d'armure/bouclier (`crates/cof2-core/src/{models,validation}.rs`, `crates/cof2-core/src/engine/{magic_items,equipment,creation}.rs`, `crates/cof2-core/tests/suite/{magic_equipment,rules_calculation_test}.rs`, `crates/cof2-storage/tests/suite/storage_atomic_test.rs`, `crates/cof2-wasm/src/lib.rs`, `src/bindings.ts`, `src/hooks/useComputedSheet.ts`, `src/components/sheet/CombatDefensesCard.tsx`, `src/components/sheet/tabs/{ArmorCustomizerPanel,CombatTab}.tsx`, `docs/DATA_MODELS.md`)** :
+  - Ajout de `armorCustomizations` (`HashMap<String, ArmorCustomization>`) afin de conserver les personnalisations d'armure/bouclier lors des changements dans les listes déroulantes, avec boutons explicites *Réinitialiser / Annuler / Enregistrer* dans `ArmorCustomizerPanel`.
+  - Mise en évidence violette de `+ Magie(+X)` et `+ Parade(+Y)` dans `CombatDefensesCard` et reconstruction du binaire WASM (`src/platform/wasm-pkg/`) afin que le bonus magique d'armure s'applique correctement à la Défense en mode Web.
+
 ## 0.9.10
 
 ### Ajouté
