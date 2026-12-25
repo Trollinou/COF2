@@ -16,6 +16,10 @@ import {
   sanitizeOptionsForUnlocks,
 } from '../config/sourceBooks';
 
+const DEV_UNLOCKED_BOOKS: UnlockedBooks = { atlas: true, compagnon: true };
+const IS_DEV_BOOKS_UNLOCKED =
+  import.meta.env.DEV && import.meta.env.VITE_DEV_UNLOCK_BOOKS === 'true';
+
 export function useAppOptions() {
   const [rawOptions, setRawOptions] = useState<AppOptions>(() => {
     try {
@@ -29,13 +33,16 @@ export function useAppOptions() {
     }
   });
 
-  const [unlockedBooks, setUnlockedBooks] = useState<UnlockedBooks>(() => {
-    try {
-      return parseUnlockedBooks(localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY));
-    } catch {
-      return { ...DEFAULT_UNLOCKED_BOOKS };
-    }
-  });
+  const [persistedUnlockedBooks, setPersistedUnlockedBooks] =
+    useState<UnlockedBooks>(() => {
+      try {
+        return parseUnlockedBooks(
+          localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY),
+        );
+      } catch {
+        return { ...DEFAULT_UNLOCKED_BOOKS };
+      }
+    });
 
   useEffect(() => {
     try {
@@ -49,12 +56,16 @@ export function useAppOptions() {
     try {
       localStorage.setItem(
         BOOK_UNLOCKS_STORAGE_KEY,
-        JSON.stringify(unlockedBooks),
+        JSON.stringify(persistedUnlockedBooks),
       );
     } catch {
       // Ignore storage quota or private-mode errors
     }
-  }, [unlockedBooks]);
+  }, [persistedUnlockedBooks]);
+
+  const unlockedBooks = IS_DEV_BOOKS_UNLOCKED
+    ? DEV_UNLOCKED_BOOKS
+    : persistedUnlockedBooks;
 
   const options = useMemo(
     () => sanitizeOptionsForUnlocks(rawOptions, unlockedBooks),
@@ -62,7 +73,7 @@ export function useAppOptions() {
   );
 
   const unlockBook = useCallback((book: ExtensionBookId) => {
-    setUnlockedBooks((prev) => ({
+    setPersistedUnlockedBooks((prev) => ({
       ...prev,
       [book]: true,
     }));

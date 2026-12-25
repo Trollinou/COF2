@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Ajouté
+- **Script de développement `npm run tauri:dev:unlocked` (`package.json`, `src/hooks/useAppOptions.ts`, `src/vite-env.d.ts`, `AGENTS.md`, `docs/SECURITY.md`)** : déverrouillage en mémoire des ouvrages **Atlas** et **Compagnon** pendant `tauri dev` via `VITE_DEV_UNLOCK_BOOKS=true`, sans écrire dans `cof2_unlocked_books` (`localStorage`) et éliminé des builds de production par `import.meta.env.DEV`.
+
 ## 0.9.10
 
 ### Ajouté

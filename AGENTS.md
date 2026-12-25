@@ -196,6 +196,7 @@ COF2/
 | Commande | Action |
 | :--- | :--- |
 | `npm run tauri:dev` | Lance l'application desktop Tauri v2 en mode développement |
+| `npm run tauri:dev:unlocked` | Lance `tauri dev` avec Atlas et Compagnon déverrouillés en mémoire (dev-only) |
 | `cargo test --workspace` | Exécute l'intégralité des tests unitaires et d'intégration Rust |
 | `npm test` | Exécute la suite de tests unitaires Vitest |
 | `npm run lint` | Vérifie la qualité et les règles React/TS via Biome |

@@ -117,3 +117,4 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
    - La normalisation préalable (`normalize_book_answer`) ignore la casse, les accents, les ligatures (`œ`/`æ`) et la ponctuation.
 3. **Portée & Mode Lecture Seule** :
    - Le Book Check constitue une barrière de possession hors-ligne compatible avec `connect-src 'none'` (sans serveur de licences ni télémétrie) : il n'empêche pas la lecture ou l'impression PDF des fiches `.cof2` existantes, mais bloque toute modification tant que l'ouvrage requis n'est pas déverrouillé.
+   - En développement local uniquement, la variable `VITE_DEV_UNLOCK_BOOKS=true` (`npm run tauri:dev:unlocked`) déverrouille Atlas et Compagnon en mémoire sans modifier `cof2_unlocked_books` (`localStorage`) ; conditionnée par `import.meta.env.DEV`, cette branche est entièrement éliminée des bundles de production par Vite.
