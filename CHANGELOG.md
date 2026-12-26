@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## 0.9.16
+
+### Modifié
+- **Uniformité typographique et netteté de la fiche PDF (`src/fonts.css`, `src/index.css`)** : embarquement local des variantes `.woff2` manquantes (`Cinzel` `900`, `Inter` `400 italic`, `Inter` `800`) et passage de `.print-page` en `-webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto;` (écran et impression) pour un rendu net et homogène entre Tauri, Safari et Chrome.
+- **Densité adaptative par carte de voie et contraste `text-stone-900` (`src/utils/printDensity.ts`, `src/components/pdf/{PrintablePage2,PrintableCenterColumn}.tsx`)** : calcul automatique de la taille de police et de l'interlignage par voie selon sa longueur réelle (`8.5px` → `5.8px` en page 2 avec seuils calibrés à `1300/1800/2120/2650/3200` car., `8px` → `6.8px` en page 1 *Voie du Peuple*), passage des descriptions en `text-stone-900` et correction `rounded-2xs` → `rounded-[2px]`.
+
+### Corrigé
+- **Rendu Markdown inline des capacités (`src/utils/ruleText.ts`, `src/utils/__tests__/ruleText.test.ts`, `src/components/shared/ScalingDiceText.tsx`)** : conversion des `*italiques*` en `<em>` et déséchappement des `\*` (`dos**`, `** Attaquer...`) sans altérer les expressions arithmétiques (`2 * 3`) ni la résolution `d4°`, couvert par 5 nouveaux tests Vitest.
+- **Détection du plancher de police navigateur (`src/components/pdf/PrintableCharacterSheet.tsx`)** : ajout d'une sonde invisible `no-print` (`6.5px`) affichant un bandeau d'avertissement ambré si Safari ou Chrome impose une taille de police minimale (`> 7.5px`).
+- **Runbook Web WASM (`.agents/skills/cof2-web-deploy/SKILL.md`)** : mise à jour de la note `Dockerfile` après suppression de `postcss.config.cjs`.
+
 ## 0.9.15
 
 ### Modifié

@@ -39,7 +39,7 @@ description: >-
    ```
 
 ## 3. Pièges Dockerfile & Nginx à vérifier
-- **`Dockerfile`** : copier tous les membres workspace (`Cargo.toml`, `Cargo.lock`, `crates`, `src-tauri`, `src/data` pour `include_str!`) et respecter les noms exacts de config frontend (`postcss.config.cjs`, pas `.js`).
+- **`Dockerfile`** : copier tous les membres workspace (`Cargo.toml`, `Cargo.lock`, `crates`, `src-tauri`, `src/data` pour `include_str!`) et respecter les noms exacts de config frontend (`index.html`, `tsconfig.json`, `vite.config.mts`).
 - **`deploy/nginx.conf`** :
   - Toujours utiliser `include /etc/nginx/mime.types;` (ne jamais écrire `types { application/wasm wasm; }` seul dans `server {}`, ce qui écraserait HTML/JS/CSS/WOFF2).
   - Répéter les directives `add_header` de sécurité dans tout bloc `location` qui définit `Cache-Control` (Nginx n'hérite pas de `add_header`).

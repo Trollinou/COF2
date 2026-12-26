@@ -35,11 +35,29 @@
 }
 
 @font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url("@fontsource/cinzel/files/cinzel-latin-900-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
   font-family: "Inter";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
   src: url("@fontsource/inter/files/inter-latin-400-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/inter/files/inter-latin-400-italic.woff2")
     format("woff2");
 }
 
@@ -67,5 +85,14 @@
   font-display: swap;
   font-weight: 700;
   src: url("@fontsource/inter/files/inter-latin-700-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("@fontsource/inter/files/inter-latin-800-normal.woff2")
     format("woff2");
 }

@@ -101,6 +101,8 @@
     break-after: auto !important;
     overflow: hidden !important;
     position: relative !important;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
   }
 
   .print-page + .print-page {
@@ -130,5 +132,7 @@
       0 8px 10px -6px rgba(0, 0, 0, 0.3);
     overflow: hidden;
     position: relative;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
   }
 }

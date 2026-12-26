@@ -10,6 +10,10 @@ import type {
   StatCode,
 } from "../../types/cof2";
 import { getEffectivePathRank } from "../../engine/compendium";
+import {
+  estimatePathPrintChars,
+  getPage1RacialTypography,
+} from "../../utils/printDensity";
 import { HUMAN_DIVERSITY_PATH_ID } from "../../utils/uiConstants";
 import { ActionBadges } from "../sheet/ActionBadges";
 import { ScalingDiceText } from "../shared/ScalingDiceText";
@@ -229,123 +233,158 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           </div>
 
           <div className="p-1 flex-1 flex flex-col justify-between divide-y divide-stone-200 overflow-hidden">
-            {racialPath?.ranks.map((r) => {
-              const effRank =
-                getEffectivePathRank(character, racialPath.id, r.rank)
-                  .rankData ?? r;
-              const isAcquired = character.acquiredAbilities.some(
-                (a) => a.pathId === racialPath.id && a.rank === r.rank,
+            {(() => {
+              const preparedRacialRanks = racialPath
+                ? racialPath.ranks.map((r) => {
+                    const effRank =
+                      getEffectivePathRank(character, racialPath.id, r.rank)
+                        .rankData ?? r;
+                    const isAcquired = character.acquiredAbilities.some(
+                      (a) => a.pathId === racialPath.id && a.rank === r.rank,
+                    );
+                    const displayedCompanions =
+                      r.companions && r.companions.length > 0
+                        ? isAcquired && r.companions.length > 1
+                          ? [
+                              r.companions.find(
+                                (c) =>
+                                  c.name ===
+                                  character.pathRankChoices?.[
+                                    `${racialPath.id}_${r.rank}`
+                                  ],
+                              ) || r.companions[0],
+                            ]
+                          : r.companions
+                        : [];
+                    return {
+                      raw: r,
+                      effRank,
+                      isAcquired,
+                      displayedCompanions,
+                    };
+                  })
+                : [];
+              const extraMetrics = replacedRacial
+                ? [
+                    {
+                      title: `${replacedRacial.path.name} ${replacedRacial.rank1.title}`,
+                      description: replacedRacial.rank1.description,
+                    },
+                  ]
+                : [];
+              const racialTypography = getPage1RacialTypography(
+                estimatePathPrintChars([
+                  ...preparedRacialRanks.map((entry) => ({
+                    title: entry.effRank.title,
+                    description: entry.effRank.description,
+                    companionBlocks: entry.displayedCompanions.length,
+                  })),
+                  ...extraMetrics,
+                ]),
               );
-              const displayedCompanions =
-                r.companions && r.companions.length > 0
-                  ? isAcquired && r.companions.length > 1
-                    ? [
-                        r.companions.find(
-                          (c) =>
-                            c.name ===
-                            character.pathRankChoices?.[
-                              `${racialPath.id}_${r.rank}`
-                            ],
-                        ) || r.companions[0],
-                      ]
-                    : r.companions
-                  : [];
-              return (
-                <div
-                  key={r.rank}
-                  className="py-0.5 flex items-start gap-1 text-[7px] leading-[1.16]"
-                >
-                  <span
-                    className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
-                      isAcquired
-                        ? "bg-amber-700 text-white"
-                        : "bg-white text-transparent"
-                    }`}
+
+              return preparedRacialRanks.map(
+                ({ raw: r, effRank, isAcquired, displayedCompanions }) => (
+                  <div
+                    key={r.rank}
+                    className={`flex items-start gap-1 ${racialTypography.rowClass}`}
                   >
-                    {isAcquired ? "✓" : ""}
-                  </span>
-                  <div className="flex-1">
-                    <strong className="text-stone-900">
-                      {r.rank}. {effRank.title}
-                    </strong>{" "}
-                    <ActionBadges rank={effRank} variant="print" />
-                    <span className="text-stone-700">
-                      {" : "}
-                      <ScalingDiceText
-                        text={effRank.description}
-                        scalingDie={stats.scalingDie}
-                        disabled={Boolean(effRank.scalingDieTargetIndexed)}
-                        variant="print"
-                      />
+                    <span
+                      className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-[2px] text-[6.5px] font-bold ${
+                        isAcquired
+                          ? "bg-amber-700 text-white"
+                          : "bg-white text-transparent"
+                      }`}
+                    >
+                      {isAcquired ? "✓" : ""}
                     </span>
-                    {racialPath.id === HUMAN_DIVERSITY_PATH_ID &&
-                      r.rank === 1 &&
-                      resolvedDiversity && (
-                        <span className="text-amber-900 font-semibold">
-                          {" "}
-                          {resolvedDiversity.originId === "historical"
-                            ? `[${resolvedDiversity.replacementTrade || resolvedDiversity.effectiveDomains[0]} (+5)]`
-                            : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(", ")} (+3)]`}
-                        </span>
-                      )}
-                    {displayedCompanions.length > 0 && (
-                      <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200">
-                        {displayedCompanions.map((comp, cIdx) => (
-                          <div key={cIdx}>
-                            <strong>🐾 {comp.name}</strong>{" "}
-                            {comp.category ? `(${comp.category}) ` : ""}
-                            {comp.hp ? `• PV: ${comp.hp} ` : ""}
-                            {comp.defense ? `• DEF: ${comp.defense} ` : ""}
-                            {comp.initiative
-                              ? `• Init: ${comp.initiative} `
-                              : ""}
-                            {comp.attacks && comp.attacks.length > 0 && (
-                              <>
-                                {"• Atk: "}
-                                <ScalingDiceText
-                                  text={comp.attacks
-                                    .map((a) => `${a.name} [DM ${a.damage}]`)
-                                    .join(", ")}
-                                  scalingDie={stats.scalingDie}
-                                  variant="print"
-                                />
-                              </>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {r.rank === 1 && replacedRacial && (
-                      <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded-sm text-[7px] text-stone-800">
-                        <strong className="text-emerald-900">
-                          Capacité ({replacedRacial.path.name} •{" "}
-                          {replacedRacial.rank1.title}) :{" "}
-                        </strong>
+                    <div className="flex-1">
+                      <strong className="text-stone-950">
+                        {r.rank}. {effRank.title}
+                      </strong>{" "}
+                      <ActionBadges rank={effRank} variant="print" />
+                      <span className="text-stone-900">
+                        {" : "}
                         <ScalingDiceText
-                          text={replacedRacial.rank1.description}
+                          text={effRank.description}
                           scalingDie={stats.scalingDie}
-                          disabled={Boolean(
-                            replacedRacial.rank1.scalingDieTargetIndexed,
-                          )}
+                          disabled={Boolean(effRank.scalingDieTargetIndexed)}
                           variant="print"
                         />
-                        {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
-                          resolvedDiversity && (
-                            <span className="text-emerald-900 font-semibold">
-                              {" "}
-                              [{resolvedDiversity.originLabel} :{" "}
-                              {resolvedDiversity.effectiveDomains
-                                .filter(Boolean)
-                                .join(", ")}{" "}
-                              (+3)]
-                            </span>
-                          )}
-                      </div>
-                    )}
+                      </span>
+                      {racialPath?.id === HUMAN_DIVERSITY_PATH_ID &&
+                        r.rank === 1 &&
+                        resolvedDiversity && (
+                          <span className="text-amber-900 font-semibold">
+                            {" "}
+                            {resolvedDiversity.originId === "historical"
+                              ? `[${resolvedDiversity.replacementTrade || resolvedDiversity.effectiveDomains[0]} (+5)]`
+                              : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(", ")} (+3)]`}
+                          </span>
+                        )}
+                      {displayedCompanions.length > 0 && (
+                        <div
+                          className={`mt-0.5 text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200 ${racialTypography.companionClass}`}
+                        >
+                          {displayedCompanions.map((comp, cIdx) => (
+                            <div key={cIdx}>
+                              <strong>🐾 {comp.name}</strong>{" "}
+                              {comp.category ? `(${comp.category}) ` : ""}
+                              {comp.hp ? `• PV: ${comp.hp} ` : ""}
+                              {comp.defense ? `• DEF: ${comp.defense} ` : ""}
+                              {comp.initiative
+                                ? `• Init: ${comp.initiative} `
+                                : ""}
+                              {comp.attacks && comp.attacks.length > 0 && (
+                                <>
+                                  {"• Atk: "}
+                                  <ScalingDiceText
+                                    text={comp.attacks
+                                      .map((a) => `${a.name} [DM ${a.damage}]`)
+                                      .join(", ")}
+                                    scalingDie={stats.scalingDie}
+                                    variant="print"
+                                  />
+                                </>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {r.rank === 1 && replacedRacial && (
+                        <div
+                          className={`mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded-sm text-stone-900 ${racialTypography.companionClass}`}
+                        >
+                          <strong className="text-emerald-900">
+                            Capacité ({replacedRacial.path.name} •{" "}
+                            {replacedRacial.rank1.title}) :{" "}
+                          </strong>
+                          <ScalingDiceText
+                            text={replacedRacial.rank1.description}
+                            scalingDie={stats.scalingDie}
+                            disabled={Boolean(
+                              replacedRacial.rank1.scalingDieTargetIndexed,
+                            )}
+                            variant="print"
+                          />
+                          {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
+                            resolvedDiversity && (
+                              <span className="text-emerald-900 font-semibold">
+                                {" "}
+                                [{resolvedDiversity.originLabel} :{" "}
+                                {resolvedDiversity.effectiveDomains
+                                  .filter(Boolean)
+                                  .join(", ")}{" "}
+                                (+3)]
+                              </span>
+                            )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                ),
               );
-            })}
+            })()}
           </div>
         </div>
 

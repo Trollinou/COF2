@@ -6,6 +6,10 @@ import type {
   ProfileData,
   ScalingDieInfo,
 } from "../../types/cof2";
+import {
+  estimatePathPrintChars,
+  getPage2CardTypography,
+} from "../../utils/printDensity";
 import { ScalingDiceText } from "../shared/ScalingDiceText";
 import { ActionBadges } from "../sheet/ActionBadges";
 
@@ -62,6 +66,47 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
               const isGeo = path.type === "historical_geo";
               const isPro = path.type === "historical_pro";
               const isHybrid = secondaryProfile?.paths.includes(path.id);
+              const preparedRanks = path.ranks.map((r) => {
+                const isAcquired = character.acquiredAbilities.some(
+                  (a) => a.pathId === path.id && a.rank === r.rank,
+                );
+                const effective = getEffectivePathRank(
+                  character,
+                  path.id,
+                  r.rank,
+                );
+                const effRank = effective.rankData ?? r;
+                const displayedCompanions =
+                  effRank.companions && effRank.companions.length > 0
+                    ? isAcquired && effRank.companions.length > 1
+                      ? [
+                          effRank.companions.find(
+                            (c) =>
+                              c.name ===
+                              character.pathRankChoices?.[
+                                `${path.id}_${r.rank}`
+                              ],
+                          ) || effRank.companions[0],
+                        ]
+                      : effRank.companions
+                    : [];
+                return {
+                  raw: r,
+                  isAcquired,
+                  effective,
+                  effRank,
+                  displayedCompanions,
+                };
+              });
+              const pathTypography = getPage2CardTypography(
+                estimatePathPrintChars(
+                  preparedRanks.map((entry) => ({
+                    title: entry.effRank.title,
+                    description: entry.effRank.description,
+                    companionBlocks: entry.displayedCompanions.length,
+                  })),
+                ),
+              );
 
               return (
                 <div
@@ -90,23 +135,20 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
 
                   {/* Ranks List */}
                   <div className="p-1 flex-1 flex flex-col justify-start divide-y divide-stone-200 overflow-hidden">
-                    {path.ranks.map((r) => {
-                      const isAcquired = character.acquiredAbilities.some(
-                        (a) => a.pathId === path.id && a.rank === r.rank,
-                      );
-                      const effective = getEffectivePathRank(
-                        character,
-                        path.id,
-                        r.rank,
-                      );
-                      const effRank = effective.rankData ?? r;
-                      return (
+                    {preparedRanks.map(
+                      ({
+                        raw: r,
+                        isAcquired,
+                        effective,
+                        effRank,
+                        displayedCompanions,
+                      }) => (
                         <div
                           key={r.rank}
-                          className="py-[1.5px] flex items-start gap-1 text-[6.5px] leading-[1.12]"
+                          className={`flex items-start gap-1 ${pathTypography.rowClass}`}
                         >
                           <span
-                            className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
+                            className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-[2px] text-[6.5px] font-bold ${
                               isAcquired
                                 ? "bg-amber-700 text-white"
                                 : "bg-white text-transparent"
@@ -115,12 +157,12 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                             {isAcquired ? "✓" : ""}
                           </span>
                           <div className="flex-1">
-                            <strong className="text-stone-900">
+                            <strong className="text-stone-950">
                               {r.rank}. {effRank.title}
                               {effective.isDivineAbility ? ` (Divin)` : ""}
                             </strong>{" "}
                             <ActionBadges rank={effRank} variant="print" />
-                            <span className="text-stone-700">
+                            <span className="text-stone-900">
                               {" : "}
                               <ScalingDiceText
                                 text={effRank.description}
@@ -131,57 +173,45 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                                 variant="print"
                               />
                             </span>
-                            {effRank.companions &&
-                              effRank.companions.length > 0 && (
-                                <div className="mt-0.5 text-[6px] leading-[1.08] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200">
-                                  {(isAcquired && effRank.companions.length > 1
-                                    ? [
-                                        effRank.companions.find(
-                                          (c) =>
-                                            c.name ===
-                                            character.pathRankChoices?.[
-                                              `${path.id}_${r.rank}`
-                                            ],
-                                        ) || effRank.companions[0],
-                                      ]
-                                    : effRank.companions
-                                  ).map((comp, cIdx) => (
-                                    <div key={cIdx}>
-                                      <strong>🐾 {comp.name}</strong>{" "}
-                                      {comp.category
-                                        ? `(${comp.category}) `
-                                        : ""}
-                                      {comp.hp ? `• PV: ${comp.hp} ` : ""}
-                                      {comp.defense
-                                        ? `• DEF: ${comp.defense} `
-                                        : ""}
-                                      {comp.initiative
-                                        ? `• Init: ${comp.initiative} `
-                                        : ""}
-                                      {comp.attacks &&
-                                        comp.attacks.length > 0 && (
-                                          <>
-                                            {"• Atk: "}
-                                            <ScalingDiceText
-                                              text={comp.attacks
-                                                .map(
-                                                  (a) =>
-                                                    `${a.name} [DM ${a.damage}]`,
-                                                )
-                                                .join(", ")}
-                                              scalingDie={scalingDie}
-                                              variant="print"
-                                            />
-                                          </>
-                                        )}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
+                            {displayedCompanions.length > 0 && (
+                              <div
+                                className={`mt-0.5 text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200 ${pathTypography.companionClass}`}
+                              >
+                                {displayedCompanions.map((comp, cIdx) => (
+                                  <div key={cIdx}>
+                                    <strong>🐾 {comp.name}</strong>{" "}
+                                    {comp.category ? `(${comp.category}) ` : ""}
+                                    {comp.hp ? `• PV: ${comp.hp} ` : ""}
+                                    {comp.defense
+                                      ? `• DEF: ${comp.defense} `
+                                      : ""}
+                                    {comp.initiative
+                                      ? `• Init: ${comp.initiative} `
+                                      : ""}
+                                    {comp.attacks &&
+                                      comp.attacks.length > 0 && (
+                                        <>
+                                          {"• Atk: "}
+                                          <ScalingDiceText
+                                            text={comp.attacks
+                                              .map(
+                                                (a) =>
+                                                  `${a.name} [DM ${a.damage}]`,
+                                              )
+                                              .join(", ")}
+                                            scalingDie={scalingDie}
+                                            variant="print"
+                                          />
+                                        </>
+                                      )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
-                      );
-                    })}
+                      ),
+                    )}
                   </div>
                 </div>
               );
@@ -208,7 +238,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                   <div className="p-1.5 flex-1 flex flex-col justify-around text-[8px] text-stone-500">
                     {[1, 2, 3, 4, 5].map((rank) => (
                       <div key={rank} className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 border border-stone-400 rounded-2xs" />
+                        <span className="w-2.5 h-2.5 border border-stone-400 rounded-[2px]" />
                         <span className="font-semibold text-stone-700">
                           Rang {rank} :
                         </span>

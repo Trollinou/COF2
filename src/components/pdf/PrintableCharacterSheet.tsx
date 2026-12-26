@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppOptions } from "../../config/sourceBooks";
 import type {
   CharacterSheet,
@@ -17,7 +17,7 @@ import {
   getRacialPathId,
 } from "../../engine/compendium";
 import { useComputedSheet } from "../../hooks/useComputedSheet";
-import { Printer } from "lucide-react";
+import { AlertTriangle, Printer } from "lucide-react";
 import { PrintablePage1 } from "./PrintablePage1";
 import { PrintablePage2 } from "./PrintablePage2";
 
@@ -47,10 +47,21 @@ export const PrintableCharacterSheet: React.FC<
   );
   const stats = computedSheet !== undefined ? computedSheet : fallbackStats;
   const autoPrintTriggeredRef = useRef(false);
+  const fontProbeRef = useRef<HTMLSpanElement>(null);
+  const [minFontFloorPx, setMinFontFloorPx] = useState<number | null>(null);
   const onPrintRef = useRef(onPrint);
   onPrintRef.current = onPrint;
   const onAutoPrintCompleteRef = useRef(onAutoPrintComplete);
   onAutoPrintCompleteRef.current = onAutoPrintComplete;
+
+  useEffect(() => {
+    const probe = fontProbeRef.current;
+    if (!probe || typeof window === "undefined") return;
+    const computed = Number.parseFloat(window.getComputedStyle(probe).fontSize);
+    setMinFontFloorPx(
+      Number.isFinite(computed) && computed > 7.5 ? computed : null,
+    );
+  }, []);
 
   useEffect(() => {
     if (!autoPrint) {
@@ -185,6 +196,14 @@ export const PrintableCharacterSheet: React.FC<
 
   return (
     <div className="print-wrapper w-full max-w-[210mm] mx-auto py-2 print:py-0 print:my-0 print:max-w-none">
+      <span
+        ref={fontProbeRef}
+        aria-hidden="true"
+        className="no-print fixed -left-[9999px] top-0 pointer-events-none text-[6.5px] leading-none"
+      >
+        A
+      </span>
+
       {/* Print Trigger Button (Hidden in print) */}
       <div className="no-print mb-4 flex items-center justify-between bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-lg text-stone-100">
         <div>
@@ -211,6 +230,30 @@ export const PrintableCharacterSheet: React.FC<
           <span>Imprimer / Exporter en PDF</span>
         </button>
       </div>
+
+      {minFontFloorPx !== null && (
+        <div
+          role="alert"
+          className="no-print mb-4 flex items-start gap-2.5 rounded-xl border border-amber-700/70 bg-amber-950/50 p-3 text-xs text-amber-100"
+        >
+          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            Votre navigateur impose une{" "}
+            <strong>
+              taille de police minimale de {Math.round(minFontFloorPx)}&nbsp;px
+            </strong>
+            , ce qui peut chevaucher ou tronquer les cartes de la fiche A4.
+            Désactivez ce plancher dans <strong>Safari</strong> (
+            <em>
+              Réglages → Avancé → Accessibilité → « Ne jamais utiliser de
+              tailles de police inférieures à »
+            </em>
+            ) ou dans <strong>Chrome</strong> (
+            <code>chrome://settings/fonts</code>
+            ), puis rechargez l&apos;aperçu.
+          </p>
+        </div>
+      )}
 
       <PrintablePage1
         character={character}
