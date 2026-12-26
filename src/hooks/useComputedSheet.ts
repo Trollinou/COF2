@@ -9,91 +9,124 @@ import type {
 
 const MAX_COMPUTED_CACHE = 8;
 const computedSheetCache = new Map<string, ComputedCharacterStats>();
+const inFlightComputations = new Map<string, Promise<ComputedCharacterStats>>();
 
-interface MechanicalFingerprintInput {
-  id: string;
-  age: string;
-  startingAgeCategory?: CharacterSheet["startingAgeCategory"];
-  veryYoungBonus?: CharacterSheet["veryYoungBonus"];
-  peopleId: string;
-  profileId: string;
-  profileFamily?: CharacterSheet["profileFamily"];
-  isHybrid?: boolean | null;
-  secondaryProfileId?: string | null;
-  level: number;
-  baseStats: CharacterSheet["baseStats"];
-  statArrayPreset?: string | null;
-  racialStatChoices: CharacterSheet["racialStatChoices"];
-  racialStatModifiers: CharacterSheet["racialStatModifiers"];
-  manualStatBonuses: CharacterSheet["manualStatBonuses"];
-  selectedPathIds: CharacterSheet["selectedPathIds"];
-  acquiredAbilities: CharacterSheet["acquiredAbilities"];
-  pathRankChoices: CharacterSheet["pathRankChoices"];
-  externalAbilityChoices: CharacterSheet["externalAbilityChoices"];
-  humanDiversity?: CharacterSheet["humanDiversity"];
-  maxHpBonus: number;
-  levelUpHpGains: CharacterSheet["levelUpHpGains"];
-  halfHpPending?: boolean | null;
-  equippedArmorId?: string | null;
-  equippedShieldId?: string | null;
-  equippedArmorCustom?: CharacterSheet["equippedArmorCustom"];
-  equippedShieldCustom?: CharacterSheet["equippedShieldCustom"];
-  armorCustomizations?: CharacterSheet["armorCustomizations"];
-  weapons: CharacterSheet["weapons"];
-  magicItems?: CharacterSheet["magicItems"];
-  magicRules?: CharacterSheet["magicRules"];
-  languages: CharacterSheet["languages"];
-  secondaryTalents: CharacterSheet["secondaryTalents"];
-  deity?: string | null;
-  divineAbilityReplacedPathId?: string | null;
-  useHistoricalPaths?: boolean | null;
-  wildElfAlias?: boolean | null;
-  expertProfession?: string | null;
-  expertSpecialTalent?: string | null;
+type NonMechanicalKey =
+  | "version"
+  | "updatedAt"
+  | "creationCompleted"
+  | "name"
+  | "playerName"
+  | "sex"
+  | "height"
+  | "weight"
+  | "physicalTraits"
+  | "background"
+  | "ideal"
+  | "flaw"
+  | "notes"
+  | "currentHp"
+  | "currentDr"
+  | "currentPc"
+  | "currentPm"
+  | "inventory"
+  | "coins";
+
+const NON_MECHANICAL_KEYS: ReadonlySet<string> = new Set<NonMechanicalKey>([
+  "version",
+  "updatedAt",
+  "creationCompleted",
+  "name",
+  "playerName",
+  "sex",
+  "height",
+  "weight",
+  "physicalTraits",
+  "background",
+  "ideal",
+  "flaw",
+  "notes",
+  "currentHp",
+  "currentDr",
+  "currentPc",
+  "currentPm",
+  "inventory",
+  "coins",
+]);
+
+const OPTIONAL_BOOLEAN_KEYS: ReadonlySet<string> = new Set([
+  "isHybrid",
+  "halfHpPending",
+  "useHistoricalPaths",
+  "wildElfAlias",
+]);
+
+const OPTIONAL_ARRAY_KEYS: ReadonlySet<string> = new Set([
+  "magicItems",
+  "progressionHistory",
+]);
+
+const OPTIONAL_RECORD_KEYS: ReadonlySet<string> = new Set([
+  "armorCustomizations",
+]);
+
+const OPTIONAL_NULLABLE_KEYS: readonly string[] = [
+  "startingAgeCategory",
+  "veryYoungBonus",
+  "profileFamily",
+  "secondaryProfileId",
+  "statArrayPreset",
+  "humanDiversity",
+  "equippedArmorId",
+  "equippedShieldId",
+  "equippedArmorCustom",
+  "equippedShieldCustom",
+  "magicRules",
+  "deity",
+  "divineAbilityReplacedPathId",
+  "expertProfession",
+  "expertSpecialTalent",
+];
+
+function normalizeMechanicalValue(key: string, value: unknown): unknown {
+  if (OPTIONAL_BOOLEAN_KEYS.has(key)) {
+    return Boolean(value);
+  }
+  if (OPTIONAL_ARRAY_KEYS.has(key)) {
+    return value ?? [];
+  }
+  if (OPTIONAL_RECORD_KEYS.has(key)) {
+    return value ?? {};
+  }
+  return value === undefined ? null : value;
 }
 
-function serializeMechanicalFields(c: MechanicalFingerprintInput): string {
-  return JSON.stringify({
-    id: c.id,
-    age: c.age,
-    startingAgeCategory: c.startingAgeCategory ?? null,
-    veryYoungBonus: c.veryYoungBonus ?? null,
-    peopleId: c.peopleId,
-    profileId: c.profileId,
-    profileFamily: c.profileFamily ?? null,
-    isHybrid: Boolean(c.isHybrid),
-    secondaryProfileId: c.secondaryProfileId ?? null,
-    level: c.level,
-    baseStats: c.baseStats,
-    statArrayPreset: c.statArrayPreset ?? null,
-    racialStatChoices: c.racialStatChoices,
-    racialStatModifiers: c.racialStatModifiers,
-    manualStatBonuses: c.manualStatBonuses,
-    selectedPathIds: c.selectedPathIds,
-    acquiredAbilities: c.acquiredAbilities,
-    pathRankChoices: c.pathRankChoices,
-    externalAbilityChoices: c.externalAbilityChoices,
-    humanDiversity: c.humanDiversity ?? null,
-    maxHpBonus: c.maxHpBonus,
-    levelUpHpGains: c.levelUpHpGains,
-    halfHpPending: Boolean(c.halfHpPending),
-    equippedArmorId: c.equippedArmorId ?? null,
-    equippedShieldId: c.equippedShieldId ?? null,
-    equippedArmorCustom: c.equippedArmorCustom ?? null,
-    equippedShieldCustom: c.equippedShieldCustom ?? null,
-    armorCustomizations: c.armorCustomizations ?? {},
-    weapons: c.weapons,
-    magicItems: c.magicItems ?? [],
-    magicRules: c.magicRules ?? null,
-    languages: c.languages,
-    secondaryTalents: c.secondaryTalents,
-    deity: c.deity ?? null,
-    divineAbilityReplacedPathId: c.divineAbilityReplacedPathId ?? null,
-    useHistoricalPaths: Boolean(c.useHistoricalPaths),
-    wildElfAlias: Boolean(c.wildElfAlias),
-    expertProfession: c.expertProfession ?? null,
-    expertSpecialTalent: c.expertSpecialTalent ?? null,
-  });
+function serializeMechanicalFields(c: CharacterSheet): string {
+  const normalized: Record<string, unknown> = {};
+
+  for (const key of OPTIONAL_BOOLEAN_KEYS) {
+    normalized[key] = false;
+  }
+  for (const key of OPTIONAL_ARRAY_KEYS) {
+    normalized[key] = [];
+  }
+  for (const key of OPTIONAL_RECORD_KEYS) {
+    normalized[key] = {};
+  }
+  for (const key of OPTIONAL_NULLABLE_KEYS) {
+    normalized[key] = null;
+  }
+
+  for (const [key, value] of Object.entries(c)) {
+    if (NON_MECHANICAL_KEYS.has(key)) continue;
+    normalized[key] = normalizeMechanicalValue(key, value);
+  }
+
+  const ordered: Record<string, unknown> = {};
+  for (const key of Object.keys(normalized).sort()) {
+    ordered[key] = normalized[key];
+  }
+  return JSON.stringify(ordered);
 }
 
 export function getMechanicalFingerprint(c: CharacterSheet): string {
@@ -139,10 +172,68 @@ export function seedComputedSheetCache(
 }
 
 /**
- * Vide le cache mémoire de fiches calculées (utile pour les tests unitaires).
+ * Vide le cache mémoire de fiches calculées et les promesses en cours (utile pour les tests unitaires).
  */
 export function clearComputedSheetCache(): void {
   computedSheetCache.clear();
+  inFlightComputations.clear();
+}
+
+/**
+ * Récupère une fiche calculée en réutilisant le cache LRU ou la promesse en cours pour une même empreinte mécanique.
+ */
+export function fetchComputedSheetDeduplicated(
+  mechanicalKey: string,
+  payload: CharacterSheet,
+  fetcher: (character: CharacterSheet) => Promise<ComputedCharacterStats> = computeSheetAsync,
+): Promise<ComputedCharacterStats> {
+  const cached = getCachedComputedSheet(mechanicalKey);
+  if (cached) {
+    return Promise.resolve(cached);
+  }
+  const inFlight = inFlightComputations.get(mechanicalKey);
+  if (inFlight) {
+    return inFlight;
+  }
+  const promise = fetcher(payload)
+    .then((computed) => {
+      setCachedComputedSheet(mechanicalKey, computed);
+      return computed;
+    })
+    .finally(() => {
+      if (inFlightComputations.get(mechanicalKey) === promise) {
+        inFlightComputations.delete(mechanicalKey);
+      }
+    });
+  inFlightComputations.set(mechanicalKey, promise);
+  return promise;
+}
+
+/**
+ * Sélectionne strictement le résultat correspondant à l'empreinte mécanique courante afin d'éviter de fusionner des stats obsolètes.
+ */
+export function selectComputedSheetResult(params: {
+  character: CharacterSheet;
+  mechanicalKey: string;
+  cachedHit: ComputedCharacterStats | null;
+  rustStats: { key: string; data: ComputedCharacterStats } | null;
+}): ComputedCharacterStats | null {
+  const { character, mechanicalKey, cachedHit, rustStats } = params;
+  const activeStats =
+    cachedHit ??
+    (rustStats && rustStats.key === mechanicalKey ? rustStats.data : null);
+
+  if (!activeStats || activeStats.record.id !== character.id) {
+    return null;
+  }
+
+  return {
+    ...activeStats,
+    record: {
+      ...character,
+      weapons: activeStats.record.weapons,
+    },
+  };
 }
 
 function resolveEffectiveMagicRules(
@@ -177,153 +268,38 @@ function resolveEffectiveMagicRules(
 export function useComputedSheet(
   character: CharacterSheet,
   appOptions?: AppOptions,
+  enabled = true,
 ): ComputedCharacterStats | null {
-  const {
-    id,
-    age,
-    startingAgeCategory,
-    veryYoungBonus,
-    peopleId,
-    profileId,
-    profileFamily,
-    isHybrid,
-    secondaryProfileId,
-    level,
-    baseStats,
-    statArrayPreset,
-    racialStatChoices,
-    racialStatModifiers,
-    manualStatBonuses,
-    selectedPathIds,
-    acquiredAbilities,
-    pathRankChoices,
-    externalAbilityChoices,
-    humanDiversity,
-    maxHpBonus,
-    levelUpHpGains,
-    halfHpPending,
-    equippedArmorId,
-    equippedShieldId,
-    equippedArmorCustom,
-    equippedShieldCustom,
-    armorCustomizations,
-    weapons,
-    magicItems,
-    magicRules,
-    languages,
-    secondaryTalents,
-    deity,
-    divineAbilityReplacedPathId,
-    useHistoricalPaths,
-    wildElfAlias,
-    expertProfession,
-    expertSpecialTalent,
-  } = character;
-
   const effectiveMagicRules = useMemo(
-    () => resolveEffectiveMagicRules(magicRules, appOptions),
-    [magicRules, appOptions],
+    () => resolveEffectiveMagicRules(character.magicRules, appOptions),
+    [character.magicRules, appOptions],
+  );
+
+  const effectiveCharacter = useMemo(
+    () => ({ ...character, magicRules: effectiveMagicRules }),
+    [character, effectiveMagicRules],
   );
 
   const mechanicalKey = useMemo(
-    () =>
-      serializeMechanicalFields({
-        id,
-        age,
-        startingAgeCategory,
-        veryYoungBonus,
-        peopleId,
-        profileId,
-        profileFamily,
-        isHybrid,
-        secondaryProfileId,
-        level,
-        baseStats,
-        statArrayPreset,
-        racialStatChoices,
-        racialStatModifiers,
-        manualStatBonuses,
-        selectedPathIds,
-        acquiredAbilities,
-        pathRankChoices,
-        externalAbilityChoices,
-        humanDiversity,
-        maxHpBonus,
-        levelUpHpGains,
-        halfHpPending,
-        equippedArmorId,
-        equippedShieldId,
-        equippedArmorCustom,
-        equippedShieldCustom,
-        armorCustomizations,
-        weapons,
-        magicItems,
-        magicRules: effectiveMagicRules,
-        languages,
-        secondaryTalents,
-        deity,
-        divineAbilityReplacedPathId,
-        useHistoricalPaths,
-        wildElfAlias,
-        expertProfession,
-        expertSpecialTalent,
-      }),
-    [
-      id,
-      age,
-      startingAgeCategory,
-      veryYoungBonus,
-      peopleId,
-      profileId,
-      profileFamily,
-      isHybrid,
-      secondaryProfileId,
-      level,
-      baseStats,
-      statArrayPreset,
-      racialStatChoices,
-      racialStatModifiers,
-      manualStatBonuses,
-      selectedPathIds,
-      acquiredAbilities,
-      pathRankChoices,
-      externalAbilityChoices,
-      humanDiversity,
-      maxHpBonus,
-      levelUpHpGains,
-      halfHpPending,
-      equippedArmorId,
-      equippedShieldId,
-      equippedArmorCustom,
-      equippedShieldCustom,
-      armorCustomizations,
-      weapons,
-      magicItems,
-      effectiveMagicRules,
-      languages,
-      secondaryTalents,
-      deity,
-      divineAbilityReplacedPathId,
-      useHistoricalPaths,
-      wildElfAlias,
-      expertProfession,
-      expertSpecialTalent,
-    ],
+    () => getMechanicalFingerprint(effectiveCharacter),
+    [effectiveCharacter],
   );
 
-  const cachedHit = computedSheetCache.get(mechanicalKey) ?? null;
+  const cachedHit = enabled ? (computedSheetCache.get(mechanicalKey) ?? null) : null;
 
   const [rustStats, setRustStats] = useState<{
     key: string;
     data: ComputedCharacterStats;
   } | null>(() => (cachedHit ? { key: mechanicalKey, data: cachedHit } : null));
 
-  const latestCharacterRef = useRef(character);
-  latestCharacterRef.current = character;
-  const latestMagicRulesRef = useRef(effectiveMagicRules);
-  latestMagicRulesRef.current = effectiveMagicRules;
+  const latestPayloadRef = useRef(effectiveCharacter);
+  latestPayloadRef.current = effectiveCharacter;
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     const cached = getCachedComputedSheet(mechanicalKey);
     if (cached) {
       setRustStats((prev) =>
@@ -335,13 +311,9 @@ export function useComputedSheet(
     }
 
     let cancelled = false;
-    const payload: CharacterSheet = latestMagicRulesRef.current
-      ? { ...latestCharacterRef.current, magicRules: latestMagicRulesRef.current }
-      : latestCharacterRef.current;
-    computeSheetAsync(payload)
+    fetchComputedSheetDeduplicated(mechanicalKey, latestPayloadRef.current)
       .then((computed) => {
         if (cancelled) return;
-        setCachedComputedSheet(mechanicalKey, computed);
         startTransition(() => {
           setRustStats({ key: mechanicalKey, data: computed });
         });
@@ -355,25 +327,17 @@ export function useComputedSheet(
     return () => {
       cancelled = true;
     };
-  }, [mechanicalKey]);
+  }, [mechanicalKey, enabled]);
 
   return useMemo(() => {
-    const activeStats =
-      cachedHit ??
-      (rustStats && rustStats.data.record.id === character.id
-        ? rustStats.data
-        : null);
-
-    if (!activeStats || activeStats.record.id !== character.id) {
+    if (!enabled) {
       return null;
     }
-
-    return {
-      ...activeStats,
-      record: {
-        ...character,
-        weapons: activeStats.record.weapons,
-      },
-    };
-  }, [cachedHit, rustStats, character]);
+    return selectComputedSheetResult({
+      character,
+      mechanicalKey,
+      cachedHit,
+      rustStats,
+    });
+  }, [enabled, cachedHit, rustStats, character, mechanicalKey]);
 }

@@ -1,7 +1,11 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef } from 'react';
 import type { AppOptions } from '../../config/sourceBooks';
-import type { CharacterSheet, PathData } from '../../types/cof2';
+import type {
+  CharacterSheet,
+  ComputedCharacterStats,
+  PathData,
+} from '../../types/cof2';
 import {
   getPeopleById,
   getProfileById,
@@ -20,6 +24,7 @@ import { PrintablePage2 } from './PrintablePage2';
 interface PrintableCharacterSheetProps {
   character: CharacterSheet;
   appOptions?: AppOptions;
+  computedSheet?: ComputedCharacterStats | null;
   onPrint: () => void;
   autoPrint?: boolean;
   onAutoPrintComplete?: () => void;
@@ -28,11 +33,18 @@ interface PrintableCharacterSheetProps {
 export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = ({
   character,
   appOptions,
+  computedSheet,
   onPrint,
   autoPrint = false,
   onAutoPrintComplete,
 }) => {
-  const stats = useComputedSheet(character, appOptions);
+  const fallbackStats = useComputedSheet(
+    character,
+    appOptions,
+    computedSheet === undefined,
+  );
+  const stats =
+    computedSheet !== undefined ? computedSheet : fallbackStats;
   const autoPrintTriggeredRef = useRef(false);
   const onPrintRef = useRef(onPrint);
   onPrintRef.current = onPrint;

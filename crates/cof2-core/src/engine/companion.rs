@@ -1,6 +1,8 @@
 use crate::engine::paths::get_effective_rank;
 use crate::models::{CharacterRecord, ComputedCharacterSheet};
-use crate::rules::{CompanionFormulaStatic, CompanionStatBlockStatic, RulesDatabase};
+use crate::rules::{
+    CompanionFormulaStatic, CompanionStatBlockStatic, ProfileStatic, RulesDatabase,
+};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -65,6 +67,39 @@ pub fn evaluate_companion_formula(
     Some(total)
 }
 
+fn profile_contains_path(profile: &ProfileStatic, path_id: &str) -> bool {
+    profile.paths.iter().any(|pid| pid == path_id)
+        || profile.optional_paths.iter().any(|pid| pid == path_id)
+}
+
+fn resolve_owner_profile<'a>(
+    record: &CharacterRecord,
+    path_id: &str,
+    rules: &'a RulesDatabase,
+) -> Option<&'a ProfileStatic> {
+    if let Some(primary) = rules.profiles.get(&record.profile_id) {
+        if profile_contains_path(primary, path_id) {
+            return Some(primary);
+        }
+    }
+    if record.is_hybrid.unwrap_or(false) {
+        if let Some(secondary) = record
+            .secondary_profile_id
+            .as_deref()
+            .and_then(|id| rules.profiles.get(id))
+        {
+            if profile_contains_path(secondary, path_id) {
+                return Some(secondary);
+            }
+        }
+    }
+    rules
+        .path_owner_profile
+        .get(path_id)
+        .and_then(|owner_id| rules.profiles.get(owner_id))
+        .or_else(|| rules.profiles.get(&record.profile_id))
+}
+
 pub fn resolve_companion_block(
     companion: &CompanionStatBlockStatic,
     record: &CharacterRecord,
@@ -84,16 +119,17 @@ pub fn resolve_companion_block(
             .unwrap_or(1),
     );
 
-    let owner_profile = rules
-        .profiles
-        .values()
-        .find(|p| p.paths.iter().any(|pid| pid == path_id))
-        .or_else(|| rules.profiles.get(&record.profile_id));
+    let owner_profile = resolve_owner_profile(record, path_id, rules);
 
     let profile_rank5_count = owner_profile
         .map(|p| {
             p.paths
                 .iter()
+                .chain(
+                    p.optional_paths
+                        .iter()
+                        .filter(|pid| !p.paths.contains(pid)),
+                )
                 .filter(|pid| {
                     record
                         .acquired_abilities
@@ -212,4 +248,80 @@ pub fn resolve_character_companions(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_owner_profile;
+    use crate::engine::{creation::default_character_record, RulesEngine};
+    use crate::models::AcquiredAbility;
+    use crate::rules::RulesDatabase;
+
+    #[test]
+    fn resolve_owner_profile_is_deterministic_for_primary_optional_hybrid_and_external() {
+        let Ok(rules) = RulesDatabase::global() else {
+            panic!("RulesDatabase::global() devrait se charger");
+        };
+        let mut record = default_character_record(rules);
+
+        record.profile_id = "caravanier".to_string();
+        record.is_hybrid = Some(false);
+        record.secondary_profile_id = None;
+        let primary_owner = resolve_owner_profile(&record, "voie-du-marchand", rules);
+        assert_eq!(primary_owner.map(|p| p.id.as_str()), Some("caravanier"));
+
+        record.profile_id = "magicien".to_string();
+        let optional_owner = resolve_owner_profile(&record, "voie-des-arcanes-exhumes", rules);
+        assert_eq!(optional_owner.map(|p| p.id.as_str()), Some("magicien"));
+
+        record.profile_id = "guerrier".to_string();
+        record.is_hybrid = Some(true);
+        record.secondary_profile_id = Some("caravanier".to_string());
+        let hybrid_owner = resolve_owner_profile(&record, "voie-du-marchand", rules);
+        assert_eq!(hybrid_owner.map(|p| p.id.as_str()), Some("caravanier"));
+
+        record.is_hybrid = Some(false);
+        record.secondary_profile_id = None;
+        let external_owner = resolve_owner_profile(&record, "voie-du-marchand", rules);
+        assert_eq!(external_owner.map(|p| p.id.as_str()), Some("caravanier"));
+    }
+
+    #[test]
+    fn companion_giant_mount_scales_with_profile_rank5_paths() {
+        let Ok(rules) = RulesDatabase::global() else {
+            panic!("RulesDatabase::global() devrait se charger");
+        };
+        let mut record = default_character_record(rules);
+        record.profile_id = "caravanier".to_string();
+        record.level = 10;
+        record.selected_path_ids = vec![
+            "voie-du-marchand".to_string(),
+            "voie-du-baroudeur".to_string(),
+        ];
+        record.acquired_abilities = vec![
+            AcquiredAbility {
+                path_id: "voie-du-marchand".to_string(),
+                rank: 5,
+            },
+            AcquiredAbility {
+                path_id: "voie-du-baroudeur".to_string(),
+                rank: 5,
+            },
+        ];
+
+        let Ok(sheet) = RulesEngine::compute_sheet(&record, rules) else {
+            panic!("RulesEngine::compute_sheet devrait réussir");
+        };
+        let mount = sheet
+            .companions
+            .iter()
+            .find(|c| c.name == "Monture géante");
+        let Some(mount) = mount else {
+            panic!("La monture géante doit être résolue pour le rang 5 de voie-du-marchand");
+        };
+
+        // 2 voies de caravanier au rang 5 => M = 2 : DEF 16 + 2 = 18, ATK +10 + 2 = +12.
+        assert_eq!(mount.defense.as_deref(), Some("18"));
+        assert_eq!(mount.attacks[0].attack_bonus.as_deref(), Some("+12"));
+    }
 }

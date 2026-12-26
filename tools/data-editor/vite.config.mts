@@ -1,12 +1,26 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../src/data');
 const BACKUP_DIR = path.resolve(DATA_DIR, 'backups');
 const ALLOWED_FILES = ['paths', 'profiles', 'peoples', 'equipment', 'tables'] as const;
 type DataFile = typeof ALLOWED_FILES[number];
+
+const ALLOWED_LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function isAllowedLocalOrigin(origin: string, expectedPort: number): boolean {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'http:') return false;
+    if (!ALLOWED_LOCAL_HOSTNAMES.has(parsed.hostname)) return false;
+    return parsed.port === String(expectedPort);
+  } catch {
+    return false;
+  }
+}
 
 function dataApiPlugin(): Plugin {
   return {
@@ -19,17 +33,25 @@ function dataApiPlugin(): Plugin {
 
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-        // Protection anti-CSRF et vérification de l'origine
+        // Protection anti-CSRF et vérification stricte de l'origine
         const origin = req.headers['origin'];
         const secFetchSite = req.headers['sec-fetch-site'];
-        const host = req.headers['host'];
+        const addr = server.httpServer?.address();
+        const boundPort =
+          typeof addr === 'object' && addr !== null && 'port' in addr
+            ? (addr as AddressInfo).port
+            : (server.config.server.port ?? 5180);
 
-        if (secFetchSite && secFetchSite === 'cross-site') {
+        if (
+          secFetchSite &&
+          secFetchSite !== 'same-origin' &&
+          secFetchSite !== 'none'
+        ) {
           res.statusCode = 403;
           res.end(JSON.stringify({ error: 'Accès cross-site refusé (protection CSRF)' }));
           return;
         }
-        if (origin && !origin.includes(host || 'localhost:5180')) {
+        if (origin && !isAllowedLocalOrigin(origin, boundPort)) {
           res.statusCode = 403;
           res.end(JSON.stringify({ error: 'Origine non autorisée' }));
           return;

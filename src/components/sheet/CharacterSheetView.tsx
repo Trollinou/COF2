@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { KeyRound, Lock } from 'lucide-react';
-import type { CharacterSheet } from '../../types/cof2';
+import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
 import {
   type AppOptions,
   type ExtensionBookId,
@@ -26,6 +26,7 @@ import { BioTab } from './tabs/BioTab';
 interface CharacterSheetViewProps {
   character: CharacterSheet;
   appOptions?: AppOptions;
+  computedSheet?: ComputedCharacterStats | null;
   onChange: (updated: CharacterSheet, record?: boolean) => void;
   isReadOnly?: boolean;
   missingBooks?: ExtensionBookId[];
@@ -35,12 +36,34 @@ interface CharacterSheetViewProps {
 export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   character,
   appOptions,
+  computedSheet,
   onChange,
   isReadOnly = false,
   missingBooks = [],
   onUnlockBook,
 }) => {
-  const stats = useComputedSheet(character, appOptions);
+  const fallbackStats = useComputedSheet(
+    character,
+    appOptions,
+    computedSheet === undefined,
+  );
+  const freshStats =
+    computedSheet !== undefined ? computedSheet : fallbackStats;
+
+  const lastDisplayStatsRef = useRef<ComputedCharacterStats | null>(null);
+  if (freshStats) {
+    lastDisplayStatsRef.current = freshStats;
+  } else if (
+    lastDisplayStatsRef.current &&
+    lastDisplayStatsRef.current.record.id !== character.id
+  ) {
+    lastDisplayStatsRef.current = null;
+  }
+  const stats =
+    freshStats ??
+    (lastDisplayStatsRef.current
+      ? { ...lastDisplayStatsRef.current, record: character }
+      : null);
   const is2xl = useMediaQuery('(min-width: 1536px)');
   const people = useMemo(() => getPeopleById(character.peopleId), [character.peopleId]);
   const profile = useMemo(() => getProfileById(character.profileId), [character.profileId]);
@@ -80,30 +103,30 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
   // Auto-clamp resources if max changed or current value exceeds max
   useEffect(() => {
-    if (!stats || isReadOnly) return;
+    if (!freshStats || isReadOnly) return;
     let needsUpdate = false;
     const patch: Partial<CharacterSheet> = {};
-    if (character.currentDr !== undefined && character.currentDr > stats.maxDr) {
-      patch.currentDr = stats.maxDr;
+    if (character.currentDr !== undefined && character.currentDr > freshStats.maxDr) {
+      patch.currentDr = freshStats.maxDr;
       needsUpdate = true;
     }
-    if (character.currentHp !== undefined && character.currentHp > stats.maxHp) {
-      patch.currentHp = stats.maxHp;
+    if (character.currentHp !== undefined && character.currentHp > freshStats.maxHp) {
+      patch.currentHp = freshStats.maxHp;
       needsUpdate = true;
     }
-    if (character.currentPc !== undefined && character.currentPc > stats.maxPc) {
-      patch.currentPc = stats.maxPc;
+    if (character.currentPc !== undefined && character.currentPc > freshStats.maxPc) {
+      patch.currentPc = freshStats.maxPc;
       needsUpdate = true;
     }
-    if (character.currentPm !== undefined && character.currentPm > stats.maxPm) {
-      patch.currentPm = stats.maxPm;
+    if (character.currentPm !== undefined && character.currentPm > freshStats.maxPm) {
+      patch.currentPm = freshStats.maxPm;
       needsUpdate = true;
     }
     if (needsUpdate) {
       updateCharacter(patch, false);
     }
   }, [
-    stats,
+    freshStats,
     isReadOnly,
     character.currentDr,
     character.currentHp,

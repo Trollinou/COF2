@@ -83,26 +83,7 @@ export function App() {
     resetOptions,
   } = useAppOptions();
 
-  const computedSheet = useComputedSheet(character, appOptions);
-
-  const missingBooks = useMemo<ExtensionBookId[]>(
-    () =>
-      (computedSheet?.requiredBooks ?? []).filter(
-        (book) => !unlockedBooks[book],
-      ),
-    [computedSheet, unlockedBooks],
-  );
-  const isCharacterLocked = missingBooks.length > 0;
-
   const isCreationCompleted = character.creationCompleted !== false;
-
-  const handleCharacterChange = useCallback(
-    (updated: typeof character, record?: boolean) => {
-      if (isCharacterLocked) return;
-      setCharacter(updated, record);
-    },
-    [isCharacterLocked, setCharacter],
-  );
 
   const handleOpenOptions = useCallback((book?: ExtensionBookId) => {
     setOptionsInitialBook(book ?? null);
@@ -167,30 +148,6 @@ export function App() {
     await executeLoad();
   }, [isDirty, executeLoad]);
 
-  const handleOpenLevelUp = useCallback(() => {
-    if (!isCreationCompleted) {
-      showToast(
-        "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau.",
-      );
-      return;
-    }
-    if (isCharacterLocked) {
-      const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
-      showToast(
-        `Déverrouillez ${labels} pour faire progresser ce personnage.`,
-      );
-      handleOpenOptions(missingBooks[0]);
-      return;
-    }
-    setIsLevelUpOpen(true);
-  }, [
-    isCreationCompleted,
-    isCharacterLocked,
-    missingBooks,
-    showToast,
-    handleOpenOptions,
-  ]);
-
   const handleExportPdf = useCallback(() => {
     if (!isCreationCompleted) {
       showToast(
@@ -219,6 +176,49 @@ export function App() {
       options: handleOpenOptions,
     },
   });
+
+  const computedSheet = useComputedSheet(character, appOptions, isHydrated);
+
+  const missingBooks = useMemo<ExtensionBookId[]>(
+    () =>
+      (computedSheet?.requiredBooks ?? []).filter(
+        (book) => !unlockedBooks[book],
+      ),
+    [computedSheet, unlockedBooks],
+  );
+  const isCharacterLocked = missingBooks.length > 0;
+
+  const handleCharacterChange = useCallback(
+    (updated: typeof character, record?: boolean) => {
+      if (isCharacterLocked) return;
+      setCharacter(updated, record);
+    },
+    [isCharacterLocked, setCharacter],
+  );
+
+  const handleOpenLevelUp = useCallback(() => {
+    if (!isCreationCompleted) {
+      showToast(
+        "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau.",
+      );
+      return;
+    }
+    if (isCharacterLocked) {
+      const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
+      showToast(
+        `Déverrouillez ${labels} pour faire progresser ce personnage.`,
+      );
+      handleOpenOptions(missingBooks[0]);
+      return;
+    }
+    setIsLevelUpOpen(true);
+  }, [
+    isCreationCompleted,
+    isCharacterLocked,
+    missingBooks,
+    showToast,
+    handleOpenOptions,
+  ]);
 
   if (!isHydrated) {
     return (
@@ -295,6 +295,7 @@ export function App() {
                 key={character.id}
                 character={character}
                 appOptions={appOptions}
+                computedSheet={computedSheet}
                 onChange={handleCharacterChange}
                 isReadOnly={isCharacterLocked}
                 missingBooks={missingBooks}
@@ -324,6 +325,7 @@ export function App() {
               <PrintableCharacterSheet
                 character={character}
                 appOptions={appOptions}
+                computedSheet={computedSheet}
                 autoPrint={pendingAutoPrint}
                 onAutoPrintComplete={() => setPendingAutoPrint(false)}
                 onPrint={async () => {

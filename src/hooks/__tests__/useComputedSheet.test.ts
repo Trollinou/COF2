@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
 import {
   clearComputedSheetCache,
+  fetchComputedSheetDeduplicated,
   getMechanicalFingerprint,
   seedComputedSheetCache,
+  selectComputedSheetResult,
 } from '../useComputedSheet';
 
 function makeBaseCharacter(): CharacterSheet {
@@ -170,6 +172,171 @@ describe('useComputedSheet helpers', () => {
     expect(() =>
       seedComputedSheetCache({ record: base } as ComputedCharacterStats),
     ).not.toThrow();
+    clearComputedSheetCache();
+  });
+
+  it('detects isolated changes in progressionHistory', () => {
+    const base = makeBaseCharacter();
+    const withHistory: CharacterSheet = {
+      ...base,
+      progressionHistory: [
+        {
+          level: 2,
+          hpGain: 8,
+          selectedPathIds: ['voie-du-baroudeur'],
+          abilitiesLearned: [{ pathId: 'voie-du-baroudeur', rank: 1 }],
+          pathRankChoices: {},
+          externalAbilityChoices: {},
+          manualStatBonuses: {},
+          timestamp: '2026-01-02T00:00:00.000Z',
+        },
+      ],
+    };
+
+    expect(getMechanicalFingerprint(withHistory)).not.toBe(
+      getMechanicalFingerprint(base),
+    );
+  });
+
+  it('includes unknown future fields by default and excludes non-mechanical fields', () => {
+    const base = makeBaseCharacter();
+    const baseFp = getMechanicalFingerprint(base);
+
+    const nonMechanicalEdited: CharacterSheet = {
+      ...base,
+      version: '9.9.9',
+      updatedAt: '2099-01-01T00:00:00.000Z',
+      creationCompleted: false,
+      name: 'Héros renommé',
+      playerName: 'Autre joueur',
+      sex: 'M',
+      height: '1m90',
+      weight: '90kg',
+      physicalTraits: 'Cicatrice',
+      background: 'Long historique',
+      ideal: 'Justice',
+      flaw: 'Orgueil',
+      notes: 'Note privée',
+      currentHp: 1,
+      currentDr: 0,
+      currentPc: 0,
+      currentPm: 0,
+      inventory: [{ id: 'inv_1', name: 'Torche', quantity: 2 }],
+      coins: { pa: 100, pc: 50, po: 20, pp: 5 },
+    };
+    expect(getMechanicalFingerprint(nonMechanicalEdited)).toBe(baseFp);
+
+    const withFutureField = {
+      ...base,
+      futureMechanicalTrait: 'alpha',
+    } as CharacterSheet;
+    expect(getMechanicalFingerprint(withFutureField)).not.toBe(baseFp);
+
+    const optionalOmitted = { ...base };
+    delete optionalOmitted.deity;
+    delete optionalOmitted.magicItems;
+    delete optionalOmitted.useHistoricalPaths;
+    expect(getMechanicalFingerprint(optionalOmitted)).toBe(baseFp);
+  });
+
+  it('rejects stale rustStats when mechanicalKey does not match even with same id', () => {
+    const base = makeBaseCharacter();
+    const staleSheet = {
+      record: { ...base, weapons: [] },
+      maxHp: 12,
+    } as unknown as ComputedCharacterStats;
+    const oldKey = getMechanicalFingerprint(base);
+    const updated: CharacterSheet = {
+      ...base,
+      level: 2,
+      name: 'Aeliana la Brave',
+    };
+    const newKey = getMechanicalFingerprint(updated);
+
+    expect(
+      selectComputedSheetResult({
+        character: updated,
+        mechanicalKey: newKey,
+        cachedHit: null,
+        rustStats: { key: oldKey, data: staleSheet },
+      }),
+    ).toBeNull();
+
+    const freshSheet = {
+      record: {
+        ...updated,
+        weapons: [
+          {
+            id: 'w1',
+            weaponRefId: 'dague',
+            name: 'Dague',
+            damage: '1d4',
+            range: 'Contact',
+            category: 'contact',
+          },
+        ],
+      },
+      maxHp: 18,
+    } as unknown as ComputedCharacterStats;
+
+    const selected = selectComputedSheetResult({
+      character: updated,
+      mechanicalKey: newKey,
+      cachedHit: null,
+      rustStats: { key: newKey, data: freshSheet },
+    });
+
+    expect(selected).not.toBeNull();
+    expect(selected?.maxHp).toBe(18);
+    expect(selected?.record.name).toBe('Aeliana la Brave');
+    expect(selected?.record.weapons).toHaveLength(1);
+  });
+
+  it('deduplicates in-flight computations and cleans up on rejection', async () => {
+    clearComputedSheetCache();
+    const base = makeBaseCharacter();
+    const key = getMechanicalFingerprint(base);
+    const resolvedSheet = {
+      record: base,
+      maxHp: 12,
+    } as unknown as ComputedCharacterStats;
+
+    let resolveDeferred!: (value: ComputedCharacterStats) => void;
+    const deferred = new Promise<ComputedCharacterStats>((resolve) => {
+      resolveDeferred = resolve;
+    });
+    const fetcher = vi.fn(() => deferred);
+
+    const p1 = fetchComputedSheetDeduplicated(key, base, fetcher);
+    const p2 = fetchComputedSheetDeduplicated(key, base, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    resolveDeferred(resolvedSheet);
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toBe(resolvedSheet);
+    expect(r2).toBe(resolvedSheet);
+
+    const r3 = await fetchComputedSheetDeduplicated(key, base, fetcher);
+    expect(r3).toBe(resolvedSheet);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    clearComputedSheetCache();
+    const failingKey = `${key}_fail`;
+    const failOnce = vi
+      .fn<(c: CharacterSheet) => Promise<ComputedCharacterStats>>()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValueOnce(resolvedSheet);
+
+    await expect(
+      fetchComputedSheetDeduplicated(failingKey, base, failOnce),
+    ).rejects.toThrow('boom');
+    const recovered = await fetchComputedSheetDeduplicated(
+      failingKey,
+      base,
+      failOnce,
+    );
+    expect(recovered).toBe(resolvedSheet);
+    expect(failOnce).toHaveBeenCalledTimes(2);
     clearComputedSheetCache();
   });
 });
