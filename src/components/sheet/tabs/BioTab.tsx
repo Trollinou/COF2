@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
@@ -40,6 +41,7 @@ export const BioTab: React.FC<BioTabProps> = ({
   people,
   updateCharacter,
 }) => {
+  const idPrefix = useId();
   return (
     <div className="space-y-6">
       {/* Racial Heritage & Benchmark Card */}
@@ -287,8 +289,14 @@ export const BioTab: React.FC<BioTabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Âge</label>
+            <label
+              htmlFor={`${idPrefix}-age`}
+              className="block text-xs text-stone-400 mb-1"
+            >
+              Âge
+            </label>
             <input
+              id={`${idPrefix}-age`}
               type="text"
               value={character.age || ""}
               onChange={(e) => updateCharacter({ age: e.target.value })}
@@ -303,8 +311,14 @@ export const BioTab: React.FC<BioTabProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Sexe</label>
+            <label
+              htmlFor={`${idPrefix}-sex`}
+              className="block text-xs text-stone-400 mb-1"
+            >
+              Sexe
+            </label>
             <input
+              id={`${idPrefix}-sex`}
               type="text"
               value={character.sex || ""}
               onChange={(e) => updateCharacter({ sex: e.target.value })}
@@ -312,8 +326,14 @@ export const BioTab: React.FC<BioTabProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Taille</label>
+            <label
+              htmlFor={`${idPrefix}-height`}
+              className="block text-xs text-stone-400 mb-1"
+            >
+              Taille
+            </label>
             <input
+              id={`${idPrefix}-height`}
               type="text"
               value={character.height || ""}
               onChange={(e) => updateCharacter({ height: e.target.value })}
@@ -328,8 +348,14 @@ export const BioTab: React.FC<BioTabProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Poids</label>
+            <label
+              htmlFor={`${idPrefix}-weight`}
+              className="block text-xs text-stone-400 mb-1"
+            >
+              Poids
+            </label>
             <input
+              id={`${idPrefix}-weight`}
               type="text"
               value={character.weight || ""}
               onChange={(e) => updateCharacter({ weight: e.target.value })}
@@ -346,10 +372,14 @@ export const BioTab: React.FC<BioTabProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs text-stone-400 mb-1">
-            Description physique & Particularités
+          <label
+            htmlFor={`${idPrefix}-traits`}
+            className="block text-xs text-stone-400 mb-1"
+          >
+            Description physique &amp; Particularités
           </label>
           <textarea
+            id={`${idPrefix}-traits`}
             rows={2}
             value={character.physicalTraits || ""}
             onChange={(e) =>
@@ -362,10 +392,14 @@ export const BioTab: React.FC<BioTabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-ideal`}
+              className="block text-xs text-stone-400 mb-1"
+            >
               Idéal héroïque
             </label>
             <input
+              id={`${idPrefix}-ideal`}
               type="text"
               value={character.ideal || ""}
               onChange={(e) => updateCharacter({ ideal: e.target.value })}
@@ -374,10 +408,14 @@ export const BioTab: React.FC<BioTabProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-flaw`}
+              className="block text-xs text-stone-400 mb-1"
+            >
               Travers / Défaut
             </label>
             <input
+              id={`${idPrefix}-flaw`}
               type="text"
               value={character.flaw || ""}
               onChange={(e) => updateCharacter({ flaw: e.target.value })}
@@ -429,10 +467,14 @@ export const BioTab: React.FC<BioTabProps> = ({
         />
 
         <div>
-          <label className="block text-xs text-stone-400 mb-1">
-            Historique & Notes de campagne
+          <label
+            htmlFor={`${idPrefix}-notes`}
+            className="block text-xs text-stone-400 mb-1"
+          >
+            Historique &amp; Notes de campagne
           </label>
           <textarea
+            id={`${idPrefix}-notes`}
             rows={4}
             value={character.notes || ""}
             onChange={(e) => updateCharacter({ notes: e.target.value })}

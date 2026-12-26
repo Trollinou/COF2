@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import type {
   CharacterSheet,
   PeopleData,
@@ -39,6 +40,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
   rollIdeal,
   rollFlaw,
 }) => {
+  const idPrefix = useId();
   const ageCheck = validateCharacterAge(
     character.age || "",
     selectedPeople,
@@ -96,7 +98,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
       {/* Name & Generator */}
       <div className="bg-stone-950 p-4 rounded-xl border border-stone-800 space-y-3">
         <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold text-stone-200">
+          <label
+            htmlFor={`${idPrefix}-char-name`}
+            className="block text-xs font-semibold text-stone-200"
+          >
             Nom du Personnage *
           </label>
           <button
@@ -110,6 +115,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
         </div>
 
         <input
+          id={`${idPrefix}-char-name`}
           type="text"
           value={character.name}
           onChange={(e) => update({ name: e.target.value })}
@@ -157,10 +163,14 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
       {/* Physical Stats Grid — Line 1: Player, Sex, Age */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-stone-300 mb-1">
+          <label
+            htmlFor={`${idPrefix}-player`}
+            className="block text-xs font-semibold text-stone-300 mb-1"
+          >
             Nom du Joueur *
           </label>
           <input
+            id={`${idPrefix}-player`}
             type="text"
             value={character.playerName}
             onChange={(e) => update({ playerName: e.target.value })}
@@ -171,7 +181,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">
+            <label
+              htmlFor={`${idPrefix}-sex`}
+              className="text-xs font-semibold text-stone-300"
+            >
               Sexe / Genre *
             </label>
             {isSexLocked && (
@@ -181,6 +194,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             )}
           </div>
           <select
+            id={`${idPrefix}-sex`}
             value={effectiveSex}
             disabled={isSexLocked}
             onChange={(e) => update({ sex: e.target.value })}
@@ -195,7 +209,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
         <div>
           <div className="flex justify-between items-center mb-1 gap-1">
             <div className="flex items-center gap-1.5">
-              <label className="text-xs font-semibold text-stone-300">
+              <label
+                htmlFor={`${idPrefix}-age`}
+                className="text-xs font-semibold text-stone-300"
+              >
                 Âge *
               </label>
               {(isVariableAgeEnabled || character.startingAgeCategory) && (
@@ -209,6 +226,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             </span>
           </div>
           <input
+            id={`${idPrefix}-age`}
             type="text"
             value={character.age || ""}
             onChange={(e) => update({ age: e.target.value })}
@@ -235,7 +253,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">
+            <label
+              htmlFor={`${idPrefix}-height`}
+              className="text-xs font-semibold text-stone-300"
+            >
               Taille *
             </label>
             <span className="text-[10px] text-amber-400 font-mono">
@@ -243,6 +264,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             </span>
           </div>
           <input
+            id={`${idPrefix}-height`}
             type="text"
             value={character.height || ""}
             onChange={(e) => update({ height: e.target.value })}
@@ -259,7 +281,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">
+            <label
+              htmlFor={`${idPrefix}-weight`}
+              className="text-xs font-semibold text-stone-300"
+            >
               Poids *
             </label>
             <span className="text-[10px] text-amber-400 font-mono">
@@ -267,6 +292,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             </span>
           </div>
           <input
+            id={`${idPrefix}-weight`}
             type="text"
             value={character.weight || ""}
             onChange={(e) => update({ weight: e.target.value })}
@@ -284,10 +310,14 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
       {/* Physical traits description */}
       <div>
-        <label className="block text-xs font-semibold text-stone-300 mb-1">
-          Description physique & Signes distinctifs
+        <label
+          htmlFor={`${idPrefix}-traits`}
+          className="block text-xs font-semibold text-stone-300 mb-1"
+        >
+          Description physique &amp; Signes distinctifs
         </label>
         <textarea
+          id={`${idPrefix}-traits`}
           rows={2}
           value={character.physicalTraits || selectedPeople.physicalTraits}
           onChange={(e) => update({ physicalTraits: e.target.value })}
@@ -299,16 +329,20 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
       {/* Ideals and Flaws */}
       <div className="bg-stone-950/70 p-4 rounded-lg border border-stone-800 space-y-3">
         <span className="font-semibold text-sm text-amber-200 block">
-          Idéal Héroïque & Travers (Règles COF2 p.15)
+          Idéal Héroïque &amp; Travers (Règles COF2 p.15)
         </span>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-ideal`}
+              className="block text-xs text-stone-400 mb-1"
+            >
               Idéal héroïque
             </label>
             <div className="flex gap-2">
               <input
+                id={`${idPrefix}-ideal`}
                 type="text"
                 value={character.ideal || ""}
                 onChange={(e) => update({ ideal: e.target.value })}
@@ -327,11 +361,15 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             </div>
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-flaw`}
+              className="block text-xs text-stone-400 mb-1"
+            >
               Travers / Défaut
             </label>
             <div className="flex gap-2">
               <input
+                id={`${idPrefix}-flaw`}
                 type="text"
                 value={character.flaw || ""}
                 onChange={(e) => update({ flaw: e.target.value })}

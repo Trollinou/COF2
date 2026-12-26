@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type {
   PathData,
   PathSource,
@@ -60,6 +60,7 @@ export const PathForm: React.FC<PathFormProps> = ({
   allWeapons,
   onChange,
 }) => {
+  const idPrefix = useId();
   const [openRank, setOpenRank] = useState<number>(1);
   const currentSource: PathSource = path.source || "base";
   const sourceBadge = PATH_SOURCE_BADGE[currentSource];
@@ -102,10 +103,14 @@ export const PathForm: React.FC<PathFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-id`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Identifiant (kebab-case)
             </label>
             <input
+              id={`${idPrefix}-id`}
               type="text"
               value={path.id}
               onChange={(e) =>
@@ -119,10 +124,14 @@ export const PathForm: React.FC<PathFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-name`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Nom de la Voie
             </label>
             <input
+              id={`${idPrefix}-name`}
               type="text"
               value={path.name}
               onChange={(e) => updateField("name", e.target.value)}
@@ -131,10 +140,14 @@ export const PathForm: React.FC<PathFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-type`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Type de Voie
             </label>
             <select
+              id={`${idPrefix}-type`}
               value={path.type}
               onChange={(e) =>
                 updateField("type", e.target.value as PathData["type"])
@@ -150,10 +163,14 @@ export const PathForm: React.FC<PathFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-source`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Ouvrage Source
             </label>
             <select
+              id={`${idPrefix}-source`}
               value={path.source || "base"}
               onChange={(e) =>
                 updateField("source", e.target.value as PathSource)
@@ -168,10 +185,14 @@ export const PathForm: React.FC<PathFormProps> = ({
 
           {path.type === "profile" && (
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-owner`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Profil Propriétaire (optionnel)
               </label>
               <input
+                id={`${idPrefix}-owner`}
                 type="text"
                 value={path.owner || ""}
                 onChange={(e) =>
@@ -185,10 +206,14 @@ export const PathForm: React.FC<PathFormProps> = ({
 
           {path.type === "prestige" && (
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-family`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Restriction de Famille
               </label>
               <select
+                id={`${idPrefix}-family`}
                 value={path.familyRestriction || "All"}
                 onChange={(e) =>
                   updateField(
@@ -215,10 +240,14 @@ export const PathForm: React.FC<PathFormProps> = ({
         {path.type === "domain" && (
           <div className="pt-3 border-t border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-deity`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Divinité associée
               </label>
               <input
+                id={`${idPrefix}-deity`}
                 type="text"
                 value={path.deity || ""}
                 onChange={(e) =>
@@ -229,10 +258,14 @@ export const PathForm: React.FC<PathFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-domain-title`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Titre du Domaine
               </label>
               <input
+                id={`${idPrefix}-domain-title`}
                 type="text"
                 value={path.domainTitle || ""}
                 onChange={(e) =>
@@ -243,10 +276,14 @@ export const PathForm: React.FC<PathFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-sacred-weapon`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Arme Sacrée (texte)
               </label>
               <input
+                id={`${idPrefix}-sacred-weapon`}
                 type="text"
                 value={path.sacredWeapon || ""}
                 onChange={(e) =>
@@ -257,10 +294,14 @@ export const PathForm: React.FC<PathFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+              <label
+                htmlFor={`${idPrefix}-sacred-weapon-ids`}
+                className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+              >
                 Armes Sacrées (IDs liées)
               </label>
               <select
+                id={`${idPrefix}-sacred-weapon-ids`}
                 multiple
                 value={path.sacredWeaponIds || []}
                 onChange={(e) => {
@@ -343,10 +384,14 @@ export const PathForm: React.FC<PathFormProps> = ({
                 <div className="px-5 pb-5 pt-2 border-t border-stone-800/80 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-xs font-semibold text-stone-400 mb-1">
+                      <label
+                        htmlFor={`${idPrefix}-r-${rankNum}-title`}
+                        className="block text-xs font-semibold text-stone-400 mb-1"
+                      >
                         Titre de la capacité
                       </label>
                       <input
+                        id={`${idPrefix}-r-${rankNum}-title`}
                         type="text"
                         value={rank.title}
                         onChange={(e) =>
@@ -356,10 +401,14 @@ export const PathForm: React.FC<PathFormProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-400 mb-1">
+                      <label
+                        htmlFor={`${idPrefix}-r-${rankNum}-action`}
+                        className="block text-xs font-semibold text-stone-400 mb-1"
+                      >
                         Type d'action
                       </label>
                       <select
+                        id={`${idPrefix}-r-${rankNum}-action`}
                         value={rank.actionType}
                         onChange={(e) =>
                           updateRank(idx, {
@@ -415,10 +464,14 @@ export const PathForm: React.FC<PathFormProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-stone-400 mb-1">
+                    <label
+                      htmlFor={`${idPrefix}-r-${rankNum}-desc`}
+                      className="block text-xs font-semibold text-stone-400 mb-1"
+                    >
                       Description complète
                     </label>
                     <textarea
+                      id={`${idPrefix}-r-${rankNum}-desc`}
                       rows={4}
                       value={rank.description}
                       onChange={(e) =>

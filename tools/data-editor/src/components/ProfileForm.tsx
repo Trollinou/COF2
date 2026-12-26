@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import type {
   BookSource,
   ProfileData,
@@ -45,6 +46,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   allWeapons,
   onChange,
 }) => {
+  const idPrefix = useId();
   const updateField = <K extends keyof ProfileData>(
     field: K,
     value: ProfileData[K],
@@ -109,10 +111,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-id`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Identifiant (kebab-case)
             </label>
             <input
+              id={`${idPrefix}-id`}
               type="text"
               value={profile.id}
               onChange={(e) =>
@@ -126,10 +132,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-name`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Nom du Profil
             </label>
             <input
+              id={`${idPrefix}-name`}
               type="text"
               value={profile.name}
               onChange={(e) => updateField("name", e.target.value)}
@@ -138,10 +148,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-family`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Famille de Profil
             </label>
             <select
+              id={`${idPrefix}-family`}
               value={profile.family ?? ""}
               onChange={(e) => {
                 const val = e.target.value;
@@ -171,10 +185,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-source`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Ouvrage Source
             </label>
             <select
+              id={`${idPrefix}-source`}
               value={profile.source || "base"}
               onChange={(e) =>
                 updateField("source", e.target.value as BookSource)
@@ -187,10 +205,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
+            <label
+              htmlFor={`${idPrefix}-tagline`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
               Accroche (Tagline)
             </label>
             <input
+              id={`${idPrefix}-tagline`}
               type="text"
               value={profile.tagline || ""}
               onChange={(e) => updateField("tagline", e.target.value)}
@@ -202,10 +224,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         {/* Profile Overrides (optional, inherited from profileFamilies when unset) */}
         <div className="pt-3 border-t border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-hp-per-level`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               PV / Niveau (surcharge optionnelle)
             </label>
             <input
+              id={`${idPrefix}-hp-per-level`}
               type="number"
               value={profile.hpPerLevel ?? ""}
               onChange={(e) => {
@@ -220,10 +246,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-voie-mage`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Accès Voie du Mage (surcharge optionnelle)
             </label>
             <select
+              id={`${idPrefix}-voie-mage`}
               value={
                 profile.canUseVoieDuMage === undefined
                   ? ""
@@ -249,9 +279,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
         {/* Primary Stats Checkboxes */}
         <div className="pt-2">
-          <label className="block text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">
+          <span className="block text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">
             Caractéristiques Clés (Sélectionner les 2-3 stats principales)
-          </label>
+          </span>
           <div className="flex flex-wrap gap-2">
             {STATS.map((stat) => {
               const active = profile.primaryStats?.includes(stat);
@@ -406,10 +436,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-max-armor`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Armure Max Autorisée
             </label>
             <select
+              id={`${idPrefix}-max-armor`}
               value={profile.equipmentRules?.maxArmorId || ""}
               onChange={(e) => {
                 const nextVal = e.target.value || null;
@@ -431,10 +465,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-shield-perm`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Autorisation Bouclier
             </label>
             <select
+              id={`${idPrefix}-shield-perm`}
               value={profile.equipmentRules?.shieldPermission || "none"}
               onChange={(e) => {
                 const rules = profile.equipmentRules ?? DEFAULT_EQUIPMENT_RULES;
@@ -458,10 +496,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-start-armor`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Armure de départ
             </label>
             <select
+              id={`${idPrefix}-start-armor`}
               value={profile.defaultEquipment?.armorId || ""}
               onChange={(e) => {
                 const defEq = profile.defaultEquipment || {
@@ -488,10 +530,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-start-shield`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Bouclier de départ
             </label>
             <select
+              id={`${idPrefix}-start-shield`}
               value={profile.defaultEquipment?.shieldId || ""}
               onChange={(e) => {
                 const defEq = profile.defaultEquipment || {
@@ -516,10 +562,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-1">
+            <label
+              htmlFor={`${idPrefix}-start-weapons`}
+              className="block text-xs font-semibold text-stone-400 mb-1"
+            >
               Armes de départ (IDs)
             </label>
             <select
+              id={`${idPrefix}-start-weapons`}
               multiple
               value={profile.defaultEquipment?.defaultWeaponIds || []}
               onChange={(e) => {

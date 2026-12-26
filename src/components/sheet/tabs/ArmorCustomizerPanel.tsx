@@ -1,5 +1,5 @@
 import type React from "react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import type {
   ArmorCustomization,
@@ -42,6 +42,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
   onChange,
   onClose,
 }) => {
+  const idPrefix = useId();
   const isArmor = kind === "armor";
   const current = custom ?? DEFAULT_CUSTOM;
   const initialSnapshotRef = useRef<ArmorCustomization | null>(
@@ -224,10 +225,14 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       {current.tier === "magic" && (
         <div className="space-y-3 pt-2 border-t border-stone-800">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-[11px] text-stone-300">
+            <label
+              htmlFor={`${idPrefix}-magic-bonus`}
+              className="text-[11px] text-stone-300"
+            >
               Bonus magique DEF{isArmor ? " (et réduit encombrement)" : ""}
             </label>
             <select
+              id={`${idPrefix}-magic-bonus`}
               value={current.magicBonus}
               onChange={(e) =>
                 update({ magicBonus: Number.parseInt(e.target.value, 10) || 0 })

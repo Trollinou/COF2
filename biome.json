@@ -20,9 +20,6 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "a11y": {
-        "noLabelWithoutControl": "off"
-      },
       "correctness": {
         "useHookAtTopLevel": "error",
         "useExhaustiveDependencies": "warn"

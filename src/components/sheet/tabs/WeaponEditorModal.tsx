@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Plus, Sparkles, Trash2, X } from "lucide-react";
 import type {
   CharacterWeaponInstance,
@@ -35,6 +35,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
   onSave,
   onClose,
 }) => {
+  const idPrefix = useId();
   const [draft, setDraft] = useState<CharacterWeaponInstance>(() => ({
     ...weapon,
     isEquipped: weapon.isEquipped ?? true,
@@ -178,10 +179,14 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
           {/* Name + toggles */}
           <div className="space-y-2">
-            <label className="block text-[11px] text-stone-400">
+            <label
+              htmlFor={`${idPrefix}-name`}
+              className="block text-[11px] text-stone-400"
+            >
               Nom affiché
             </label>
             <input
+              id={`${idPrefix}-name`}
               type="text"
               value={draft.name}
               onChange={(e) =>
@@ -320,10 +325,14 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
           {draft.tier === "magic" && (
             <div className="p-3 rounded-lg bg-purple-950/20 border border-purple-700/50 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-purple-200 font-semibold">
+                <label
+                  htmlFor={`${idPrefix}-magic-bonus`}
+                  className="text-purple-200 font-semibold"
+                >
                   Bonus magique (ATQ &amp; DM)
                 </label>
                 <select
+                  id={`${idPrefix}-magic-bonus`}
                   value={draft.magicBonus ?? 0}
                   onChange={(e) =>
                     setDraft((d) => ({
@@ -640,8 +649,14 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
 
           {/* Notes */}
           <div className="space-y-1">
-            <label className="block text-[11px] text-stone-400">Notes</label>
+            <label
+              htmlFor={`${idPrefix}-notes`}
+              className="block text-[11px] text-stone-400"
+            >
+              Notes
+            </label>
             <textarea
+              id={`${idPrefix}-notes`}
               rows={2}
               value={draft.notes ?? ""}
               onChange={(e) =>

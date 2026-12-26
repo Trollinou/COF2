@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   BookOpen,
   KeyRound,
@@ -56,6 +56,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   onSetAllCompagnonRules,
   onReset,
 }) => {
+  const idPrefix = useId();
   const [unlockingBook, setUnlockingBook] = useState<ExtensionBookId | null>(
     initialUnlockBook,
   );
@@ -204,10 +205,14 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 </label>
                 {options.baseRules.brulepeste && (
                   <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-stone-800/70">
-                    <label className="text-[11px] text-stone-300">
+                    <label
+                      htmlFor={`${idPrefix}-brulepeste-override`}
+                      className="text-[11px] text-stone-300"
+                    >
                       Seuil personnalisé (vide = plafond du cadre)
                     </label>
                     <input
+                      id={`${idPrefix}-brulepeste-override`}
                       type="number"
                       min={0}
                       placeholder="Auto"

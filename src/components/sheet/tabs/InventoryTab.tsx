@@ -1,5 +1,5 @@
 import type React from "react";
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useId, useState } from "react";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
@@ -31,6 +31,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
   stats,
   updateCharacter,
 }) => {
+  const idPrefix = useId();
   const [editingItem, setEditingItem] = useState<MagicItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -110,10 +111,14 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-stone-950 p-2.5 rounded-lg border border-stone-800 text-center">
-            <label className="block text-[10px] text-sky-300 font-semibold mb-1">
+            <label
+              htmlFor={`${idPrefix}-pp`}
+              className="block text-[10px] text-sky-300 font-semibold mb-1"
+            >
               Platine (pp)
             </label>
             <input
+              id={`${idPrefix}-pp`}
               type="number"
               value={character.coins.pp ?? 0}
               onChange={(e) =>
@@ -129,10 +134,14 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           </div>
 
           <div className="bg-stone-950 p-2.5 rounded-lg border border-stone-800 text-center">
-            <label className="block text-[10px] text-yellow-500 font-semibold mb-1">
+            <label
+              htmlFor={`${idPrefix}-po`}
+              className="block text-[10px] text-yellow-500 font-semibold mb-1"
+            >
               Or (po)
             </label>
             <input
+              id={`${idPrefix}-po`}
               type="number"
               value={character.coins.po}
               onChange={(e) =>
@@ -148,10 +157,14 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           </div>
 
           <div className="bg-stone-950 p-2.5 rounded-lg border border-stone-800 text-center">
-            <label className="block text-[10px] text-amber-500 font-semibold mb-1">
+            <label
+              htmlFor={`${idPrefix}-pa`}
+              className="block text-[10px] text-amber-500 font-semibold mb-1"
+            >
               Argent (pa)
             </label>
             <input
+              id={`${idPrefix}-pa`}
               type="number"
               value={character.coins.pa}
               onChange={(e) =>
@@ -167,10 +180,14 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           </div>
 
           <div className="bg-stone-950 p-2.5 rounded-lg border border-stone-800 text-center">
-            <label className="block text-[10px] text-orange-400 font-semibold mb-1">
+            <label
+              htmlFor={`${idPrefix}-pc`}
+              className="block text-[10px] text-orange-400 font-semibold mb-1"
+            >
               Cuivre (pc)
             </label>
             <input
+              id={`${idPrefix}-pc`}
               type="number"
               value={character.coins.pc}
               onChange={(e) =>

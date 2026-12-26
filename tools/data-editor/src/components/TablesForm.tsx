@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import { Database, Shield } from "lucide-react";
 import type {
   ProfileFamily,
@@ -18,6 +19,7 @@ const FAMILY_ORDER: ProfileFamily[] = [
 ];
 
 export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
+  const idPrefix = useId();
   const profileFamilies =
     (tables.profileFamilies as
       | Record<string, ProfileFamilyRules>
@@ -69,10 +71,14 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                 <div className="font-bold text-sm text-amber-300">{fam}</div>
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
                   <div>
-                    <label className="block text-stone-400 mb-1">
+                    <label
+                      htmlFor={`${idPrefix}-${fam}-hp`}
+                      className="block text-stone-400 mb-1"
+                    >
                       PV / Niveau
                     </label>
                     <input
+                      id={`${idPrefix}-${fam}-hp`}
                       type="number"
                       value={rules.hpPerLevel}
                       onChange={(e) =>
@@ -86,10 +92,14 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-400 mb-1">
+                    <label
+                      htmlFor={`${idPrefix}-${fam}-hd`}
+                      className="block text-stone-400 mb-1"
+                    >
                       Dé de Récupération
                     </label>
                     <input
+                      id={`${idPrefix}-${fam}-hd`}
                       type="text"
                       value={rules.hd}
                       onChange={(e) =>
@@ -99,10 +109,14 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-400 mb-1">
+                    <label
+                      htmlFor={`${idPrefix}-${fam}-pc`}
+                      className="block text-stone-400 mb-1"
+                    >
                       Bonus PC
                     </label>
                     <input
+                      id={`${idPrefix}-${fam}-pc`}
                       type="number"
                       value={rules.bonusPC}
                       onChange={(e) =>
@@ -116,10 +130,14 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-400 mb-1">
+                    <label
+                      htmlFor={`${idPrefix}-${fam}-dr`}
+                      className="block text-stone-400 mb-1"
+                    >
                       Bonus DR
                     </label>
                     <input
+                      id={`${idPrefix}-${fam}-dr`}
                       type="number"
                       value={rules.bonusDR}
                       onChange={(e) =>

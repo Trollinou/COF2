@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import { AlertTriangle } from "lucide-react";
 import { commands } from "@platform";
 import { isBookSourceEnabled } from "../../../config/sourceBooks";
@@ -26,6 +27,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   update,
   onChange,
 }) => {
+  const idPrefix = useId();
   if (!selectedPeople) {
     return (
       <div className="lg:col-span-8 xl:col-span-8 bg-stone-950/70 border border-stone-800 rounded-xl p-10 text-center space-y-2">
@@ -238,12 +240,16 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
 
               return (
                 <div key={`b_choice_${cIdx}`}>
-                  <label className="block text-xs font-medium text-stone-300 mb-1">
+                  <label
+                    htmlFor={`${idPrefix}-bonus-${cIdx}`}
+                    className="block text-xs font-medium text-stone-300 mb-1"
+                  >
                     {isAny
                       ? `Bonus racial au choix (${signStr}) :`
                       : `Choix du bonus (${signStr}) :`}
                   </label>
                   <select
+                    id={`${idPrefix}-bonus-${cIdx}`}
                     value={currentVal}
                     onChange={(e) => {
                       const nextChoices = (
@@ -287,9 +293,9 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
               .filter(([, val]) => (val || 0) > 0)
               .map(([code, val]) => (
                 <div key={`b_fixed_${code}`}>
-                  <label className="block text-xs font-medium text-stone-300 mb-1">
+                  <span className="block text-xs font-medium text-stone-300 mb-1">
                     Bonus racial (Fixe) :
-                  </label>
+                  </span>
                   <div className="w-full bg-stone-900/60 border border-stone-800 rounded px-2.5 py-1.5 text-xs text-emerald-300 font-medium">
                     +{val} en {STAT_NAMES[code as StatCode]} ({code})
                   </div>
@@ -308,10 +314,14 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
 
               return (
                 <div key={`m_choice_${cIdx}`}>
-                  <label className="block text-xs font-medium text-stone-300 mb-1">
+                  <label
+                    htmlFor={`${idPrefix}-malus-${cIdx}`}
+                    className="block text-xs font-medium text-stone-300 mb-1"
+                  >
                     Choix du malus ({choice.value}) :
                   </label>
                   <select
+                    id={`${idPrefix}-malus-${cIdx}`}
                     value={currentVal}
                     onChange={(e) => {
                       const nextChoices = (
@@ -347,9 +357,9 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
             ) : (
               fixedMaluses.map(([code, val]) => (
                 <div key={`m_fixed_${code}`}>
-                  <label className="block text-xs font-medium text-stone-300 mb-1">
+                  <span className="block text-xs font-medium text-stone-300 mb-1">
                     Malus racial (Fixe) :
-                  </label>
+                  </span>
                   <div className="w-full bg-stone-900/60 border border-stone-800 rounded px-2.5 py-1.5 text-xs text-red-300 font-medium">
                     {val} en {STAT_NAMES[code as StatCode]} ({code})
                   </div>

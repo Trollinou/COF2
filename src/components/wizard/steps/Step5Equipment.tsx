@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { commands } from "@platform";
 import type { EquipmentOptionsResult } from "../../../bindings";
 import type {
@@ -41,6 +41,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
   handleRemoveWeapon,
   rollPurse,
 }) => {
+  const idPrefix = useId();
   const [fallbackOptions, setFallbackOptions] =
     useState<EquipmentOptionsResult | null>(null);
 
@@ -162,9 +163,18 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Armor Select */}
         <div className="bg-stone-950/60 p-4 rounded-xl border border-stone-800 space-y-2">
-          <label className="block text-xs font-semibold text-stone-300">
-            Armure portée
-          </label>
+          {allowedArmors.length === 0 ? (
+            <span className="block text-xs font-semibold text-stone-300">
+              Armure portée
+            </span>
+          ) : (
+            <label
+              htmlFor={`${idPrefix}-armor`}
+              className="block text-xs font-semibold text-stone-300"
+            >
+              Armure portée
+            </label>
+          )}
           {allowedArmors.length === 0 ? (
             <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
               Aucune armure permise pour le profil{" "}
@@ -173,6 +183,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           ) : (
             <>
               <select
+                id={`${idPrefix}-armor`}
                 value={character.equippedArmorId || ""}
                 onChange={(e) =>
                   update({ equippedArmorId: e.target.value || undefined })
@@ -203,9 +214,18 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
 
         {/* Shield Select */}
         <div className="bg-stone-950/60 p-4 rounded-xl border border-stone-800 space-y-2">
-          <label className="block text-xs font-semibold text-stone-300">
-            Bouclier porté
-          </label>
+          {allowedShields.length === 0 ? (
+            <span className="block text-xs font-semibold text-stone-300">
+              Bouclier porté
+            </span>
+          ) : (
+            <label
+              htmlFor={`${idPrefix}-shield`}
+              className="block text-xs font-semibold text-stone-300"
+            >
+              Bouclier porté
+            </label>
+          )}
           {allowedShields.length === 0 ? (
             <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
               Aucun bouclier permis pour le profil{" "}
@@ -214,6 +234,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           ) : (
             <>
               <select
+                id={`${idPrefix}-shield`}
                 value={character.equippedShieldId || ""}
                 onChange={(e) =>
                   update({ equippedShieldId: e.target.value || undefined })

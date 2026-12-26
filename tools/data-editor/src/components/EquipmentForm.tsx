@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type {
   ArmorItem,
   WeaponItem,
@@ -51,6 +51,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
   selectedSubType = "armor",
   onChange,
 }) => {
+  const idPrefix = useId();
   const [tab, setTab] = useState<"armors" | "weapons" | "hierarchy">(
     selectedSubType === "weapon"
       ? "weapons"
@@ -153,10 +154,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-id`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Identifiant
               </label>
               <input
+                id={`${idPrefix}-armor-id`}
                 type="text"
                 value={currentArmor.id}
                 onChange={(e) =>
@@ -168,10 +173,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-name`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Nom
               </label>
               <input
+                id={`${idPrefix}-armor-name`}
                 type="text"
                 value={currentArmor.name}
                 onChange={(e) =>
@@ -181,10 +190,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-def`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Bonus de Défense (+DEF)
               </label>
               <input
+                id={`${idPrefix}-armor-def`}
                 type="number"
                 value={currentArmor.def}
                 onChange={(e) =>
@@ -196,10 +209,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-max-agi`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Bonus Max AGI (null si illimité)
               </label>
               <input
+                id={`${idPrefix}-armor-max-agi`}
                 type="number"
                 value={currentArmor.maxAgi === null ? "" : currentArmor.maxAgi}
                 onChange={(e) =>
@@ -215,10 +232,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-type`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Type de pièce
               </label>
               <select
+                id={`${idPrefix}-armor-type`}
                 value={currentArmor.type}
                 onChange={(e) =>
                   updateArmor(currentArmor.id, {
@@ -232,10 +253,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-armor-price`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Prix
               </label>
               <input
+                id={`${idPrefix}-armor-price`}
                 type="text"
                 value={currentArmor.price || ""}
                 onChange={(e) =>
@@ -262,10 +287,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-id`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Identifiant
               </label>
               <input
+                id={`${idPrefix}-weapon-id`}
                 type="text"
                 value={currentWeapon.id}
                 onChange={(e) =>
@@ -277,10 +306,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-name`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Nom
               </label>
               <input
+                id={`${idPrefix}-weapon-name`}
                 type="text"
                 value={currentWeapon.name}
                 onChange={(e) =>
@@ -290,10 +323,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-cat`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Catégorie
               </label>
               <select
+                id={`${idPrefix}-weapon-cat`}
                 value={currentWeapon.category}
                 onChange={(e) =>
                   updateWeapon(currentWeapon.id, {
@@ -307,10 +344,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-dmg`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Dégâts (formule dice)
               </label>
               <input
+                id={`${idPrefix}-weapon-dmg`}
                 type="text"
                 value={currentWeapon.damage || ""}
                 onChange={(e) =>
@@ -321,10 +362,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-hands`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Mains (1 ou 2)
               </label>
               <input
+                id={`${idPrefix}-weapon-hands`}
                 type="number"
                 value={currentWeapon.hands || 1}
                 onChange={(e) =>
@@ -336,10 +381,14 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-400 mb-1">
+              <label
+                htmlFor={`${idPrefix}-weapon-range`}
+                className="block text-xs font-semibold text-stone-400 mb-1"
+              >
                 Portée (si distance)
               </label>
               <input
+                id={`${idPrefix}-weapon-range`}
                 type="text"
                 value={currentWeapon.range || ""}
                 onChange={(e) =>
@@ -352,9 +401,9 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">
-              Tags d'Arme COF2 (Sélectionner les propriétés applicables)
-            </label>
+            <span className="block text-xs font-semibold text-stone-400 mb-2 uppercase tracking-wider">
+              Tags d&apos;Arme COF2 (Sélectionner les propriétés applicables)
+            </span>
             <div className="flex flex-wrap gap-2">
               {WEAPON_TAGS.map((t) => {
                 const active = currentWeapon.tags?.includes(t);

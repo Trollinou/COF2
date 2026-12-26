@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 import type { ResolvedExternalGrant } from "../../../bindings";
 import type {
   CharacterSheet,
@@ -90,6 +91,7 @@ export const Step4ReplacementSection: React.FC<
   isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
 }) => {
+  const idPrefix = useId();
   const { protective, evil } = getAvailableDeities({
     isCompagnonPriestDomainsEnabled,
     isEvilDeitiesEnabled: isAtlasEvilDeitiesEnabled,
@@ -341,10 +343,14 @@ export const Step4ReplacementSection: React.FC<
             {/* Deity selector for Priest */}
             {isDomainActive && (
               <div className="flex items-center space-x-2">
-                <label className="text-xs text-stone-400">
+                <label
+                  htmlFor={`${idPrefix}-deity`}
+                  className="text-xs text-stone-400"
+                >
                   Changer de divinité :
                 </label>
                 <select
+                  id={`${idPrefix}-deity`}
                   value={currentDeityInfo?.name || ""}
                   onChange={(e) => handleSelectDeity(e.target.value)}
                   className="bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none focus:border-amber-500 max-w-full"
