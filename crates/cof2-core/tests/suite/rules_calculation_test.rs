@@ -29,6 +29,7 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
         creation_completed: Some(true),
         name: "Valeros".into(),
         player_name: "Joueur".into(),
+        portrait: None,
         sex: "Masculin".into(),
         age: "25".into(),
         starting_age_category: None,

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## 0.9.17
+
+### Ajouté
+- **Portrait du héros : import, recadrage `2:3`, compression WebP pure-Rust et persistance `.cof2`** :
+  - **Moteur & validation Rust (`Cargo.toml`, `crates/cof2-core/{Cargo.toml,src/portrait.rs,src/models.rs,src/validation.rs,src/lib.rs,src/engine/creation.rs}`, `crates/cof2-core/tests/suite/{migrated_rules_test,rules_calculation_test}.rs`, `crates/cof2-storage/tests/suite/storage_atomic_test.rs`)** : ajout du champ optionnel `CharacterRecord.portrait` (`#[serde(default, skip_serializing_if = "Option::is_none")]`), encodage lossy WebP pure-Rust via `zenwebp` `0.5` (compatible `wasm32`, ratio canonique `2:3` `480×720 px`, préservation du canal alpha RGBA ou compaction RGB8 si opaque, paliers de qualité `82 → 22` garantissant `<= 512 Kio`), validation stricte (`data:image/webp;base64,`, signature binaire `RIFF....WEBP`, rejet SVG/non-WebP/hors-borne) dans `validate_and_migrate_record`, et helpers partagés `PORTRAIT_SOURCE_EXTENSIONS` / `source_image_mime_for_extension` / `encode_source_image_data_uri`.
+  - **Parité IPC Desktop & WebAssembly (`src-tauri/src/{lib.rs,commands/{io,mod}.rs}`, `crates/cof2-wasm/src/{lib.rs,portrait.rs}`, `src/bindings.ts`, `src/platform/{cof2-wasm.d.ts,web.ts,webFileIo.ts}`, `src/engine/rustBridge.ts`, `src/hooks/useComputedSheet.ts`)** : ajout de `encode_portrait_webp` (Tauri + WASM) et de `pick_portrait_image_file` (dialogue natif OS `tauri_plugin_dialog` filtré `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif`/`.avif` sous Desktop Tauri pour pallier `WKWebView` macOS, `pickPortraitImageFileWeb` côté Web avec lecture `FileReader.readAsDataURL` sans `blob:` compatible CSP `img-src 'self' data:`), et ajout de `"portrait"` à `NON_MECHANICAL_KEYS` dans `useComputedSheet`.
+  - **Interface & fiche PDF A4 (`src/utils/{portrait.ts,portrait.test.ts}`, `src/hooks/usePortraitManager.ts`, `src/components/modals/PortraitModal.tsx`, `src/components/sheet/{HeroBanner,CharacterSheetView}.tsx`, `src/components/sheet/tabs/{PortraitSection,BioTab}.tsx`, `src/components/pdf/PrintableLeftColumn.tsx`)** : modale d'aperçu (`Changer` / `Supprimer` / `Fermer`) et de recadrage `2:3` (glisser-déposer, zoom libre molette/curseur/`+/-`, boutons *Remplir*, *Tout afficher* et *Centrer*, transparence sur fond damier), miniature cliquable `aspect-[2/3]` à gauche du nom dans `HeroBanner`, bloc dédié avec glisser-déposer dans `BioTab`, prise en charge de `isReadOnly`, et affichage `object-cover object-center` hors flux flex (`absolute inset-0`) dans le cadre PDF réservé.
+
+### Modifié
+- **Montée de version `0.9.17`, budget WASM CI et traçabilité (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, `docs/DATA_MODELS.md`, `docs/SECURITY.md`, `AGENTS.md`, `README.md`)** : passage en `0.9.17`, relèvement du budget `*.wasm` CI de `650` à `760 kB` gzip suite à l'intégration de `zenwebp` (~`691 kB` gzip, soit `+205 kB`), et mise à jour de la documentation d'architecture, de modèles de données et de sécurité.
+
 ## 0.9.16
 
 ### Modifié

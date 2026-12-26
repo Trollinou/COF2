@@ -17,6 +17,7 @@ type NonMechanicalKey =
   | "creationCompleted"
   | "name"
   | "playerName"
+  | "portrait"
   | "sex"
   | "height"
   | "weight"
@@ -38,6 +39,7 @@ const NON_MECHANICAL_KEYS: ReadonlySet<string> = new Set<NonMechanicalKey>([
   "creationCompleted",
   "name",
   "playerName",
+  "portrait",
   "sex",
   "height",
   "weight",

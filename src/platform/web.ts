@@ -35,6 +35,7 @@ import type {
 } from "./types";
 import {
   loadCharacterFileWeb,
+  pickPortraitImageFileWeb,
   printCharacterSheetWeb,
   saveCharacterFileWeb,
 } from "./webFileIo";
@@ -382,6 +383,21 @@ export const commands: PlatformCommands = {
 
   printCharacterSheet(): Promise<Result<null, IpcError>> {
     return printCharacterSheetWeb();
+  },
+
+  async encodePortraitWebp(
+    rgbaBase64: string,
+    width: number,
+    height: number,
+  ): Promise<Result<string, IpcError>> {
+    const wasm = await ensureWasmReady();
+    return parseResult<string>(
+      wasm.encode_portrait_webp(rgbaBase64, width, height),
+    );
+  },
+
+  pickPortraitImageFile(): Promise<Result<string, IpcError>> {
+    return pickPortraitImageFileWeb();
   },
 };
 

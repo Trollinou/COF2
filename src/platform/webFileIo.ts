@@ -5,6 +5,12 @@ import type {
   Result,
   ValidationResult,
 } from "../bindings";
+import {
+  MAX_PORTRAIT_SOURCE_BYTES,
+  PORTRAIT_FILE_ACCEPT,
+  readPortraitFileAsDataUri,
+  validatePortraitFile,
+} from "../utils/portrait";
 
 /** Taille maximale autorisée pour une fiche importée côté Web (10 Mo, alignée sur Rust). */
 export const MAX_CHARACTER_FILE_BYTES = 10 * 1024 * 1024;
@@ -155,6 +161,94 @@ export function loadCharacterFileWeb(
               err instanceof Error && err.message
                 ? err.message
                 : "Impossible de lire le fichier sélectionné.",
+          },
+        });
+      }
+    };
+
+    input.addEventListener("change", handleChange);
+    input.addEventListener("cancel", handleCancel);
+    window.addEventListener("focus", handleWindowFocus);
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+
+/**
+ * Ouvre le sélecteur de fichier navigateur filtré aux formats d'image autorisés
+ * et retourne son contenu validé sous forme de Data URI.
+ */
+export function pickPortraitImageFileWeb(): Promise<Result<string, IpcError>> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = PORTRAIT_FILE_ACCEPT;
+    input.style.display = "none";
+
+    let settled = false;
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const cleanup = () => {
+      if (focusTimer !== undefined) {
+        clearTimeout(focusTimer);
+        focusTimer = undefined;
+      }
+      input.removeEventListener("change", handleChange);
+      input.removeEventListener("cancel", handleCancel);
+      window.removeEventListener("focus", handleWindowFocus);
+      input.remove();
+    };
+
+    const finish = (result: Result<string, IpcError>) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(result);
+    };
+
+    const handleCancel = () => {
+      finish({ status: "error", error: { kind: "Cancelled" } });
+    };
+
+    const handleWindowFocus = () => {
+      focusTimer = setTimeout(() => {
+        if (!input.files || input.files.length === 0) {
+          finish({ status: "error", error: { kind: "Cancelled" } });
+        }
+      }, 300);
+    };
+
+    const handleChange = async () => {
+      const file = input.files?.[0];
+      if (!file) {
+        finish({ status: "error", error: { kind: "Cancelled" } });
+        return;
+      }
+
+      const validationError = validatePortraitFile(file);
+      if (validationError) {
+        finish({
+          status: "error",
+          error:
+            file.size > MAX_PORTRAIT_SOURCE_BYTES
+              ? { kind: "FileTooLarge", message: validationError }
+              : { kind: "InvalidFormat", message: validationError },
+        });
+        return;
+      }
+
+      try {
+        const dataUri = await readPortraitFileAsDataUri(file);
+        finish({ status: "ok", data: dataUri });
+      } catch (err: unknown) {
+        finish({
+          status: "error",
+          error: {
+            kind: "InvalidFormat",
+            message:
+              err instanceof Error && err.message
+                ? err.message
+                : "Impossible de lire le fichier image sélectionné.",
           },
         });
       }

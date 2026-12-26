@@ -456,6 +456,27 @@ fn migrate_armor_custom(
         .and_then(|v| serde_json::from_value(v.clone()).ok())
 }
 
+fn migrate_portrait(raw: &Map<String, Value>, warnings: &mut Vec<String>) -> Option<String> {
+    let value = raw.get("portrait")?;
+    if value.is_null() {
+        return None;
+    }
+    let Some(uri) = value.as_str() else {
+        warnings.push("Champ portrait invalide (chaîne WebP attendue), ignoré.".to_string());
+        return None;
+    };
+    if uri.trim().is_empty() {
+        return None;
+    }
+    match crate::portrait::validate_portrait_data_uri(uri) {
+        Ok(()) => Some(uri.to_string()),
+        Err(err) => {
+            warnings.push(format!("Portrait ignoré : {err}"));
+            None
+        }
+    }
+}
+
 fn build_migrated_record(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
@@ -486,6 +507,7 @@ fn build_migrated_record(
         ),
         name,
         player_name,
+        portrait: migrate_portrait(raw, warnings),
         sex: as_str_or(raw.get("sex"), "Masculin"),
         age: as_str_or(raw.get("age"), ""),
         starting_age_category: raw

@@ -125,7 +125,7 @@ jobs:
             const budgets = [
               { label: "index-*.js", pattern: /^index-.*\.js$/, maxGzipKb: 53 },
               { label: "data-paths-*.js", pattern: /^data-paths-.*\.js$/, maxGzipKb: 185 },
-              { label: "*.wasm", pattern: /\.wasm$/, maxGzipKb: 650 },
+              { label: "*.wasm", pattern: /\.wasm$/, maxGzipKb: 760 },
             ];
             for (const file of files) {
               const buf = fs.readFileSync(path.join(assetsDir, file));

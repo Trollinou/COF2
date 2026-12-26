@@ -73,4 +73,9 @@ declare module "@cof2-wasm" {
     bookJson: string,
     answersJson: string,
   ): string;
+  export function encode_portrait_webp(
+    rgbaBase64: string,
+    width: number,
+    height: number,
+  ): string;
 }

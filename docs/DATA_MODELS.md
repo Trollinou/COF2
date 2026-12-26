@@ -685,6 +685,19 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
   - Paliers de base : `1-5: d4`, `6-8: d6`, `9-11: d8`, `12-14: d10`, `15+: d12`. Les bonus `BonusTarget::ScalingDieStep` (ex. *Voie du Demi-elfe — Rang 3*, `+1` cran) décalent la catégorie jusqu'à `2d6` (cran `5`).
   - Les rangs marqués `scalingDieTargetIndexed: true` dans `paths.json` conservent la notation brute `d4°` dans l'UI et l'export PDF (dé indexé sur le niveau/NC de la cible ou d'un allié).
 
+---
+
+## 14. 🖼️ Portrait du Héros (`CharacterRecord.portrait`)
+
+- **Champ persisté sur `CharacterRecord`** (`#[serde(default, skip_serializing_if = "Option::is_none")]`, 100 % rétro-compatible avec les fiches `.cof2` antérieures) :
+  - `portrait?: string | null` : Data URI WebP au format strict `data:image/webp;base64,...` contenant le portrait recadré au ratio canonique **`2:3` (`480 × 720 px`)**.
+  - La transparence (**canal alpha RGBA**) est préservée lorsque l'image contient des pixels non opaques ; une image entièrement opaque est compactée en RGB8 avant encodage lossy WebP (`zenwebp`).
+  - L'encodage abaisse automatiquement la qualité par paliers (`82 → 22`) afin de garantir une Data URI finale **`<= 512 Kio`** (`MAX_PORTRAIT_DATA_URI_BYTES`).
+- **Validation & sécurité (`crates/cof2-core/src/{portrait,validation}.rs`)** :
+  - `migrate_portrait` ignore les valeurs absentes/`null`/vides sans avertissement, mais rejette avec un warning toute entrée invalide (préfixe différent de `data:image/webp;base64,` dont SVG/PNG/JPEG, base64 corrompu, signature binaire `RIFF....WEBP` absente ou taille `> 512 Kio`).
+  - Les images sources importées (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, SVG interdit) sont plafonnées à **`10 Mio`** (`MAX_PORTRAIT_SOURCE_BYTES`).
+- **Côté frontend** : `"portrait"` est déclaré dans `NON_MECHANICAL_KEYS` (`src/hooks/useComputedSheet.ts`) afin de ne déclencher aucun recalcul du moteur de règles lors du changement de portrait.
+
 
 
 

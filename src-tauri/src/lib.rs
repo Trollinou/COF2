@@ -37,7 +37,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::books::sync_unlocked_books,
         commands::io::save_character_file,
         commands::io::load_character_file,
-        commands::io::print_character_sheet
+        commands::io::print_character_sheet,
+        commands::io::encode_portrait_webp,
+        commands::io::pick_portrait_image_file
     ])
 }
 

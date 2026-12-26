@@ -25,6 +25,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
    - Verrouillage de la Fiche, de l'Aperçu PDF et de la montée de niveau tant que l'étape 7 (*Bilan*) n'est pas validée, avec reprise automatique dans l'Assistant si un personnage en cours de création est sauvegardé puis rechargé.
 
 3. **Fiche de Personnage Interactive** :
+   - Portrait optionnel du héros (import `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif`/`.avif`, recadrage `2:3` avec zoom libre/glisser-déposer, compression WebP `<= 512 Ko` avec transparence préservée et stockage direct dans le `.cof2`) accessible depuis le bandeau héros et l'onglet *Biographie & Traits*.
    - Suivi en temps réel des PV, DR, PC et PM durant les parties.
    - Gestion des armes équipées, de l'armure, de l'inventaire et des pièces de monnaie (pa, po, pc).
    - Arbre des voies interactif permettant de débloquer ou consulter les capacités.
@@ -34,7 +35,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
    - Mémorisation de l'historique complet des apprentissages par niveau (`LevelProgressionStep`) et possibilité de rétrogradation propre à un niveau antérieur sans corruption d'état.
 
 5. **Génération & Export PDF Imprimable (Format A4)** :
-   - Mise en page exacte en 2 pages A4 sur fond blanc, prête pour l'impression papier ou l'enregistrement en PDF haute fidélité via la boîte d'impression native du système (`window.print()`).
+   - Mise en page exacte en 2 pages A4 sur fond blanc (avec rendu automatique du portrait recadré `2:3` dans le cadre réservé), prête pour l'impression papier ou l'enregistrement en PDF haute fidélité via la boîte d'impression native du système (`window.print()`).
 
 6. **Persistance Atomique, Menu Natif & Sécurité Sans Faille** :
    - Sauvegardes atomiques (`.tmp` $\to$ `rename`) garantissant zéro corruption en cas de coupure de courant.
@@ -107,7 +108,7 @@ Les installateurs natifs seront générés automatiquement :
   - `src/components/wizard/` : Assistant guidé pas-à-pas (`Step1Peoples` à `Step7Summary`).
   - `src/components/sheet/` : Fiche de personnage interactive.
   - `src/components/pdf/` : Gabarit A4 imprimable et exportable en PDF.
-  - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), confirmation de sauvegarde (`UnsavedChangesModal`), préférences d'extensions/règles (`OptionsModal`) et vérification de possession d'ouvrages (`BookUnlockPanel`).
+  - `src/components/modals/` : Modules de progression réversible (`LevelUpModal`), recadrage/aperçu de portrait WebP (`PortraitModal`), confirmation de sauvegarde (`UnsavedChangesModal`), préférences d'extensions/règles (`OptionsModal`) et vérification de possession d'ouvrages (`BookUnlockPanel`).
 - `docs/DATA_MODELS.md` : Documentation exhaustive des modèles de données JSON.
 - `docs/SECURITY.md` : Politique et architecture de sécurité DevSecOps.
 

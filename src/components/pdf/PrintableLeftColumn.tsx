@@ -63,10 +63,18 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Framed Image / Portrait Space */}
-      <div className="flex-1 min-h-[18mm] border-2 border-stone-700 rounded-sm bg-stone-50/40 flex items-center justify-center">
-        <span className="font-serif text-[8.5px] tracking-[0.25em] uppercase text-stone-400 select-none">
-          Portrait
-        </span>
+      <div className="flex-1 min-h-[18mm] border-2 border-stone-700 rounded-sm bg-stone-50/40 flex items-center justify-center relative overflow-hidden">
+        {character.portrait ? (
+          <img
+            src={character.portrait}
+            alt={`Portrait de ${character.name || "Héros"}`}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+        ) : (
+          <span className="font-serif text-[8.5px] tracking-[0.25em] uppercase text-stone-400 select-none">
+            Portrait
+          </span>
+        )}
       </div>
 
       {/* Player Name */}

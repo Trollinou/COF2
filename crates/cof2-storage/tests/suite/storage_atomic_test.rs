@@ -27,6 +27,7 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
         creation_completed: Some(true),
         name: name.into(),
         player_name: "Joueur 2".into(),
+        portrait: None,
         sex: "Féminin".into(),
         age: "22".into(),
         starting_age_category: None,

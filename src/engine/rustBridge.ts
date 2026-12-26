@@ -59,3 +59,18 @@ export async function rollbackLevelAsync(
   }
   throw new Error(formatIpcError(res.error));
 }
+
+/**
+ * Compresse un tampon RGBA8 (base64) en Data URI WebP lossy via le moteur Rust (`cof2-core`).
+ */
+export async function encodePortraitWebpAsync(
+  rgbaBase64: string,
+  width: number,
+  height: number,
+): Promise<string> {
+  const res = await commands.encodePortraitWebp(rgbaBase64, width, height);
+  if (res.status === "ok") {
+    return res.data;
+  }
+  throw new Error(formatIpcError(res.error, "Échec de la compression WebP."));
+}

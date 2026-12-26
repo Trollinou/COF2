@@ -1,5 +1,6 @@
 mod books;
 mod error;
+mod portrait;
 mod progression;
 mod wizard;
 
@@ -21,6 +22,7 @@ pub fn sync_clock(now_ms: f64) {
 }
 
 pub use books::{get_book_challenge_questions, verify_book_challenge};
+pub use portrait::encode_portrait_webp;
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
     calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
@@ -40,6 +42,7 @@ pub use wizard::{
 mod tests {
     use super::books::{get_book_challenge_questions_json, verify_book_challenge_json};
     use super::error::MAX_CHARACTER_FILE_BYTES;
+    use super::portrait::encode_portrait_webp_json;
     use super::progression::{
         apply_level_up_character_json, compute_character_json, get_level_up_context_character_json,
         rollback_character_level_json, validate_character_json,
@@ -182,5 +185,57 @@ mod tests {
         assert_eq!(magic_sheet["status"], "ok");
         assert_eq!(magic_sheet["data"]["magicBonusDefense"], 2);
         assert_eq!(magic_sheet["data"]["defense"], base_def + 2);
+    }
+
+    #[test]
+    fn encode_portrait_webp_round_trip() {
+        // 4x6 RGBA pixels (96 bytes), all opaque warm amber -> base64.
+        let mut rgba = Vec::with_capacity(4 * 6 * 4);
+        for _ in 0..(4 * 6) {
+            rgba.extend_from_slice(&[180, 120, 60, 255]);
+        }
+        let b64 = encode_base64(&rgba);
+        let ok = parse_envelope(&encode_portrait_webp_json(&b64, 4, 6));
+        assert_eq!(ok["status"], "ok");
+        assert!(ok["data"]
+            .as_str()
+            .is_some_and(|uri| uri.starts_with("data:image/webp;base64,")));
+
+        let bad_dims = parse_envelope(&encode_portrait_webp_json(&b64, 0, 6));
+        assert_eq!(bad_dims["status"], "error");
+        assert_eq!(bad_dims["error"]["kind"], "InvalidFormat");
+    }
+
+    fn encode_base64(input: &[u8]) -> String {
+        const TABLE: &[u8; 64] =
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
+        for chunk in input.chunks(3) {
+            let b0 = u32::from(chunk[0]);
+            let b1 = if chunk.len() > 1 {
+                u32::from(chunk[1])
+            } else {
+                0
+            };
+            let b2 = if chunk.len() > 2 {
+                u32::from(chunk[2])
+            } else {
+                0
+            };
+            let n = (b0 << 16) | (b1 << 8) | b2;
+            out.push(TABLE[((n >> 18) & 63) as usize] as char);
+            out.push(TABLE[((n >> 12) & 63) as usize] as char);
+            out.push(if chunk.len() > 1 {
+                TABLE[((n >> 6) & 63) as usize] as char
+            } else {
+                '='
+            });
+            out.push(if chunk.len() > 2 {
+                TABLE[(n & 63) as usize] as char
+            } else {
+                '='
+            });
+        }
+        out
     }
 }

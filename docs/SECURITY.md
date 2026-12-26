@@ -33,7 +33,9 @@ Conformément aux bonnes pratiques de sécurité Tauri v2 :
    - Les capacités accordées à la fenêtre principale sont restreintes au strict nécessaire (`core:event:allow-listen`, `core:event:allow-unlisten`, `core:webview:allow-print`), sans `core:default` ni accès direct au système de fichiers depuis le frontend JavaScript.
 
 3. **Dialogues Natifs & Protection des Chemins (`src-tauri/src/commands/{io,progression}.rs`)** :
-   - Les opérations d'ouverture et de sauvegarde (`save_character_file`, `load_character_file`) ouvrent leurs sélecteurs de fichiers natifs côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette ni ne manipule jamais de chemins disque arbitraires.
+   - Les opérations d'ouverture et de sauvegarde (`save_character_file`, `load_character_file`, `pick_portrait_image_file`) ouvrent leurs sélecteurs de fichiers natifs côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette ni ne manipule jamais de chemins disque arbitraires.
+   - `pick_portrait_image_file` restreint la sélection aux extensions raster autorisées (`PORTRAIT_SOURCE_EXTENSIONS` : `png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`, SVG interdit), ouvre le fichier directement sans TOCTOU (`File::open` + `metadata.is_file()`), lit au plus `10 Mio + 1` octet (`Read::take`) et rejette les fichiers vides ou trop volumineux.
+   - `encode_portrait_webp` valide les dimensions (`1..=720 px`), borne strictement la longueur base64 avant allocation (garde anti-DoS), compresse via `zenwebp` (pure-Rust, zéro `unsafe` C/`libwebp`) et garantit une Data URI WebP finale `<= 512 Kio`.
    - `sanitize_default_filename` (filtrage cross-platform des séparateurs `/` et `\`, des caractères interdits/de contrôle, des noms réservés Windows, et normalisation de l'extension `.cof2`/`.json`) et `validate_character_extension` (appliquée directement sur `&Path`) neutralisent toute injection de chemin avant toute opération disque.
    - `validate_character` applique un plafond strict de **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) avant la désérialisation JSON.
 
@@ -52,6 +54,9 @@ La fonction `validate_and_migrate_record()` garantit l'intégrité et la résili
 
 3. **Validation par Liste Blanche (Whitelisting)** :
    - `racial_stat_choices` et `attack_stat_used` sur les armes sont validés contre les codes officiels `StatCode`.
+
+4. **Validation Stricte du Portrait WebP (`migrate_portrait` / `validate_portrait_data_uri`)** :
+   - Le champ optionnel `portrait` n'accepte que le préfixe exact `data:image/webp;base64,` (rejet strict de SVG, PNG, JPEG ou de tout autre format), une taille totale `<= 512 Kio`, un décodage base64 valide et la signature binaire `RIFF....WEBP` ; toute entrée non conforme est ignorée avec avertissement.
 
 ---
 
@@ -84,7 +89,8 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
    - Plafonnement strict à **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) via contrôle des métadonnées puis lecture binaire bornée (`Read::take(MAX_CHARACTER_FILE_BYTES + 1)`) et vérification de taille sur octets bruts avant tout décodage UTF-8 (avec retrait du BOM UTF-8 et désérialisation directe via `serde_json::from_slice`).
    - Validation post-désérialisation (`validate_loaded_record`) vérifiant l'intégrité minimale (`id` non vide, `level >= 1`).
 3. **Dialogues Natifs & Erreurs IPC Typées (`src-tauri/src/commands/{io,progression}.rs`)** :
-   - Les commandes `save_character_file` et `load_character_file` ouvrent directement les sélecteurs de fichiers natifs côté Rust (`tauri_plugin_dialog::DialogExt`), empêchant la WebView de fournir un chemin disque arbitraire en lecture ou en écriture.
+   - Les commandes `save_character_file`, `load_character_file` et `pick_portrait_image_file` ouvrent directement les sélecteurs de fichiers natifs côté Rust (`tauri_plugin_dialog::DialogExt`), empêchant la WebView de fournir un chemin disque arbitraire en lecture ou en écriture.
+   - `encode_portrait_webp` applique un contrôle de dimensions (`<= 720 px`), une borne base64 préalable anti-DoS et un plafond de sortie WebP de **512 Kio** (`MAX_PORTRAIT_DATA_URI_BYTES`).
    - Le paramètre `default_filename` transmis à `save_character_file` est assaini via `sanitize_default_filename` (séparateurs `/` et `\`, caractères interdits/de contrôle, noms réservés Windows, extension `.cof2`/`.json`) pour neutraliser toute tentative de *Path Traversal*.
    - L'extension du fichier sélectionné (`.cof2` ou `.json`) est vérifiée directement sur `&Path` via `validate_character_extension` avant tout accès disque, et `validate_character` rejette tout payload dépassant `MAX_CHARACTER_FILE_BYTES`.
    - Les erreurs IPC retournées à la WebView utilisent l'enum typé `IpcError` (`tauri-specta`), évitant l'exposition de traces internes brutes.
@@ -101,6 +107,7 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
 2. **Import / Export Navigateur Durci (`src/platform/webFileIo.ts` & `crates/cof2-wasm`)** :
    - Plafond strict de **10 Mo** (`MAX_CHARACTER_FILE_BYTES`) appliqué à la fois avant lecture côté JS (`file.size`) et dans `cof2-wasm::validate_character` avant désérialisation JSON.
    - Retrait du BOM UTF-8, validation et migration via `cof2_core::validate_and_migrate_record`, et erreurs typées alignées sur `IpcError`.
+   - `pickPortraitImageFileWeb` filtre les extensions et types MIME autorisés (SVG refusé, `10 Mio` max), lit le fichier via `FileReader.readAsDataURL` (aucune URL `blob:`, compatible `img-src 'self' data:`) et compresse en WebP côté WASM (`encode_portrait_webp`).
 3. **Politique CSP & Durcissement Conteneur (`deploy/nginx.conf`, `deploy/docker-compose.yml`)** :
    - En-têtes HTTP : `Content-Security-Policy` identique au mode Desktop à l'exception de `'wasm-unsafe-eval'` dans `script-src` (requis pour instancier le module WASM) et `connect-src 'self'`, accompagnés de `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer` (répétés dans les blocs `location` utilisant `add_header`).
    - Conteneur runtime `nginxinc/nginx-unprivileged:1-alpine` (non-root), système de fichiers `read_only: true`, `tmpfs` dédiés, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, et exposition TLS terminée par Caddy.

@@ -4,6 +4,7 @@ use cof2_core::{
     RulesEngine,
 };
 use cof2_storage::CharacterStorage;
+use std::io::Read;
 use std::path::Path;
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
@@ -93,6 +94,80 @@ pub async fn save_character_file(
 #[specta::specta]
 pub fn print_character_sheet(window: tauri::WebviewWindow) -> Result<(), IpcError> {
     window.print().map_err(|e| IpcError::Window(e.to_string()))
+}
+
+/// Encode un tampon RGBA8 (base64) en Data URI WebP lossy (canal alpha préservé, `<= 512 Kio`).
+#[tauri::command]
+#[specta::specta]
+pub fn encode_portrait_webp(
+    rgba_base64: String,
+    width: u32,
+    height: u32,
+) -> Result<String, IpcError> {
+    cof2_core::encode_portrait_rgba_base64_to_data_uri(&rgba_base64, width, height).map_err(|err| {
+        match err {
+            cof2_core::PortraitError::TooLarge => IpcError::FileTooLarge(err.to_string()),
+            other => IpcError::InvalidFormat(other.to_string()),
+        }
+    })
+}
+
+/// Ouvre le dialogue natif filtré aux formats d'image autorisés et retourne son contenu en Data URI.
+#[tauri::command]
+#[specta::specta]
+pub async fn pick_portrait_image_file(app: tauri::AppHandle) -> Result<String, IpcError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let selected = app
+            .dialog()
+            .file()
+            .set_title("Choisir un portrait")
+            .add_filter(
+                "Images (*.png, *.jpg, *.jpeg, *.webp, *.gif, *.avif)",
+                cof2_core::PORTRAIT_SOURCE_EXTENSIONS,
+            )
+            .blocking_pick_file();
+
+        let file_path = selected.ok_or(IpcError::Cancelled)?;
+        let path = file_path
+            .into_path()
+            .map_err(|e| IpcError::Io(e.to_string()))?;
+
+        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let mime = cof2_core::source_image_mime_for_extension(ext).ok_or_else(|| {
+            IpcError::InvalidExtension(format!(
+                "Format d'image non autorisé (.{ext}). Utilisez PNG, JPEG, WebP, GIF ou AVIF."
+            ))
+        })?;
+
+        let file = std::fs::File::open(&path).map_err(|e| IpcError::Io(e.to_string()))?;
+        let metadata = file.metadata().map_err(|e| IpcError::Io(e.to_string()))?;
+        if !metadata.is_file() {
+            return Err(IpcError::InvalidFormat(
+                "Le chemin sélectionné n'est pas un fichier régulier.".to_string(),
+            ));
+        }
+
+        let limit = (cof2_core::MAX_PORTRAIT_SOURCE_BYTES as u64).saturating_add(1);
+        let mut bytes = Vec::new();
+        file.take(limit)
+            .read_to_end(&mut bytes)
+            .map_err(|e| IpcError::Io(e.to_string()))?;
+
+        if bytes.is_empty() {
+            return Err(IpcError::InvalidFormat(
+                "Le fichier image sélectionné est vide.".to_string(),
+            ));
+        }
+        if bytes.len() > cof2_core::MAX_PORTRAIT_SOURCE_BYTES {
+            return Err(IpcError::FileTooLarge(
+                "L'image dépasse la taille maximale autorisée (10 Mo).".to_string(),
+            ));
+        }
+
+        Ok(cof2_core::encode_source_image_data_uri(&bytes, mime))
+    })
+    .await
+    .map_err(|e| IpcError::Io(e.to_string()))?
 }
 
 /// Ouvre le dialogue natif de sélection côté Rust, charge la fiche `.cof2`/`.json` et calcule ses statistiques.

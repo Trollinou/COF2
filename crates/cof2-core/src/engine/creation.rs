@@ -224,6 +224,7 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         creation_completed: Some(true),
         name: "Nouveau Héros".to_string(),
         player_name: String::new(),
+        portrait: None,
         sex: "Masculin".to_string(),
         age: people
             .map(|p| default_age_string_for_people(&p.starting_age, &p.life_expectancy, None))
@@ -308,6 +309,7 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
         creation_completed: Some(false),
         name: String::new(),
         player_name: String::new(),
+        portrait: None,
         sex: String::new(),
         age: String::new(),
         starting_age_category: None,

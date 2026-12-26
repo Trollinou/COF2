@@ -140,6 +140,28 @@ async printCharacterSheet() : Promise<Result<null, IpcError>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Encode un tampon RGBA8 (base64) en Data URI WebP lossy (canal alpha préservé, `<= 512 Kio`).
+ */
+async encodePortraitWebp(rgbaBase64: string, width: number, height: number) : Promise<Result<string, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("encode_portrait_webp", { rgbaBase64, width, height }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ouvre le dialogue natif filtré aux formats d'image autorisés et retourne son contenu en Data URI.
+ */
+async pickPortraitImageFile() : Promise<Result<string, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("pick_portrait_image_file") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -165,7 +187,7 @@ export type CapabilityPointsSummary = { totalEarned: number; spent: number; avai
 /**
  * Modèle persistant officiel d'un personnage COF2 (compatible avec les fichiers .cof2)
  */
-export type CharacterRecord = { id: string; version?: string; updatedAt: string; creationCompleted?: boolean | null; name: string; playerName: string; sex: string; age: string; startingAgeCategory?: StartingAgeCategory | null; veryYoungBonus?: VeryYoungBonus | null; height: string; weight: string; physicalTraits: string; languages: string[]; secondaryTalents: string[]; background: string; ideal: string; flaw: string; notes: string; deity?: string | null; divineAbilityReplacedPathId?: string | null; useHistoricalPaths?: boolean | null; wildElfAlias?: boolean | null; expertProfession?: string | null; expertSpecialTalent?: string | null; peopleId: string; profileId: string; profileFamily?: ProfileFamily | null; isHybrid?: boolean | null; secondaryProfileId?: string | null; level: number; baseStats: StatBlock; statArrayPreset?: string | null; racialStatChoices: StatCode[]; racialStatModifiers: StatBlock; manualStatBonuses: StatBlock; selectedPathIds: string[]; acquiredAbilities: AcquiredAbility[]; pathRankChoices: Partial<{ [key in string]: string }>; externalAbilityChoices: Partial<{ [key in string]: AcquiredAbility }>; humanDiversity?: HumanDiversityChoice | null; 
+export type CharacterRecord = { id: string; version?: string; updatedAt: string; creationCompleted?: boolean | null; name: string; playerName: string; portrait?: string | null; sex: string; age: string; startingAgeCategory?: StartingAgeCategory | null; veryYoungBonus?: VeryYoungBonus | null; height: string; weight: string; physicalTraits: string; languages: string[]; secondaryTalents: string[]; background: string; ideal: string; flaw: string; notes: string; deity?: string | null; divineAbilityReplacedPathId?: string | null; useHistoricalPaths?: boolean | null; wildElfAlias?: boolean | null; expertProfession?: string | null; expertSpecialTalent?: string | null; peopleId: string; profileId: string; profileFamily?: ProfileFamily | null; isHybrid?: boolean | null; secondaryProfileId?: string | null; level: number; baseStats: StatBlock; statArrayPreset?: string | null; racialStatChoices: StatCode[]; racialStatModifiers: StatBlock; manualStatBonuses: StatBlock; selectedPathIds: string[]; acquiredAbilities: AcquiredAbility[]; pathRankChoices: Partial<{ [key in string]: string }>; externalAbilityChoices: Partial<{ [key in string]: AcquiredAbility }>; humanDiversity?: HumanDiversityChoice | null; 
 /**
  * Historique des apprentissages niveau par niveau (permet de tracer et de revenir en arrière)
  */

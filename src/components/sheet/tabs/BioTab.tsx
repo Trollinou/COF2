@@ -27,11 +27,17 @@ import {
 } from "../../../engine/compendium";
 import { Sparkles } from "lucide-react";
 import { isSameLanguage } from "../../../utils/uiConstants";
+import { PortraitSection } from "./PortraitSection";
 
 interface BioTabProps {
   character: CharacterSheet;
   stats: ComputedCharacterStats;
   people?: PeopleData;
+  isReadOnly?: boolean;
+  portraitError?: string | null;
+  onImportPortrait: () => void;
+  onDropPortraitFile: (file: File) => void;
+  onRemovePortrait: () => void;
   updateCharacter: (partial: Partial<CharacterSheet>) => void;
 }
 
@@ -39,6 +45,11 @@ export const BioTab: React.FC<BioTabProps> = ({
   character,
   stats,
   people,
+  isReadOnly = false,
+  portraitError,
+  onImportPortrait,
+  onDropPortraitFile,
+  onRemovePortrait,
   updateCharacter,
 }) => {
   const idPrefix = useId();
@@ -250,6 +261,17 @@ export const BioTab: React.FC<BioTabProps> = ({
             </div>
           );
         })()}
+
+      {/* Portrait Card */}
+      <PortraitSection
+        portrait={character.portrait}
+        characterName={character.name}
+        isReadOnly={isReadOnly}
+        error={portraitError}
+        onImportClick={onImportPortrait}
+        onFileDrop={onDropPortraitFile}
+        onRemove={onRemovePortrait}
+      />
 
       {/* Bio & Appearance Custom Fields */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow-sm space-y-4">

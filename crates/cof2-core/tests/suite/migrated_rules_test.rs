@@ -803,3 +803,60 @@ fn test_lightweight_wizard_step6_and_hp_gain_parity() {
     let full_sheet = RulesEngine::compute_sheet(&hero, rules).unwrap();
     assert_eq!(hp_res.con_bonus, full_sheet.final_stats.get(StatCode::CON));
 }
+
+#[test]
+fn test_portrait_migration_and_validation() {
+    let rules = RulesDatabase::global().unwrap();
+    let base = default_character_record(rules);
+    let mut raw = serde_json::to_value(&base).unwrap();
+
+    // Rétro-compatibilité : champ absent -> None sans warning.
+    raw.as_object_mut().unwrap().remove("portrait");
+    let res_missing = validate_and_migrate_record(&raw, rules);
+    assert!(res_missing.is_valid);
+    assert!(res_missing.character.portrait.is_none());
+    assert!(res_missing.warnings.is_empty());
+
+    // Portrait WebP valide -> conservé.
+    let rgba = [180u8, 120, 60, 255].repeat(4 * 6);
+    let valid_uri = cof2_core::encode_portrait_rgba_to_data_uri(&rgba, 4, 6).unwrap();
+    raw.as_object_mut()
+        .unwrap()
+        .insert("portrait".to_string(), serde_json::json!(valid_uri));
+    let res_valid = validate_and_migrate_record(&raw, rules);
+    assert!(res_valid.is_valid);
+    assert_eq!(
+        res_valid.character.portrait.as_deref(),
+        Some(valid_uri.as_str())
+    );
+
+    // SVG interdit -> ignoré avec warning.
+    raw.as_object_mut().unwrap().insert(
+        "portrait".to_string(),
+        serde_json::json!("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="),
+    );
+    let res_svg = validate_and_migrate_record(&raw, rules);
+    assert!(!res_svg.is_valid);
+    assert!(res_svg.character.portrait.is_none());
+    assert!(res_svg
+        .warnings
+        .iter()
+        .any(|w| w.contains("Portrait ignoré")));
+
+    // Payload > 512 Kio -> ignoré avec warning.
+    let oversized = format!(
+        "{}{}",
+        cof2_core::PORTRAIT_DATA_URI_PREFIX,
+        "A".repeat(cof2_core::MAX_PORTRAIT_DATA_URI_BYTES)
+    );
+    raw.as_object_mut()
+        .unwrap()
+        .insert("portrait".to_string(), serde_json::json!(oversized));
+    let res_large = validate_and_migrate_record(&raw, rules);
+    assert!(!res_large.is_valid);
+    assert!(res_large.character.portrait.is_none());
+    assert!(res_large
+        .warnings
+        .iter()
+        .any(|w| w.contains("Portrait ignoré")));
+}

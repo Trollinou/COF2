@@ -26,7 +26,7 @@ COF2/
 │   └── SECURITY.md            # Politique & Architecture de Sécurité (DevSecOps)
 ├── crates/
 │   ├── cof2-core/             # Moteur de règles COF2 pur en Rust (ZÉRO dépendance UI/OS/Tauri)
-│   │   ├── src/               # Modèles, compendium statique embarqué, moteur modulaire (engine/{age,stats,grants,bonuses,combat,resources,scaling_die,languages,magic_items,progression})
+│   │   ├── src/               # Modèles, compendium, portrait WebP, moteur modulaire (engine/{age,stats,grants,bonuses,combat,resources,scaling_die,languages,magic_items,progression})
 │   │   └── tests/             # Tests d'intégration monobinaires (tests/integration_tests.rs -> tests/suite/)
 │   ├── cof2-storage/          # Bibliothèque de persistance locale atomique (.tmp -> rename)
 │   │   ├── src/               # Sauvegarde et chargement non-bloquants zéro-corruption
@@ -146,7 +146,7 @@ COF2/
    - Capacités minimales dans `src-tauri/capabilities/default.json` (`core:event:allow-listen`, `core:event:allow-unlisten`, `core:webview:allow-print`), sans `core:default` ni accès disque JS.
    - Télémétrie désactivée, aucun updater réseau non sollicité.
 2. **Contrats Typés Stricts (`tauri-specta`) & Dialogues Côté Rust** :
-   - Toutes les commandes IPC Rust (`compute_character`, `apply_level_up_character`, `rollback_character_level`, `save_character_file`, `load_character_file`, `print_character_sheet`, commandes wizard) doivent être annotées avec `#[specta::specta]` pour exporter `src/bindings.ts` en mémoire via `export_str` (ou via `cargo run -p cof2-desktop -- --export-bindings`) et retourner des erreurs typées (`IpcError`). Le test `export_typescript_bindings` vérifie cette synchronisation en lecture seule pendant `cargo test`.
+   - Toutes les commandes IPC Rust (`compute_character`, `apply_level_up_character`, `rollback_character_level`, `save_character_file`, `load_character_file`, `pick_portrait_image_file`, `encode_portrait_webp`, `print_character_sheet`, commandes wizard) doivent être annotées avec `#[specta::specta]` pour exporter `src/bindings.ts` en mémoire via `export_str` (ou via `cargo run -p cof2-desktop -- --export-bindings`) et retourner des erreurs typées (`IpcError`). Le test `export_typescript_bindings` vérifie cette synchronisation en lecture seule pendant `cargo test`.
    - Dans `src-tauri/src/lib.rs`, enregistrer chaque commande dans `tauri_specta::collect_commands!` par son **chemin de sous-module d'origine** (`commands::wizard::...`, `commands::progression::...`, `commands::io::...`) et jamais via un ré-export `pub use` de `commands/mod.rs` (les macros `#[tauri::command]` et `#[specta::specta]` génèrent des items cachés non ré-exportés).
    - Les types partagés (`CharacterRecord`, `ComputedCharacterSheet`, `StatBlock`, `WeaponCategory`, `EnergyType`) sont ré-exportés directement depuis `src/bindings.ts` sans double définition ni couche de conversion manuelle.
    - Les dialogues de fichiers natifs (`save_character_file`, `load_character_file`) sont pilotés côté Rust via `tauri_plugin_dialog::DialogExt` afin que la WebView ne transmette jamais de chemins disque arbitraires.

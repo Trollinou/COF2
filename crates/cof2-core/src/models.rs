@@ -658,6 +658,8 @@ pub struct CharacterRecord {
     pub creation_completed: Option<bool>,
     pub name: String,
     pub player_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<String>,
     pub sex: String,
     pub age: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]

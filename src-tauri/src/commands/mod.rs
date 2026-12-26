@@ -10,7 +10,8 @@ pub use books::{
     get_book_challenge_questions, get_unlocked_books, sync_unlocked_books, verify_book_challenge,
 };
 pub use io::{
-    load_character_file, print_character_sheet, sanitize_default_filename, save_character_file,
+    encode_portrait_webp, load_character_file, pick_portrait_image_file, print_character_sheet,
+    sanitize_default_filename, save_character_file,
 };
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,

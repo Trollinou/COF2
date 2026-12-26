@@ -23,6 +23,8 @@ import {
 import { createWeaponInstance } from "../../utils/weaponFactory";
 import { useComputedSheet } from "../../hooks/useComputedSheet";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { usePortraitManager } from "../../hooks/usePortraitManager";
+import { PortraitModal } from "../modals/PortraitModal";
 import { HeroBanner } from "./HeroBanner";
 import { CharacteristicsCard } from "./CharacteristicsCard";
 import { CombatDefensesCard } from "./CombatDefensesCard";
@@ -123,6 +125,19 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     },
     [isReadOnly, onChange],
   );
+
+  const handleUpdatePortrait = useCallback(
+    (dataUri: string | undefined) => {
+      updateCharacter({ portrait: dataUri });
+    },
+    [updateCharacter],
+  );
+
+  const portrait = usePortraitManager({
+    portrait: character.portrait,
+    isReadOnly,
+    onUpdatePortrait: handleUpdatePortrait,
+  });
 
   const togglePathExpand = useCallback((pathId: string) => {
     setExpandedPaths((prev) => ({ ...prev, [pathId]: !prev[pathId] }));
@@ -337,6 +352,8 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           stats={stats}
           people={people}
           profile={profile}
+          isReadOnly={isReadOnly}
+          onPortraitClick={portrait.handleHeroPortraitClick}
           updateCharacter={updateCharacter}
           adjustHp={adjustHp}
           adjustDr={adjustDr}
@@ -344,6 +361,14 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           adjustPm={adjustPm}
         />
       </fieldset>
+      {portrait.error && visibleCenterTab !== "bio" && (
+        <div
+          role="alert"
+          className="no-print rounded-lg border border-red-800/70 bg-red-950/60 px-4 py-2 text-xs text-red-200"
+        >
+          {portrait.error}
+        </div>
+      )}
 
       {/* Main Content Layout: 1 col on mobile, 2 cols on lg, 3 cols on 2xl */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -480,6 +505,11 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
                   character={character}
                   stats={stats}
                   people={people}
+                  isReadOnly={isReadOnly}
+                  portraitError={portrait.error}
+                  onImportPortrait={portrait.openFilePicker}
+                  onDropPortraitFile={portrait.handleFile}
+                  onRemovePortrait={portrait.removePortrait}
                   updateCharacter={updateCharacter}
                 />
               </Suspense>
@@ -518,6 +548,18 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           </div>
         )}
       </div>
+
+      <PortraitModal
+        mode={portrait.modalMode}
+        currentPortrait={character.portrait}
+        sourceImage={portrait.sourceImage}
+        characterName={character.name}
+        isReadOnly={isReadOnly}
+        onApply={portrait.applyPortrait}
+        onChangeImage={portrait.openFilePicker}
+        onRemove={portrait.removePortrait}
+        onClose={portrait.closeModal}
+      />
     </div>
   );
 };
