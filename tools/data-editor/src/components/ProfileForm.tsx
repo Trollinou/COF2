@@ -1,7 +1,8 @@
-import React from "react";
+import type React from "react";
 import type {
   BookSource,
   ProfileData,
+  ProfileEquipmentRule,
   PathData,
   ArmorItem,
   WeaponItem,
@@ -9,7 +10,7 @@ import type {
   ProfileFamily,
   ShieldPermission,
 } from "../../../../src/types/cof2.ts";
-import { User, Shield, Sword, BookOpen, Plus, Trash2 } from "lucide-react";
+import { User, Shield, BookOpen, Plus, Trash2 } from "lucide-react";
 
 interface ProfileFormProps {
   profile: ProfileData;
@@ -18,6 +19,15 @@ interface ProfileFormProps {
   allWeapons: WeaponItem[];
   onChange: (updated: ProfileData) => void;
 }
+
+const DEFAULT_EQUIPMENT_RULES: ProfileEquipmentRule = {
+  maxArmorId: null,
+  shieldPermission: "none",
+  summaryArmor: "",
+  summaryShield: "",
+  summaryWeapons: "",
+  weaponRules: {},
+};
 
 const STATS: StatCode[] = ["FOR", "AGI", "CON", "PER", "INT", "VOL", "CHA"];
 const FAMILIES: ProfileFamily[] = [
@@ -403,7 +413,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               value={profile.equipmentRules?.maxArmorId || ""}
               onChange={(e) => {
                 const nextVal = e.target.value || null;
-                const rules = profile.equipmentRules || ({} as any);
+                const rules = profile.equipmentRules ?? DEFAULT_EQUIPMENT_RULES;
                 updateField("equipmentRules", {
                   ...rules,
                   maxArmorId: nextVal,
@@ -427,7 +437,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             <select
               value={profile.equipmentRules?.shieldPermission || "none"}
               onChange={(e) => {
-                const rules = profile.equipmentRules || ({} as any);
+                const rules = profile.equipmentRules ?? DEFAULT_EQUIPMENT_RULES;
                 updateField("equipmentRules", {
                   ...rules,
                   shieldPermission: e.target.value as ShieldPermission,

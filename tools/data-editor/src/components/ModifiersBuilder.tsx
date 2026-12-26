@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type {
   RankModifiers,
   StatCode,
@@ -6,8 +7,8 @@ import type {
   WeaponTag,
   ScalingBonusRule,
   StatSubstitutionRule,
+  StatSubstitutionTarget,
   WeaponModifierRule,
-  ExternalAbilityGrantRule,
   RankChoiceOption,
   ActionRank,
 } from "../../../../src/types/cof2.ts";
@@ -92,7 +93,7 @@ const parseAtRank = (str: string): Record<string, number> | undefined => {
   const parts = trimmed.split(/[,;]+/);
   for (const part of parts) {
     const [r, v] = part.split(":").map((s) => s.trim());
-    if (r && v && !isNaN(Number(r)) && !isNaN(Number(v))) {
+    if (r && v && !Number.isNaN(Number(r)) && !Number.isNaN(Number(v))) {
       result[r] = parseInt(v, 10);
     }
   }
@@ -655,7 +656,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <select
                         value={bonus.target}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             target: e.target.value as BonusTarget,
@@ -691,7 +692,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const nextBonuses = currentMod.bonuses!.filter(
+                        const nextBonuses = (currentMod.bonuses ?? []).filter(
                           (_, i) => i !== bIdx,
                         );
                         updateModifiers({ bonuses: nextBonuses });
@@ -712,7 +713,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <select
                         value={bonus.stat || ""}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             stat: (e.target.value || undefined) as
@@ -740,7 +741,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="number"
                         value={bonus.flat ?? ""}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             flat:
@@ -763,7 +764,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="number"
                         value={bonus.perRank ?? ""}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             perRank:
@@ -786,7 +787,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="number"
                         value={bonus.perLevel ?? ""}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             perLevel:
@@ -811,10 +812,11 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <select
                         value={bonus.condition || ""}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
-                            condition: (e.target.value || undefined) as any,
+                            condition: (e.target.value ||
+                              undefined) as ScalingBonusRule["condition"],
                           };
                           updateModifiers({ bonuses: nextBonuses });
                         }}
@@ -842,9 +844,8 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                           }
                           onChange={(e) => {
                             const val = e.target.value;
-                            const nextBonuses = [...currentMod.bonuses!];
-                            let nextCap: "rank" | number | undefined =
-                              undefined;
+                            const nextBonuses = [...(currentMod.bonuses ?? [])];
+                            let nextCap: "rank" | number | undefined;
                             if (val === "rank") nextCap = "rank";
                             else if (val === "number") nextCap = 5;
                             nextBonuses[bIdx] = { ...bonus, cap: nextCap };
@@ -861,7 +862,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                             type="number"
                             value={bonus.cap}
                             onChange={(e) => {
-                              const nextBonuses = [...currentMod.bonuses!];
+                              const nextBonuses = [
+                                ...(currentMod.bonuses ?? []),
+                              ];
                               nextBonuses[bIdx] = {
                                 ...bonus,
                                 cap: parseInt(e.target.value, 10) || 1,
@@ -882,7 +885,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="text"
                         value={formatAtRank(bonus.atRank)}
                         onChange={(e) => {
-                          const nextBonuses = [...currentMod.bonuses!];
+                          const nextBonuses = [...(currentMod.bonuses ?? [])];
                           nextBonuses[bIdx] = {
                             ...bonus,
                             atRank: parseAtRank(e.target.value),
@@ -900,7 +903,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       type="text"
                       value={bonus.note || ""}
                       onChange={(e) => {
-                        const nextBonuses = [...currentMod.bonuses!];
+                        const nextBonuses = [...(currentMod.bonuses ?? [])];
                         nextBonuses[bIdx] = {
                           ...bonus,
                           note: e.target.value || undefined,
@@ -939,10 +942,12 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         <select
                           value={sub.target}
                           onChange={(e) => {
-                            const next = [...currentMod.statSubstitutions!];
+                            const next = [
+                              ...(currentMod.statSubstitutions ?? []),
+                            ];
                             next[sIdx] = {
                               ...sub,
-                              target: e.target.value as any,
+                              target: e.target.value as StatSubstitutionTarget,
                             };
                             updateModifiers({ statSubstitutions: next });
                           }}
@@ -959,9 +964,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const next = currentMod.statSubstitutions!.filter(
-                            (_, i) => i !== sIdx,
-                          );
+                          const next = (
+                            currentMod.statSubstitutions ?? []
+                          ).filter((_, i) => i !== sIdx);
                           updateModifiers({ statSubstitutions: next });
                         }}
                         className="text-stone-500 hover:text-red-400 p-1"
@@ -975,7 +980,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <select
                         value={sub.replacementStat}
                         onChange={(e) => {
-                          const next = [...currentMod.statSubstitutions!];
+                          const next = [
+                            ...(currentMod.statSubstitutions ?? []),
+                          ];
                           next[sIdx] = {
                             ...sub,
                             replacementStat: e.target.value as StatCode,
@@ -995,7 +1002,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <select
                         value={sub.baseStat}
                         onChange={(e) => {
-                          const next = [...currentMod.statSubstitutions!];
+                          const next = [
+                            ...(currentMod.statSubstitutions ?? []),
+                          ];
                           next[sIdx] = {
                             ...sub,
                             baseStat: e.target.value as StatCode,
@@ -1017,7 +1026,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="text"
                         value={sub.conditionNote || ""}
                         onChange={(e) => {
-                          const next = [...currentMod.statSubstitutions!];
+                          const next = [
+                            ...(currentMod.statSubstitutions ?? []),
+                          ];
                           next[sIdx] = {
                             ...sub,
                             conditionNote: e.target.value || undefined,
@@ -1057,7 +1068,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                             type="checkbox"
                             checked={!!wep.grantProficiency}
                             onChange={(e) => {
-                              const next = [...currentMod.weaponModifiers!];
+                              const next = [
+                                ...(currentMod.weaponModifiers ?? []),
+                              ];
                               next[wIdx] = {
                                 ...wep,
                                 grantProficiency: e.target.checked || undefined,
@@ -1073,9 +1086,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const next = currentMod.weaponModifiers!.filter(
-                            (_, i) => i !== wIdx,
-                          );
+                          const next = (
+                            currentMod.weaponModifiers ?? []
+                          ).filter((_, i) => i !== wIdx);
                           updateModifiers({ weaponModifiers: next });
                         }}
                         className="text-stone-500 hover:text-red-400 p-1"
@@ -1101,7 +1114,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                                 const nextTags = active
                                   ? currentTags.filter((x) => x !== t)
                                   : [...currentTags, t];
-                                const next = [...currentMod.weaponModifiers!];
+                                const next = [
+                                  ...(currentMod.weaponModifiers ?? []),
+                                ];
                                 next[wIdx] = {
                                   ...wep,
                                   tags:
@@ -1131,7 +1146,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                           type="number"
                           value={wep.attackBonus ?? ""}
                           onChange={(e) => {
-                            const next = [...currentMod.weaponModifiers!];
+                            const next = [
+                              ...(currentMod.weaponModifiers ?? []),
+                            ];
                             next[wIdx] = {
                               ...wep,
                               attackBonus:
@@ -1153,7 +1170,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                           type="number"
                           value={wep.damageBonus ?? ""}
                           onChange={(e) => {
-                            const next = [...currentMod.weaponModifiers!];
+                            const next = [
+                              ...(currentMod.weaponModifiers ?? []),
+                            ];
                             next[wIdx] = {
                               ...wep,
                               damageBonus:
@@ -1175,7 +1194,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                           type="number"
                           value={wep.critRangeBonus ?? ""}
                           onChange={(e) => {
-                            const next = [...currentMod.weaponModifiers!];
+                            const next = [
+                              ...(currentMod.weaponModifiers ?? []),
+                            ];
                             next[wIdx] = {
                               ...wep,
                               critRangeBonus:
@@ -1231,7 +1252,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                         type="text"
                         value={note}
                         onChange={(e) => {
-                          const next = [...currentMod.situationalNotes!];
+                          const next = [...(currentMod.situationalNotes ?? [])];
                           next[nIdx] = e.target.value;
                           updateModifiers({ situationalNotes: next });
                         }}
@@ -1241,9 +1262,9 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const next = currentMod.situationalNotes!.filter(
-                            (_, i) => i !== nIdx,
-                          );
+                          const next = (
+                            currentMod.situationalNotes ?? []
+                          ).filter((_, i) => i !== nIdx);
                           updateModifiers({ situationalNotes: next });
                         }}
                         className="text-stone-500 hover:text-red-400 p-1"
@@ -1276,7 +1297,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                       type="text"
                       value={choice.label}
                       onChange={(e) => {
-                        const next = [...currentMod.choiceOptions!];
+                        const next = [...(currentMod.choiceOptions ?? [])];
                         next[cIdx] = { ...choice, label: e.target.value };
                         updateModifiers({ choiceOptions: next });
                       }}
@@ -1287,7 +1308,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const next = currentMod.choiceOptions!.filter(
+                        const next = (currentMod.choiceOptions ?? []).filter(
                           (_, i) => i !== cIdx,
                         );
                         updateModifiers({ choiceOptions: next });
@@ -1304,7 +1325,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                     onChange={(e) => {
                       try {
                         const parsed = JSON.parse(e.target.value);
-                        const next = [...currentMod.choiceOptions!];
+                        const next = [...(currentMod.choiceOptions ?? [])];
                         next[cIdx] = { ...choice, modifiers: parsed };
                         updateModifiers({ choiceOptions: next });
                       } catch {

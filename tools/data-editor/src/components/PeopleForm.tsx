@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type {
   PeopleData,
   PathData,
@@ -18,7 +19,6 @@ import {
   Trash2,
   FileText,
   Bookmark,
-  Sword,
   MessageSquare,
 } from "lucide-react";
 

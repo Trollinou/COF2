@@ -173,24 +173,12 @@ fn default_base_stats() -> StatBlock {
     base_stats
 }
 
-/// Crée un personnage par défaut complet au niveau 1 (équivalent de `createDefaultCharacter`).
-pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
-    let (id, updated_at) = generate_character_id_and_timestamp();
-    let people_id = rules.default_people_id().unwrap_or("humain").to_string();
-    let profile_id = rules
-        .default_profile_id()
-        .unwrap_or("arquebusier")
-        .to_string();
-
-    let people = rules.peoples.get(&people_id);
-    let profile = rules.profiles.get(&profile_id);
-    let base_stats = default_base_stats();
-
-    let racial_stat_choices = vec![StatCode::FOR];
-    let racial_stat_modifiers =
-        compute_racial_stat_modifiers(&people_id, &racial_stat_choices, None, rules);
-
-    let racial_path_id = get_racial_path_id(&people_id, rules);
+fn default_starting_paths(
+    profile: Option<&crate::rules::ProfileStatic>,
+    people_id: &str,
+    rules: &RulesDatabase,
+) -> (Vec<String>, Vec<AcquiredAbility>) {
+    let racial_path_id = get_racial_path_id(people_id, rules);
     let mut selected_path_ids = Vec::new();
     let mut acquired_abilities = Vec::new();
     if let Some(prof) = profile {
@@ -207,6 +195,27 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         path_id: racial_path_id,
         rank: 1,
     });
+    (selected_path_ids, acquired_abilities)
+}
+
+/// Crée un personnage par défaut complet au niveau 1 (équivalent de `createDefaultCharacter`).
+pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
+    let (id, updated_at) = generate_character_id_and_timestamp();
+    let people_id = rules.default_people_id().unwrap_or("humain").to_string();
+    let profile_id = rules
+        .default_profile_id()
+        .unwrap_or("arquebusier")
+        .to_string();
+
+    let people = rules.peoples.get(&people_id);
+    let profile = rules.profiles.get(&profile_id);
+    let base_stats = default_base_stats();
+
+    let racial_stat_choices = vec![StatCode::FOR];
+    let racial_stat_modifiers =
+        compute_racial_stat_modifiers(&people_id, &racial_stat_choices, None, rules);
+    let (selected_path_ids, acquired_abilities) =
+        default_starting_paths(profile, &people_id, rules);
 
     let mut record = CharacterRecord {
         id,

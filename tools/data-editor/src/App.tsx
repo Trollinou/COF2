@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from "react";
-import type { FullDataset, AuditIssue } from "./audit";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FullDataset } from "./audit";
 import { runFullAudit } from "./audit";
-import { Sidebar, Category } from "./components/Sidebar";
+import { Sidebar, type Category } from "./components/Sidebar";
 import { PathForm } from "./components/PathForm";
 import { ProfileForm } from "./components/ProfileForm";
 import { PeopleForm } from "./components/PeopleForm";
@@ -26,6 +27,12 @@ import type {
   WeaponItem,
 } from "../../../src/types/cof2.ts";
 
+type DataFileKey = "paths" | "profiles" | "peoples" | "equipment" | "tables";
+
+function getErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 export const App: React.FC = () => {
   const [data, setData] = useState<FullDataset | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -46,11 +53,11 @@ export const App: React.FC = () => {
   >([]);
   const [loadingBackups, setLoadingBackups] = useState<boolean>(false);
 
-  // Dirty state tracking (keys: 'paths' | 'profiles' | 'peoples' | 'equipment' | 'tables')
-  const [dirtyFiles, setDirtyFiles] = useState<Set<string>>(new Set());
+  // Dirty state tracking
+  const [dirtyFiles, setDirtyFiles] = useState<Set<DataFileKey>>(new Set());
 
   // 1. Initial Load
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch("/api/data");
@@ -62,16 +69,18 @@ export const App: React.FC = () => {
       if (json.paths?.length > 0) {
         setSelectedId(json.paths[0].id);
       }
-    } catch (err: any) {
-      setErrorMessage(`Impossible de charger les données: ${err.message}`);
+    } catch (err: unknown) {
+      setErrorMessage(
+        `Impossible de charger les données: ${getErrorMessage(err)}`,
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    void loadData();
+  }, [loadData]);
 
   // 2. Audit Run
   const auditIssues = useMemo(() => {
@@ -80,14 +89,12 @@ export const App: React.FC = () => {
   }, [data]);
 
   // 3. Mark dirty helper
-  const markDirty = (file: string) => {
+  const markDirty = (file: DataFileKey) => {
     setDirtyFiles((prev) => new Set(prev).add(file));
   };
 
   // 4. Save file to server
-  const handleSaveFile = async (
-    fileKey: "paths" | "profiles" | "peoples" | "equipment" | "tables",
-  ) => {
+  const handleSaveFile = async (fileKey: DataFileKey) => {
     if (!data) return;
     try {
       setSavingFile(fileKey);
@@ -116,8 +123,10 @@ export const App: React.FC = () => {
         next.delete(fileKey);
         return next;
       });
-    } catch (err: any) {
-      setErrorMessage(`Échec de sauvegarde (${fileKey}): ${err.message}`);
+    } catch (err: unknown) {
+      setErrorMessage(
+        `Échec de sauvegarde (${fileKey}): ${getErrorMessage(err)}`,
+      );
     } finally {
       setSavingFile(null);
     }
@@ -126,7 +135,7 @@ export const App: React.FC = () => {
   // Save all modified files
   const handleSaveAll = async () => {
     for (const f of Array.from(dirtyFiles)) {
-      await handleSaveFile(f as any);
+      await handleSaveFile(f);
     }
   };
 
@@ -138,8 +147,10 @@ export const App: React.FC = () => {
       const res = await fetch("/api/backups");
       const list = await res.json();
       setBackupsList(list);
-    } catch (err: any) {
-      setErrorMessage(`Impossible de lister les backups: ${err.message}`);
+    } catch (err: unknown) {
+      setErrorMessage(
+        `Impossible de lister les backups: ${getErrorMessage(err)}`,
+      );
     } finally {
       setLoadingBackups(false);
     }
@@ -161,8 +172,8 @@ export const App: React.FC = () => {
       setSaveMessage(`Sauvegarde ${filename} restaurée avec succès !`);
       setTimeout(() => setSaveMessage(null), 5000);
       setActiveView("editor");
-    } catch (err: any) {
-      setErrorMessage(`Erreur de restauration: ${err.message}`);
+    } catch (err: unknown) {
+      setErrorMessage(`Erreur de restauration: ${getErrorMessage(err)}`);
     } finally {
       setLoading(false);
     }
@@ -662,12 +673,12 @@ export const App: React.FC = () => {
                   )}
                   <button
                     onClick={() => {
-                      const fileKey =
+                      const fileKey: DataFileKey =
                         currentCategory === "armors" ||
                         currentCategory === "weapons"
                           ? "equipment"
                           : currentCategory;
-                      handleSaveFile(fileKey as any);
+                      void handleSaveFile(fileKey);
                     }}
                     disabled={savingFile !== null}
                     className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded transition-colors disabled:opacity-50"

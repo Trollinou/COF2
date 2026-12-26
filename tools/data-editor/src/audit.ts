@@ -123,7 +123,7 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       seenPathIds.add(path.id);
       pathsMap.set(path.id, path);
 
-      if (!path.ranks || path.ranks.length !== 5) {
+      if (path.ranks?.length !== 5) {
         issues.push({
           id: `ranks-count-${path.id}`,
           category: "paths",
@@ -198,7 +198,7 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       profilesMap.set(profile.id, profile);
 
       // Check referenced paths
-      if (!profile.paths || profile.paths.length !== 5) {
+      if (profile.paths?.length !== 5) {
         issues.push({
           id: `profile-paths-count-${profile.id}`,
           category: "profiles",

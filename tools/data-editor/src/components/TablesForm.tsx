@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Database, Shield } from "lucide-react";
 import type {
   ProfileFamily,
@@ -6,8 +6,8 @@ import type {
 } from "../../../../src/types/cof2.ts";
 
 interface TablesFormProps {
-  tables: Record<string, any>;
-  onChange: (updated: Record<string, any>) => void;
+  tables: Record<string, unknown>;
+  onChange: (updated: Record<string, unknown>) => void;
 }
 
 const FAMILY_ORDER: ProfileFamily[] = [
@@ -18,8 +18,10 @@ const FAMILY_ORDER: ProfileFamily[] = [
 ];
 
 export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
-  const profileFamilies: Record<string, ProfileFamilyRules> =
-    tables.profileFamilies || {};
+  const profileFamilies =
+    (tables.profileFamilies as
+      | Record<string, ProfileFamilyRules>
+      | undefined) || {};
 
   const updateFamilyField = <K extends keyof ProfileFamilyRules>(
     family: ProfileFamily,

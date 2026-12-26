@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type {
   PathData,
   PathSource,
@@ -6,15 +7,7 @@ import type {
   WeaponItem,
   ProfileFamily,
 } from "../../../../src/types/cof2.ts";
-import {
-  Plus,
-  Trash2,
-  ChevronDown,
-  ChevronRight,
-  Shield,
-  Zap,
-  BookOpen,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Zap, BookOpen } from "lucide-react";
 import { ModifiersBuilder } from "./ModifiersBuilder";
 
 interface PathFormProps {
@@ -200,7 +193,9 @@ export const PathForm: React.FC<PathFormProps> = ({
                 onChange={(e) =>
                   updateField(
                     "familyRestriction",
-                    (e.target.value === "All" ? "All" : e.target.value) as any,
+                    (e.target.value === "All" ? "All" : e.target.value) as
+                      | ProfileFamily
+                      | "All",
                   )
                 }
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"

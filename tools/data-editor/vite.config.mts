@@ -40,7 +40,7 @@ function dataApiPlugin(): Plugin {
         res.setHeader("Content-Type", "application/json; charset=utf-8");
 
         // Protection anti-CSRF et vérification stricte de l'origine
-        const origin = req.headers["origin"];
+        const origin = req.headers.origin;
         const secFetchSite = req.headers["sec-fetch-site"];
         const addr = server.httpServer?.address();
         const boundPort =
@@ -163,7 +163,7 @@ function dataApiPlugin(): Plugin {
 
             // Écriture atomique dans un fichier temporaire puis renommage
             const tempPath = `${targetPath}.tmp`;
-            const formatted = JSON.stringify(parsedData, null, 2) + "\n";
+            const formatted = `${JSON.stringify(parsedData, null, 2)}\n`;
             await fs.promises.writeFile(tempPath, formatted, "utf-8");
             await fs.promises.rename(tempPath, targetPath);
 

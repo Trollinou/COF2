@@ -1,24 +1,17 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import type {
   ArmorItem,
   WeaponItem,
   WeaponTag,
 } from "../../../../src/types/cof2.ts";
-import {
-  Shield,
-  Sword,
-  ArrowUp,
-  ArrowDown,
-  Plus,
-  Trash2,
-  ListOrdered,
-} from "lucide-react";
+import { Shield, Sword, ArrowUp, ArrowDown, ListOrdered } from "lucide-react";
 
 interface EquipmentData {
   armorHierarchy: string[];
   armors: ArmorItem[];
   weapons: WeaponItem[];
-  startingAdventurerKit?: any[];
+  startingAdventurerKit?: unknown[];
 }
 
 interface EquipmentFormProps {
@@ -301,7 +294,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                 value={currentWeapon.category}
                 onChange={(e) =>
                   updateWeapon(currentWeapon.id, {
-                    category: e.target.value as any,
+                    category: e.target.value as WeaponItem["category"],
                   })
                 }
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
