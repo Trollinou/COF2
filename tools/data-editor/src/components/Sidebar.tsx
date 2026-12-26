@@ -67,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onSelectCategory(c.id)}
               className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-semibold transition-all ${
                 active
-                  ? "bg-amber-600/90 text-stone-950 shadow"
+                  ? "bg-amber-600/90 text-stone-950 shadow-sm"
                   : "text-stone-400 hover:text-stone-200 hover:bg-stone-800/60"
               }`}
             >
@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="truncate">{item.name || item.id}</span>
                   {item.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-stone-800 text-stone-400 font-mono">
                       {item.badge}
                     </span>
                   )}

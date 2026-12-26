@@ -296,7 +296,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
       {isReadOnly && (
         <div
           role="status"
-          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow"
+          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm"
         >
           <div className="flex items-start gap-3">
             <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -319,7 +319,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
                   key={book}
                   type="button"
                   onClick={() => onUnlockBook(book)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow-sm"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>Déverrouiller {getExtensionBookLabel(book)}</span>
@@ -388,7 +388,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
                 }`}
               >
                 <span>Voies & Capacités</span>
-                <span className="bg-stone-800 text-amber-300 text-xs px-1.5 py-0.2 rounded font-mono">
+                <span className="bg-stone-800 text-amber-300 text-xs px-1.5 py-0.2 rounded-sm font-mono">
                   {character.acquiredAbilities.length}
                 </span>
               </button>
@@ -495,7 +495,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
                 <h3 className="font-serif font-bold text-amber-200 text-sm">
                   Voies & Capacités du Héros
                 </h3>
-                <span className="bg-stone-800 text-amber-300 text-xs px-2 py-0.5 rounded font-mono">
+                <span className="bg-stone-800 text-amber-300 text-xs px-2 py-0.5 rounded-sm font-mono">
                   {character.acquiredAbilities.length} acquise
                   {character.acquiredAbilities.length > 1 ? "s" : ""}
                 </span>

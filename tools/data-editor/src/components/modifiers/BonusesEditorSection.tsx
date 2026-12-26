@@ -53,7 +53,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     };
                     onChange(nextBonuses);
                   }}
-                  className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-500"
+                  className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-500"
                 >
                   {BONUS_TARGETS.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -63,17 +63,17 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                 </select>
 
                 {bonus.stat && (
-                  <span className="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-700 text-amber-200 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-sm bg-amber-950/80 border border-amber-700 text-amber-200 text-[10px] font-bold">
                     +{bonus.stat} (Carac)
                   </span>
                 )}
                 {bonus.cap && (
-                  <span className="px-2 py-0.5 rounded bg-stone-800 border border-stone-700 text-stone-300 text-[10px] font-mono">
+                  <span className="px-2 py-0.5 rounded-sm bg-stone-800 border border-stone-700 text-stone-300 text-[10px] font-mono">
                     cap: {bonus.cap}
                   </span>
                 )}
                 {bonus.condition && (
-                  <span className="px-2 py-0.5 rounded bg-blue-950/80 border border-blue-800 text-blue-200 text-[10px]">
+                  <span className="px-2 py-0.5 rounded-sm bg-blue-950/80 border border-blue-800 text-blue-200 text-[10px]">
                     {bonus.condition}
                   </span>
                 )}
@@ -110,7 +110,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     };
                     onChange(nextBonuses);
                   }}
-                  className="w-full bg-stone-950 border border-amber-900/60 rounded px-2 py-1 text-amber-200 font-bold focus:outline-none focus:border-amber-500"
+                  className="w-full bg-stone-950 border border-amber-900/60 rounded-sm px-2 py-1 text-amber-200 font-bold focus:outline-none focus:border-amber-500"
                 >
                   <option value="">Aucune</option>
                   {STATS.map((st) => (
@@ -144,7 +144,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     onChange(nextBonuses);
                   }}
                   placeholder="ex: 2"
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                 />
               </div>
 
@@ -171,7 +171,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     onChange(nextBonuses);
                   }}
                   placeholder="ex: 1"
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                 />
               </div>
 
@@ -198,7 +198,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     onChange(nextBonuses);
                   }}
                   placeholder="ex: 1"
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                 />
               </div>
             </div>
@@ -223,7 +223,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     };
                     onChange(nextBonuses);
                   }}
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                 >
                   <option value="">Aucune</option>
                   <option value="lightArmor">Armure légère</option>
@@ -258,7 +258,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                       nextBonuses[bIdx] = { ...bonus, cap: nextCap };
                       onChange(nextBonuses);
                     }}
-                    className="flex-1 bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100 text-xs"
+                    className="flex-1 bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100 text-xs"
                   >
                     <option value="">Aucun plafond</option>
                     <option value="rank">
@@ -279,7 +279,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                         };
                         onChange(nextBonuses);
                       }}
-                      className="w-16 bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100 text-xs"
+                      className="w-16 bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100 text-xs"
                     />
                   )}
                 </div>
@@ -305,7 +305,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                     onChange(nextBonuses);
                   }}
                   placeholder="ex: 3:2, 5:3"
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100 font-mono text-[11px]"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100 font-mono text-[11px]"
                 />
               </div>
             </div>
@@ -323,7 +323,7 @@ export const BonusesEditorSection: React.FC<BonusesEditorSectionProps> = ({
                   onChange(nextBonuses);
                 }}
                 placeholder="Note explicative affichée dans la fiche..."
-                className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-xs text-stone-300"
+                className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-xs text-stone-300"
               />
             </div>
           </div>

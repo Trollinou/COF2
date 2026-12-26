@@ -30,7 +30,7 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
   handleAddHybridPath,
 }) => {
   return (
-    <div className="bg-gradient-to-r from-indigo-950/40 via-stone-950 to-indigo-950/40 border border-indigo-800/60 rounded-xl p-4 space-y-3">
+    <div className="bg-linear-to-r from-indigo-950/40 via-stone-950 to-indigo-950/40 border border-indigo-800/60 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Shuffle className="w-4 h-4 text-indigo-400" />
@@ -38,13 +38,13 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
             Option Hybridation : Ouvrir une Voie d'un Autre Profil
           </h4>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 uppercase font-semibold">
+        <span className="text-[10px] px-2 py-0.5 rounded-sm bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 uppercase font-semibold">
           {nonRacialCount} / 6 voies max
         </span>
       </div>
 
       {!hybridEligibility.eligible ? (
-        <div className="flex items-start space-x-2 p-2.5 rounded bg-stone-900/80 border border-stone-800 text-xs text-amber-300">
+        <div className="flex items-start space-x-2 p-2.5 rounded-sm bg-stone-900/80 border border-stone-800 text-xs text-amber-300">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <span>{hybridEligibility.reason}</span>
         </div>

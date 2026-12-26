@@ -125,7 +125,7 @@ export const Step4HistoricalSection: React.FC<Step4HistoricalSectionProps> = ({
                   {selectedPath.name}
                 </span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-semibold uppercase ${badgeBg}`}
+                  className={`text-[10px] px-2 py-0.5 rounded-sm border font-semibold uppercase ${badgeBg}`}
                 >
                   Rang 1 acquis • 1 PC/rang
                 </span>
@@ -133,7 +133,7 @@ export const Step4HistoricalSection: React.FC<Step4HistoricalSectionProps> = ({
               <button
                 type="button"
                 onClick={() => togglePathPreview(`hist_${selectedPath.id}`)}
-                className="flex items-center gap-1 text-xs text-stone-300 hover:text-amber-200 px-2.5 py-1 rounded bg-stone-950 border border-stone-700 transition"
+                className="flex items-center gap-1 text-xs text-stone-300 hover:text-amber-200 px-2.5 py-1 rounded-sm bg-stone-950 border border-stone-700 transition"
               >
                 {expandedPaths[`hist_${selectedPath.id}`] ? (
                   <>
@@ -187,7 +187,7 @@ export const Step4HistoricalSection: React.FC<Step4HistoricalSectionProps> = ({
                 {selectedPath.ranks.slice(1).map((r) => (
                   <div
                     key={r.rank}
-                    className="p-2 rounded bg-stone-950/60 border border-stone-800/60 text-xs space-y-1"
+                    className="p-2 rounded-sm bg-stone-950/60 border border-stone-800/60 text-xs space-y-1"
                   >
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-stone-800 text-stone-300 font-mono font-bold flex items-center justify-center">

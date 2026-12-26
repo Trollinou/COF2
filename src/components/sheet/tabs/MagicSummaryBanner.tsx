@@ -23,7 +23,7 @@ export const MagicSummaryBanner: React.FC<MagicSummaryBannerProps> = ({
         : 0;
 
   return (
-    <div className="bg-stone-900 border border-purple-900/50 rounded-xl p-4 shadow space-y-3">
+    <div className="bg-stone-900 border border-purple-900/50 rounded-xl p-4 shadow-sm space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-purple-400" />
@@ -98,7 +98,7 @@ export const MagicSummaryBanner: React.FC<MagicSummaryBannerProps> = ({
             {summary.supersededBonuses.map((s, idx) => (
               <li
                 key={`${s.parameter}-${s.supersededSource}-${idx}`}
-                className="bg-stone-950/70 border border-amber-900/40 rounded px-2.5 py-1.5"
+                className="bg-stone-950/70 border border-amber-900/40 rounded-sm px-2.5 py-1.5"
               >
                 <span className="font-semibold text-amber-200">
                   {s.parameter}
@@ -126,7 +126,7 @@ export const MagicSummaryBanner: React.FC<MagicSummaryBannerProps> = ({
         summary.overCapItems.length > 0) && (
         <div className="space-y-1">
           {summary.overCapItems.length > 0 && (
-            <div className="p-2 rounded bg-amber-950/30 border border-amber-800/50 text-[11px] text-amber-300">
+            <div className="p-2 rounded-sm bg-amber-950/30 border border-amber-800/50 text-[11px] text-amber-300">
               Au-dessus du plafond recommandé (NM{" "}
               {summary.recommendedMajorItemCap}) :{" "}
               <strong>{summary.overCapItems.join(", ")}</strong>
@@ -135,7 +135,7 @@ export const MagicSummaryBanner: React.FC<MagicSummaryBannerProps> = ({
           {summary.slotWarnings.map((w, idx) => (
             <div
               key={`slot-${idx}`}
-              className="p-2 rounded bg-amber-950/30 border border-amber-800/50 flex items-start gap-1.5 text-[11px] text-amber-200"
+              className="p-2 rounded-sm bg-amber-950/30 border border-amber-800/50 flex items-start gap-1.5 text-[11px] text-amber-200"
             >
               <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
               <span>{w}</span>
@@ -144,7 +144,7 @@ export const MagicSummaryBanner: React.FC<MagicSummaryBannerProps> = ({
           {summary.propertyWarnings.map((w, idx) => (
             <div
               key={`prop-${idx}`}
-              className="p-2 rounded bg-stone-950 border border-stone-700 text-[11px] text-stone-300"
+              className="p-2 rounded-sm bg-stone-950 border border-stone-700 text-[11px] text-stone-300"
             >
               {w}
             </div>

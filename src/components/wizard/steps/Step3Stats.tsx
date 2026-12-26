@@ -81,7 +81,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
   };
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="border-b border-stone-800 pb-4">
         <h3 className="font-serif font-bold text-lg text-amber-200">
           Étape 3 : Caractéristiques
@@ -105,7 +105,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             {selectedProfile.primaryStats.map((st, idx) => (
               <span
                 key={st}
-                className="px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-700 text-xs font-mono font-semibold"
+                className="px-2 py-0.5 rounded-sm bg-amber-950/70 text-amber-300 border border-amber-700 text-xs font-mono font-semibold"
               >
                 #{idx + 1} {st} ({STAT_NAMES[st]})
               </span>
@@ -138,7 +138,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                     bonuses.map(([code, val]) => (
                       <span
                         key={`rb_${code}`}
-                        className="px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/70 font-semibold font-mono"
+                        className="px-2 py-0.5 rounded-sm bg-emerald-950/60 text-emerald-300 border border-emerald-800/70 font-semibold font-mono"
                       >
                         +{val} {STAT_NAMES[code as StatCode]} ({code})
                       </span>
@@ -155,7 +155,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                     maluses.map(([code, val]) => (
                       <span
                         key={`rm_${code}`}
-                        className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono"
+                        className="px-2 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono"
                       >
                         {val} {STAT_NAMES[code as StatCode]} ({code})
                       </span>
@@ -184,7 +184,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 {ageMods.map(([code, val]) => (
                   <span
                     key={`age_${code}`}
-                    className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono text-[11px]"
+                    className="px-2 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono text-[11px]"
                   >
                     {val} {code}
                   </span>
@@ -206,7 +206,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             type="button"
             disabled={!arrayPreset}
             onClick={() => handleAutoAssignStats(arrayPreset)}
-            className="flex items-center space-x-1.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950 font-bold px-3 py-1 rounded-md text-xs shadow transition"
+            className="flex items-center space-x-1.5 bg-linear-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950 font-bold px-3 py-1 rounded-md text-xs shadow-sm transition"
           >
             <Wand className="w-3.5 h-3.5" />
             <span>Répartir automatiquement selon le Profil</span>
@@ -296,7 +296,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               <button
                 type="button"
                 onClick={onOpenOptions}
-                className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
+                className="px-2.5 py-1 rounded-sm bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
               >
                 Ouvrir Options
               </button>
@@ -340,7 +340,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               <div className="flex items-center space-x-1.5">
                 <span className="text-stone-400">Points restants :</span>
                 <span
-                  className={`font-mono font-bold px-2 py-0.5 rounded border ${
+                  className={`font-mono font-bold px-2 py-0.5 rounded-sm border ${
                     pointBuy.remaining === 0 && pointBuy.isValid
                       ? "bg-emerald-950/60 text-emerald-300 border-emerald-700"
                       : pointBuy.remaining > 0 && pointBuy.isValid
@@ -355,7 +355,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               <div className="flex items-center space-x-1.5">
                 <span className="text-stone-400">Faiblesses (-1) :</span>
                 <span
-                  className={`font-mono font-bold px-2 py-0.5 rounded border ${
+                  className={`font-mono font-bold px-2 py-0.5 rounded-sm border ${
                     pointBuy.tooManyWeakStats
                       ? "bg-red-950/60 text-red-300 border-red-700"
                       : "bg-stone-950 text-stone-200 border-stone-700"
@@ -374,7 +374,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               <button
                 type="button"
                 onClick={handleResetPointBuy}
-                className="flex items-center space-x-1 px-2.5 py-1 rounded bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 text-xs transition"
+                className="flex items-center space-x-1 px-2.5 py-1 rounded-sm bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 text-xs transition"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Réinitialiser à 0</span>
@@ -433,7 +433,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 key={code}
                 className={`flex items-center justify-between p-3 rounded-lg border transition ${
                   isPrimary
-                    ? "bg-stone-900/90 border-amber-800/60 shadow-sm ring-1 ring-amber-600/30"
+                    ? "bg-stone-900/90 border-amber-800/60 shadow-xs ring-1 ring-amber-600/30"
                     : "bg-stone-900 border-stone-800"
                 }`}
               >
@@ -443,7 +443,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                       {STAT_NAMES[code]} ({code})
                     </span>
                     {isPrimary && (
-                      <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.2 rounded font-mono">
+                      <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.2 rounded-sm font-mono">
                         Clé #{primaryIndex + 1}
                       </span>
                     )}
@@ -460,7 +460,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                         {total >= 0 ? `+${total}` : total}
                       </span>
                     </div>
-                    <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
+                    <div className="w-10 h-8 rounded-sm bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
                       <span className="text-[7px] text-stone-400 uppercase leading-none">
                         Init.
                       </span>
@@ -468,7 +468,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                         {base >= 0 ? `+${base}` : base}
                       </span>
                     </div>
-                    <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
+                    <div className="w-10 h-8 rounded-sm bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
                       <span className="text-[7px] text-stone-400 uppercase leading-none">
                         Peuple
                       </span>
@@ -484,7 +484,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                         {racialMod > 0 ? `+${racialMod}` : racialMod}
                       </span>
                     </div>
-                    <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
+                    <div className="w-10 h-8 rounded-sm bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
                       <span className="text-[7px] text-stone-400 uppercase leading-none">
                         Autres
                       </span>
@@ -513,7 +513,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                     onChange={(e) =>
                       handleSetStatValue(code, parseInt(e.target.value, 10))
                     }
-                    className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-500 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-500 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {options.map((v) => (
                       <option key={v} value={v} disabled={isOptionDisabled(v)}>

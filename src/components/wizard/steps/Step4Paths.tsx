@@ -452,7 +452,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
   );
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="border-b border-stone-800 pb-4">
         <h3 className="font-serif font-bold text-lg text-amber-200">
           Étape 4 : Voies & Capacités de Départ (Niveau 1)
@@ -532,7 +532,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
         <div className="flex items-center space-x-3 text-xs text-stone-300">
           <span>Voies de profil sélectionnées :</span>
           <strong
-            className={`font-mono text-sm px-2 py-0.5 rounded ${
+            className={`font-mono text-sm px-2 py-0.5 rounded-sm ${
               selectedProfilePaths.length >= requiredProfilePaths
                 ? "bg-amber-950/80 text-amber-300 border border-amber-800/80"
                 : "bg-stone-800 text-stone-300 border border-stone-700"
@@ -542,7 +542,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
             {requiredProfilePaths}
           </strong>
           {ageBonusExtraPathsCount > 0 && (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm bg-sky-950/80 text-sky-300 border border-sky-800">
               +{ageBonusExtraPathsCount} via Âge
             </span>
           )}
@@ -571,7 +571,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
               : `Les 5 Voies du profil ${selectedProfile.name} :`}
           </h4>
           {isHybrid && (
-            <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded border border-amber-800 uppercase font-semibold">
+            <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded-sm border border-amber-800 uppercase font-semibold">
               Profil Principal
             </span>
           )}
@@ -609,7 +609,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
                   <button
                     type="button"
                     onClick={onOpenOptions}
-                    className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
+                    className="px-2.5 py-1 rounded-sm bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
                   >
                     Ouvrir Options
                   </button>
@@ -635,7 +635,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
                 Voies du profil secondaire ({secondaryProfile.name}) :
               </span>
             </h4>
-            <span className="text-[10px] bg-purple-950/80 text-purple-300 px-2 py-0.5 rounded border border-purple-800 uppercase font-semibold">
+            <span className="text-[10px] bg-purple-950/80 text-purple-300 px-2 py-0.5 rounded-sm border border-purple-800 uppercase font-semibold">
               Profil Secondaire
             </span>
           </div>

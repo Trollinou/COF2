@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
@@ -245,7 +246,7 @@ function dataApiPlugin(): Plugin {
 
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [react(), dataApiPlugin()],
+  plugins: [react(), tailwindcss(), dataApiPlugin()],
   server: {
     port: 5180,
     open: true,

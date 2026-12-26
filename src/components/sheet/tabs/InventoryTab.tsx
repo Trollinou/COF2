@@ -105,7 +105,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Money Purse */}
-      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
+      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-3">
         <h4 className="font-serif font-bold text-amber-200 text-sm">
           Bourse &amp; Pièces
         </h4>
@@ -208,14 +208,14 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
       {magicSummary && <MagicSummaryBanner summary={magicSummary} />}
 
       {/* Magic Items List */}
-      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
+      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-purple-400" />
             <h4 className="font-serif font-bold text-amber-200 text-sm">
               Objets magiques
             </h4>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-purple-300 font-mono">
+            <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-stone-800 text-purple-300 font-mono">
               {magicItems.length}
             </span>
           </div>
@@ -225,7 +225,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               setEditingItem(null);
               setIsModalOpen(true);
             }}
-            className="flex items-center space-x-1 text-xs bg-purple-900/50 hover:bg-purple-800/70 text-purple-100 px-2.5 py-1 rounded border border-purple-700/70"
+            className="flex items-center space-x-1 text-xs bg-purple-900/50 hover:bg-purple-800/70 text-purple-100 px-2.5 py-1 rounded-sm border border-purple-700/70"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Ajouter</span>
@@ -270,15 +270,15 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                             scalingDie={stats.scalingDie}
                           />
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-stone-800 text-stone-300 border border-stone-700">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded-sm bg-stone-800 text-stone-300 border border-stone-700">
                           {formatMagicItemCategoryLabel(item)}
                         </span>
                         {item.slot && item.slot !== "none" && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-950/60 text-amber-300 border border-amber-800/60">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded-sm bg-amber-950/60 text-amber-300 border border-amber-800/60">
                             {slotLabel}
                           </span>
                         )}
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded-sm bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
                           NM {nm}
                         </span>
                         {estPrice && (
@@ -306,7 +306,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {item.effect.category === "wand" && (
-                      <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
+                      <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded-sm px-1.5 py-0.5">
                         <button
                           type="button"
                           onClick={() => adjustChargesOrQty(item.id, -1)}
@@ -327,7 +327,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                       </div>
                     )}
                     {item.effect.category === "consumable" && (
-                      <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
+                      <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded-sm px-1.5 py-0.5">
                         <button
                           type="button"
                           onClick={() => adjustChargesOrQty(item.id, -1)}
@@ -350,7 +350,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                     {item.effect.category === "power_ability" &&
                       !item.effect.permanent &&
                       item.effect.usesPerDay && (
-                        <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
+                        <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded-sm px-1.5 py-0.5">
                           <button
                             type="button"
                             onClick={() => adjustChargesOrQty(item.id, -1)}
@@ -400,7 +400,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
       </div>
 
       {/* Items Inventory */}
-      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
+      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="font-serif font-bold text-amber-200 text-sm">
             Inventaire d&apos;équipement
@@ -415,7 +415,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                     e.target.value = "";
                   }
                 }}
-                className="bg-stone-800 border border-stone-700 text-xs text-stone-200 rounded px-2 py-1 focus:outline-none"
+                className="bg-stone-800 border border-stone-700 text-xs text-stone-200 rounded-sm px-2 py-1 focus:outline-none"
               >
                 <option value="" disabled>
                   + Catalogue LDB...
@@ -452,7 +452,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   inventory: [...character.inventory, newItem],
                 });
               }}
-              className="flex items-center space-x-1 text-xs bg-stone-800 hover:bg-stone-700 text-amber-300 px-2.5 py-1 rounded border border-stone-700"
+              className="flex items-center space-x-1 text-xs bg-stone-800 hover:bg-stone-700 text-amber-300 px-2.5 py-1 rounded-sm border border-stone-700"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Libre</span>
@@ -464,7 +464,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
           {character.inventory.map((item, idx) => (
             <div
               key={item.id || idx}
-              className="flex items-center space-x-2 p-2 rounded bg-stone-950/60 border border-stone-800"
+              className="flex items-center space-x-2 p-2 rounded-sm bg-stone-950/60 border border-stone-800"
             >
               <input
                 type="number"
@@ -478,7 +478,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   };
                   updateCharacter({ inventory: updated });
                 }}
-                className="w-12 bg-stone-900 border border-stone-700 rounded px-1.5 py-1 text-center font-mono text-xs text-amber-300 shrink-0"
+                className="w-12 bg-stone-900 border border-stone-700 rounded-sm px-1.5 py-1 text-center font-mono text-xs text-amber-300 shrink-0"
               />
               <div className="flex-1 min-w-0 space-y-0.5">
                 <input

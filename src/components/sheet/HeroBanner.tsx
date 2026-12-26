@@ -53,7 +53,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               className="font-serif font-bold text-2xl text-amber-200 bg-transparent border-b border-dashed border-stone-700 hover:border-amber-500 focus:border-amber-400 focus:outline-none transition w-full"
               placeholder="Nom du Héros"
             />
-            <span className="bg-amber-500 text-stone-950 font-black text-sm px-2.5 py-1 rounded-full whitespace-nowrap shadow">
+            <span className="bg-amber-500 text-stone-950 font-black text-sm px-2.5 py-1 rounded-full whitespace-nowrap shadow-sm">
               Niv. {character.level}
             </span>
           </div>
@@ -70,23 +70,23 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 ` / ${getProfileById(character.secondaryProfileId)?.name || character.secondaryProfileId}`}
             </span>
             {character.isHybrid ? (
-              <span className="bg-indigo-950 text-indigo-200 px-2 py-0.5 rounded text-xs border border-indigo-700 font-semibold">
+              <span className="bg-indigo-950 text-indigo-200 px-2 py-0.5 rounded-sm text-xs border border-indigo-700 font-semibold">
                 Hybride
               </span>
             ) : (
-              <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded text-xs border border-stone-700">
+              <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded-sm text-xs border border-stone-700">
                 {character.profileFamily || profile?.family || "—"}
               </span>
             )}
             {stats.isHistoricalMode && (
-              <span className="bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded text-xs border border-emerald-800 font-medium">
+              <span className="bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded-sm text-xs border border-emerald-800 font-medium">
                 Historique
               </span>
             )}
             {character.startingAgeCategory && (
               <span
                 title={`Âge de départ variable (Atlas) : ${getAgeCategoryEffectsSummary(character.startingAgeCategory, character.veryYoungBonus)}`}
-                className="bg-sky-950/80 text-sky-300 px-2 py-0.5 rounded text-xs border border-sky-800 font-medium"
+                className="bg-sky-950/80 text-sky-300 px-2 py-0.5 rounded-sm text-xs border border-sky-800 font-medium"
               >
                 {getAgeCategoryLabel(character.startingAgeCategory)}
               </span>
@@ -122,28 +122,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <button
                 type="button"
                 onClick={() => adjustHp(-5)}
-                className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded-sm text-xs font-mono"
               >
                 -5
               </button>
               <button
                 type="button"
                 onClick={() => adjustHp(-1)}
-                className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded-sm text-xs font-mono"
               >
                 -1
               </button>
               <button
                 type="button"
                 onClick={() => adjustHp(+1)}
-                className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded-sm text-xs font-mono"
               >
                 +1
               </button>
               <button
                 type="button"
                 onClick={() => adjustHp(+5)}
-                className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded-sm text-xs font-mono"
               >
                 +5
               </button>
@@ -171,14 +171,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <button
                 type="button"
                 onClick={() => adjustDr(-1)}
-                className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 -1
               </button>
               <button
                 type="button"
                 onClick={() => adjustDr(+1)}
-                className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 +1
               </button>
@@ -206,14 +206,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <button
                 type="button"
                 onClick={() => adjustPc(-1)}
-                className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 -1
               </button>
               <button
                 type="button"
                 onClick={() => adjustPc(+1)}
-                className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 +1
               </button>
@@ -243,7 +243,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 disabled={stats.maxPm === 0}
                 onClick={() => adjustPm(-1)}
-                className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 -1
               </button>
@@ -251,7 +251,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 disabled={stats.maxPm === 0}
                 onClick={() => adjustPm(+1)}
-                className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded text-xs font-mono"
+                className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded-sm text-xs font-mono"
               >
                 +1
               </button>

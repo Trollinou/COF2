@@ -13,7 +13,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
   return (
     <div className="col-span-1 flex flex-col justify-between gap-1 overflow-hidden">
       {/* PV: Max + blank current box */}
-      <div className="border-2 border-red-900 rounded overflow-hidden bg-white text-center flex-shrink-0">
+      <div className="border-2 border-red-900 rounded-sm overflow-hidden bg-white text-center shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           POINTS DE VIGUEUR
         </div>
@@ -30,13 +30,13 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
             <span className="text-[6.5px] font-bold uppercase text-stone-500">
               COURANT
             </span>
-            <div className="w-full h-5 border border-stone-400 rounded bg-white" />
+            <div className="w-full h-5 border border-stone-400 rounded-sm bg-white" />
           </div>
         </div>
       </div>
 
       {/* PC */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white text-center flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white text-center shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           POINTS DE CHANCE
         </div>
@@ -69,7 +69,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
       </div>
 
       {/* DR: Dice + 12 diamonds (2x6) distinguishing available maxDr */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white text-center flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white text-center shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           DÉS DE RÉCUPÉRATION
         </div>
@@ -105,7 +105,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
       </div>
 
       {/* PM / PE: Max + blank current box */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white text-center flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white text-center shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           {stats.energyType === "PE" ? "POINTS D'ÉGO" : "POINTS DE MANA"}
         </div>
@@ -123,7 +123,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
               <span className="text-[6.5px] font-bold uppercase text-stone-500">
                 COURANT
               </span>
-              <div className="w-full h-5 border border-stone-400 rounded bg-white" />
+              <div className="w-full h-5 border border-stone-400 rounded-sm bg-white" />
             </div>
           </div>
         ) : (
@@ -139,7 +139,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
       </div>
 
       {/* Coins */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white text-center flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white text-center shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           PIÈCES & BOURSE
         </div>

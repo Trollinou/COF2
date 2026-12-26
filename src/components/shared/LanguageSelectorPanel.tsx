@@ -88,12 +88,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <span
-            className={`px-2 py-0.5 rounded text-[11px] border ${literacyBadgeClass}`}
+            className={`px-2 py-0.5 rounded-sm text-[11px] border ${literacyBadgeClass}`}
           >
             {getLiteracyLabel(literacy)}
           </span>
           <span
-            className={`px-2 py-0.5 rounded text-[11px] font-mono border ${
+            className={`px-2 py-0.5 rounded-sm text-[11px] font-mono border ${
               isOverLimit
                 ? "bg-red-950/60 text-red-300 border-red-800/70"
                 : remainingSlots > 0
@@ -107,7 +107,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
       </div>
 
       {intNote && (
-        <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-900/40 rounded px-2.5 py-1.5">
+        <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-900/40 rounded-sm px-2.5 py-1.5">
           {intNote}
         </p>
       )}
@@ -121,7 +121,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
           {automaticLanguages.map((lang) => (
             <span
               key={lang}
-              className="px-2.5 py-0.5 rounded text-[11px] bg-stone-800 text-amber-200 border border-stone-700"
+              className="px-2.5 py-0.5 rounded-sm text-[11px] bg-stone-800 text-amber-200 border border-stone-700"
             >
               {lang}
             </span>
@@ -139,7 +139,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
             {selectedLanguages.map((lang) => (
               <span
                 key={lang}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] bg-amber-950/50 text-amber-200 border border-amber-800/70"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-[11px] bg-amber-950/50 text-amber-200 border border-amber-800/70"
               >
                 <span>{lang}</span>
                 {lang.toLowerCase() === "argotien" &&
@@ -188,7 +188,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onAddLanguage(lang)}
-                className={`px-2 py-0.5 rounded text-[11px] transition border ${
+                className={`px-2 py-0.5 rounded-sm text-[11px] transition border ${
                   disabled
                     ? "bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60"
                     : "bg-stone-800 hover:bg-stone-700 text-stone-200 border-stone-700"
@@ -212,12 +212,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 ? "Aucun emplacement disponible"
                 : "Autre langue (dialecte, langue ancienne...)"
             }
-            className="flex-1 bg-stone-900 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-stone-900 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button
             type="submit"
             disabled={noSlotsLeft}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Ajouter</span>
@@ -240,7 +240,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
             {secondaryTalents.map((talent) => (
               <span
                 key={talent}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] bg-indigo-950/50 text-indigo-200 border border-indigo-800/70"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm text-[11px] bg-indigo-950/50 text-indigo-200 border border-indigo-800/70"
               >
                 <span>{talent} (+3)</span>
                 <button
@@ -268,7 +268,7 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onAddSecondaryTalent(example)}
-                className={`px-2 py-0.5 rounded text-[10px] transition border ${
+                className={`px-2 py-0.5 rounded-sm text-[10px] transition border ${
                   disabled
                     ? "bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60"
                     : "bg-stone-900 hover:bg-stone-800 text-stone-300 border-stone-700"
@@ -291,12 +291,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 ? "Aucun emplacement disponible"
                 : "Autre talent secondaire / loisir..."
             }
-            className="flex-1 bg-stone-900 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-stone-900 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button
             type="submit"
             disabled={noSlotsLeft}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Talent</span>

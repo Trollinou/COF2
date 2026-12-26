@@ -66,7 +66,7 @@ export const PeopleStatFilterBar: React.FC<PeopleStatFilterBarProps> = ({
               aria-pressed={Boolean(mode)}
               title={title}
               onClick={() => onToggle(code)}
-              className={`py-1 px-0.5 rounded border text-[10px] font-mono text-center transition ${chipClasses}`}
+              className={`py-1 px-0.5 rounded-sm border text-[10px] font-mono text-center transition ${chipClasses}`}
             >
               {label}
             </button>
@@ -124,7 +124,7 @@ export const ProfileStatFilterBar: React.FC<ProfileStatFilterBarProps> = ({
               aria-pressed={isActive}
               title={title}
               onClick={() => onToggle(code)}
-              className={`py-1 px-0.5 rounded border text-[10px] font-mono text-center transition ${chipClasses}`}
+              className={`py-1 px-0.5 rounded-sm border text-[10px] font-mono text-center transition ${chipClasses}`}
             >
               {code}
             </button>

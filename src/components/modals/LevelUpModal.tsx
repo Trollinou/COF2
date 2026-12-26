@@ -128,10 +128,10 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     .join(" • ");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-stone-900 border border-amber-800/80 rounded-2xl max-w-4xl xl:max-w-5xl 2xl:max-w-6xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 p-5 border-b border-amber-900/60 flex items-center justify-between">
+        <div className="bg-linear-to-r from-amber-950 via-stone-900 to-amber-950 p-5 border-b border-amber-900/60 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-amber-500 text-stone-950 shadow-md">
               <TrendingUp className="w-6 h-6" />
@@ -140,7 +140,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
               <h3 className="font-serif font-bold text-xl text-amber-200 flex items-center space-x-2">
                 <span>Progression : Passage au Niveau {newLevel}</span>
                 {character.isHybrid && (
-                  <span className="text-[10px] bg-indigo-900/80 text-indigo-200 border border-indigo-700 px-2 py-0.5 rounded font-mono uppercase">
+                  <span className="text-[10px] bg-indigo-900/80 text-indigo-200 border border-indigo-700 px-2 py-0.5 rounded-sm font-mono uppercase">
                     Profil Hybride
                   </span>
                 )}
@@ -164,7 +164,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           {feedbackMessage && (
             <div
               role="alert"
-              className="flex items-start justify-between gap-3 rounded-xl border border-amber-700/80 bg-amber-950/70 px-4 py-3 text-xs text-amber-200 shadow"
+              className="flex items-start justify-between gap-3 rounded-xl border border-amber-700/80 bg-amber-950/70 px-4 py-3 text-xs text-amber-200 shadow-sm"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
@@ -173,7 +173,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
               <button
                 type="button"
                 onClick={clearFeedback}
-                className="text-amber-300 hover:text-amber-100 p-0.5 rounded"
+                className="text-amber-300 hover:text-amber-100 p-0.5 rounded-sm"
                 aria-label="Fermer l'alerte"
               >
                 <X className="w-3.5 h-3.5" />
@@ -433,7 +433,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={confirmRollback}
-                  className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-bold shadow transition"
+                  className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition"
                 >
                   {isSubmitting
                     ? "Rétrogradation..."
@@ -454,7 +454,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleConfirm}
-                  className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow transition flex items-center space-x-1.5"
+                  className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition flex items-center space-x-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>

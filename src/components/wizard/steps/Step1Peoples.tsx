@@ -63,7 +63,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   filteredPeoples,
 }) => {
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow space-y-5">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow-sm space-y-5">
       <div className="border-b border-stone-800 pb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-serif font-bold text-lg text-amber-200">
@@ -139,7 +139,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
                         {bonuses.map((b, idx) => (
                           <span
                             key={`b_${idx}`}
-                            className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/70"
+                            className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-sm bg-emerald-950/60 text-emerald-300 border border-emerald-800/70"
                           >
                             {b}
                           </span>
@@ -147,7 +147,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
                         {maluses.map((m, idx) => (
                           <span
                             key={`m_${idx}`}
-                            className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70"
+                            className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70"
                           >
                             {m}
                           </span>

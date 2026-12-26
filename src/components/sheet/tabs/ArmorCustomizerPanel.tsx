@@ -157,12 +157,12 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
         </span>
         <div className="flex items-center gap-2 text-[10px] font-mono">
           {current.tier === "magic" && (
-            <span className="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60">
+            <span className="px-1.5 py-0.5 rounded-sm bg-purple-950/80 text-purple-200 border border-purple-700/60">
               NM {magicLevel}
             </span>
           )}
           {estimatedPrice && (
-            <span className="px-1.5 py-0.5 rounded bg-stone-800 text-amber-300 border border-stone-700">
+            <span className="px-1.5 py-0.5 rounded-sm bg-stone-800 text-amber-300 border border-stone-700">
               ~{estimatedPrice}
             </span>
           )}
@@ -186,7 +186,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
             key={t.id}
             type="button"
             onClick={() => setTier(t.id)}
-            className={`px-2 py-1 rounded border text-[11px] font-semibold transition ${
+            className={`px-2 py-1 rounded-sm border text-[11px] font-semibold transition ${
               current.tier === t.id
                 ? t.id === "magic"
                   ? "bg-purple-700/80 border-purple-400 text-white"
@@ -208,7 +208,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
           value={current.customName ?? ""}
           onChange={(e) => update({ customName: e.target.value || null })}
           placeholder={`Nom affiché (${baseName})`}
-          className="sm:col-span-2 bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+          className="sm:col-span-2 bg-stone-900 border border-stone-700 rounded-sm px-2.5 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
         />
         <label className="flex items-center gap-1.5 text-[11px] text-stone-300 cursor-pointer">
           <input
@@ -237,7 +237,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
               onChange={(e) =>
                 update({ magicBonus: Number.parseInt(e.target.value, 10) || 0 })
               }
-              className="bg-stone-900 border border-purple-700/70 rounded px-2 py-1 font-mono text-purple-200 text-xs"
+              className="bg-stone-900 border border-purple-700/70 rounded-sm px-2 py-1 font-mono text-purple-200 text-xs"
             >
               {[0, 1, 2, 3, 4, 5].map((b) => (
                 <option key={b} value={b}>
@@ -264,7 +264,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setRdMode(opt.id)}
-                  className={`px-1.5 py-1 rounded border text-[10px] font-medium transition ${
+                  className={`px-1.5 py-1 rounded-sm border text-[10px] font-medium transition ${
                     currentRdMode === opt.id
                       ? "bg-purple-900/70 border-purple-500 text-purple-100"
                       : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
@@ -288,7 +288,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
                 <label
                   key={prop.kind}
                   title={prop.desc}
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer transition ${
+                  className={`flex items-center gap-1.5 px-2 py-1 rounded-sm border text-[11px] cursor-pointer transition ${
                     checked
                       ? "bg-purple-950/60 border-purple-600/70 text-purple-200"
                       : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
@@ -308,7 +308,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
 
           {isHeavyArmorForShadow &&
             current.properties.some((p) => p.kind === "shadow") && (
-              <p className="text-[10px] text-amber-300 bg-amber-950/30 border border-amber-800/50 rounded px-2 py-1">
+              <p className="text-[10px] text-amber-300 bg-amber-950/30 border border-amber-800/50 rounded-sm px-2 py-1">
                 Note : la propriété Ombre est habituellement limitée
                 jusqu&apos;à la chemise de mailles.
               </p>
@@ -319,7 +319,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
             <select
               value={resSubstance}
               onChange={(e) => setResSubstance(e.target.value)}
-              className="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200"
+              className="bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-[11px] text-stone-200"
             >
               {DEFENSE_SUBSTANCES.map((s) => (
                 <option key={s} value={s}>
@@ -334,12 +334,12 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
               onChange={(e) =>
                 setResAmount(Number.parseInt(e.target.value, 10) || 10)
               }
-              className="w-14 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] font-mono text-stone-200 text-center"
+              className="w-14 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-[11px] font-mono text-stone-200 text-center"
             />
             <button
               type="button"
               onClick={addSubstanceResistance}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-stone-700 text-[11px] text-purple-200"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 border border-stone-700 text-[11px] text-purple-200"
             >
               <Plus className="w-3 h-3" />
               <span>Ajouter</span>
@@ -353,14 +353,14 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
               placeholder="Propriété libre"
               value={customLabel}
               onChange={(e) => setCustomLabel(e.target.value)}
-              className="col-span-4 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200"
+              className="col-span-4 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-[11px] text-stone-200"
             />
             <input
               type="text"
               placeholder="Effet"
               value={customDesc}
               onChange={(e) => setCustomDesc(e.target.value)}
-              className="col-span-5 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200"
+              className="col-span-5 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-[11px] text-stone-200"
             />
             <input
               type="number"
@@ -370,12 +370,12 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
               onChange={(e) =>
                 setCustomNm(Number.parseInt(e.target.value, 10) || 0)
               }
-              className="col-span-1 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-[11px] font-mono text-center text-purple-200"
+              className="col-span-1 bg-stone-900 border border-stone-700 rounded-sm px-1 py-1 text-[11px] font-mono text-center text-purple-200"
             />
             <button
               type="button"
               onClick={addCustomProperty}
-              className="col-span-2 px-1.5 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-stone-700 text-[11px] text-purple-200"
+              className="col-span-2 px-1.5 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 border border-stone-700 text-[11px] text-purple-200"
             >
               + Libre
             </button>
@@ -390,7 +390,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
                 p.kind === "substance_resistance" || p.kind === "custom" ? (
                   <span
                     key={`${p.kind}-${idx}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/70 border border-purple-700/60 text-[10px] text-purple-200"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-purple-950/70 border border-purple-700/60 text-[10px] text-purple-200"
                   >
                     <span>{formatDefensePropertyBadge(p)}</span>
                     <button
@@ -415,7 +415,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
         value={current.notes ?? ""}
         onChange={(e) => update({ notes: e.target.value || null })}
         placeholder="Notes complémentaires (origine, histoire, malédiction...)"
-        className="w-full bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-[11px] text-stone-300 focus:border-amber-500 focus:outline-none"
+        className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2.5 py-1.5 text-[11px] text-stone-300 focus:border-amber-500 focus:outline-none"
       />
 
       {/* Explicit actions footer (changes are previewed live in Defense) */}
@@ -423,7 +423,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-stone-400 hover:text-red-300 hover:bg-stone-900 transition"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] text-stone-400 hover:text-red-300 hover:bg-stone-900 transition"
         >
           <RotateCcw className="w-3 h-3" />
           <span>Réinitialiser</span>
@@ -435,14 +435,14 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
               onChange(initialSnapshotRef.current);
               onClose();
             }}
-            className="px-2.5 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-[11px] font-medium"
+            className="px-2.5 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-300 text-[11px] font-medium"
           >
             Annuler
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 text-[11px] font-bold shadow"
+            className="px-3 py-1 rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 text-[11px] font-bold shadow-sm"
           >
             Enregistrer
           </button>

@@ -172,14 +172,14 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => updateFixedStat(stat, -1)}
-                    className="w-6 h-6 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold"
+                    className="w-6 h-6 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold"
                   >
                     -
                   </button>
                   <button
                     type="button"
                     onClick={() => updateFixedStat(stat, 1)}
-                    className="w-6 h-6 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold"
+                    className="w-6 h-6 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold"
                   >
                     +
                   </button>
@@ -205,14 +205,14 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
             <button
               type="button"
               onClick={() => addStatChoice(1)}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded bg-emerald-950/70 border border-emerald-800/80 text-emerald-300 hover:bg-emerald-900/70"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-sm bg-emerald-950/70 border border-emerald-800/80 text-emerald-300 hover:bg-emerald-900/70"
             >
               <Plus className="w-3.5 h-3.5" /> Ajouter un choix Bonus (+1)
             </button>
             <button
               type="button"
               onClick={() => addStatChoice(-1)}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded bg-red-950/70 border border-red-800/80 text-red-300 hover:bg-red-900/70"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-sm bg-red-950/70 border border-red-800/80 text-red-300 hover:bg-red-900/70"
             >
               <Plus className="w-3.5 h-3.5" /> Ajouter un choix Malus (-1)
             </button>
@@ -257,7 +257,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                             parseInt(e.target.value, 10),
                           )
                         }
-                        className="bg-stone-900 border border-stone-700 rounded px-2 py-0.5 text-xs font-mono font-bold text-stone-100"
+                        className="bg-stone-900 border border-stone-700 rounded-sm px-2 py-0.5 text-xs font-mono font-bold text-stone-100"
                       >
                         {[-3, -2, -1, 1, 2, 3].map((v) => (
                           <option key={v} value={v}>
@@ -266,7 +266,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                         ))}
                       </select>
                       <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-sm border ${
                           isBonus
                             ? "bg-emerald-950 border-emerald-800 text-emerald-200"
                             : "bg-red-950 border-red-800 text-red-200"
@@ -299,7 +299,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                           key={stat}
                           type="button"
                           onClick={() => updateStatChoiceOption(cIdx, stat)}
-                          className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                          className={`px-2.5 py-1 rounded-sm text-xs font-bold transition-all ${
                             active
                               ? isBonus
                                 ? "bg-emerald-600 text-stone-950 shadow-md scale-105 ring-2 ring-emerald-400"
@@ -317,7 +317,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                         onClick={() =>
                           updateStatChoiceOption(cIdx, "ANY_LOWEST")
                         }
-                        className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                        className={`px-2.5 py-1 rounded-sm text-xs font-bold transition-all ${
                           isAnyLowest
                             ? "bg-amber-600 text-stone-950 shadow-md ring-2 ring-amber-400"
                             : "bg-stone-900 text-amber-400/80 hover:bg-stone-800 hover:text-amber-300"
@@ -358,7 +358,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
               onChange={(e) =>
                 updateField("racialPathId", e.target.value || null)
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Aucune</option>
               {racialPaths.map((p) => (
@@ -389,7 +389,7 @@ export const PeopleStatsPathsTab: React.FC<PeopleStatsPathsTabProps> = ({
                   selected.length > 0 ? selected : undefined,
                 );
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-28 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 h-28 focus:outline-none focus:border-amber-500"
             >
               {racialPaths.map((p) => (
                 <option key={p.id} value={p.id}>

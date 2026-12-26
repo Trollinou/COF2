@@ -89,7 +89,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
   };
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow space-y-5">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow-sm space-y-5">
       <div className="border-b border-stone-800 pb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-serif font-bold text-lg text-amber-200">
@@ -118,9 +118,9 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
             <button
               type="button"
               onClick={() => handleToggleHybrid(false)}
-              className={`px-3 py-1 rounded font-medium transition ${
+              className={`px-3 py-1 rounded-sm font-medium transition ${
                 !isHybrid
-                  ? "bg-amber-600 text-stone-950 font-bold shadow"
+                  ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                   : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -135,11 +135,11 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                   ? "L'hybridation dès le niveau 1 est désactivée en mode Voies d'historique (disponible dès le niveau 2)"
                   : undefined
               }
-              className={`px-3 py-1 rounded font-medium transition flex items-center space-x-1.5 ${
+              className={`px-3 py-1 rounded-sm font-medium transition flex items-center space-x-1.5 ${
                 isHistoricalPathsEnabled
                   ? "text-stone-600 cursor-not-allowed opacity-50"
                   : isHybrid
-                    ? "bg-amber-600 text-stone-950 font-bold shadow"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                     : "text-stone-400 hover:text-stone-200"
               }`}
             >
@@ -150,13 +150,13 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
         </div>
 
         {isHistoricalPathsEnabled && (
-          <span className="text-[11px] text-emerald-300/90 bg-emerald-950/50 px-2.5 py-1 rounded border border-emerald-800/60">
+          <span className="text-[11px] text-emerald-300/90 bg-emerald-950/50 px-2.5 py-1 rounded-sm border border-emerald-800/60">
             Voies d&apos;historique (Atlas) : 1 seule voie de profil au niv. 1
             (hybridation disponible dès le niv. 2).
           </span>
         )}
         {!isHistoricalPathsEnabled && isHybrid && (
-          <span className="text-[11px] text-amber-300/90 bg-amber-950/60 px-2.5 py-1 rounded border border-amber-900/60">
+          <span className="text-[11px] text-amber-300/90 bg-amber-950/60 px-2.5 py-1 rounded-sm border border-amber-900/60">
             Règles COF2 chap. 9 : 1 Profil Principal + 1 Profil Secondaire
           </span>
         )}
@@ -164,7 +164,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
 
       {/* Hybrid Configuration Banner */}
       {isHybrid && selectedProfile && (
-        <div className="bg-gradient-to-r from-amber-950/50 via-stone-950 to-amber-950/50 p-4 rounded-xl border border-amber-800/80 space-y-3">
+        <div className="bg-linear-to-r from-amber-950/50 via-stone-950 to-amber-950/50 p-4 rounded-xl border border-amber-800/80 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/40 pb-2">
             <div className="flex items-center space-x-2">
               <Shuffle className="w-4 h-4 text-amber-400" />
@@ -216,7 +216,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
               <select
                 value={character.secondaryProfileId || ""}
                 onChange={(e) => handleSelectSecondaryProfile(e.target.value)}
-                className="w-full bg-stone-950 border border-amber-700/60 rounded px-2.5 py-1.5 text-xs text-amber-200 focus:outline-none focus:border-amber-400"
+                className="w-full bg-stone-950 border border-amber-700/60 rounded-sm px-2.5 py-1.5 text-xs text-amber-200 focus:outline-none focus:border-amber-400"
               >
                 {availableHybridProfiles.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -227,7 +227,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                 ))}
               </select>
               {isSecondarySourceDisabled && (
-                <div className="flex items-center justify-between gap-2 p-2 rounded bg-amber-950/40 border border-amber-700/60 text-[11px] text-amber-200">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-sm bg-amber-950/40 border border-amber-700/60 text-[11px] text-amber-200">
                   <span className="flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>
@@ -271,9 +271,9 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                   key={fam}
                   type="button"
                   onClick={() => setProfileFamilyFilter(fam)}
-                  className={`py-1 px-1 rounded text-center font-medium transition truncate ${
+                  className={`py-1 px-1 rounded-sm text-center font-medium transition truncate ${
                     profileFamilyFilter === fam
-                      ? "bg-amber-600 text-stone-950 font-bold shadow"
+                      ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                       : "text-stone-400 hover:text-stone-200"
                   }`}
                 >
@@ -332,7 +332,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                         </span>
                         <SourceBadge source={prof.source} />
                         {isSecondary && (
-                          <span className="text-[9px] bg-purple-900 text-purple-200 px-1.5 py-0.2 rounded font-bold uppercase shrink-0">
+                          <span className="text-[9px] bg-purple-900 text-purple-200 px-1.5 py-0.2 rounded-sm font-bold uppercase shrink-0">
                             Secondaire
                           </span>
                         )}
@@ -356,7 +356,7 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
                       {prof.primaryStats.map((st, idx) => (
                         <span
                           key={st}
-                          className={`px-1 py-0.2 rounded text-[9px] font-mono font-bold ${
+                          className={`px-1 py-0.2 rounded-sm text-[9px] font-mono font-bold ${
                             idx === 0
                               ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                               : "bg-stone-900 text-stone-400 border border-stone-800"

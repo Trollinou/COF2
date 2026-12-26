@@ -74,7 +74,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-red-900/80 text-red-200 font-mono">
+                        <span className="text-xs uppercase px-2 py-0.5 rounded-sm bg-red-900/80 text-red-200 font-mono">
                           {issue.category}
                         </span>
                         <span className="font-semibold text-stone-200">
@@ -95,7 +95,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       onClick={() =>
                         onSelectTarget(issue.category, issue.targetId)
                       }
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-red-900/60 hover:bg-red-800 text-red-100 rounded text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-red-900/60 hover:bg-red-800 text-red-100 rounded-sm text-xs font-medium transition-colors"
                     >
                       Corriger <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -119,7 +119,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs uppercase px-2 py-0.5 rounded bg-amber-900/60 text-amber-200 font-mono">
+                        <span className="text-xs uppercase px-2 py-0.5 rounded-sm bg-amber-900/60 text-amber-200 font-mono">
                           {issue.category}
                         </span>
                         <span className="font-semibold text-stone-200">
@@ -140,7 +140,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       onClick={() =>
                         onSelectTarget(issue.category, issue.targetId)
                       }
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-900/50 hover:bg-amber-800/80 text-amber-100 rounded text-xs font-medium transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-900/50 hover:bg-amber-800/80 text-amber-100 rounded-sm text-xs font-medium transition-colors"
                     >
                       Inspecter <ArrowRight className="w-3.5 h-3.5" />
                     </button>

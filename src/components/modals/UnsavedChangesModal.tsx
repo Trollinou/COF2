@@ -27,7 +27,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
       : "charger un autre personnage";
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
       <div className="w-full max-w-md bg-stone-900 border border-stone-700/80 rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 bg-stone-950/80 border-b border-stone-800">
@@ -79,7 +79,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
           <button
             type="button"
             onClick={onSaveAndContinue}
-            className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 shadow transition"
+            className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 shadow-sm transition"
           >
             <FileDown className="w-3.5 h-3.5" />
             <span>Sauvegarder</span>

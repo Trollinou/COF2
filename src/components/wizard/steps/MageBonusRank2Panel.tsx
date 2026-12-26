@@ -65,7 +65,7 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
   };
 
   return (
-    <div className="bg-stone-950/80 p-4 rounded-xl border border-cyan-800/70 space-y-3 shadow">
+    <div className="bg-stone-950/80 p-4 rounded-xl border border-cyan-800/70 space-y-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-800">
         <div className="flex items-center space-x-2">
           <Sparkles className="w-4 h-4 text-cyan-400" />
@@ -74,7 +74,7 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
           </h4>
         </div>
         <span
-          className={`font-mono text-xs px-2.5 py-0.5 rounded font-bold border ${
+          className={`font-mono text-xs px-2.5 py-0.5 rounded-sm font-bold border ${
             selectedRank2
               ? "bg-emerald-950/80 text-emerald-300 border-emerald-700"
               : "bg-amber-950/80 text-amber-300 border-amber-700"
@@ -129,7 +129,7 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
                     {pathData.name}
                   </span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-sm font-semibold ${
                       isMagePath
                         ? "bg-cyan-950 text-cyan-300 border border-cyan-800"
                         : "bg-stone-800 text-stone-300 border border-stone-700"
@@ -162,7 +162,7 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
 
               <div className="pt-1 flex items-center justify-end">
                 {isSelected ? (
-                  <span className="inline-flex items-center space-x-1 text-[11px] bg-cyan-500 text-stone-950 font-bold px-2.5 py-0.5 rounded">
+                  <span className="inline-flex items-center space-x-1 text-[11px] bg-cyan-500 text-stone-950 font-bold px-2.5 py-0.5 rounded-sm">
                     <Check className="w-3 h-3" />
                     <span>Capacité Choisie</span>
                   </span>

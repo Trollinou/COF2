@@ -93,7 +93,7 @@ export const Step7PathsSection: React.FC<Step7PathsSectionProps> = ({
                       key={`${pid}_${acq.rank}`}
                       className="text-xs text-stone-200 flex items-start gap-1.5"
                     >
-                      <span className="px-1.5 py-0.2 rounded bg-amber-950/80 text-amber-300 border border-amber-800/60 font-mono text-[10px] shrink-0 mt-0.5">
+                      <span className="px-1.5 py-0.2 rounded-sm bg-amber-950/80 text-amber-300 border border-amber-800/60 font-mono text-[10px] shrink-0 mt-0.5">
                         R{acq.rank}
                       </span>
                       <div>

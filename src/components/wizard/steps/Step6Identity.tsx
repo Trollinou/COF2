@@ -81,7 +81,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
   };
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="flex items-center space-x-3 border-b border-stone-800 pb-4">
         <User className="w-6 h-6 text-amber-400" />
         <div>
@@ -107,7 +107,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
           <button
             type="button"
             onClick={suggestRandomName}
-            className="flex items-center space-x-1.5 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1 rounded text-xs font-medium transition"
+            className="flex items-center space-x-1.5 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1 rounded-sm text-xs font-medium transition"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Suggérer un nom de {selectedPeople.name}</span>
@@ -142,7 +142,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
                   key={sampleName}
                   type="button"
                   onClick={() => update({ name: sampleName })}
-                  className="text-[11px] bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-300 px-2 py-0.5 rounded transition"
+                  className="text-[11px] bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-300 px-2 py-0.5 rounded-sm transition"
                   title="Cliquer pour adopter ce nom"
                 >
                   {sampleName}
@@ -174,7 +174,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             type="text"
             value={character.playerName}
             onChange={(e) => update({ playerName: e.target.value })}
-            className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
             placeholder="Votre nom"
           />
         </div>
@@ -198,7 +198,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             value={effectiveSex}
             disabled={isSexLocked}
             onChange={(e) => update({ sex: e.target.value })}
-            className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {!isSexLocked && <option value="">— Choisir —</option>}
             <option value="Masculin">Masculin</option>
@@ -237,7 +237,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
               }
             }}
             placeholder={ageCheck.suggestedAge}
-            className={`w-full bg-stone-950 border rounded px-3 py-1.5 text-xs text-stone-100 focus:outline-none ${
+            className={`w-full bg-stone-950 border rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:outline-none ${
               ageCheck.valid
                 ? "border-stone-700 focus:border-amber-500"
                 : "border-red-600 focus:border-red-500"
@@ -275,7 +275,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
               }
             }}
             placeholder={selectedPeople.heightRange}
-            className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           />
         </div>
 
@@ -303,7 +303,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
               }
             }}
             placeholder={selectedPeople.weightRange}
-            className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           />
         </div>
       </div>
@@ -321,7 +321,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
           rows={2}
           value={character.physicalTraits || selectedPeople.physicalTraits}
           onChange={(e) => update({ physicalTraits: e.target.value })}
-          className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
+          className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           placeholder="Cicatrice, couleur des cheveux, des yeux, allure..."
         />
       </div>
@@ -347,12 +347,12 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
                 value={character.ideal || ""}
                 onChange={(e) => update({ ideal: e.target.value })}
                 placeholder="Ex: Justice, Courage, Compassion, Clémence..."
-                className="flex-1 bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+                className="flex-1 bg-stone-900 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={rollIdeal}
-                className="flex items-center space-x-1 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1.5 rounded text-xs font-medium transition shrink-0"
+                className="flex items-center space-x-1 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1.5 rounded-sm text-xs font-medium transition shrink-0"
                 title="Tirer un idéal héroïque au hasard (1d20)"
               >
                 <Dices className="w-3.5 h-3.5" />
@@ -374,12 +374,12 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
                 value={character.flaw || ""}
                 onChange={(e) => update({ flaw: e.target.value })}
                 placeholder="Ex: Impulsif, Cupide, Distrait, Superstitieux..."
-                className="flex-1 bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+                className="flex-1 bg-stone-900 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={rollFlaw}
-                className="flex items-center space-x-1 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1.5 rounded text-xs font-medium transition shrink-0"
+                className="flex items-center space-x-1 bg-amber-700 hover:bg-amber-600 text-stone-100 px-2.5 py-1.5 rounded-sm text-xs font-medium transition shrink-0"
                 title="Tirer un travers au hasard (1d20)"
               >
                 <Dices className="w-3.5 h-3.5" />

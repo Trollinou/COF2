@@ -104,11 +104,11 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
         aria-label="Fermer la fenêtre"
         tabIndex={-1}
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default"
+        className="fixed inset-0 bg-black/80 backdrop-blur-xs cursor-default"
       />
       <div className="relative z-10 bg-stone-900 border border-amber-800/70 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="bg-gradient-to-r from-amber-950/90 via-stone-900 to-amber-950/90 px-5 py-4 border-b border-amber-900/50 flex items-center justify-between gap-3">
+        <div className="bg-linear-to-r from-amber-950/90 via-stone-900 to-amber-950/90 px-5 py-4 border-b border-amber-900/50 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-amber-500 text-stone-950 shadow-md">
               <Settings className="w-5 h-5" />
@@ -176,7 +176,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                         !options.baseRules.shieldOverflowCritRd,
                     })
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                  className="mt-0.5 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
                 />
               </label>
 
@@ -200,7 +200,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                         brulepeste: !options.baseRules.brulepeste,
                       })
                     }
-                    className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                    className="mt-0.5 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
                   />
                 </label>
                 {options.baseRules.brulepeste && (
@@ -234,7 +234,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                           }
                         }
                       }}
-                      className="w-20 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-xs font-mono text-amber-200 text-center focus:border-amber-500 focus:outline-none"
+                      className="w-20 bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-xs font-mono text-amber-200 text-center focus:border-amber-500 focus:outline-none"
                     />
                   </div>
                 )}
@@ -268,7 +268,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
-                    className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
+                    className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded-sm border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
                   >
                     {allAtlasEnabled ? "Tout désactiver" : "Tout activer"}
                   </button>
@@ -276,7 +276,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setUnlockingBook("atlas")}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-200 hover:text-white px-2.5 py-1 rounded border border-sky-600/70 bg-sky-950/60 hover:bg-sky-900/70 transition"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-200 hover:text-white px-2.5 py-1 rounded-sm border border-sky-600/70 bg-sky-950/60 hover:bg-sky-900/70 transition"
                   >
                     <KeyRound className="w-3 h-3" />
                     <span>Déverrouiller</span>
@@ -303,7 +303,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       !isAtlasUnlocked
                         ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
                         : checked
-                          ? "cursor-pointer bg-sky-950/25 border-sky-600/70 shadow-sm"
+                          ? "cursor-pointer bg-sky-950/25 border-sky-600/70 shadow-xs"
                           : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
                     }`}
                   >
@@ -323,7 +323,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       disabled={!isAtlasUnlocked}
                       checked={checked}
                       onChange={() => onToggleAtlasRule(rule.id)}
-                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                      className="mt-1 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-sky-500 focus:ring-sky-500 accent-sky-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                   </label>
                 );
@@ -333,7 +333,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   !isAtlasUnlocked
                     ? "opacity-50 bg-stone-950/50 border-stone-800"
                     : options.atlasRules.magicSetting !== "classic"
-                      ? "bg-sky-950/25 border-sky-600/70 shadow-sm"
+                      ? "bg-sky-950/25 border-sky-600/70 shadow-xs"
                       : "bg-stone-950/70 border-stone-800"
                 }`}
               >
@@ -367,7 +367,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                         onClick={() => onSetMagicSetting(opt.id)}
                         className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition disabled:cursor-not-allowed ${
                           active
-                            ? "bg-sky-600 border-sky-400 text-stone-950 shadow"
+                            ? "bg-sky-600 border-sky-400 text-stone-950 shadow-sm"
                             : "bg-stone-900 border-stone-700 text-stone-300 hover:border-stone-600"
                         }`}
                       >
@@ -406,7 +406,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
-                    className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
+                    className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded-sm border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
                   >
                     {allCompagnonEnabled ? "Tout désactiver" : "Tout activer"}
                   </button>
@@ -414,7 +414,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setUnlockingBook("compagnon")}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded-sm border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
                   >
                     <KeyRound className="w-3 h-3" />
                     <span>Déverrouiller</span>
@@ -441,7 +441,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       !isCompagnonUnlocked
                         ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
                         : checked
-                          ? "cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-sm"
+                          ? "cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-xs"
                           : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
                     }`}
                   >
@@ -461,7 +461,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       disabled={!isCompagnonUnlocked}
                       checked={checked}
                       onChange={() => onToggleCompagnonRule(rule.id)}
-                      className="mt-1 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                      className="mt-1 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                   </label>
                 );
@@ -485,7 +485,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition shadow"
+            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition shadow-sm"
           >
             Fermer
           </button>

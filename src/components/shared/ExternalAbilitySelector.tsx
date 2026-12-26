@@ -85,7 +85,7 @@ export const ExternalAbilitySelector: React.FC<
   );
 
   const selectClass =
-    "bg-stone-950 border border-stone-700 rounded px-2 py-1 text-xs text-stone-200 focus:border-indigo-500 outline-none";
+    "bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-xs text-stone-200 focus:border-indigo-500 outline-none";
 
   const renderFreeSelectors = () => {
     const eligibleProfiles = PROFILES.filter((p) => {
@@ -207,7 +207,7 @@ export const ExternalAbilitySelector: React.FC<
   }
 
   return (
-    <div className="mt-2.5 ml-7 p-3 bg-stone-900 border border-indigo-700/60 rounded-xl space-y-2 shadow">
+    <div className="mt-2.5 ml-7 p-3 bg-stone-900 border border-indigo-700/60 rounded-xl space-y-2 shadow-sm">
       <div className="text-[11px] font-semibold text-indigo-300 flex items-center space-x-1.5">
         <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
         <span>{grantRule.label || "Capacité externe choisie :"}</span>
@@ -237,7 +237,7 @@ export const ExternalAbilitySelector: React.FC<
       {grantedPath && grantedRank && (
         <div className="p-2.5 rounded-lg bg-indigo-950/30 border border-indigo-800/50 space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-stone-950 text-[10px] font-mono font-bold">
+            <span className="px-1.5 py-0.5 rounded-sm bg-indigo-600 text-stone-950 text-[10px] font-mono font-bold">
               R{grantedRank.rank}
             </span>
             <span className="font-semibold text-indigo-200 text-xs">

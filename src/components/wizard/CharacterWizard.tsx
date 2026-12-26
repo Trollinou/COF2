@@ -115,7 +115,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
       className="max-w-6xl xl:max-w-7xl 2xl:max-w-[1800px] mx-auto px-4 py-8 space-y-6 focus:outline-none"
     >
       {/* Wizard Progress Stepper */}
-      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow">
+      <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="font-serif font-bold text-amber-200 text-sm">
             Assistant de Création de Héros (COF2)
@@ -152,9 +152,9 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
                     ? "Complétez les étapes précédentes pour débloquer"
                     : undefined
                 }
-                className={`py-1.5 px-2 rounded text-center text-xs font-medium transition flex items-center justify-center gap-1 ${
+                className={`py-1.5 px-2 rounded-sm text-center text-xs font-medium transition flex items-center justify-center gap-1 ${
                   currentStep === s.step
-                    ? "bg-amber-600 text-stone-950 font-bold shadow"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                     : isLocked
                       ? "bg-stone-950 text-stone-600 border border-stone-800/70 opacity-50 cursor-not-allowed"
                       : currentStep > s.step
@@ -175,7 +175,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
       {isReadOnly && (
         <div
           role="status"
-          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow"
+          className="no-print bg-amber-950/50 border border-amber-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm"
         >
           <div className="flex items-start gap-3">
             <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -197,7 +197,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
                   key={book}
                   type="button"
                   onClick={() => onUnlockBook(book)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition shadow-sm"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>Déverrouiller {getExtensionBookLabel(book)}</span>
@@ -381,7 +381,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
                 onClick={() =>
                   setCurrentStep((prev) => Math.min(totalSteps, prev + 1))
                 }
-                className="flex items-center space-x-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950 px-4 py-2 rounded-lg text-sm font-bold transition shadow"
+                className="flex items-center space-x-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-stone-950 px-4 py-2 rounded-lg text-sm font-bold transition shadow-sm"
                 title={currentStepValidation.reason ?? undefined}
               >
                 <span>Suivant</span>
@@ -391,7 +391,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
               <button
                 type="button"
                 onClick={handleFinishWizard}
-                className="flex items-center space-x-1 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition shadow"
+                className="flex items-center space-x-1 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition shadow-sm"
               >
                 <span>Ouvrir la Fiche</span>
                 <CheckCircle2 className="w-4 h-4" />

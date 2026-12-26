@@ -98,7 +98,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
   const hasShield = !!character.equippedShieldId;
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="border-b border-stone-800 pb-4">
         <h3 className="font-serif font-bold text-lg text-amber-200">
           Étape 5 : Équipement & Armes de Départ
@@ -117,7 +117,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
+          <div className="p-2.5 rounded-sm bg-stone-900/80 border border-stone-800">
             <span className="text-stone-400 block text-[10px] uppercase font-semibold">
               Armure autorisée
             </span>
@@ -125,7 +125,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
               {profileRule.summaryArmor}
             </span>
           </div>
-          <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
+          <div className="p-2.5 rounded-sm bg-stone-900/80 border border-stone-800">
             <span className="text-stone-400 block text-[10px] uppercase font-semibold">
               Bouclier autorisé
             </span>
@@ -133,7 +133,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
               {profileRule.summaryShield}
             </span>
           </div>
-          <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
+          <div className="p-2.5 rounded-sm bg-stone-900/80 border border-stone-800">
             <span className="text-stone-400 block text-[10px] uppercase font-semibold">
               Maîtrise d'armes
             </span>
@@ -176,7 +176,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
             </label>
           )}
           {allowedArmors.length === 0 ? (
-            <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
+            <div className="p-2.5 rounded-sm bg-red-950/20 border border-red-900/40 text-xs text-red-300">
               Aucune armure permise pour le profil{" "}
               <strong>{selectedProfile.name}</strong> (interdit par les voies).
             </div>
@@ -188,7 +188,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                 onChange={(e) =>
                   update({ equippedArmorId: e.target.value || undefined })
                 }
-                className="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+                className="w-full bg-stone-900 border border-stone-700 rounded-sm px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               >
                 <option value="">Aucune armure (DEF +0)</option>
                 {allowedArmors.map((a) => (
@@ -204,7 +204,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                 </span>
               </div>
               {equippedArmor?.notes && (
-                <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded px-2.5 py-1.5 mt-1">
+                <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-sm px-2.5 py-1.5 mt-1">
                   {equippedArmor.notes}
                 </p>
               )}
@@ -227,7 +227,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
             </label>
           )}
           {allowedShields.length === 0 ? (
-            <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
+            <div className="p-2.5 rounded-sm bg-red-950/20 border border-red-900/40 text-xs text-red-300">
               Aucun bouclier permis pour le profil{" "}
               <strong>{selectedProfile.name}</strong> (interdit par les voies).
             </div>
@@ -239,7 +239,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                 onChange={(e) =>
                   update({ equippedShieldId: e.target.value || undefined })
                 }
-                className="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+                className="w-full bg-stone-900 border border-stone-700 rounded-sm px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               >
                 <option value="">Aucun bouclier (DEF +0)</option>
                 {allowedShields.map((s) => (
@@ -281,7 +281,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                   e.target.value = "";
                 }
               }}
-              className="bg-stone-900 border border-stone-700 text-xs text-stone-200 rounded px-2.5 py-1.5 focus:border-amber-500 focus:outline-none"
+              className="bg-stone-900 border border-stone-700 text-xs text-stone-200 rounded-sm px-2.5 py-1.5 focus:border-amber-500 focus:outline-none"
               defaultValue=""
             >
               <option value="" disabled>
@@ -339,7 +339,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                   className="flex items-center justify-between p-3 rounded-lg bg-stone-900/70 border border-stone-800"
                 >
                   <div className="flex items-center space-x-3">
-                    <div className="p-2 rounded bg-stone-950 border border-stone-700 text-amber-400">
+                    <div className="p-2 rounded-sm bg-stone-950 border border-stone-700 text-amber-400">
                       {isContact ? (
                         <Swords className="w-4 h-4" />
                       ) : (
@@ -352,11 +352,11 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                           {w.name}
                         </span>
                         {isRacial2H ? (
-                          <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-800/80 px-1.5 py-0.5 rounded font-medium">
+                          <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-800/80 px-1.5 py-0.5 rounded-sm font-medium">
                             2 mains ({selectedPeople.name})
                           </span>
                         ) : w.requiresTwoHands ? (
-                          <span className="text-[10px] bg-stone-800 text-stone-300 border border-stone-700 px-1.5 py-0.5 rounded font-medium">
+                          <span className="text-[10px] bg-stone-800 text-stone-300 border border-stone-700 px-1.5 py-0.5 rounded-sm font-medium">
                             2 mains
                           </span>
                         ) : null}
@@ -372,7 +372,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveWeapon(w.id)}
-                    className="text-stone-500 hover:text-red-400 p-1.5 rounded transition"
+                    className="text-stone-500 hover:text-red-400 p-1.5 rounded-sm transition"
                     title="Supprimer cette arme"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -411,7 +411,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
         <button
           type="button"
           onClick={rollPurse}
-          className="flex items-center space-x-1.5 bg-amber-700 hover:bg-amber-600 text-stone-100 px-3 py-1.5 rounded text-xs font-medium transition"
+          className="flex items-center space-x-1.5 bg-amber-700 hover:bg-amber-600 text-stone-100 px-3 py-1.5 rounded-sm text-xs font-medium transition"
         >
           <Dices className="w-4 h-4" />
           <span>Lancer 2d6</span>

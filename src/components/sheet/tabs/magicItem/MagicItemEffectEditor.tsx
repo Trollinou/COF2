@@ -30,7 +30,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
             onChange={(e) =>
               onChange({ ...effect, stat: e.target.value as StatCode })
             }
-            className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           >
             {ALL_STAT_CODES.map((code) => (
               <option key={code} value={code}>
@@ -49,7 +49,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 bonus: Number.parseInt(e.target.value, 10) || 1,
               })
             }
-            className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
+            className="w-full bg-stone-900 border border-purple-700 rounded-sm px-2 py-1.5 font-mono text-purple-200"
           >
             {[1, 2, 3].map((b) => (
               <option key={b} value={b}>
@@ -75,7 +75,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 resource: e.target.value as MagicResourceTarget,
               })
             }
-            className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           >
             {(["hp", "dr", "pc", "pm"] as MagicResourceTarget[]).map((r) => (
               <option key={r} value={r}>
@@ -96,7 +96,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 bonus: Number.parseInt(e.target.value, 10) || 1,
               })
             }
-            className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
+            className="w-full bg-stone-900 border border-purple-700 rounded-sm px-2 py-1.5 font-mono text-purple-200"
           />
         </label>
       </div>
@@ -118,7 +118,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 magicAttackBonus: Number.parseInt(e.target.value, 10) || 0,
               })
             }
-            className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
+            className="w-full bg-stone-900 border border-purple-700 rounded-sm px-2 py-1.5 font-mono text-purple-200"
           />
         </label>
         <label className="space-y-1">
@@ -133,7 +133,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 magicDamageBonus: Number.parseInt(e.target.value, 10) || 0,
               })
             }
-            className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
+            className="w-full bg-stone-900 border border-purple-700 rounded-sm px-2 py-1.5 font-mono text-purple-200"
           />
         </label>
         <label className="space-y-1">
@@ -148,7 +148,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 elementRestriction: e.target.value || null,
               })
             }
-            className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           />
         </label>
       </div>
@@ -167,7 +167,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
               onChange({ ...effect, skillLabel: e.target.value })
             }
             placeholder="ex. Discrétion, Détection de danger"
-            className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           />
         </label>
         <label className="space-y-1">
@@ -182,7 +182,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 skillBonus: Number.parseInt(e.target.value, 10) || 5,
               })
             }
-            className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
+            className="w-full bg-stone-900 border border-purple-700 rounded-sm px-2 py-1.5 font-mono text-purple-200"
           />
         </label>
       </div>
@@ -200,7 +200,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
             onChange={(e) =>
               onChange({ ...effect, abilityLabel: e.target.value })
             }
-            className="col-span-2 bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="col-span-2 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           />
           <label className="flex items-center gap-1.5 text-stone-400">
             <span>Rang</span>
@@ -215,7 +215,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                   abilityRank: Number.parseInt(e.target.value, 10) || 1,
                 })
               }
-              className="w-12 bg-stone-900 border border-purple-700 rounded px-1.5 py-1 text-center font-mono text-purple-200"
+              className="w-12 bg-stone-900 border border-purple-700 rounded-sm px-1.5 py-1 text-center font-mono text-purple-200"
             />
           </label>
         </div>
@@ -249,7 +249,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                     remainingUses: u,
                   });
                 }}
-                className="w-14 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
+                className="w-14 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-stone-200"
               />
             </label>
           )}
@@ -259,7 +259,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
           placeholder="Effet du pouvoir..."
           value={effect.description}
           onChange={(e) => onChange({ ...effect, description: e.target.value })}
-          className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+          className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
         />
       </div>
     );
@@ -273,7 +273,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
           placeholder="Sort contenu"
           value={effect.spellName}
           onChange={(e) => onChange({ ...effect, spellName: e.target.value })}
-          className="col-span-2 bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+          className="col-span-2 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
         />
         <label className="flex items-center justify-between gap-2 text-stone-300">
           <span>Rang du sort</span>
@@ -288,7 +288,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 spellRank: Number.parseInt(e.target.value, 10) || 1,
               })
             }
-            className="w-14 bg-stone-900 border border-purple-700 rounded px-2 py-1 text-center font-mono text-purple-200"
+            className="w-14 bg-stone-900 border border-purple-700 rounded-sm px-2 py-1 text-center font-mono text-purple-200"
           />
         </label>
         <label className="flex items-center justify-between gap-2 text-stone-300">
@@ -306,7 +306,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 currentCharges: Math.min(effect.currentCharges, c),
               });
             }}
-            className="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
+            className="w-16 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-stone-200"
           />
         </label>
         <input
@@ -319,7 +319,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
               commandWord: e.target.value || null,
             })
           }
-          className="col-span-2 bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+          className="col-span-2 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
         />
       </div>
     );
@@ -337,7 +337,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 kind: e.target.value as ConsumableKind,
               })
             }
-            className="bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+            className="bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
           >
             {(["potion", "scroll", "ammo"] as ConsumableKind[]).map((k) => (
               <option key={k} value={k}>
@@ -356,7 +356,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                 const r = Number.parseInt(e.target.value, 10) || 0;
                 onChange({ ...effect, spellRank: r > 0 ? r : null });
               }}
-              className="w-12 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
+              className="w-12 bg-stone-900 border border-stone-700 rounded-sm px-1 py-1 text-center font-mono text-stone-200"
             />
           </label>
           <label className="flex items-center justify-between gap-1 text-stone-300">
@@ -374,7 +374,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
                   ),
                 })
               }
-              className="w-12 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
+              className="w-12 bg-stone-900 border border-stone-700 rounded-sm px-1 py-1 text-center font-mono text-stone-200"
             />
           </label>
         </div>
@@ -383,7 +383,7 @@ export const MagicItemEffectEditor: React.FC<MagicItemEffectEditorProps> = ({
           placeholder="Effet / description"
           value={effect.description ?? ""}
           onChange={(e) => onChange({ ...effect, description: e.target.value })}
-          className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
+          className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1.5 text-stone-200"
         />
       </div>
     );

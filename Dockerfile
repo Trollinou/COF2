@@ -23,14 +23,14 @@ RUN wasm-pack build crates/cof2-wasm --target web --release --out-dir /app/wasm-
 # ---------------------------------------------------------------------------
 # Stage 2 — Build du frontend React 19 en mode Web (VITE_TARGET=web)
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM node:22-slim AS web-builder
+FROM --platform=$BUILDPLATFORM node:26-slim AS web-builder
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY index.html tsconfig.json vite.config.mts tailwind.config.js postcss.config.cjs ./
+COPY index.html tsconfig.json vite.config.mts ./
 COPY public ./public
 COPY src ./src
 COPY --from=wasm-builder /app/wasm-pkg ./src/platform/wasm-pkg

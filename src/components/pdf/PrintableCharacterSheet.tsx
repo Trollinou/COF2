@@ -205,7 +205,7 @@ export const PrintableCharacterSheet: React.FC<
         <button
           type="button"
           onClick={onPrint}
-          className="flex items-center space-x-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-5 py-2.5 rounded-lg shadow-md transition text-sm cursor-pointer"
+          className="flex items-center space-x-2 bg-linear-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-5 py-2.5 rounded-lg shadow-md transition text-sm cursor-pointer"
         >
           <Printer className="w-4 h-4" />
           <span>Imprimer / Exporter en PDF</span>

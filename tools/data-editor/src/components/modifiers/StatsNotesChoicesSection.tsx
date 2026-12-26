@@ -67,7 +67,7 @@ export const StatsNotesChoicesSection: React.FC<
                       else next[stat] = val - 1;
                       onChangeStats(next);
                     }}
-                    className="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-200"
+                    className="w-5 h-5 rounded-sm bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-200"
                   >
                     -
                   </button>
@@ -79,7 +79,7 @@ export const StatsNotesChoicesSection: React.FC<
                     onClick={() => {
                       onChangeStats({ ...stats, [stat]: val + 1 });
                     }}
-                    className="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-200"
+                    className="w-5 h-5 rounded-sm bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-200"
                   >
                     +
                   </button>
@@ -122,7 +122,7 @@ export const StatsNotesChoicesSection: React.FC<
                   onChangeNotes(next);
                 }}
                 placeholder="ex: +2 aux tests de discrétion en forêt..."
-                className="flex-1 bg-stone-950 border border-stone-800 rounded px-2.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
+                className="flex-1 bg-stone-950 border border-stone-800 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500"
               />
               <button
                 type="button"
@@ -161,7 +161,7 @@ export const StatsNotesChoicesSection: React.FC<
                   onChangeChoices(next);
                 }}
                 placeholder="Intitulé du choix (ex: +1 INT)..."
-                className="flex-1 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-xs font-bold text-orange-200 mr-2"
+                className="flex-1 bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-xs font-bold text-orange-200 mr-2"
               />
 
               <button
@@ -189,7 +189,7 @@ export const StatsNotesChoicesSection: React.FC<
                 }
               }}
               placeholder="Sous-modificateurs JSON de cette option..."
-              className="w-full bg-stone-950 border border-stone-800 rounded p-1.5 font-mono text-[11px] text-emerald-300"
+              className="w-full bg-stone-950 border border-stone-800 rounded-sm p-1.5 font-mono text-[11px] text-emerald-300"
             />
           </div>
         ))}

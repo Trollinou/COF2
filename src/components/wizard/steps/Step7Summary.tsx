@@ -81,7 +81,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
   );
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow space-y-6">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="border-b border-stone-800 pb-4">
         <h3 className="font-serif font-bold text-lg text-amber-200">
           Étape 7 : Bilan du Héros (Niveau 1)
@@ -125,7 +125,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                 racialBonuses.map(({ code, val }) => (
                   <span
                     key={`sum_rb_${code}`}
-                    className="px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/70 font-mono text-[11px]"
+                    className="px-2 py-0.5 rounded-sm bg-emerald-950/60 text-emerald-300 border border-emerald-800/70 font-mono text-[11px]"
                   >
                     +{val} {STAT_NAMES[code]} ({code})
                   </span>
@@ -142,7 +142,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                 racialMaluses.map(({ code, val }) => (
                   <span
                     key={`sum_rm_${code}`}
-                    className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-mono text-[11px]"
+                    className="px-2 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-mono text-[11px]"
                   >
                     {val} {STAT_NAMES[code]} ({code})
                   </span>
@@ -238,13 +238,13 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             <span>Équipement & Armes</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="bg-stone-900 p-2 rounded border border-stone-800">
+            <div className="bg-stone-900 p-2 rounded-sm border border-stone-800">
               <span className="text-[10px] text-stone-400 block">Armure</span>
               <span className="text-stone-200 font-medium">
                 {armor ? `${armor.name} (DEF +${armor.def})` : "Aucune"}
               </span>
             </div>
-            <div className="bg-stone-900 p-2 rounded border border-stone-800">
+            <div className="bg-stone-900 p-2 rounded-sm border border-stone-800">
               <span className="text-[10px] text-stone-400 block">Bouclier</span>
               <span className="text-stone-200 font-medium">
                 {shield ? `${shield.name} (DEF +${shield.def})` : "Aucun"}
@@ -264,7 +264,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                 {character.weapons.map((w) => (
                   <span
                     key={w.id}
-                    className="text-xs bg-stone-900 border border-stone-800 px-2.5 py-1 rounded text-stone-200"
+                    className="text-xs bg-stone-900 border border-stone-800 px-2.5 py-1 rounded-sm text-stone-200"
                   >
                     <strong>{w.name}</strong> ({w.damage}
                     {w.range ? ` • ${w.range}` : ""})
@@ -339,7 +339,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
         <button
           type="button"
           onClick={handleFinishWizard}
-          className="flex items-center space-x-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-6 py-3 rounded-xl shadow-lg transition text-base"
+          className="flex items-center space-x-2 bg-linear-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-6 py-3 rounded-xl shadow-lg transition text-base"
         >
           <CheckCircle2 className="w-5 h-5" />
           <span>Terminer la création et ouvrir la Fiche</span>

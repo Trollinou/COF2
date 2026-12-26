@@ -33,7 +33,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
       <div className="w-full h-full max-h-full border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
         <div className="w-full h-full border border-stone-700 p-1.5 flex flex-col justify-between overflow-hidden">
           {/* Header Block Page 2 (Height: ~16mm) */}
-          <div className="flex items-center justify-between border-b-2 border-amber-900 pb-1 flex-shrink-0">
+          <div className="flex items-center justify-between border-b-2 border-amber-900 pb-1 shrink-0">
             <div>
               <span className="font-serif font-bold text-[10px] text-amber-900 uppercase tracking-widest block">
                 CHRONIQUES OUBLIÉES FANTASY • VOIES & CAPACITÉS DU HÉROS
@@ -66,11 +66,11 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
               return (
                 <div
                   key={path.id}
-                  className="h-full max-h-full border border-stone-700 rounded overflow-hidden bg-white flex flex-col justify-between shadow-2xs"
+                  className="h-full max-h-full border border-stone-700 rounded-sm overflow-hidden bg-white flex flex-col justify-between shadow-2xs"
                 >
                   {/* Path Card Banner */}
                   <div
-                    className={`text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate flex-shrink-0 ${
+                    className={`text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate shrink-0 ${
                       isPrestige
                         ? "bg-purple-900"
                         : isGeo
@@ -106,7 +106,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                           className="py-[1.5px] flex items-start gap-1 text-[6.5px] leading-[1.12]"
                         >
                           <span
-                            className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
+                            className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
                               isAcquired
                                 ? "bg-amber-700 text-white"
                                 : "bg-white text-transparent"
@@ -133,7 +133,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                             </span>
                             {effRank.companions &&
                               effRank.companions.length > 0 && (
-                                <div className="mt-0.5 text-[6px] leading-[1.08] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
+                                <div className="mt-0.5 text-[6px] leading-[1.08] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200">
                                   {(isAcquired && effRank.companions.length > 1
                                     ? [
                                         effRank.companions.find(
@@ -195,9 +195,9 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
               return (
                 <div
                   key={`empty-slot-${slotIdx}`}
-                  className="h-full max-h-full border border-dashed border-stone-400 rounded overflow-hidden bg-stone-50/60 flex flex-col justify-between shadow-2xs"
+                  className="h-full max-h-full border border-dashed border-stone-400 rounded-sm overflow-hidden bg-stone-50/60 flex flex-col justify-between shadow-2xs"
                 >
-                  <div className="bg-stone-600 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center flex-shrink-0">
+                  <div className="bg-stone-600 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center shrink-0">
                     <div>EMPLACEMENT LIBRE • VOIE {slotNumber} / 6</div>
                     <div className="text-[6.5px] font-sans font-normal opacity-90 tracking-normal -mt-0.5">
                       {isLastSlot
@@ -222,7 +222,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
           </div>
 
           {/* Official Sheet Footer Line (Height: ~5mm) */}
-          <div className="border-t border-stone-400 pt-0.5 flex items-center justify-between text-[7px] text-stone-500 flex-shrink-0">
+          <div className="border-t border-stone-400 pt-0.5 flex items-center justify-between text-[7px] text-stone-500 shrink-0">
             <span>Chroniques Oubliées Fantasy 2 • Voies & Spécialités</span>
             <span>
               Impression autorisée pour usage personnel uniquement - © Black

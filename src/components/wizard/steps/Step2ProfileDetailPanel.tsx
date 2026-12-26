@@ -62,7 +62,7 @@ export const Step2ProfileDetailPanel: React.FC<
           <button
             type="button"
             onClick={onOpenOptions}
-            className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
+            className="px-2.5 py-1 rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
           >
             Ouvrir Options
           </button>
@@ -70,14 +70,14 @@ export const Step2ProfileDetailPanel: React.FC<
       )}
 
       {/* PARTIE DROITE SUPÉRIEURE : PRÉSENTATION & CARACS CLÉS */}
-      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-3 shadow-sm">
+      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-3 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="font-serif font-bold text-amber-200 text-base">
               {selectedProfile.name}
             </h4>
             <SourceBadge source={selectedProfile.source} size="md" />
-            <span className="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-medium">
+            <span className="text-[10px] px-2 py-0.5 rounded-sm bg-amber-950 text-amber-300 border border-amber-800 font-medium">
               Famille :{" "}
               {selectedProfile.isFamilySelectable
                 ? character.profileFamily || "À choisir"
@@ -103,7 +103,7 @@ export const Step2ProfileDetailPanel: React.FC<
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 <span>Famille d'intégration du Psionique * :</span>
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-purple-900/80 text-purple-200 font-mono">
+              <span className="text-[10px] px-2 py-0.5 rounded-sm bg-purple-900/80 text-purple-200 font-mono">
                 {character.profileFamily || "Non choisie"}
               </span>
             </div>
@@ -169,7 +169,7 @@ export const Step2ProfileDetailPanel: React.FC<
             {selectedProfile.primaryStats.map((st, idx) => (
               <div
                 key={st}
-                className="flex items-center space-x-1 px-2 py-0.5 rounded bg-stone-900 border border-amber-700/60"
+                className="flex items-center space-x-1 px-2 py-0.5 rounded-sm bg-stone-900 border border-amber-700/60"
               >
                 <span className="text-[10px] text-stone-400">#{idx + 1}</span>
                 <strong className="text-amber-300 text-xs font-mono">
@@ -185,7 +185,7 @@ export const Step2ProfileDetailPanel: React.FC<
       </div>
 
       {/* PARTIE DROITE INFÉRIEURE : ÉQUIPEMENT & VOIES */}
-      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-4 shadow-sm">
+      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-4 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="bg-stone-900/50 p-3 rounded-lg border border-stone-800">
             <strong className="text-amber-300 block mb-1">

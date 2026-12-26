@@ -92,7 +92,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
   const previewPath = selectedCandidate?.path ?? null;
 
   return (
-    <div className="bg-gradient-to-r from-purple-950/40 via-stone-950 to-purple-950/40 border border-purple-800/60 rounded-xl p-4 space-y-3">
+    <div className="bg-linear-to-r from-purple-950/40 via-stone-950 to-purple-950/40 border border-purple-800/60 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Sparkles className="w-4 h-4 text-purple-400" />
@@ -101,7 +101,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
             {newLevel >= 5 ? "≥ 5" : "— Exception"})
           </h4>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-purple-900/60 text-purple-300 border border-purple-700/50 uppercase font-semibold">
+        <span className="text-[10px] px-2 py-0.5 rounded-sm bg-purple-900/60 text-purple-300 border border-purple-700/50 uppercase font-semibold">
           1 seule voie de prestige autorisée
         </span>
       </div>
@@ -152,7 +152,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
           type="button"
           disabled={!selectedPrestigeId || !selectedCandidate?.eligible}
           onClick={onAdoptPrestigePath}
-          className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-stone-950 font-bold text-xs flex items-center space-x-1 transition shadow shrink-0"
+          className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-stone-950 font-bold text-xs flex items-center space-x-1 transition shadow-sm shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Adopter cette voie</span>
@@ -176,12 +176,12 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
             </div>
 
             {selectedCandidate?.eligible ? (
-              <span className="flex items-center space-x-1 text-xs text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+              <span className="flex items-center space-x-1 text-xs text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-sm border border-emerald-800/60">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Conditions remplies</span>
               </span>
             ) : (
-              <span className="flex items-center space-x-1 text-xs text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-800/60">
+              <span className="flex items-center space-x-1 text-xs text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded-sm border border-rose-800/60">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>
                   {selectedCandidate?.reason || "Prérequis non rempli"}
@@ -201,7 +201,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
               {previewPath.ranks.map((r) => (
                 <div
                   key={r.rank}
-                  className="p-2.5 rounded bg-stone-950/60 border border-stone-800 text-xs space-y-1"
+                  className="p-2.5 rounded-sm bg-stone-950/60 border border-stone-800 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-1.5 flex-wrap">

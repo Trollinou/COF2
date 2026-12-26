@@ -50,7 +50,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
                 defenseBonus: Number.parseInt(e.target.value, 10) || 0,
               })
             }
-            className="w-16 bg-stone-900 border border-purple-700 rounded px-2 py-1 font-mono text-center text-purple-200"
+            className="w-16 bg-stone-900 border border-purple-700 rounded-sm px-2 py-1 font-mono text-center text-purple-200"
           />
         </label>
         <label className="flex items-center gap-1.5 text-[11px] text-stone-300 cursor-pointer">
@@ -96,7 +96,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
                 }
                 updateDefenseProps(filtered);
               }}
-              className={`px-1.5 py-1 rounded border text-[10px] font-medium transition ${
+              className={`px-1.5 py-1 rounded-sm border text-[10px] font-medium transition ${
                 rdMode === opt.id
                   ? "bg-purple-900/70 border-purple-500 text-purple-100"
                   : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
@@ -113,7 +113,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
           return (
             <label
               key={prop.kind}
-              className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-sm border text-[11px] cursor-pointer ${
                 checked
                   ? "bg-purple-950/60 border-purple-600 text-purple-200"
                   : "bg-stone-900 border-stone-800 text-stone-400"
@@ -140,7 +140,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
         <select
           value={resSub}
           onChange={(e) => setResSub(e.target.value)}
-          className="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200"
+          className="bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-[11px] text-stone-200"
         >
           {DEFENSE_SUBSTANCES.map((s) => (
             <option key={s} value={s}>
@@ -153,7 +153,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
           min={1}
           value={resAmt}
           onChange={(e) => setResAmt(Number.parseInt(e.target.value, 10) || 10)}
-          className="w-14 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
+          className="w-14 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-stone-200"
         />
         <button
           type="button"
@@ -167,7 +167,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
               },
             ])
           }
-          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-stone-800 border border-stone-700 text-[11px] text-purple-200"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-stone-800 border border-stone-700 text-[11px] text-purple-200"
         >
           <Plus className="w-3 h-3" />
           <span>Ajouter</span>
@@ -178,7 +178,7 @@ export const MagicItemDefenseEditor: React.FC<MagicItemDefenseEditorProps> = ({
           {props.map((p, idx) => (
             <span
               key={`${p.kind}-${idx}`}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/70 border border-purple-700/60 text-[10px] text-purple-200"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-purple-950/70 border border-purple-700/60 text-[10px] text-purple-200"
             >
               {formatDefensePropertyBadge(p)}
               <button

@@ -48,7 +48,7 @@ function renderModifierBadges(modifiers?: RankModifiers) {
         Object.entries(modifiers.stats).map(([st, v]) => (
           <span
             key={st}
-            className="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-800/60 font-mono font-bold"
+            className="px-1.5 py-0.5 rounded-sm bg-purple-950/80 text-purple-200 border border-purple-800/60 font-mono font-bold"
           >
             +{v} {st}
           </span>
@@ -78,7 +78,7 @@ function renderModifierBadges(modifiers?: RankModifiers) {
         return (
           <span
             key={`b_${idx}`}
-            className={`px-1.5 py-0.5 rounded border font-mono font-bold ${colorClass}`}
+            className={`px-1.5 py-0.5 rounded-sm border font-mono font-bold ${colorClass}`}
           >
             {valText} {label}
             {condText}
@@ -88,7 +88,7 @@ function renderModifierBadges(modifiers?: RankModifiers) {
       {modifiers.weaponModifiers?.map((wm, idx) => (
         <span
           key={`wm_${idx}`}
-          className="px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-200 border border-emerald-800/60 font-mono font-bold"
+          className="px-1.5 py-0.5 rounded-sm bg-emerald-950/80 text-emerald-200 border border-emerald-800/60 font-mono font-bold"
         >
           {wm.note || wm.sourceName || "Bonus d’arme"}
         </span>
@@ -146,7 +146,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
 
           {divineBadge && (
             <span
-              className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold"
+              className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded-sm font-semibold"
               title={
                 divineBadge.replacedOriginalTitle
                   ? `Remplace « ${divineBadge.replacedOriginalTitle} »`
@@ -161,7 +161,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
 
           {rank.isSpell && armorMalus > 0 && (
             <span
-              className="text-[10px] bg-red-950 text-red-300 border border-red-800/80 px-2 py-0.5 rounded font-mono font-bold"
+              className="text-[10px] bg-red-950 text-red-300 border border-red-800/80 px-2 py-0.5 rounded-sm font-mono font-bold"
               title="Surcoût en PM pour lancer ce sort avec l'armure actuellement équipée (Règles COF2 chap. 9)"
             >
               +{armorMalus} PM (Armure)
@@ -170,11 +170,11 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
         </div>
 
         {isAcquired ? (
-          <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-600/20 text-amber-300 border border-amber-600/40">
+          <span className="px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-amber-600/20 text-amber-300 border border-amber-600/40">
             Acquise ✓
           </span>
         ) : (
-          <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-stone-900 text-stone-500 border border-stone-800">
+          <span className="px-2.5 py-0.5 rounded-sm text-xs font-medium bg-stone-900 text-stone-500 border border-stone-800">
             Non acquise
           </span>
         )}
@@ -248,7 +248,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
       )}
 
       {rank.rank === 1 && replacedRacial && (
-        <div className="mt-3 ml-7 p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/50 shadow space-y-2">
+        <div className="mt-3 ml-7 p-3 rounded-xl bg-emerald-950/30 border border-emerald-700/50 shadow-sm space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-emerald-900/60">
             <div className="flex items-center space-x-1.5 text-xs font-bold text-emerald-300">
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
@@ -257,7 +257,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
                 {replacedRacial.path.name} • Rang 1)
               </span>
             </div>
-            <span className="text-[10px] bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded border border-emerald-600/50 font-semibold font-mono">
+            <span className="text-[10px] bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded-sm border border-emerald-600/50 font-semibold font-mono">
               Rang 1 acquis ✓
             </span>
           </div>

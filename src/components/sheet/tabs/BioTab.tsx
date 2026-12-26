@@ -46,13 +46,13 @@ export const BioTab: React.FC<BioTabProps> = ({
     <div className="space-y-6">
       {/* Racial Heritage & Benchmark Card */}
       {people && (
-        <div className="bg-stone-900 border border-amber-800/60 rounded-xl p-5 shadow space-y-4">
+        <div className="bg-stone-900 border border-amber-800/60 rounded-xl p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
             <div className="flex items-center space-x-2">
               <span className="font-serif font-bold text-amber-200 text-base">
                 Héritage & Repères du Peuple : {people.name}
               </span>
-              <span className="text-xs font-mono bg-amber-950/70 text-amber-300 border border-amber-800 px-2 py-0.5 rounded">
+              <span className="text-xs font-mono bg-amber-950/70 text-amber-300 border border-amber-800 px-2 py-0.5 rounded-sm">
                 Espérance : {people.lifeExpectancy}
               </span>
             </div>
@@ -87,7 +87,7 @@ export const BioTab: React.FC<BioTabProps> = ({
             <span className="text-xs font-semibold text-amber-400 block mb-1">
               Traits physiques distinctifs du peuple :
             </span>
-            <p className="text-xs text-stone-300 italic bg-stone-950/50 p-2.5 rounded border border-stone-800">
+            <p className="text-xs text-stone-300 italic bg-stone-950/50 p-2.5 rounded-sm border border-stone-800">
               « {people.physicalTraits} »
             </p>
           </div>
@@ -98,7 +98,7 @@ export const BioTab: React.FC<BioTabProps> = ({
               <span className="text-xs font-semibold text-amber-300 block mb-1">
                 Conseils d'interprétation pour {people.name} :
               </span>
-              <p className="text-xs text-stone-400 leading-relaxed bg-stone-950/40 p-2.5 rounded border border-stone-800">
+              <p className="text-xs text-stone-400 leading-relaxed bg-stone-950/40 p-2.5 rounded-sm border border-stone-800">
                 {people.interpretationTip}
               </p>
             </div>
@@ -115,7 +115,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                   Règles COF2 & Compagnon : choix défini lors de la création
                 </span>
               </div>
-              <span className="bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs font-semibold text-amber-300">
+              <span className="bg-stone-900 border border-stone-700 rounded-sm px-3 py-1.5 text-xs font-semibold text-amber-300">
                 {getPathById(character.selectedPathIds[2])?.name ||
                   character.selectedPathIds[2]}
               </span>
@@ -141,7 +141,7 @@ export const BioTab: React.FC<BioTabProps> = ({
           const specialistInfo = getSpecialistDivineAbilityInfo(character);
 
           return (
-            <div className="bg-stone-900 border border-amber-800/80 rounded-xl p-5 shadow space-y-4">
+            <div className="bg-stone-900 border border-amber-800/80 rounded-xl p-5 shadow-sm space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
                 <div className="flex items-center space-x-2">
                   <Sparkles className="w-4 h-4 text-amber-400" />
@@ -149,7 +149,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                     Sacerdoce & Divinité tutélaire
                   </span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-800">
+                <span className="px-2.5 py-0.5 rounded-sm text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-800">
                   {activeDomain
                     ? "Spécialiste • Voie de Domaine"
                     : specialistInfo
@@ -190,7 +190,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-stone-400 italic bg-amber-950/30 p-2 rounded border border-amber-900/40">
+                  <div className="text-[11px] text-stone-400 italic bg-amber-950/30 p-2 rounded-sm border border-amber-900/40">
                     ℹ️ Cette voie de domaine remplace la voie de peuple pour la
                     progression sacerdotale. La capacité originale de rang 1 du
                     peuple (<em>{defaultRacial?.ranks[0]?.title}</em>) reste
@@ -228,7 +228,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-xs bg-amber-950/30 p-2.5 rounded border border-amber-900/40 space-y-1">
+                  <div className="text-xs bg-amber-950/30 p-2.5 rounded-sm border border-amber-900/40 space-y-1">
                     <div className="text-amber-200 font-semibold">
                       Capacité divine (Rang {specialistInfo.rank}) :{" "}
                       {specialistInfo.rankData.title}
@@ -252,7 +252,7 @@ export const BioTab: React.FC<BioTabProps> = ({
         })()}
 
       {/* Bio & Appearance Custom Fields */}
-      <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow space-y-4">
+      <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow-sm space-y-4">
         <h4 className="font-serif font-bold text-amber-200 text-base border-b border-stone-800 pb-2">
           Mensurations & Traits Personnels
         </h4>
@@ -307,7 +307,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                 }
               }}
               placeholder={people?.startingAge}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
             />
           </div>
           <div>
@@ -322,7 +322,7 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.sex || ""}
               onChange={(e) => updateCharacter({ sex: e.target.value })}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
             />
           </div>
           <div>
@@ -344,7 +344,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                 }
               }}
               placeholder={people?.heightRange}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
             />
           </div>
           <div>
@@ -366,7 +366,7 @@ export const BioTab: React.FC<BioTabProps> = ({
                 }
               }}
               placeholder={people?.weightRange}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
             />
           </div>
         </div>
@@ -386,7 +386,7 @@ export const BioTab: React.FC<BioTabProps> = ({
               updateCharacter({ physicalTraits: e.target.value })
             }
             placeholder="Traits du visage, couleur des yeux, cicatrices, coiffure..."
-            className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
           />
         </div>
 
@@ -403,7 +403,7 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.ideal || ""}
               onChange={(e) => updateCharacter({ ideal: e.target.value })}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
               placeholder="Ex: Justice, Courage, Compassion..."
             />
           </div>
@@ -419,7 +419,7 @@ export const BioTab: React.FC<BioTabProps> = ({
               type="text"
               value={character.flaw || ""}
               onChange={(e) => updateCharacter({ flaw: e.target.value })}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
               placeholder="Ex: Impulsif, Cupide, Superstitieux..."
             />
           </div>
@@ -479,7 +479,7 @@ export const BioTab: React.FC<BioTabProps> = ({
             value={character.notes || ""}
             onChange={(e) => updateCharacter({ notes: e.target.value })}
             placeholder="Origines, famille, serments, aventures marquantes..."
-            className="w-full bg-stone-950 border border-stone-700 rounded p-3 text-xs text-stone-200 leading-relaxed focus:border-amber-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-3 text-xs text-stone-200 leading-relaxed focus:border-amber-500 focus:outline-none"
           />
         </div>
       </div>

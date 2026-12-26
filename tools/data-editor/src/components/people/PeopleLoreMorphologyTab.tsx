@@ -50,7 +50,7 @@ export const PeopleLoreMorphologyTab: React.FC<
             rows={4}
             value={people.description || ""}
             onChange={(e) => updateField("description", e.target.value)}
-            className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500 leading-relaxed"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500 leading-relaxed"
           />
         </div>
 
@@ -70,7 +70,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               updateField("interpretationTip", e.target.value || undefined)
             }
             placeholder="ex: Joyeux, optimiste, curieux de tout et intarissable sur ses passions insolites..."
-            className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500 leading-relaxed"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500 leading-relaxed"
           />
         </div>
       </div>
@@ -94,7 +94,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.startingAge || ""}
               onChange={(e) => updateField("startingAge", e.target.value)}
               placeholder="ex: 18 ans"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
           <div>
@@ -110,7 +110,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.lifeExpectancy || ""}
               onChange={(e) => updateField("lifeExpectancy", e.target.value)}
               placeholder="ex: 80 ans"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
           <div>
@@ -126,7 +126,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.heightRange || ""}
               onChange={(e) => updateField("heightRange", e.target.value)}
               placeholder="ex: 1,60 m à 1,90 m"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
           <div>
@@ -142,7 +142,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.weightRange || ""}
               onChange={(e) => updateField("weightRange", e.target.value)}
               placeholder="ex: 60 à 90 kg"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
         </div>
@@ -161,7 +161,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.defaultLanguages || ""}
               onChange={(e) => updateField("defaultLanguages", e.target.value)}
               placeholder="ex: Commun, Elfique"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
 
@@ -178,7 +178,7 @@ export const PeopleLoreMorphologyTab: React.FC<
               value={people.physicalTraits || ""}
               onChange={(e) => updateField("physicalTraits", e.target.value)}
               placeholder="ex: Fin et élancé, oreilles pointues..."
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@ export const PeopleLoreMorphologyTab: React.FC<
             <button
               type="button"
               onClick={generateReperes}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded bg-amber-950/70 border border-amber-800/80 text-amber-300 hover:bg-amber-900/70"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-sm bg-amber-950/70 border border-amber-800/80 text-amber-300 hover:bg-amber-900/70"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>✨ Générer / Synchroniser depuis la morphologie</span>
@@ -207,7 +207,7 @@ export const PeopleLoreMorphologyTab: React.FC<
             value={people.reperes || ""}
             onChange={(e) => updateField("reperes", e.target.value)}
             placeholder="**Âge de départ :** ...&#10;**Taille :** ..."
-            className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs font-mono text-stone-200 focus:outline-none focus:border-amber-500 leading-relaxed"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs font-mono text-stone-200 focus:outline-none focus:border-amber-500 leading-relaxed"
           />
         </div>
       </div>

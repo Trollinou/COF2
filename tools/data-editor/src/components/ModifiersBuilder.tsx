@@ -172,7 +172,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                 setShowPresetsMenu(!showPresetsMenu);
                 setShowAddMenu(false);
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded bg-stone-900 border border-stone-700 text-amber-300 hover:bg-stone-800 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-sm bg-stone-900 border border-stone-700 text-amber-300 hover:bg-stone-800 transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>Presets COF2</span>
@@ -274,7 +274,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
                 setShowAddMenu(!showAddMenu);
                 setShowPresetsMenu(false);
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold shadow transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold shadow-sm transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Ajouter un Effet</span>
@@ -389,11 +389,11 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
             )}
           </div>
 
-          <div className="flex items-center rounded bg-stone-900 border border-stone-800 p-0.5">
+          <div className="flex items-center rounded-sm bg-stone-900 border border-stone-800 p-0.5">
             <button
               type="button"
               onClick={() => setViewMode("visual")}
-              className={`p-1 rounded text-xs transition-colors ${
+              className={`p-1 rounded-sm text-xs transition-colors ${
                 viewMode === "visual"
                   ? "bg-amber-600 text-stone-950 font-bold"
                   : "text-stone-400 hover:text-stone-200"
@@ -405,7 +405,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
             <button
               type="button"
               onClick={() => setViewMode("json")}
-              className={`p-1 rounded text-xs transition-colors ${
+              className={`p-1 rounded-sm text-xs transition-colors ${
                 viewMode === "json"
                   ? "bg-amber-600 text-stone-950 font-bold"
                   : "text-stone-400 hover:text-stone-200"
@@ -450,7 +450,7 @@ export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
               }
             }}
             placeholder="{\n  // Aucun modificateur actif\n}"
-            className="w-full bg-stone-900 border border-stone-800 rounded p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-amber-500 leading-relaxed"
+            className="w-full bg-stone-900 border border-stone-800 rounded-sm p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-amber-500 leading-relaxed"
           />
           <p className="text-[11px] text-stone-500">
             Édition directe en JSON. Toute modification est immédiatement

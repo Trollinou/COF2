@@ -96,7 +96,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
         return (
           <div
             key={pathId}
-            className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow"
+            className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow-sm"
           >
             {/* Path Header */}
             <button
@@ -115,7 +115,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                   {pathData.name}
                 </span>
                 <span
-                  className={`text-[10px] uppercase tracking-wide px-2 py-0.5 rounded ${
+                  className={`text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-sm ${
                     pathData.type === "prestige"
                       ? "bg-purple-900/60 text-purple-300 border border-purple-700/50"
                       : isHybrid
@@ -155,7 +155,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                   </span>
                 )}
                 {pathReplacedRacial && (
-                  <span className="text-[10px] bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800/80 flex items-center space-x-1 font-medium">
+                  <span className="text-[10px] bg-emerald-950/80 text-emerald-300 px-2 py-0.5 rounded-sm border border-emerald-800/80 flex items-center space-x-1 font-medium">
                     <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
                     <span>+ Peuple : {pathReplacedRacial.rank1.title}</span>
                   </span>
@@ -169,11 +169,11 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                   return (
                     <span
                       key={r.rank}
-                      className={`w-6 h-6 rounded flex items-center justify-center text-xs font-mono font-bold ${
+                      className={`w-6 h-6 rounded-sm flex items-center justify-center text-xs font-mono font-bold ${
                         acquired
                           ? pathData.type === "prestige"
-                            ? "bg-purple-500 text-stone-950 shadow"
-                            : "bg-amber-500 text-stone-950 shadow"
+                            ? "bg-purple-500 text-stone-950 shadow-sm"
+                            : "bg-amber-500 text-stone-950 shadow-sm"
                           : "bg-stone-800 text-stone-500 border border-stone-700"
                       }`}
                     >
@@ -229,7 +229,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
 
       {/* Active Situational Notes & Reminders */}
       {stats.situationalNotes.length > 0 && (
-        <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-2.5">
+        <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-2.5">
           <div className="flex items-center space-x-2 text-xs font-bold text-amber-300 uppercase tracking-wide border-b border-stone-800 pb-2">
             <Shield className="w-4 h-4 text-amber-400" />
             <span>

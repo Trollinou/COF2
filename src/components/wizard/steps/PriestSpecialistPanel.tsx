@@ -36,7 +36,7 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
             {isEvilAtlasDeity ? (
               <SourceBadge source="atlas" size="md" />
             ) : (
-              <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-bold uppercase tracking-wide">
+              <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded-sm font-bold uppercase tracking-wide">
                 Livre de Base
               </span>
             )}
@@ -72,7 +72,7 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
             <button
               type="button"
               onClick={onOpenOptions}
-              className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
+              className="px-2.5 py-1 rounded-sm bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition shrink-0"
             >
               Ouvrir Options
             </button>
@@ -84,7 +84,7 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
       <div className="p-3 rounded-lg bg-stone-900/80 border border-amber-700/60 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1 text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-2 py-0.5 rounded font-bold uppercase">
+            <span className="inline-flex items-center gap-1 text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-2 py-0.5 rounded-sm font-bold uppercase">
               <Sparkles className="w-3 h-3 text-amber-400" />
               Capacité divine • Rang {rank}
             </span>
@@ -126,7 +126,7 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
                     onClick={() => onSelectReplacedPath(pid)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition text-left ${
                       isChosen
-                        ? "bg-amber-600 text-stone-950 border-amber-500 font-bold shadow"
+                        ? "bg-amber-600 text-stone-950 border-amber-500 font-bold shadow-sm"
                         : "bg-stone-900 hover:bg-stone-800 text-stone-200 border-stone-700"
                     }`}
                   >

@@ -69,7 +69,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                   updateField("equipmentRules", null);
                 }
               }}
-              className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
+              className="rounded-sm border-stone-700 text-amber-500 focus:ring-amber-500"
             />
             <span>Activer les règles spéciales</span>
           </label>
@@ -95,7 +95,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                       e.target.value || undefined,
                     )
                   }
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                 >
                   <option value="">Aucune</option>
                   {allArmors
@@ -129,7 +129,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                     )
                   }
                   placeholder="ex: 2"
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -155,7 +155,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                     )
                   }
                   placeholder="ex: 10"
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
                 />
               </div>
 
@@ -179,7 +179,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                     )
                   }
                   placeholder="ex: 4"
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
                 />
               </div>
 
@@ -203,7 +203,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                     )
                   }
                   placeholder="ex: 8"
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100"
                 />
               </div>
             </div>
@@ -230,7 +230,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                       selected.length > 0 ? selected : undefined,
                     );
                   }}
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-32 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 h-32 focus:outline-none focus:border-amber-500"
                 >
                   {allWeapons.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -260,7 +260,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                       selected.length > 0 ? selected : undefined,
                     );
                   }}
-                  className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-32 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 h-32 focus:outline-none focus:border-amber-500"
                 >
                   {allWeapons.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -286,7 +286,7 @@ export const PeopleEquipmentTab: React.FC<PeopleEquipmentTabProps> = ({
                   updateEquipmentRule("summary", e.target.value || undefined)
                 }
                 placeholder="ex: Taille Halfelin : Armes 1d8 à 1d10 DM obligatoirement à deux mains..."
-                className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>

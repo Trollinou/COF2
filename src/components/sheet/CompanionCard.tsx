@@ -78,7 +78,7 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
           {displayHp && (
             <span
-              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-red-950/80 text-red-200 border border-red-800/50 font-bold"
+              className="flex items-center space-x-1 px-2 py-0.5 rounded-sm bg-red-950/80 text-red-200 border border-red-800/50 font-bold"
               title="Points de vie / vigueur"
             >
               <Heart className="w-3 h-3 text-red-400 inline" />
@@ -87,7 +87,7 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
           )}
           {displayDef && (
             <span
-              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-blue-950/80 text-blue-200 border border-blue-800/50 font-bold"
+              className="flex items-center space-x-1 px-2 py-0.5 rounded-sm bg-blue-950/80 text-blue-200 border border-blue-800/50 font-bold"
               title="Défense"
             >
               <Shield className="w-3 h-3 text-blue-400 inline" />
@@ -96,7 +96,7 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
           )}
           {displayInit && (
             <span
-              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-800/50 font-bold"
+              className="flex items-center space-x-1 px-2 py-0.5 rounded-sm bg-amber-950/80 text-amber-200 border border-amber-800/50 font-bold"
               title="Initiative"
             >
               <Zap className="w-3 h-3 text-amber-400 inline" />

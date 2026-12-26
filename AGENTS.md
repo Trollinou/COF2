@@ -175,7 +175,7 @@ COF2/
 3. **Gabarit A4 et Impression (`@media print`)** :
    - Respect strict du format 210mm x 297mm en 2 pages pour la fiche officielle.
    - Classe utilitaire `no-print` sur tous les contrôles d'interface interactive.
-   - **Invariants `@media print` (anti pages blanches)** : neutraliser les ancêtres `flex` (`display: block !important; overflow: visible !important;`), utiliser `@page { size: A4 portrait; margin: 5mm; }`, cadrer `.print-page` à `height: 284mm; max-height: 284mm;` (cadres internes en `h-full` / `flex-1 min-h-0`), et poser le saut de page **uniquement** entre les pages (`.print-page + .print-page { break-before: page }`, jamais `break-after: page` ni `break-inside: avoid`).
+   - **Invariants `@media print` (anti pages blanches)** : neutraliser les ancêtres `flex` (`display: block !important; overflow: visible !important;`), utiliser `@page { size: A4 portrait; margin: 5mm; }`, cadrer `.print-page` à `height: 266mm; max-height: 266mm;` (cadres internes en `h-full` / `flex-1 min-h-0`), et poser le saut de page **uniquement** entre les pages (`.print-page + .print-page { break-before: page }`, jamais `break-after: page` ni `break-inside: avoid`).
    - **CSP Web WASM** : ne jamais ajouter `'wasm-unsafe-eval'` directement dans `index.html` (la cible Desktop conserve `script-src 'self'` strict) ; laisser le plugin Vite `cof2-web-wasm-csp` (`transformIndexHtml`) l'injecter uniquement lorsque `VITE_TARGET=web`.
 
 ---

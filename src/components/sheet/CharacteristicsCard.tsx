@@ -23,7 +23,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
   updateCharacter,
 }) => {
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-3">
       <div className="flex items-center justify-between border-b border-stone-800 pb-2">
         <h3 className="font-serif font-bold text-amber-200 text-base">
           Caractéristiques
@@ -80,7 +80,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                 {/* Center: Main Total box + 3 smaller detail boxes (Init., Peuple, Autres) */}
                 <div className="flex items-center gap-1">
                   {/* Main Total box */}
-                  <div className="w-11 h-11 rounded-lg bg-stone-900 border-2 border-amber-500/70 flex flex-col items-center justify-center font-mono shrink-0 shadow-sm">
+                  <div className="w-11 h-11 rounded-lg bg-stone-900 border-2 border-amber-500/70 flex flex-col items-center justify-center font-mono shrink-0 shadow-xs">
                     <span className="text-[7px] uppercase text-amber-300/80 font-bold leading-none">
                       TOTAL
                     </span>
@@ -94,7 +94,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                   {/* Small box: Initial chosen value */}
                   <div
                     title="Valeur initiale choisie"
-                    className="w-[38px] h-8 rounded bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
+                    className="w-[38px] h-8 rounded-sm bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
                   >
                     <span className="text-[6.5px] text-stone-400 uppercase leading-none">
                       Init.
@@ -107,7 +107,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                   {/* Small box: Racial modifier */}
                   <div
                     title="Modificateur de peuple"
-                    className="w-[38px] h-8 rounded bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
+                    className="w-[38px] h-8 rounded-sm bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
                   >
                     <span className="text-[6.5px] text-stone-400 uppercase leading-none">
                       Peuple
@@ -128,7 +128,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                   {/* Small box: Other modifiers (paths + manual) */}
                   <div
                     title={otherTitle}
-                    className="w-[38px] h-8 rounded bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
+                    className="w-[38px] h-8 rounded-sm bg-stone-900/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0"
                   >
                     <span className="text-[6.5px] text-stone-400 uppercase leading-none">
                       Autres
@@ -161,7 +161,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                         },
                       });
                     }}
-                    className="w-6 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold leading-none flex items-center justify-center"
+                    className="w-6 h-5 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold leading-none flex items-center justify-center"
                   >
                     +
                   </button>
@@ -177,7 +177,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                         },
                       });
                     }}
-                    className="w-6 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold leading-none flex items-center justify-center"
+                    className="w-6 h-5 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold leading-none flex items-center justify-center"
                   >
                     -
                   </button>
@@ -201,7 +201,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
             {ageMods.map(([code, val]) => (
               <span
                 key={`card_age_${code}`}
-                className="px-1.5 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-800/70 font-mono text-[10px] font-semibold"
+                className="px-1.5 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-mono text-[10px] font-semibold"
               >
                 {val} {code}
               </span>

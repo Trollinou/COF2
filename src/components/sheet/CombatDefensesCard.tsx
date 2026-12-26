@@ -58,7 +58,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
   const showDiePopover = isDiePopoverOpen || isDieHovered;
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-3">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-3">
       <h3 className="font-serif font-bold text-amber-200 text-base border-b border-stone-800 pb-2">
         Combat &amp; Défenses
       </h3>
@@ -73,59 +73,9 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-12 gap-2.5">
-        {/* Defense (50%) */}
-        <div className="col-span-6 bg-stone-950/70 border border-stone-800 rounded-lg p-3 text-center">
-          <div className="flex items-center justify-center space-x-1 text-xs text-amber-300 font-semibold mb-1">
-            <Shield className="w-3.5 h-3.5" />
-            <span>DÉFENSE</span>
-          </div>
-          <div className="text-3xl font-extrabold text-amber-100 font-mono">
-            {stats.defense}
-          </div>
-          <div className="text-[10px] text-stone-400 mt-1">
-            10 + {stats.defenseStat || "AGI"}(
-            {stats.effectiveAgi >= 0
-              ? `+${stats.effectiveAgi}`
-              : stats.effectiveAgi}
-            {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ""})
-            {stats.armorDefense > 0 && ` + Armure(+${stats.armorDefense})`}
-            {stats.shieldDefense > 0 && ` + Bouclier(+${stats.shieldDefense})`}
-            {magicDef > 0 && (
-              <span className="text-purple-300 font-semibold">
-                {` + Magie(+${magicDef})`}
-              </span>
-            )}
-            {parryDef > 0 && (
-              <span className="text-purple-300 font-semibold">
-                {` + Parade(+${parryDef})`}
-              </span>
-            )}
-            {stats.pathBonusDefense > 0 &&
-              ` + Voies(+${stats.pathBonusDefense})`}
-          </div>
-        </div>
-
-        {/* Initiative (25%) */}
-        <div className="col-span-3 bg-stone-950/70 border border-stone-800 rounded-lg p-2.5 text-center">
-          <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300 font-semibold mb-1">
-            <Zap className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">INITIATIVE</span>
-          </div>
-          <div className="text-3xl font-extrabold text-amber-100 font-mono">
-            {stats.initiative}
-          </div>
-          <div className="text-[10px] text-stone-400 mt-1 leading-tight">
-            10 + PER(
-            {stats.finalStats.PER >= 0
-              ? `+${stats.finalStats.PER}`
-              : stats.finalStats.PER}
-            ){stats.pathBonusInitiative > 0 && ` +${stats.pathBonusInitiative}`}
-          </div>
-        </div>
-
-        {/* Scaling Die (25%) */}
-        <div ref={dieCardRef} className="col-span-3 relative">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)] gap-2">
+        {/* Scaling Die */}
+        <div ref={dieCardRef} className="relative">
           <button
             type="button"
             onMouseEnter={() => setIsDieHovered(true)}
@@ -134,16 +84,16 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
             onBlur={() => setIsDiePopoverOpen(false)}
             aria-expanded={showDiePopover}
             aria-label={`Dé évolutif ${scalingLabel}, niveau ${scalingTierRange}`}
-            className={`w-full h-full bg-stone-950/70 border rounded-lg p-2.5 text-center transition focus:outline-none focus:ring-2 focus:ring-amber-500/70 ${
+            className={`relative w-full h-full bg-stone-950/70 border rounded-lg px-2 py-2.5 flex flex-col justify-between text-center transition focus:outline-none focus:ring-2 focus:ring-amber-500/70 ${
               scalingBonusSteps > 0
                 ? "border-amber-700/70 hover:border-amber-500/80"
                 : "border-stone-800 hover:border-stone-700"
             }`}
           >
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300 font-semibold mb-1">
+            <Info className="w-3 h-3 text-stone-500 absolute top-1.5 right-1.5" />
+            <div className="flex items-center justify-center space-x-1 text-[10px] sm:text-[11px] text-amber-300 font-semibold tracking-tight whitespace-nowrap mb-1">
               <Dices className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">DÉ ÉVOL.</span>
-              <Info className="w-3 h-3 text-stone-500 shrink-0" />
+              <span>DÉ ÉVOLUTIF</span>
             </div>
             <div
               className={`text-3xl font-extrabold font-mono ${
@@ -170,7 +120,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
           {showDiePopover && (
             <div
               role="tooltip"
-              className="absolute right-0 top-full mt-2 z-30 w-64 rounded-xl border border-amber-700/70 bg-stone-950 p-3 text-left text-[11px] text-stone-200 shadow-2xl space-y-2"
+              className="absolute left-0 top-full mt-2 z-30 w-64 rounded-xl border border-amber-700/70 bg-stone-950 p-3 text-left text-[11px] text-stone-200 shadow-2xl space-y-2"
             >
               <div className="font-serif font-bold text-amber-200 flex items-center justify-between border-b border-stone-800 pb-1">
                 <span>Dé évolutif (d4°)</span>
@@ -229,11 +179,61 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
             </div>
           )}
         </div>
+
+        {/* Initiative */}
+        <div className="bg-stone-950/70 border border-stone-800 rounded-lg px-2 py-2.5 flex flex-col justify-between text-center">
+          <div className="flex items-center justify-center space-x-1 text-[10px] sm:text-[11px] text-amber-300 font-semibold tracking-tight whitespace-nowrap mb-1">
+            <Zap className="w-3.5 h-3.5 shrink-0" />
+            <span>INITIATIVE</span>
+          </div>
+          <div className="text-3xl font-extrabold text-amber-100 font-mono">
+            {stats.initiative}
+          </div>
+          <div className="text-[10px] text-stone-400 mt-1 leading-tight">
+            10 + PER(
+            {stats.finalStats.PER >= 0
+              ? `+${stats.finalStats.PER}`
+              : stats.finalStats.PER}
+            ){stats.pathBonusInitiative > 0 && ` +${stats.pathBonusInitiative}`}
+          </div>
+        </div>
+
+        {/* Defense */}
+        <div className="bg-stone-950/70 border border-stone-800 rounded-lg px-2.5 py-2.5 flex flex-col justify-between text-center">
+          <div className="flex items-center justify-center space-x-1 text-[10px] sm:text-[11px] text-amber-300 font-semibold whitespace-nowrap mb-1">
+            <Shield className="w-3.5 h-3.5 shrink-0" />
+            <span>DÉFENSE</span>
+          </div>
+          <div className="text-3xl font-extrabold text-amber-100 font-mono">
+            {stats.defense}
+          </div>
+          <div className="text-[10px] text-stone-400 mt-1 leading-tight">
+            10 + {stats.defenseStat || "AGI"}(
+            {stats.effectiveAgi >= 0
+              ? `+${stats.effectiveAgi}`
+              : stats.effectiveAgi}
+            {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ""})
+            {stats.armorDefense > 0 && ` + Armure(+${stats.armorDefense})`}
+            {stats.shieldDefense > 0 && ` + Bouclier(+${stats.shieldDefense})`}
+            {magicDef > 0 && (
+              <span className="text-purple-300 font-semibold">
+                {` + Magie(+${magicDef})`}
+              </span>
+            )}
+            {parryDef > 0 && (
+              <span className="text-purple-300 font-semibold">
+                {` + Parade(+${parryDef})`}
+              </span>
+            )}
+            {stats.pathBonusDefense > 0 &&
+              ` + Voies(+${stats.pathBonusDefense})`}
+          </div>
+        </div>
       </div>
 
       {/* Attack values */}
       <div className="space-y-2 pt-2 border-t border-stone-800">
-        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded border border-stone-800">
+        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded-sm border border-stone-800">
           <div className="flex items-center space-x-2 text-stone-300">
             <Swords className="w-3.5 h-3.5 text-amber-400" />
             <span>Attaque au Contact :</span>
@@ -256,7 +256,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded border border-stone-800">
+        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded-sm border border-stone-800">
           <div className="flex items-center space-x-2 text-stone-300">
             <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
             <span>Attaque à Distance :</span>
@@ -279,7 +279,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded border border-stone-800">
+        <div className="flex items-center justify-between text-xs bg-stone-950/40 p-2 rounded-sm border border-stone-800">
           <div className="flex items-center space-x-2 text-stone-300">
             <Wand2 className="w-3.5 h-3.5 text-purple-400" />
             <span>Attaque Magique :</span>

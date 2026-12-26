@@ -70,7 +70,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
           <h4 className="font-serif font-semibold text-sm text-amber-300 uppercase tracking-wider">
             Voie de Peuple ({selectedPeople.name}) :
           </h4>
-          <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded border border-amber-800 uppercase font-semibold">
+          <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded-sm border border-amber-800 uppercase font-semibold">
             {selectedPeople.selectableRacialPaths
               ? "Héritage au choix"
               : "Acquis au Niv. 1"}
@@ -139,7 +139,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
                   </div>
                   <div className="mt-2.5">
                     {isChosen ? (
-                      <span className="inline-flex items-center text-[10px] bg-amber-500 text-stone-950 font-bold px-2 py-0.5 rounded shadow">
+                      <span className="inline-flex items-center text-[10px] bg-amber-500 text-stone-950 font-bold px-2 py-0.5 rounded-sm shadow-sm">
                         Voie Active ✓
                       </span>
                     ) : (
@@ -156,7 +156,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
 
       {/* Preview of the racial path with ALL 5 RANKS previewable */}
       {currentThirdPath && (
-        <div className="bg-stone-950/80 rounded-xl border border-stone-800 overflow-hidden shadow">
+        <div className="bg-stone-950/80 rounded-xl border border-stone-800 overflow-hidden shadow-sm">
           {/* Header with expand/collapse toggle */}
           <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-stone-900/40 border-b border-stone-800/80">
             <div className="flex items-center space-x-3">
@@ -166,7 +166,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
               <div>
                 <div className="font-serif font-bold text-base text-stone-100 flex items-center space-x-2">
                   <span>{currentThirdPath.name}</span>
-                  <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded border border-amber-800 uppercase font-semibold">
+                  <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded-sm border border-amber-800 uppercase font-semibold">
                     Rang 1 acquis immédiatement
                   </span>
                 </div>
@@ -228,7 +228,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
                       onChange={(e) =>
                         handleUpdatePartial({ wildElfAlias: e.target.checked })
                       }
-                      className="rounded border-emerald-700 bg-stone-950 text-emerald-500 focus:ring-emerald-500"
+                      className="rounded-sm border-emerald-700 bg-stone-950 text-emerald-500 focus:ring-emerald-500"
                     />
                     <span>
                       Rebaptiser ce personnage en <strong>Elfe sauvage</strong>{" "}
@@ -272,7 +272,7 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
                 {currentThirdPath.ranks.slice(1).map((r) => (
                   <div
                     key={r.rank}
-                    className="p-2.5 rounded bg-stone-900/40 border border-stone-800/60 text-xs"
+                    className="p-2.5 rounded-sm bg-stone-900/40 border border-stone-800/60 text-xs"
                   >
                     <div className="flex items-center space-x-2 mb-1">
                       <span className="w-5 h-5 rounded-full bg-stone-800 text-stone-400 text-xs font-mono font-bold flex items-center justify-center">

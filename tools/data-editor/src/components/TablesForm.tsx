@@ -88,7 +88,7 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                           parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                   <div>
@@ -105,7 +105,7 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                       onChange={(e) =>
                         updateFamilyField(fam, "hd", e.target.value)
                       }
-                      className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                   <div>
@@ -126,7 +126,7 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                           parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                   <div>
@@ -147,7 +147,7 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
                           parseInt(e.target.value, 10) || 0,
                         )
                       }
-                      className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                 </div>
@@ -206,7 +206,7 @@ export const TablesForm: React.FC<TablesFormProps> = ({ tables, onChange }) => {
               // ignore invalid json during typing
             }
           }}
-          className="w-full bg-stone-950 border border-stone-700 rounded p-3 font-mono text-xs text-amber-300 focus:outline-none focus:border-amber-500 leading-relaxed"
+          className="w-full bg-stone-950 border border-stone-700 rounded-sm p-3 font-mono text-xs text-amber-300 focus:outline-none focus:border-amber-500 leading-relaxed"
         />
       </div>
     </div>

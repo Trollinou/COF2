@@ -68,7 +68,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
 
   return (
     <div
-      className={`rounded-xl border transition overflow-hidden shadow ${
+      className={`rounded-xl border transition overflow-hidden shadow-sm ${
         isSelected
           ? theme.selectedCard
           : isLocked
@@ -83,19 +83,19 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
             <div className="font-serif font-bold text-base text-stone-100 flex items-center flex-wrap gap-2">
               <span>{pathData.name}</span>
               {isOptional && (
-                <span className="text-[10px] bg-sky-950/90 text-sky-300 border border-sky-800 px-2 py-0.5 rounded font-semibold uppercase tracking-wide">
+                <span className="text-[10px] bg-sky-950/90 text-sky-300 border border-sky-800 px-2 py-0.5 rounded-sm font-semibold uppercase tracking-wide">
                   Atlas
                 </span>
               )}
               {isLocked && (
-                <span className="inline-flex items-center gap-1 text-[10px] bg-rose-950/70 text-rose-300 border border-rose-800/70 px-2 py-0.5 rounded font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1 text-[10px] bg-rose-950/70 text-rose-300 border border-rose-800/70 px-2 py-0.5 rounded-sm font-semibold uppercase tracking-wide">
                   <Lock className="w-3 h-3" />
                   Incompatible
                 </span>
               )}
               {isSelected && (
                 <span
-                  className={`text-[10px] ${theme.selectedBadge} px-2 py-0.5 rounded font-bold uppercase tracking-wide`}
+                  className={`text-[10px] ${theme.selectedBadge} px-2 py-0.5 rounded-sm font-bold uppercase tracking-wide`}
                 >
                   Choisie ✓
                 </span>
@@ -120,7 +120,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
           <button
             type="button"
             onClick={() => togglePathPreview(pathData.id)}
-            className="flex items-center space-x-1 text-xs bg-stone-900 hover:bg-stone-800 text-stone-300 px-3 py-1.5 rounded border border-stone-700 transition"
+            className="flex items-center space-x-1 text-xs bg-stone-900 hover:bg-stone-800 text-stone-300 px-3 py-1.5 rounded-sm border border-stone-700 transition"
           >
             <span>{isExpanded ? "Réduire" : "Voir les 5 rangs"}</span>
             {isExpanded ? (
@@ -135,7 +135,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
             disabled={isLocked}
             title={isLocked && lockedReason ? lockedReason : undefined}
             onClick={() => toggleProfilePath(pathData.id)}
-            className={`px-4 py-1.5 rounded text-xs font-bold transition shadow ${
+            className={`px-4 py-1.5 rounded-sm text-xs font-bold transition shadow-sm ${
               isSelected
                 ? theme.selectedButton
                 : isLocked
@@ -155,7 +155,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
       {/* Preview of Rank 1 always visible, ranks 2-5 when expanded */}
       <div className="px-4 pb-4 pt-1 border-t border-stone-800/80 space-y-2 bg-stone-900/30">
         <div
-          className={`p-2.5 rounded border ${
+          className={`p-2.5 rounded-sm border ${
             divineReplacement
               ? "bg-amber-950/25 border-amber-700/60"
               : "bg-stone-900/70 border-stone-800"
@@ -172,7 +172,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
                 {effectiveRank1?.title}
               </span>
               {divineReplacement && (
-                <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold">
+                <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded-sm font-semibold">
                   Capacité divine ({divineReplacement.deityName})
                 </span>
               )}
@@ -215,7 +215,7 @@ export const WizardProfilePathCard: React.FC<WizardProfilePathCardProps> = ({
             {pathData.ranks.slice(1).map((r) => (
               <div
                 key={r.rank}
-                className="p-2.5 rounded bg-stone-900/40 border border-stone-800/60 text-xs"
+                className="p-2.5 rounded-sm bg-stone-900/40 border border-stone-800/60 text-xs"
               >
                 <div className="flex items-center space-x-2 mb-1">
                   <span className="w-5 h-5 rounded-full bg-stone-800 text-stone-400 text-xs font-mono font-bold flex items-center justify-center">

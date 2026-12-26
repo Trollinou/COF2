@@ -17,8 +17,6 @@ on:
       - package-lock.json
       - vite.config.mts
       - tsconfig.json
-      - tailwind.config.js
-      - postcss.config.cjs
       - deploy/nginx.conf
       - .github/workflows/docker-web.yml
     tags:

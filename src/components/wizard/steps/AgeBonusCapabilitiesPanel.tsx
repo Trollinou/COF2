@@ -217,7 +217,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
   };
 
   return (
-    <div className="bg-stone-950/80 p-4 rounded-xl border border-sky-800/70 space-y-3 shadow">
+    <div className="bg-stone-950/80 p-4 rounded-xl border border-sky-800/70 space-y-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-800">
         <div className="flex items-center gap-2 flex-wrap">
           <Clock className="w-4 h-4 text-sky-400" />
@@ -228,7 +228,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
           <SourceBadge source="atlas" size="md" />
         </div>
         <span
-          className={`font-mono text-xs px-2.5 py-0.5 rounded font-bold border ${
+          className={`font-mono text-xs px-2.5 py-0.5 rounded-sm font-bold border ${
             budget.remaining === 0
               ? "bg-emerald-950/80 text-emerald-300 border-emerald-700"
               : budget.remaining > 0
@@ -280,15 +280,15 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                     {pathData.name}
                   </span>
                   {isThird ? (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-800 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-950/80 text-amber-300 border border-amber-800 font-mono">
                       3e voie
                     </span>
                   ) : isOpened ? (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-sky-950/80 text-sky-300 border border-sky-800 font-mono">
                       Ouverte
                     </span>
                   ) : (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 border border-stone-700 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-stone-800 text-stone-400 border border-stone-700 font-mono">
                       Non ouverte
                     </span>
                   )}
@@ -365,7 +365,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                           isAcquired
                             ? isMageFixed
                               ? "bg-cyan-950/40 border-cyan-500/70 text-cyan-100"
-                              : "bg-sky-950/60 border-sky-500 text-sky-100 shadow-sm"
+                              : "bg-sky-950/60 border-sky-500 text-sky-100 shadow-xs"
                             : canAdd
                               ? "bg-stone-950/80 border-stone-700 hover:border-sky-500/80 text-stone-200"
                               : "bg-stone-950/40 border-stone-800/70 text-stone-500 opacity-55 cursor-not-allowed"
@@ -477,7 +477,7 @@ export const AgeBonusCapabilitiesPanel: React.FC<
                       return (
                         <div
                           key={r.rank}
-                          className="p-2 rounded bg-stone-950/60 border border-stone-800/60 text-xs"
+                          className="p-2 rounded-sm bg-stone-950/60 border border-stone-800/60 text-xs"
                         >
                           <div className="flex items-center gap-2 font-semibold text-stone-200 mb-0.5">
                             <span className="text-sky-300 font-mono">

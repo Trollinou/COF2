@@ -90,10 +90,10 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
         aria-label="Fermer la fenêtre"
         tabIndex={-1}
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default"
+        className="fixed inset-0 bg-black/80 backdrop-blur-xs cursor-default"
       />
       <div className="relative z-10 bg-stone-900 border border-purple-700/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-5 py-3.5 bg-gradient-to-r from-purple-950/90 via-stone-900 to-purple-950/90 border-b border-purple-900/50 flex items-center justify-between gap-2">
+        <div className="px-5 py-3.5 bg-linear-to-r from-purple-950/90 via-stone-900 to-purple-950/90 border-b border-purple-900/50 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-purple-400" />
             <h3
@@ -109,7 +109,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="text-stone-400 hover:text-stone-100 p-1 rounded"
+            className="text-stone-400 hover:text-stone-100 p-1 rounded-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -130,7 +130,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="ex. Anneau de protection +1"
-                className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-stone-100 focus:border-purple-500 focus:outline-none"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-stone-100 focus:border-purple-500 focus:outline-none"
               />
             </div>
             <div>
@@ -144,7 +144,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                 id={`${idPrefix}-slot`}
                 value={slot}
                 onChange={(e) => setSlot(e.target.value as EquipmentSlot)}
-                className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-stone-200"
               >
                 {EQUIPMENT_SLOT_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -182,7 +182,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                 placeholder="Auto"
                 value={nmOverride}
                 onChange={(e) => setNmOverride(e.target.value)}
-                className="w-16 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-center font-mono text-purple-200"
+                className="w-16 bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-purple-200"
               />
             </label>
           </div>
@@ -200,7 +200,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               onChange={(e) =>
                 handleCategoryChange(e.target.value as CategoryKey)
               }
-              className="w-full bg-stone-950 border border-purple-700/70 rounded px-2.5 py-1.5 text-stone-100"
+              className="w-full bg-stone-950 border border-purple-700/70 rounded-sm px-2.5 py-1.5 text-stone-100"
             >
               {CATEGORY_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -225,7 +225,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes, origine, histoire..."
-            className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200 focus:border-purple-500 focus:outline-none"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-stone-200 focus:border-purple-500 focus:outline-none"
           />
         </div>
 
@@ -240,7 +240,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow"
+            className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-sm"
           >
             Enregistrer
           </button>

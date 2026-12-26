@@ -44,7 +44,7 @@ export const PrintablePage1: React.FC<PrintablePage1Props> = ({
       <div className="w-full h-full max-h-full border-2 border-amber-800 p-1.5 flex flex-col justify-between bg-white overflow-hidden">
         <div className="w-full h-full border border-stone-700 p-1.5 flex flex-col justify-between overflow-hidden">
           {/* 5-Column Main Body: Col 1 (2/5) | Cols 2+3 (3/5) */}
-          <div className="flex-1 grid grid-cols-5 gap-2 text-stone-900 pb-1 overflow-hidden">
+          <div className="flex-1 min-h-0 grid grid-cols-5 gap-2 text-stone-900 pb-1 overflow-hidden">
             <PrintableLeftColumn
               character={character}
               stats={stats}
@@ -66,7 +66,7 @@ export const PrintablePage1: React.FC<PrintablePage1Props> = ({
           </div>
 
           {/* Official Sheet Footer Line */}
-          <div className="border-t border-stone-400 pt-0.5 flex items-center justify-between text-[7px] text-stone-500 flex-shrink-0">
+          <div className="border-t border-stone-400 pt-0.5 flex items-center justify-between text-[7px] text-stone-500 shrink-0">
             <span>
               Chroniques Oubliées Fantasy 2 • Fiche de Héros Officielle
             </span>

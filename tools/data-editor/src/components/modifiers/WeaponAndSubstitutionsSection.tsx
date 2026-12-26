@@ -56,7 +56,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                       };
                       onChangeSubstitutions(next);
                     }}
-                    className="bg-stone-950 border border-stone-700 rounded px-2 py-1 font-bold text-emerald-300"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 font-bold text-emerald-300"
                   >
                     <option value="attackContact">Attaque Contact</option>
                     <option value="attackDistance">Attaque Distance</option>
@@ -90,7 +90,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                     };
                     onChangeSubstitutions(next);
                   }}
-                  className="bg-stone-950 border border-stone-700 rounded px-2 py-1 font-bold text-amber-300"
+                  className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 font-bold text-amber-300"
                 >
                   {STATS.map((st) => (
                     <option key={st} value={st}>
@@ -111,7 +111,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                     };
                     onChangeSubstitutions(next);
                   }}
-                  className="bg-stone-950 border border-stone-700 rounded px-2 py-1 font-bold text-stone-200"
+                  className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 font-bold text-stone-200"
                 >
                   {STATS.map((st) => (
                     <option key={st} value={st}>
@@ -134,7 +134,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                     onChangeSubstitutions(next);
                   }}
                   placeholder="Condition d'application (ex: Avec armes légères)..."
-                  className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-300"
+                  className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-300"
                 />
               </div>
             </div>
@@ -172,7 +172,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                           };
                           onChangeWeapons(next);
                         }}
-                        className="rounded border-stone-700 text-purple-500"
+                        className="rounded-sm border-stone-700 text-purple-500"
                       />
                       <span>Confère la Maîtrise</span>
                     </label>
@@ -214,7 +214,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                             };
                             onChangeWeapons(next);
                           }}
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
+                          className={`px-2 py-0.5 rounded-sm text-[10px] font-mono transition-colors ${
                             active
                               ? "bg-purple-900 text-purple-200 font-bold border border-purple-700"
                               : "bg-stone-950 text-stone-400 hover:bg-stone-800"
@@ -251,7 +251,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                         onChangeWeapons(next);
                       }}
                       placeholder="ex: 1"
-                      className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                   <div>
@@ -277,7 +277,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                         onChangeWeapons(next);
                       }}
                       placeholder="ex: 2"
-                      className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                   <div>
@@ -303,7 +303,7 @@ export const WeaponAndSubstitutionsSection: React.FC<
                         onChangeWeapons(next);
                       }}
                       placeholder="ex: 1"
-                      className="w-full bg-stone-950 border border-stone-800 rounded px-2 py-1 text-stone-100"
+                      className="w-full bg-stone-950 border border-stone-800 rounded-sm px-2 py-1 text-stone-100"
                     />
                   </div>
                 </div>

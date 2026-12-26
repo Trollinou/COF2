@@ -74,7 +74,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
           <button
             type="button"
             onClick={onOpenOptions}
-            className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
+            className="px-2.5 py-1 rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
           >
             Ouvrir Options
           </button>
@@ -82,7 +82,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
       )}
 
       {/* PARTIE DROITE SUPÉRIEURE : DESCRIPTION & LORE */}
-      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-3 shadow-sm">
+      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-3 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2.5">
           <div className="flex items-center gap-2">
             <h4 className="font-serif font-bold text-amber-200 text-base">
@@ -115,14 +115,14 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
           <span className="text-[11px] font-semibold text-stone-400 block mb-1">
             Traits physiques distinctifs :
           </span>
-          <p className="text-xs text-stone-300 italic bg-stone-900/50 p-2.5 rounded border border-stone-800">
+          <p className="text-xs text-stone-300 italic bg-stone-900/50 p-2.5 rounded-sm border border-stone-800">
             « {selectedPeople.physicalTraits} »
           </p>
         </div>
       </div>
 
       {/* PARTIE DROITE INFÉRIEURE : REPÈRES, DÉTAILS & OPTIONS MÉCANIQUES */}
-      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-4 shadow-sm">
+      <div className="bg-stone-950 p-4 sm:p-5 rounded-xl border border-stone-800 space-y-4 shadow-xs">
         {/* Repères métriques */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-stone-900/60 p-3 rounded-lg border border-stone-800/80">
           <div>
@@ -197,9 +197,9 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                       }
                       onChange(updated);
                     }}
-                    className={`p-2.5 rounded text-left border text-xs transition flex flex-col justify-between ${
+                    className={`p-2.5 rounded-sm text-left border text-xs transition flex flex-col justify-between ${
                       isChosen
-                        ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow"
+                        ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow-sm"
                         : "bg-stone-900 text-stone-300 border-stone-700 hover:border-amber-600"
                     }`}
                   >
@@ -263,7 +263,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                         racialStatChoices: nextChoices,
                       });
                     }}
-                    className={`w-full bg-stone-900 border rounded px-2.5 py-1.5 text-xs text-stone-200 ${
+                    className={`w-full bg-stone-900 border rounded-sm px-2.5 py-1.5 text-xs text-stone-200 ${
                       !currentVal ? "border-amber-600/70" : "border-stone-700"
                     }`}
                   >
@@ -296,7 +296,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                   <span className="block text-xs font-medium text-stone-300 mb-1">
                     Bonus racial (Fixe) :
                   </span>
-                  <div className="w-full bg-stone-900/60 border border-stone-800 rounded px-2.5 py-1.5 text-xs text-emerald-300 font-medium">
+                  <div className="w-full bg-stone-900/60 border border-stone-800 rounded-sm px-2.5 py-1.5 text-xs text-emerald-300 font-medium">
                     +{val} en {STAT_NAMES[code as StatCode]} ({code})
                   </div>
                 </div>
@@ -335,7 +335,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                         racialStatChoices: nextChoices,
                       });
                     }}
-                    className={`w-full bg-stone-900 border rounded px-2.5 py-1.5 text-xs text-stone-200 ${
+                    className={`w-full bg-stone-900 border rounded-sm px-2.5 py-1.5 text-xs text-stone-200 ${
                       !currentVal ? "border-amber-600/70" : "border-stone-700"
                     }`}
                   >
@@ -360,7 +360,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                   <span className="block text-xs font-medium text-stone-300 mb-1">
                     Malus racial (Fixe) :
                   </span>
-                  <div className="w-full bg-stone-900/60 border border-stone-800 rounded px-2.5 py-1.5 text-xs text-red-300 font-medium">
+                  <div className="w-full bg-stone-900/60 border border-stone-800 rounded-sm px-2.5 py-1.5 text-xs text-red-300 font-medium">
                     {val} en {STAT_NAMES[code as StatCode]} ({code})
                   </div>
                 </div>

@@ -82,14 +82,14 @@ export const Step1VariableAgeSelector: React.FC<
                   age: selectedPeople.startingAge,
                 })
               }
-              className="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 text-[11px] transition"
+              className="px-2 py-0.5 rounded-sm bg-stone-800 hover:bg-stone-700 text-stone-200 text-[11px] transition"
             >
               Revenir au standard
             </button>
             <button
               type="button"
               onClick={onOpenOptions}
-              className="px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition"
+              className="px-2 py-0.5 rounded-sm bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] transition"
             >
               Options
             </button>
@@ -108,7 +108,7 @@ export const Step1VariableAgeSelector: React.FC<
               onClick={() => handleSelectCategory(b.id)}
               className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between space-y-1 ${
                 isChosen
-                  ? "bg-sky-900/50 border-sky-400 text-sky-100 shadow ring-1 ring-sky-400/70"
+                  ? "bg-sky-900/50 border-sky-400 text-sky-100 shadow-sm ring-1 ring-sky-400/70"
                   : "bg-stone-900/80 border-stone-800 text-stone-300 hover:border-sky-700/70"
               }`}
             >
@@ -139,7 +139,7 @@ export const Step1VariableAgeSelector: React.FC<
             <button
               type="button"
               onClick={() => handleSelectVeryYoungBonus("pc")}
-              className={`px-3 py-1 rounded text-xs font-semibold border transition ${
+              className={`px-3 py-1 rounded-sm text-xs font-semibold border transition ${
                 character.veryYoungBonus === "pc"
                   ? "bg-amber-600 text-stone-950 border-amber-500 font-bold"
                   : "bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600"
@@ -150,7 +150,7 @@ export const Step1VariableAgeSelector: React.FC<
             <button
               type="button"
               onClick={() => handleSelectVeryYoungBonus("dr")}
-              className={`px-3 py-1 rounded text-xs font-semibold border transition ${
+              className={`px-3 py-1 rounded-sm text-xs font-semibold border transition ${
                 character.veryYoungBonus === "dr"
                   ? "bg-amber-600 text-stone-950 border-amber-500 font-bold"
                   : "bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600"

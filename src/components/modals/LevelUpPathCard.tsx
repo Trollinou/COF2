@@ -92,7 +92,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
 
   return (
     <div
-      className={`rounded-xl border transition overflow-hidden shadow-sm ${
+      className={`rounded-xl border transition overflow-hidden shadow-xs ${
         isPrestige
           ? "bg-purple-950/20 border-purple-800/60"
           : isLocked
@@ -125,7 +125,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
           </span>
 
           <span
-            className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-medium ${
+            className={`text-[10px] uppercase px-1.5 py-0.5 rounded-sm font-medium ${
               isPrestige
                 ? "bg-purple-900/70 text-purple-200 border border-purple-700/60"
                 : isHybrid
@@ -161,7 +161,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
           </span>
 
           <span
-            className={`text-[10px] px-2 py-0.5 rounded ${
+            className={`text-[10px] px-2 py-0.5 rounded-sm ${
               acquiredCount > 0
                 ? isPrestige
                   ? "bg-purple-950 text-purple-300 border border-purple-800"
@@ -175,7 +175,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
           </span>
 
           {isLocked && (
-            <span className="inline-flex items-center gap-1 text-[10px] bg-rose-950/70 text-rose-300 border border-rose-800/70 px-1.5 py-0.5 rounded font-semibold uppercase">
+            <span className="inline-flex items-center gap-1 text-[10px] bg-rose-950/70 text-rose-300 border border-rose-800/70 px-1.5 py-0.5 rounded-sm font-semibold uppercase">
               <Lock className="w-3 h-3" />
               Incompatible
             </span>
@@ -187,7 +187,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
             <button
               type="button"
               onClick={onToggleExpand}
-              className="text-xs text-stone-400 hover:text-amber-300 px-2.5 py-1 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 transition"
+              className="text-xs text-stone-400 hover:text-amber-300 px-2.5 py-1 rounded-sm bg-stone-900 hover:bg-stone-800 border border-stone-700 transition"
             >
               {expanded ? "Masquer détails" : "Détails des rangs"}
             </button>
@@ -202,7 +202,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                   pathData.id,
                 )
               }
-              className="text-stone-400 hover:text-rose-400 p-1.5 rounded hover:bg-stone-800 transition"
+              className="text-stone-400 hover:text-rose-400 p-1.5 rounded-sm hover:bg-stone-800 transition"
               title={
                 canRemovePrestige
                   ? "Retirer cette voie de prestige"
@@ -406,8 +406,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                     ? "bg-stone-900/40 border-stone-800/60 opacity-80"
                     : isSelectedNow
                       ? isPrestige
-                        ? "bg-purple-950/40 border-purple-700/80 shadow"
-                        : "bg-amber-950/40 border-amber-700/80 shadow"
+                        ? "bg-purple-950/40 border-purple-700/80 shadow-sm"
+                        : "bg-amber-950/40 border-amber-700/80 shadow-sm"
                       : "bg-stone-900/60 border-stone-800/80"
                 }`}
               >
@@ -431,7 +431,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                     </span>
                     {(effective.isDivineAbility || willAutoDivine) &&
                       specialistInfo && (
-                        <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold">
+                        <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded-sm font-semibold">
                           {effective.isDivineAbility
                             ? `Capacité divine (${specialistInfo.deity.name})`
                             : `Sera remplacé par Capacité divine (${specialistInfo.deity.name})`}
@@ -447,12 +447,12 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                     </span>
 
                     {isPrior ? (
-                      <span className="px-2 py-0.5 rounded bg-stone-800 text-stone-400 text-[11px] font-medium">
+                      <span className="px-2 py-0.5 rounded-sm bg-stone-800 text-stone-400 text-[11px] font-medium">
                         Déjà acquis
                       </span>
                     ) : isLocked ? (
                       <span
-                        className="px-2 py-0.5 rounded bg-stone-900 border border-stone-800 text-rose-400/80 text-[11px]"
+                        className="px-2 py-0.5 rounded-sm bg-stone-900 border border-stone-800 text-rose-400/80 text-[11px]"
                         title={lockedReason ?? undefined}
                       >
                         Verrouillée
@@ -461,27 +461,27 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleAbility(pathData.id, r.rank)}
-                        className="px-2.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-bold border border-rose-700/60 transition shadow flex items-center space-x-1"
+                        className="px-2.5 py-1 rounded-sm bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[11px] font-bold border border-rose-700/60 transition shadow-sm flex items-center space-x-1"
                       >
                         <span>Désapprendre (+{cost} pt)</span>
                       </button>
                     ) : levelBlocked ? (
-                      <span className="px-2 py-0.5 rounded bg-stone-900 border border-stone-800 text-stone-500 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-sm bg-stone-900 border border-stone-800 text-stone-500 text-[11px]">
                         Niveau {reqLevel} requis
                       </span>
                     ) : prevMissing ? (
-                      <span className="px-2 py-0.5 rounded bg-stone-900 border border-stone-800 text-stone-500 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-sm bg-stone-900 border border-stone-800 text-stone-500 text-[11px]">
                         Rang {r.rank - 1} requis
                       </span>
                     ) : notEnoughPoints ? (
-                      <span className="px-2 py-0.5 rounded bg-stone-900 border border-stone-800 text-amber-500/80 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-sm bg-stone-900 border border-stone-800 text-amber-500/80 text-[11px]">
                         {cost} pt requis
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onToggleAbility(pathData.id, r.rank)}
-                        className={`px-3 py-1 rounded text-[11px] font-bold transition shadow ${
+                        className={`px-3 py-1 rounded-sm text-[11px] font-bold transition shadow-sm ${
                           isPrestige
                             ? "bg-purple-600 hover:bg-purple-500 text-white"
                             : "bg-amber-600 hover:bg-amber-500 text-stone-950"
@@ -541,9 +541,9 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                                               comp.name,
                                             )
                                           }
-                                          className={`px-2.5 py-1 rounded text-xs transition border ${
+                                          className={`px-2.5 py-1 rounded-sm text-xs transition border ${
                                             isChosen
-                                              ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow"
+                                              ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow-sm"
                                               : "bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700"
                                           }`}
                                         >

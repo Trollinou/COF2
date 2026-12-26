@@ -83,7 +83,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             />
             <span>Bonus d&apos;historique (Humain) :</span>
             {trade && (
-              <span className="px-2 py-0.5 rounded text-xs font-bold border bg-indigo-950/60 text-indigo-200 border-indigo-700/60">
+              <span className="px-2 py-0.5 rounded-sm text-xs font-bold border bg-indigo-950/60 text-indigo-200 border-indigo-700/60">
                 {trade} (+5)
               </span>
             )}
@@ -99,7 +99,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
           />
           <span>Origine choisie :</span>
           <span
-            className={`px-2 py-0.5 rounded text-xs font-bold border ${
+            className={`px-2 py-0.5 rounded-sm text-xs font-bold border ${
               isEmerald
                 ? "bg-emerald-900/60 text-emerald-200 border-emerald-700/60"
                 : "bg-amber-950/70 text-amber-200 border-amber-700/60"
@@ -115,7 +115,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             return (
               <span
                 key={`${idx}-${domain}`}
-                className={`px-2 py-0.5 rounded text-[11px] border ${
+                className={`px-2 py-0.5 rounded-sm text-[11px] border ${
                   isTrade
                     ? "bg-indigo-950/60 text-indigo-200 border-indigo-700/60"
                     : isEmerald
@@ -166,7 +166,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
                 key={trade}
                 type="button"
                 onClick={() => updateHistoricalTrade(trade)}
-                className={`px-2 py-0.5 rounded text-[10px] transition border ${
+                className={`px-2 py-0.5 rounded-sm text-[10px] transition border ${
                   isSelected
                     ? "bg-indigo-600 text-white font-semibold border-indigo-500"
                     : "bg-stone-950 text-stone-300 border-stone-800 hover:border-indigo-700"
@@ -182,7 +182,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
           value={tradeVal}
           onChange={(e) => updateHistoricalTrade(e.target.value)}
           placeholder="Saisir une profession ou un hobby (+5)..."
-          className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-xs text-stone-200 focus:border-indigo-500 focus:outline-none"
+          className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-xs text-stone-200 focus:border-indigo-500 focus:outline-none"
         />
         <p className="text-[10px] text-stone-400">
           Doit être en accord avec votre voie professionnelle si vous en
@@ -224,8 +224,8 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
     : selectedPreset?.domains[1] || "Domaine 2";
 
   const activeBtnClass = isEmerald
-    ? "bg-emerald-600 text-stone-950 font-bold border-emerald-500 shadow"
-    : "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow";
+    ? "bg-emerald-600 text-stone-950 font-bold border-emerald-500 shadow-sm"
+    : "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow-sm";
   const idleBtnClass = isEmerald
     ? "bg-stone-950 text-stone-300 border-stone-800 hover:border-emerald-700"
     : "bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700";
@@ -250,7 +250,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
               key={origin.id}
               type="button"
               onClick={() => handleSelectOrigin(origin.id)}
-              className={`px-2.5 py-1.5 rounded text-left text-xs transition border ${
+              className={`px-2.5 py-1.5 rounded-sm text-left text-xs transition border ${
                 isChosen ? activeBtnClass : idleBtnClass
               }`}
             >
@@ -266,7 +266,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
         <button
           type="button"
           onClick={() => handleSelectOrigin("custom")}
-          className={`px-2.5 py-1.5 rounded text-left text-xs transition border sm:col-span-2 ${
+          className={`px-2.5 py-1.5 rounded-sm text-left text-xs transition border sm:col-span-2 ${
             isCustomOrigin ? activeBtnClass : idleBtnClass
           }`}
         >
@@ -295,7 +295,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
               })
             }
             placeholder="Nom de l'origine (ex: Marais)"
-            className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
+            className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
           />
           <input
             type="text"
@@ -308,7 +308,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             }
             placeholder="Domaine 1 (ex: Discrétion)"
             disabled={replacedIdx === 0}
-            className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-40"
+            className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-40"
           />
           <input
             type="text"
@@ -321,7 +321,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             }
             placeholder="Domaine 2 (ex: Orientation)"
             disabled={replacedIdx === 1}
-            className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-40"
+            className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-40"
           />
         </div>
       )}
@@ -341,7 +341,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
                   replacementTrade: undefined,
                 })
               }
-              className={`px-2 py-1 rounded text-[11px] transition border ${
+              className={`px-2 py-1 rounded-sm text-[11px] transition border ${
                 replacedIdx === undefined ? activeBtnClass : idleBtnClass
               }`}
             >
@@ -350,7 +350,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             <button
               type="button"
               onClick={() => updateChoice({ replacedDomainIndex: 0 })}
-              className={`px-2 py-1 rounded text-[11px] transition border ${
+              className={`px-2 py-1 rounded-sm text-[11px] transition border ${
                 replacedIdx === 0 ? activeBtnClass : idleBtnClass
               }`}
             >
@@ -359,7 +359,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             <button
               type="button"
               onClick={() => updateChoice({ replacedDomainIndex: 1 })}
-              className={`px-2 py-1 rounded text-[11px] transition border ${
+              className={`px-2 py-1 rounded-sm text-[11px] transition border ${
                 replacedIdx === 1 ? activeBtnClass : idleBtnClass
               }`}
             >
@@ -379,7 +379,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
                       key={trade}
                       type="button"
                       onClick={() => updateChoice({ replacementTrade: trade })}
-                      className={`px-2 py-0.5 rounded text-[10px] transition border ${
+                      className={`px-2 py-0.5 rounded-sm text-[10px] transition border ${
                         isSelected
                           ? "bg-indigo-600 text-white font-semibold border-indigo-500"
                           : "bg-stone-950 text-stone-300 border-stone-800 hover:border-indigo-700"
@@ -397,7 +397,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
                   updateChoice({ replacementTrade: e.target.value })
                 }
                 placeholder="Saisir un gagne-pain ou une origine sociale..."
-                className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1 text-xs text-stone-200 focus:border-indigo-500 focus:outline-none"
               />
               <p className="text-[10px] text-stone-400">
                 Le gagne-pain ne peut pas être un profil et le bonus de +3 ne

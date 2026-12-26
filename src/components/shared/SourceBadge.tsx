@@ -9,8 +9,8 @@ interface SourceBadgeProps {
 }
 
 const SIZE_CLASSES: Record<"sm" | "md", string> = {
-  sm: "text-[9px] px-1.5 py-0.5 rounded border font-mono shrink-0",
-  md: "text-[10px] px-2 py-0.5 rounded border font-mono shrink-0",
+  sm: "text-[9px] px-1.5 py-0.5 rounded-sm border font-mono shrink-0",
+  md: "text-[10px] px-2 py-0.5 rounded-sm border font-mono shrink-0",
 };
 
 export const SourceBadge: React.FC<SourceBadgeProps> = ({

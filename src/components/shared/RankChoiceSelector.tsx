@@ -50,7 +50,7 @@ export const RankChoiceSelector: React.FC<RankChoiceSelectorProps> = ({
           {!isEmerald && <Sparkles className="w-3.5 h-3.5 text-amber-400" />}
           <span>Option d&apos;application choisie :</span>
           <span
-            className={`ml-1.5 px-2 py-0.5 rounded text-xs font-bold border ${
+            className={`ml-1.5 px-2 py-0.5 rounded-sm text-xs font-bold border ${
               isEmerald
                 ? "bg-emerald-900/60 text-emerald-200 border-emerald-700/60"
                 : "bg-amber-950/70 text-amber-200 border-amber-700/60"
@@ -80,13 +80,13 @@ export const RankChoiceSelector: React.FC<RankChoiceSelectorProps> = ({
               disabled={isDisabled}
               title={isDisabled ? "Déjà choisi au rang 1" : undefined}
               onClick={() => onChangeChoice?.(choiceKey, opt.id)}
-              className={`px-2.5 py-1 rounded text-xs transition border ${
+              className={`px-2.5 py-1 rounded-sm text-xs transition border ${
                 isDisabled
                   ? "bg-stone-950/40 text-stone-600 border-stone-800/50 cursor-not-allowed line-through"
                   : isChosen
                     ? isEmerald
-                      ? "bg-emerald-600 text-stone-950 font-bold border-emerald-500 shadow"
-                      : "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow"
+                      ? "bg-emerald-600 text-stone-950 font-bold border-emerald-500 shadow-sm"
+                      : "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow-sm"
                     : isEmerald
                       ? "bg-stone-950 text-stone-300 border-stone-800 hover:border-emerald-700"
                       : "bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700"

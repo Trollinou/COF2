@@ -67,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-serif font-bold text-base text-stone-100 tracking-wide">
                 Le Grimoire d'Osgild
               </span>
-              <span className="hidden xl:inline-flex ml-1 text-[10px] bg-amber-950 text-amber-400/90 border border-amber-800/50 px-1.5 py-0.5 rounded font-mono font-medium">
+              <span className="hidden xl:inline-flex ml-1 text-[10px] bg-amber-950 text-amber-400/90 border border-amber-800/50 px-1.5 py-0.5 rounded-sm font-mono font-medium">
                 v{__APP_VERSION__}
               </span>
             </div>
@@ -88,8 +88,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }
                 className={`flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   activeTab === "wizard"
-                    ? "bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm border border-indigo-400/70"
-                    : "bg-indigo-950/70 hover:bg-indigo-900/90 text-indigo-300 border border-indigo-700/60 shadow-sm font-semibold"
+                    ? "bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-xs border border-indigo-400/70"
+                    : "bg-indigo-950/70 hover:bg-indigo-900/90 text-indigo-300 border border-indigo-700/60 shadow-xs font-semibold"
                 }`}
               >
                 <Sparkles
@@ -109,11 +109,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? "Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage"
                       : "Faire progresser le personnage au niveau supérieur"
                 }
-                className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-semibold whitespace-nowrap bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-950/70 transition"
+                className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-semibold whitespace-nowrap bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-950/70 transition"
               >
                 <TrendingUp className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                 <span>Niveau +</span>
-                <span className="text-[10px] bg-emerald-900/90 text-emerald-200 px-1 rounded font-mono font-bold">
+                <span className="text-[10px] bg-emerald-900/90 text-emerald-200 px-1 rounded-sm font-mono font-bold">
                   {character.level}
                 </span>
               </button>
@@ -158,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }
                 className={`flex items-center justify-center space-x-1.5 h-7 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   activeTab === "sheet"
-                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-xs"
                     : "text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium"
                 }`}
               >
@@ -177,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }
                 className={`flex items-center justify-center space-x-1.5 h-7 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   activeTab === "pdf"
-                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-xs"
                     : "text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium"
                 }`}
               >
@@ -219,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }
               className={`relative flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition ${
                 isDirty
-                  ? "font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 border border-amber-500/60 shadow-sm"
+                  ? "font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 border border-amber-500/60 shadow-xs"
                   : "font-medium bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 hover:border-stone-700"
               }`}
             >

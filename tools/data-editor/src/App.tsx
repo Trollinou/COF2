@@ -462,7 +462,7 @@ export const App: React.FC = () => {
         <button
           type="button"
           onClick={loadData}
-          className="px-4 py-2 bg-amber-600 rounded text-stone-950 font-bold"
+          className="px-4 py-2 bg-amber-600 rounded-sm text-stone-950 font-bold"
         >
           Réessayer
         </button>
@@ -479,7 +479,7 @@ export const App: React.FC = () => {
           <div>
             <h1 className="text-sm font-bold font-serif tracking-wider text-amber-400 flex items-center gap-2">
               COF2 DATA EDITOR{" "}
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-300 font-mono">
+              <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-950 border border-amber-800 text-amber-300 font-mono">
                 DEV ONLY
               </span>
             </h1>
@@ -612,7 +612,7 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveView("editor")}
-                  className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded text-xs"
+                  className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-sm text-xs"
                 >
                   Fermer
                 </button>
@@ -645,7 +645,7 @@ export const App: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => restoreBackup(b.filename)}
-                        className="flex items-center gap-1.5 px-3 py-1 bg-amber-950/60 border border-amber-800 text-amber-300 hover:bg-amber-900/60 rounded text-xs transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1 bg-amber-950/60 border border-amber-800 text-amber-300 hover:bg-amber-900/60 rounded-sm text-xs transition-colors"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Restaurer
                       </button>
@@ -672,7 +672,7 @@ export const App: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleDeleteCurrent}
-                      className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded-sm transition-colors"
                       title="Supprimer cet élément"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Supprimer
@@ -689,7 +689,7 @@ export const App: React.FC = () => {
                       void handleSaveFile(fileKey);
                     }}
                     disabled={savingFile !== null}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded-sm transition-colors disabled:opacity-50"
                   >
                     {savingFile ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

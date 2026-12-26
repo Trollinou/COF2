@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## 0.9.15
+
+### Modifié
+- **Migration vers Tailwind CSS v4.3 (`@tailwindcss/vite`) et bascule Node.js 26 LTS (`package.json`, `vite.config.mts`, `tools/data-editor/vite.config.mts`, `src/index.css`, `tools/data-editor/src/index.css`, `Dockerfile`, `.github/workflows/{ci,docker-web}.yml`, `src-tauri/tauri.conf.json`, `src/components/**`, `tools/data-editor/src/**`)** : remplacement de `tailwindcss` v3 / `postcss` / `autoprefixer` par `tailwindcss` `^4.3.5` et `@tailwindcss/vite` `^4.3.5`, suppression de `tailwind.config.js` et `postcss.config.cjs`, passage en configuration CSS-first (`@import "tailwindcss";`, `@theme`, restauration de `cursor: pointer` sur les boutons actifs), migration des utilitaires v3→v4 (`shrink-0`, `shadow-xs`/`shadow-sm`, `rounded-sm`, `backdrop-blur-xs`, `bg-linear-to-*`), relèvement des cibles à `chrome111` / `firefox128` / `safari16.4` et macOS `13.3`, et alignement de la CI et du `Dockerfile` sur Node.js 26 LTS.
+- **Mise à jour Tauri 2.13 et dépendances Rust/npm (`src-tauri/Cargo.toml`, `Cargo.lock`, `src-tauri/gen/schemas/*.json`, `package.json`, `package-lock.json`)** : montée de `tauri` (`2.13.1`), `tauri-build` (`2.8.1`), `tauri-plugin-dialog` (`2.9.0`), `serde` (`1.0.230`), `serde_json` (`1.0.157`), `thiserror` (`2.0.24`), `wasm-bindgen` (`0.2.131`) et alignement de `@tauri-apps/api` (`2.13.0`) et `@tauri-apps/cli` (`2.13.1`), avec nettoyage `npm prune`.
+
+### Corrigé
+- **Lisibilité du dé évolutif et ordre *Dé évolutif → Initiative → Défense* (`src/components/sheet/CombatDefensesCard.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`)** : rééquilibrage de la grille `CombatDefensesCard` (`minmax(0,1fr) / minmax(0,1fr) / minmax(0,1.25fr)`), affichage complet sans troncature des libellés (`DÉ ÉVOLUTIF`, `INITIATIVE`, `DÉFENSE`), icône `Info` en coin supérieur droit avec popover ancré à `left-0`, et harmonisation de l'ordre `Dé évolutif → Initiative → Défense` dans l'aperçu PDF et l'impression.
+- **Pagination A4 en 2 pages sous `WKWebView` macOS (`src/index.css`, `src/components/pdf/{PrintablePage1,PrintableLeftColumn,PrintableCenterColumn}.tsx`, `AGENTS.md`)** : calibrage de `.print-page` en `@media print` de `284mm` à `266mm` pour compenser le facteur d'échelle d'impression `WKWebView` (~5,5 %) sans déborder sur 4 pages, ajout de `min-h-0` sur la grille Page 1 et assouplissement des planchers extensibles (`Portrait` `18mm`, `Rappels`/`Équipement` `16mm`).
+
 ## 0.9.14
 
 ### Corrigé

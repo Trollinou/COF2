@@ -53,10 +53,10 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+            <span className="text-xs px-2.5 py-1 rounded-sm bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
               {people.id}
             </span>
-            <span className="text-xs px-2.5 py-1 rounded bg-stone-800 border border-stone-700 text-stone-300 font-mono uppercase">
+            <span className="text-xs px-2.5 py-1 rounded-sm bg-stone-800 border border-stone-700 text-stone-300 font-mono uppercase">
               {people.source || "base"}
             </span>
           </div>
@@ -80,7 +80,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
                   e.target.value.toLowerCase().replace(/\s+/g, "-"),
                 )
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -96,7 +96,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
               type="text"
               value={people.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -113,7 +113,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
               onChange={(e) =>
                 updateField("source", e.target.value as BookSource)
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
@@ -128,7 +128,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
           onClick={() => setActiveTab("stats")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
             activeTab === "stats"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900/80 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
           }`}
         >
@@ -141,7 +141,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
           onClick={() => setActiveTab("equipment")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
             activeTab === "equipment"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900/80 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
           }`}
         >
@@ -157,7 +157,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
           onClick={() => setActiveTab("lore")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
             activeTab === "lore"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900/80 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
           }`}
         >
@@ -170,7 +170,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
           onClick={() => setActiveTab("names")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
             activeTab === "names"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900/80 text-stone-400 hover:bg-stone-800 hover:text-stone-200"
           }`}
         >

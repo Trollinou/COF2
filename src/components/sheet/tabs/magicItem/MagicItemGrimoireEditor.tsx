@@ -24,7 +24,7 @@ export const MagicItemGrimoireEditor: React.FC<
             school: e.target.value as GrimoireSchool,
           })
         }
-        className="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-200"
+        className="bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
       >
         <option value="profane">Magie profane (Mages / Bardes)</option>
         <option value="divine">Magie divine (Mystiques / Bardes)</option>
@@ -45,7 +45,7 @@ export const MagicItemGrimoireEditor: React.FC<
             ],
           })
         }
-        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-stone-800 border border-stone-700 text-purple-200"
+        className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-stone-800 border border-stone-700 text-purple-200"
       >
         <Plus className="w-3 h-3" />
         <span>Sort</span>
@@ -62,7 +62,7 @@ export const MagicItemGrimoireEditor: React.FC<
             next[idx] = { ...sp, name: e.target.value };
             onChange({ ...effect, spells: next });
           }}
-          className="col-span-7 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-200"
+          className="col-span-7 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
         />
         <input
           type="number"
@@ -78,7 +78,7 @@ export const MagicItemGrimoireEditor: React.FC<
             };
             onChange({ ...effect, spells: next });
           }}
-          className="col-span-2 bg-stone-900 border border-purple-700 rounded px-1 py-1 text-center font-mono text-purple-200"
+          className="col-span-2 bg-stone-900 border border-purple-700 rounded-sm px-1 py-1 text-center font-mono text-purple-200"
         />
         <input
           type="number"
@@ -95,7 +95,7 @@ export const MagicItemGrimoireEditor: React.FC<
             };
             onChange({ ...effect, spells: next });
           }}
-          className="col-span-2 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
+          className="col-span-2 bg-stone-900 border border-stone-700 rounded-sm px-1 py-1 text-center font-mono text-stone-200"
         />
         <button
           type="button"

@@ -150,9 +150,9 @@ export const Step4ReplacementSection: React.FC<
             <button
               type="button"
               onClick={() => handleSelectRacial()}
-              className={`px-3 py-1.5 rounded text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition ${
                 isGeneralistActive
-                  ? "bg-amber-600 text-stone-950 font-bold shadow"
+                  ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                   : "bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700"
               }`}
             >
@@ -178,14 +178,14 @@ export const Step4ReplacementSection: React.FC<
                   }
                 }
               }}
-              className={`px-3 py-1.5 rounded text-xs font-semibold transition flex items-center space-x-1 ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center space-x-1 ${
                 isSpecialistActive
-                  ? "bg-amber-600 text-stone-950 font-bold shadow"
+                  ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                   : "bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700"
               }`}
             >
               <span>Prêtre spécialiste</span>
-              <span className="text-[10px] bg-stone-800/80 px-1 rounded ml-1 text-amber-300 border border-stone-700">
+              <span className="text-[10px] bg-stone-800/80 px-1 rounded-sm ml-1 text-amber-300 border border-stone-700">
                 {totalAvailableDeities} dieux
               </span>
             </button>
@@ -210,9 +210,9 @@ export const Step4ReplacementSection: React.FC<
             <button
               type="button"
               onClick={() => handleSelectRacial()}
-              className={`px-3 py-1.5 rounded text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition ${
                 isRacialActive
-                  ? "bg-amber-600 text-stone-950 font-bold shadow"
+                  ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                   : "bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700"
               }`}
             >
@@ -221,9 +221,9 @@ export const Step4ReplacementSection: React.FC<
             <button
               type="button"
               onClick={() => handleSelectVoieDuMage()}
-              className={`px-3 py-1.5 rounded text-xs font-semibold transition flex items-center space-x-1 ${
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition flex items-center space-x-1 ${
                 isVoieDuMageActive
-                  ? "bg-amber-600 text-stone-950 font-bold shadow"
+                  ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
                   : "bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700"
               }`}
             >
@@ -259,7 +259,7 @@ export const Step4ReplacementSection: React.FC<
             <button
               type="button"
               onClick={onOpenOptions}
-              className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
+              className="px-2.5 py-1 rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11px] transition shrink-0"
             >
               Ouvrir Options
             </button>
@@ -311,7 +311,7 @@ export const Step4ReplacementSection: React.FC<
                 {isDomainActive ? (
                   <SourceBadge source="compagnon" size="md" />
                 ) : (
-                  <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-bold uppercase tracking-wide">
+                  <span className="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded-sm font-bold uppercase tracking-wide">
                     Mage
                   </span>
                 )}
@@ -381,7 +381,7 @@ export const Step4ReplacementSection: React.FC<
 
           {/* Path Card */}
           {currentThirdPath && (
-            <div className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow">
+            <div className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden shadow-sm">
               <div className="p-3.5 bg-stone-950/80 flex items-center justify-between border-b border-stone-800">
                 <div className="flex items-center space-x-2">
                   <span className="text-amber-400 font-serif font-black">
@@ -390,7 +390,7 @@ export const Step4ReplacementSection: React.FC<
                   <span className="font-serif font-bold text-stone-200 text-sm">
                     {currentThirdPath.name}
                   </span>
-                  <span className="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded border border-amber-800 font-mono">
+                  <span className="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded-sm border border-amber-800 font-mono">
                     Rang 1 acquis gratuitement
                   </span>
                 </div>
@@ -398,7 +398,7 @@ export const Step4ReplacementSection: React.FC<
                 <button
                   type="button"
                   onClick={() => togglePathPreview(currentThirdPath.id)}
-                  className="flex items-center space-x-1 text-xs bg-stone-900 hover:bg-stone-800 text-stone-300 px-3 py-1 rounded border border-stone-700 transition"
+                  className="flex items-center space-x-1 text-xs bg-stone-900 hover:bg-stone-800 text-stone-300 px-3 py-1 rounded-sm border border-stone-700 transition"
                 >
                   <span>
                     {expandedPaths[currentThirdPath.id]
@@ -506,7 +506,7 @@ export const Step4ReplacementSection: React.FC<
                     {currentThirdPath.ranks.slice(1).map((r) => (
                       <div
                         key={r.rank}
-                        className="p-2.5 rounded bg-stone-950/40 border border-stone-800/60 text-xs"
+                        className="p-2.5 rounded-sm bg-stone-950/40 border border-stone-800/60 text-xs"
                       >
                         <div className="flex items-center space-x-2 mb-1">
                           <span className="w-5 h-5 rounded-full bg-stone-800 text-stone-400 text-xs font-mono font-bold flex items-center justify-center">

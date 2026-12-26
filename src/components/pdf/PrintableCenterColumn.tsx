@@ -122,7 +122,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             <td className="py-0.5 px-1.5 font-semibold text-left">
               {w.name}
               {atkInfo.isSubstituted && (
-                <span className="ml-1 text-[7px] bg-stone-200 text-stone-800 px-1 py-0.2 rounded font-mono">
+                <span className="ml-1 text-[7px] bg-stone-200 text-stone-800 px-1 py-0.2 rounded-sm font-mono">
                   {atkInfo.statUsed}
                 </span>
               )}
@@ -195,8 +195,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   return (
     <div className="col-span-3 flex flex-col justify-between gap-1 overflow-hidden">
       {/* Merged Header (Cols 2+3): Character Name & Level */}
-      <div className="flex items-stretch gap-2 flex-shrink-0">
-        <div className="flex-1 flex flex-col items-center justify-center border-2 border-stone-800 bg-amber-50/40 px-3 py-0.5 rounded">
+      <div className="flex items-stretch gap-2 shrink-0">
+        <div className="flex-1 flex flex-col items-center justify-center border-2 border-stone-800 bg-amber-50/40 px-3 py-0.5 rounded-sm">
           <span className="font-serif font-black text-lg text-stone-900 tracking-wide uppercase truncate max-w-full">
             {character.name || "Héros sans nom"}
           </span>
@@ -205,7 +205,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           </span>
         </div>
 
-        <div className="w-11 h-11 border-2 border-amber-800 rounded-full flex flex-col items-center justify-center bg-amber-50 text-stone-900 shadow-sm flex-shrink-0 self-center">
+        <div className="w-11 h-11 border-2 border-amber-800 rounded-full flex flex-col items-center justify-center bg-amber-50 text-stone-900 shadow-xs shrink-0 self-center">
           <span className="text-[7px] font-extrabold text-amber-900 uppercase leading-none">
             NIV.
           </span>
@@ -216,10 +216,10 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       </div>
 
       {/* Split Zone: Col 2 (2/3 of 3/5 = 2/5) | Col 3 (1/3 of 3/5 = 1/5) */}
-      <div className="grid grid-cols-3 gap-1.5 flex-shrink-0 items-stretch">
+      <div className="grid grid-cols-3 gap-1.5 shrink-0 items-stretch">
         {/* Col 2: Voie du Peuple / Mage / Domaine */}
-        <div className="col-span-2 border border-stone-700 rounded overflow-hidden bg-white flex flex-col justify-between shadow-2xs">
-          <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate flex-shrink-0">
+        <div className="col-span-2 border border-stone-700 rounded-sm overflow-hidden bg-white flex flex-col justify-between shadow-2xs">
+          <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate shrink-0">
             <div className="leading-tight truncate">
               {racialPath?.name || people?.name || "—"}
             </div>
@@ -256,7 +256,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                   className="py-0.5 flex items-start gap-1 text-[7px] leading-[1.16]"
                 >
                   <span
-                    className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
+                    className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
                       isAcquired
                         ? "bg-amber-700 text-white"
                         : "bg-white text-transparent"
@@ -289,7 +289,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                         </span>
                       )}
                     {displayedCompanions.length > 0 && (
-                      <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
+                      <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200">
                         {displayedCompanions.map((comp, cIdx) => (
                           <div key={cIdx}>
                             <strong>🐾 {comp.name}</strong>{" "}
@@ -316,7 +316,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                       </div>
                     )}
                     {r.rank === 1 && replacedRacial && (
-                      <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded text-[7px] text-stone-800">
+                      <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded-sm text-[7px] text-stone-800">
                         <strong className="text-emerald-900">
                           Capacité ({replacedRacial.path.name} •{" "}
                           {replacedRacial.rank1.title}) :{" "}
@@ -353,9 +353,24 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         <PrintableVitalsColumn character={character} stats={stats} />
       </div>
 
-      {/* Initiative, Scaling Die & Defense Breakdown */}
-      <div className="grid grid-cols-[22fr_22fr_56fr] gap-1 flex-shrink-0">
-        <div className="border border-stone-700 rounded p-1 bg-white text-center">
+      {/* Scaling Die, Initiative & Defense Breakdown */}
+      <div className="grid grid-cols-[22fr_22fr_56fr] gap-1 shrink-0">
+        <div className="border border-stone-700 rounded-sm p-1 bg-white text-center">
+          <div className="text-[7px] font-bold uppercase text-stone-600">
+            DÉ ÉVOLUTIF
+          </div>
+          <div className="font-mono font-black text-sm text-stone-900 leading-tight">
+            {stats.scalingDie?.label ?? "d4"}
+          </div>
+          <div className="text-[6.5px] text-stone-500">
+            Niv. {stats.scalingDie?.tierRange ?? "1-5"}
+            {(stats.scalingDie?.bonusSteps ?? 0) > 0
+              ? ` (+${stats.scalingDie?.bonusSteps})`
+              : ""}
+          </div>
+        </div>
+
+        <div className="border border-stone-700 rounded-sm p-1 bg-white text-center">
           <div className="text-[7px] font-bold uppercase text-stone-600">
             INITIATIVE
           </div>
@@ -371,22 +386,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           </div>
         </div>
 
-        <div className="border border-stone-700 rounded p-1 bg-white text-center">
-          <div className="text-[7px] font-bold uppercase text-stone-600">
-            DÉ ÉVOLUTIF
-          </div>
-          <div className="font-mono font-black text-sm text-stone-900 leading-tight">
-            {stats.scalingDie?.label ?? "d4"}
-          </div>
-          <div className="text-[6.5px] text-stone-500">
-            Niv. {stats.scalingDie?.tierRange ?? "1-5"}
-            {(stats.scalingDie?.bonusSteps ?? 0) > 0
-              ? ` (+${stats.scalingDie?.bonusSteps})`
-              : ""}
-          </div>
-        </div>
-
-        <div className="border border-stone-700 rounded p-1 bg-white">
+        <div className="border border-stone-700 rounded-sm p-1 bg-white">
           <div className="grid grid-cols-5 text-center items-center">
             <div>
               <div className="text-[6.5px] font-bold uppercase text-stone-600">
@@ -443,7 +443,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       </div>
 
       {/* Weapons Table (Contact & Distance separated) */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-2 py-0.5 uppercase">
           ARMES & ATTAQUES
         </div>
@@ -473,8 +473,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       </div>
 
       {/* Tactical Notes (above Equipment, matching style with handwritten lines) */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-1 flex flex-col min-h-[22mm]">
-        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white flex-1 flex flex-col min-h-[16mm]">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase shrink-0">
           RAPPELS &amp; MODIFICATEURS
         </div>
         <div className="p-1.5 text-[7.5px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
@@ -508,8 +508,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       </div>
 
       {/* Equipment & Inventory Box (fills remaining height with blank lines) */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-[1.2] flex flex-col min-h-[22mm]">
-        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white flex-[1.2] flex flex-col min-h-[16mm]">
+        <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider px-2 py-0.5 uppercase shrink-0">
           ÉQUIPEMENT & INVENTAIRE
         </div>
         <div className="p-1.5 text-[8px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">

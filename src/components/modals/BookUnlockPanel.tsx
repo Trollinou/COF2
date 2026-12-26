@@ -149,7 +149,7 @@ export const BookUnlockPanel: React.FC<BookUnlockPanelProps> = ({
           type="button"
           onClick={handleReroll}
           disabled={isLoading || pool.length <= REQUIRED_ANSWERS}
-          className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded border border-stone-700 bg-stone-900/80 hover:bg-stone-800 text-stone-200 disabled:opacity-40 transition shrink-0"
+          className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-sm border border-stone-700 bg-stone-900/80 hover:bg-stone-800 text-stone-200 disabled:opacity-40 transition shrink-0"
         >
           <RefreshCw className="w-3 h-3" />
           <span>Changer de questions</span>

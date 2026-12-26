@@ -108,7 +108,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           onClick={() => setTab("armors")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "armors"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900 text-stone-400 hover:bg-stone-800"
           }`}
         >
@@ -120,7 +120,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           onClick={() => setTab("weapons")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "weapons"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900 text-stone-400 hover:bg-stone-800"
           }`}
         >
@@ -131,7 +131,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           onClick={() => setTab("hierarchy")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "hierarchy"
-              ? "bg-amber-600 text-stone-950 shadow"
+              ? "bg-amber-600 text-stone-950 shadow-sm"
               : "bg-stone-900 text-stone-400 hover:bg-stone-800"
           }`}
         >
@@ -147,7 +147,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
             <h3 className="text-base font-bold text-stone-100 flex items-center gap-2">
               <Shield className="w-5 h-5 text-amber-500" /> {currentArmor.name}
             </h3>
-            <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+            <span className="text-xs px-2.5 py-1 rounded-sm bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
               {currentArmor.id}
             </span>
           </div>
@@ -169,7 +169,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     id: e.target.value.toLowerCase().replace(/\s+/g, "-"),
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm font-mono text-amber-300"
               />
             </div>
             <div>
@@ -186,7 +186,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                 onChange={(e) =>
                   updateArmor(currentArmor.id, { name: e.target.value })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -205,7 +205,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     def: parseInt(e.target.value, 10) || 0,
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -228,7 +228,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                   })
                 }
                 placeholder="Illimité"
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -246,7 +246,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     type: e.target.value as "armor" | "shield",
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               >
                 <option value="armor">Armure corporelle</option>
                 <option value="shield">Bouclier</option>
@@ -266,7 +266,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                 onChange={(e) =>
                   updateArmor(currentArmor.id, { price: e.target.value })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
           </div>
@@ -280,7 +280,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
             <h3 className="text-base font-bold text-stone-100 flex items-center gap-2">
               <Sword className="w-5 h-5 text-amber-500" /> {currentWeapon.name}
             </h3>
-            <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+            <span className="text-xs px-2.5 py-1 rounded-sm bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
               {currentWeapon.id}
             </span>
           </div>
@@ -302,7 +302,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     id: e.target.value.toLowerCase().replace(/\s+/g, "-"),
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm font-mono text-amber-300"
               />
             </div>
             <div>
@@ -319,7 +319,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                 onChange={(e) =>
                   updateWeapon(currentWeapon.id, { name: e.target.value })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -337,7 +337,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     category: e.target.value as WeaponItem["category"],
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               >
                 <option value="contact">Contact</option>
                 <option value="distance">Distance</option>
@@ -358,7 +358,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                   updateWeapon(currentWeapon.id, { damage: e.target.value })
                 }
                 placeholder="ex: 1d6, 1d8+1"
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -377,7 +377,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     hands: parseInt(e.target.value, 10) || 1,
                   })
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
             <div>
@@ -395,7 +395,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                   updateWeapon(currentWeapon.id, { range: e.target.value })
                 }
                 placeholder="ex: 30 m, Contact"
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100"
               />
             </div>
           </div>
@@ -412,7 +412,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                     key={t}
                     type="button"
                     onClick={() => toggleWeaponTag(currentWeapon, t)}
-                    className={`px-2.5 py-1 rounded text-xs font-mono transition-colors ${
+                    className={`px-2.5 py-1 rounded-sm text-xs font-mono transition-colors ${
                       active
                         ? "bg-amber-600 text-stone-950 font-bold"
                         : "bg-stone-800 text-stone-400 hover:bg-stone-700"

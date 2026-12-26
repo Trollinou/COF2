@@ -59,7 +59,7 @@ export const ScalingDiceText: React.FC<ScalingDiceTextProps> = ({
           <span key={key} className="whitespace-nowrap">
             {seg.raw}
             <span
-              className="ml-1 inline-flex items-center px-1 py-0 rounded bg-amber-950/90 border border-amber-700/70 text-amber-200 font-mono text-[0.9em] font-semibold leading-tight align-baseline"
+              className="ml-1 inline-flex items-center px-1 py-0 rounded-sm bg-amber-950/90 border border-amber-700/70 text-amber-200 font-mono text-[0.9em] font-semibold leading-tight align-baseline"
               title={`Dé évolutif résolu (${scalingDie.label})`}
             >
               {seg.resolved}

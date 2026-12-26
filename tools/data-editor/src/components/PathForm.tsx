@@ -91,11 +91,11 @@ export const PathForm: React.FC<PathFormProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`text-xs px-2.5 py-1 rounded border font-medium ${sourceBadge.className}`}
+              className={`text-xs px-2.5 py-1 rounded-sm border font-medium ${sourceBadge.className}`}
             >
               {sourceBadge.label}
             </span>
-            <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+            <span className="text-xs px-2.5 py-1 rounded-sm bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
               {path.id}
             </span>
           </div>
@@ -119,7 +119,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                   e.target.value.toLowerCase().replace(/\s+/g, "-"),
                 )
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -135,7 +135,7 @@ export const PathForm: React.FC<PathFormProps> = ({
               type="text"
               value={path.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -152,7 +152,7 @@ export const PathForm: React.FC<PathFormProps> = ({
               onChange={(e) =>
                 updateField("type", e.target.value as PathData["type"])
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               {PATH_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -175,7 +175,7 @@ export const PathForm: React.FC<PathFormProps> = ({
               onChange={(e) =>
                 updateField("source", e.target.value as PathSource)
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
@@ -199,7 +199,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                   updateField("owner", e.target.value || undefined)
                 }
                 placeholder="ex: barbare, barde..."
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
           )}
@@ -223,7 +223,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                       | "All",
                   )
                 }
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               >
                 <option value="All">Toutes familles ('All')</option>
                 {FAMILIES.map((f) => (
@@ -254,7 +254,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                   updateField("deity", e.target.value || undefined)
                 }
                 placeholder="ex: Céres, Gorrim..."
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
             <div>
@@ -272,7 +272,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                   updateField("domainTitle", e.target.value || undefined)
                 }
                 placeholder="ex: Domaine de la Guerre..."
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
             <div>
@@ -290,7 +290,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                   updateField("sacredWeapon", e.target.value || undefined)
                 }
                 placeholder="ex: Épée longue"
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
             <div>
@@ -313,7 +313,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                     selected.length > 0 ? selected : undefined,
                   );
                 }}
-                className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-24 focus:outline-none focus:border-amber-500"
+                className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 h-24 focus:outline-none focus:border-amber-500"
               >
                 {allWeapons.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -358,16 +358,16 @@ export const PathForm: React.FC<PathFormProps> = ({
                     <span className="font-semibold text-stone-100">
                       {rank.title || `Rang ${rankNum}`}
                     </span>
-                    <span className="ml-3 text-xs px-2 py-0.5 rounded bg-stone-800 text-stone-400">
+                    <span className="ml-3 text-xs px-2 py-0.5 rounded-sm bg-stone-800 text-stone-400">
                       {rank.actionType}
                     </span>
                     {rank.isSpell && (
-                      <span className="ml-1.5 text-xs px-2 py-0.5 rounded bg-purple-950/60 border border-purple-800/60 text-purple-300">
+                      <span className="ml-1.5 text-xs px-2 py-0.5 rounded-sm bg-purple-950/60 border border-purple-800/60 text-purple-300">
                         Sort
                       </span>
                     )}
                     {rank.isPassive && (
-                      <span className="ml-1.5 text-xs px-2 py-0.5 rounded bg-blue-950/60 border border-blue-800/60 text-blue-300">
+                      <span className="ml-1.5 text-xs px-2 py-0.5 rounded-sm bg-blue-950/60 border border-blue-800/60 text-blue-300">
                         Passif
                       </span>
                     )}
@@ -397,7 +397,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                         onChange={(e) =>
                           updateRank(idx, { title: e.target.value })
                         }
-                        className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
                       />
                     </div>
                     <div>
@@ -416,7 +416,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                               .value as ActionRank["actionType"],
                           })
                         }
-                        className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
                       >
                         {ACTION_TYPES.map((a) => (
                           <option key={a} value={a}>
@@ -435,7 +435,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                         onChange={(e) =>
                           updateRank(idx, { isSpell: e.target.checked })
                         }
-                        className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
+                        className="rounded-sm border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Est un sort (PM)
                     </label>
@@ -446,7 +446,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                         onChange={(e) =>
                           updateRank(idx, { isPassive: e.target.checked })
                         }
-                        className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
+                        className="rounded-sm border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Capacité passive permanente
                     </label>
@@ -457,7 +457,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                         onChange={(e) =>
                           updateRank(idx, { isAttack: e.target.checked })
                         }
-                        className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
+                        className="rounded-sm border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Attaque spéciale
                     </label>
@@ -477,7 +477,7 @@ export const PathForm: React.FC<PathFormProps> = ({
                       onChange={(e) =>
                         updateRank(idx, { description: e.target.value })
                       }
-                      className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500 font-sans leading-relaxed"
+                      className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500 font-sans leading-relaxed"
                     />
                   </div>
 

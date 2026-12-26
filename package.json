@@ -1,6 +1,6 @@
 {
   "name": "cof2-character-creator",
-  "version": "0.9.14",
+  "version": "0.9.15",
   "description": "Application de création et gestion de personnages pour Chroniques Oubliées Fantasy 2",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": {
@@ -32,21 +32,20 @@
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
-    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^1.72.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
-    "@tauri-apps/cli": "^2.12.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "autoprefixer": "^10.6.2",
-    "postcss": "^8.5.32",
-    "tailwindcss": "^3.4.17",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"

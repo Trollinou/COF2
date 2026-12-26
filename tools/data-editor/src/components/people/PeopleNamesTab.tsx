@@ -53,7 +53,7 @@ export const PeopleNamesTab: React.FC<PeopleNamesTabProps> = ({
               })
             }
             placeholder="ex: Terminaisons masculines en -din, -dor ; voyelles doublées chez les femmes..."
-            className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
+            className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
           />
         </div>
 
@@ -81,7 +81,7 @@ export const PeopleNamesTab: React.FC<PeopleNamesTabProps> = ({
                 })
               }
               placeholder="Thorin&#10;Balin&#10;Gloin"
-              className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs font-sans text-stone-200 focus:outline-none focus:border-blue-500 leading-relaxed"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs font-sans text-stone-200 focus:outline-none focus:border-blue-500 leading-relaxed"
             />
           </div>
 
@@ -108,7 +108,7 @@ export const PeopleNamesTab: React.FC<PeopleNamesTabProps> = ({
                 })
               }
               placeholder="Disa&#10;Kari&#10;Helga"
-              className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs font-sans text-stone-200 focus:outline-none focus:border-pink-500 leading-relaxed"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm p-2.5 text-xs font-sans text-stone-200 focus:outline-none focus:border-pink-500 leading-relaxed"
             />
           </div>
         </div>

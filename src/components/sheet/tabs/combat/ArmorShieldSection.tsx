@@ -74,7 +74,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
   const idPrefix = useId();
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow space-y-4">
+    <div className="bg-stone-900 border border-stone-800 rounded-xl p-4 shadow-sm space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800 pb-2">
         <h4 className="font-serif font-bold text-amber-200 text-sm">
           Armure et Bouclier équipés
@@ -114,7 +114,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
             )}
           </div>
           {allowedArmors.length === 0 ? (
-            <div className="p-2.5 rounded bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
+            <div className="p-2.5 rounded-sm bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
               Aucune armure permise pour le profil {profile?.name || "choisi"}.
             </div>
           ) : (
@@ -135,12 +135,12 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
               {equippedArmor && armorCustom && (
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                   {armorCustom.tier === "quality" && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-700/60 font-medium">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-900/50 text-amber-200 border border-amber-700/60 font-medium">
                       Qualité (-1 malus)
                     </span>
                   )}
                   {armorCustom.tier === "magic" && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
                       DEF +{equippedArmor.def} + {armorCustom.magicBonus} mag.
                       (NM {armorMagicLevel})
                     </span>
@@ -148,7 +148,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
                   {armorCustom.properties.map((p, idx) => (
                     <span
                       key={`${p.kind}-${idx}`}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-purple-200 border border-stone-700"
+                      className="text-[10px] px-1.5 py-0.5 rounded-sm bg-stone-800 text-purple-200 border border-stone-700"
                     >
                       {formatDefensePropertyBadge(p)}
                     </span>
@@ -156,7 +156,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
                 </div>
               )}
               {(stats.baseArmorPenalty ?? 0) > 0 && (
-                <p className="text-[11px] text-sky-300/90 bg-sky-950/30 border border-sky-800/50 rounded px-2 py-1 mt-1.5">
+                <p className="text-[11px] text-sky-300/90 bg-sky-950/30 border border-sky-800/50 rounded-sm px-2 py-1 mt-1.5">
                   Malus d&apos;armure (tests AGI/CON) :{" "}
                   <strong>-{stats.armorPenalty ?? 0}</strong>
                   {(stats.armorPenalty ?? 0) <
@@ -169,7 +169,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
                 </p>
               )}
               {equippedArmor?.notes && (
-                <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded px-2 py-1 mt-1.5">
+                <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-sm px-2 py-1 mt-1.5">
                   {equippedArmor.notes}
                 </p>
               )}
@@ -224,7 +224,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
             )}
           </div>
           {allowedShields.length === 0 ? (
-            <div className="p-2.5 rounded bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
+            <div className="p-2.5 rounded-sm bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
               Aucun bouclier permis pour le profil {profile?.name || "choisi"}.
             </div>
           ) : (
@@ -245,7 +245,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
               {equippedShield && shieldCustom && (
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                   {shieldCustom.tier === "magic" && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
                       DEF +{equippedShield.def} + {shieldCustom.magicBonus} mag.
                       (NM {shieldMagicLevel})
                     </span>
@@ -253,7 +253,7 @@ export const ArmorShieldSection: React.FC<ArmorShieldSectionProps> = ({
                   {shieldCustom.properties.map((p, idx) => (
                     <span
                       key={`${p.kind}-${idx}`}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-purple-200 border border-stone-700"
+                      className="text-[10px] px-1.5 py-0.5 rounded-sm bg-stone-800 text-purple-200 border border-stone-700"
                     >
                       {formatDefensePropertyBadge(p)}
                     </span>

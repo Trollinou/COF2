@@ -52,7 +52,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
   return (
     <div className="col-span-2 flex flex-col justify-between gap-1 overflow-hidden">
       {/* Game Title */}
-      <div className="flex flex-col justify-center text-center border-b-2 border-amber-900 pb-1 flex-shrink-0">
+      <div className="flex flex-col justify-center text-center border-b-2 border-amber-900 pb-1 shrink-0">
         <span className="font-serif font-black text-[11px] tracking-[0.2em] text-amber-900 uppercase">
           CHRONIQUES OUBLIÉES
         </span>
@@ -63,14 +63,14 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Framed Image / Portrait Space */}
-      <div className="flex-1 min-h-[26mm] border-2 border-stone-700 rounded bg-stone-50/40 flex items-center justify-center">
+      <div className="flex-1 min-h-[18mm] border-2 border-stone-700 rounded-sm bg-stone-50/40 flex items-center justify-center">
         <span className="font-serif text-[8.5px] tracking-[0.25em] uppercase text-stone-400 select-none">
           Portrait
         </span>
       </div>
 
       {/* Player Name */}
-      <div className="border border-stone-700 rounded px-2 py-0.5 bg-white flex items-center gap-1.5 text-[8px] flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm px-2 py-0.5 bg-white flex items-center gap-1.5 text-[8px] shrink-0">
         <span className="font-bold text-amber-950 uppercase text-[7.5px] shrink-0">
           Joueur :
         </span>
@@ -80,7 +80,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Characteristics Table */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
           CARACTÉRISTIQUES
         </div>
@@ -114,16 +114,16 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
                 >
                   {code}
                 </span>
-                <span className="col-span-3 font-mono font-black text-xs text-stone-950 bg-amber-50/70 border border-amber-800 rounded mx-0.5 leading-tight">
+                <span className="col-span-3 font-mono font-black text-xs text-stone-950 bg-amber-50/70 border border-amber-800 rounded-sm mx-0.5 leading-tight">
                   {modStr}
                 </span>
-                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded mx-[1px] leading-tight">
+                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded-sm mx-[1px] leading-tight">
                   {baseVal >= 0 ? `+${baseVal}` : `${baseVal}`}
                 </span>
-                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded mx-[1px] leading-tight">
+                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded-sm mx-[1px] leading-tight">
                   {racialMod > 0 ? `+${racialMod}` : `${racialMod}`}
                 </span>
-                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded mx-[1px] leading-tight">
+                <span className="col-span-2 font-mono font-semibold text-[8px] text-stone-700 bg-stone-50 border border-stone-300 rounded-sm mx-[1px] leading-tight">
                   {otherMod > 0 ? `+${otherMod}` : `${otherMod}`}
                 </span>
               </div>
@@ -133,7 +133,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Identity / Profile Box: Peuple, Famille, Profil, Idéal héroïque, Travers */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
           IDENTITÉ &amp; PROFIL
         </div>
@@ -189,7 +189,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Description & Mensurations Block */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
           DESCRIPTION &amp; TRAITS
         </div>
@@ -247,7 +247,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
       </div>
 
       {/* Attacks Box */}
-      <div className="border border-stone-700 rounded overflow-hidden bg-white flex-shrink-0">
+      <div className="border border-stone-700 rounded-sm overflow-hidden bg-white shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider text-center py-0.5 uppercase">
           ATTAQUES
         </div>
@@ -261,7 +261,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             <span className="col-span-4 text-left pl-1 font-bold text-stone-800">
               Contact
             </span>
-            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded mx-0.5">
+            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded-sm mx-0.5">
               {stats.attacks.contact >= 0
                 ? `+${stats.attacks.contact}`
                 : stats.attacks.contact}
@@ -275,7 +275,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             <span className="col-span-4 text-left pl-1 font-bold text-stone-800">
               Distance
             </span>
-            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded mx-0.5">
+            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded-sm mx-0.5">
               {stats.attacks.distance >= 0
                 ? `+${stats.attacks.distance}`
                 : stats.attacks.distance}
@@ -289,7 +289,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             <span className="col-span-4 text-left pl-1 font-bold text-stone-800">
               Magique
             </span>
-            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded mx-0.5">
+            <span className="col-span-4 font-mono font-black text-[11px] text-stone-900 bg-amber-50 border border-amber-300 rounded-sm mx-0.5">
               {stats.attacks.magique >= 0
                 ? `+${stats.attacks.magique}`
                 : stats.attacks.magique}

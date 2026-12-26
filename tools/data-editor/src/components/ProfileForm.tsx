@@ -104,7 +104,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               Profil : {profile.name || "(Sans nom)"}
             </h3>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+          <span className="text-xs px-2.5 py-1 rounded-sm bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
             {profile.id}
           </span>
         </div>
@@ -127,7 +127,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   e.target.value.toLowerCase().replace(/\s+/g, "-"),
                 )
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -143,7 +143,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               type="text"
               value={profile.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -173,7 +173,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   });
                 }
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Au choix (famille sélectionnable)</option>
               {FAMILIES.map((f) => (
@@ -197,7 +197,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(e) =>
                 updateField("source", e.target.value as BookSource)
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
@@ -216,7 +216,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               type="text"
               value={profile.tagline || ""}
               onChange={(e) => updateField("tagline", e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
         </div>
@@ -242,7 +242,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 );
               }}
               placeholder="Hérité de la famille"
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
           <div>
@@ -268,7 +268,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   v === "" ? undefined : v === "true",
                 );
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Hérité de la famille</option>
               <option value="true">Autorisé</option>
@@ -290,9 +290,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   key={stat}
                   type="button"
                   onClick={() => togglePrimaryStat(stat)}
-                  className={`px-3 py-1 rounded text-xs font-bold transition-colors ${
+                  className={`px-3 py-1 rounded-sm text-xs font-bold transition-colors ${
                     active
-                      ? "bg-amber-600 text-stone-950 shadow"
+                      ? "bg-amber-600 text-stone-950 shadow-sm"
                       : "bg-stone-800 text-stone-400 hover:bg-stone-700"
                   }`}
                 >
@@ -329,7 +329,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 <select
                   value={currentPathId}
                   onChange={(e) => updatePathAt(idx, e.target.value)}
-                  className={`flex-1 bg-stone-950 border rounded px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 ${
+                  className={`flex-1 bg-stone-950 border rounded-sm px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 ${
                     currentPathId && !pathObj
                       ? "border-red-600 text-red-300"
                       : "border-stone-700 text-stone-100"
@@ -343,7 +343,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   ))}
                 </select>
                 {pathObj && (
-                  <span className="text-xs text-stone-400 px-2 py-1 bg-stone-800/80 rounded font-mono">
+                  <span className="text-xs text-stone-400 px-2 py-1 bg-stone-800/80 rounded-sm font-mono">
                     {pathObj.ranks?.length || 0} rangs
                   </span>
                 )}
@@ -365,7 +365,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           <button
             type="button"
             onClick={addOptionalPath}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-950/70 border border-indigo-800/70 text-indigo-300 hover:bg-indigo-900/60 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-indigo-950/70 border border-indigo-800/70 text-indigo-300 hover:bg-indigo-900/60 text-xs font-semibold transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Ajouter une voie optionnelle
@@ -392,7 +392,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   <select
                     value={optPathId}
                     onChange={(e) => updateOptionalPathAt(idx, e.target.value)}
-                    className={`flex-1 bg-stone-950 border rounded px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 ${
+                    className={`flex-1 bg-stone-950 border rounded-sm px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500 ${
                       optPathId && !pathObj
                         ? "border-red-600 text-red-300"
                         : "border-stone-700 text-stone-100"
@@ -406,14 +406,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                     ))}
                   </select>
                   {pathObj && (
-                    <span className="text-xs text-stone-400 px-2 py-1 bg-stone-800/80 rounded font-mono">
+                    <span className="text-xs text-stone-400 px-2 py-1 bg-stone-800/80 rounded-sm font-mono">
                       {pathObj.ranks?.length || 0} rangs
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => removeOptionalPath(idx)}
-                    className="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-950/40 rounded transition-colors"
+                    className="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-950/40 rounded-sm transition-colors"
                     title="Retirer cette voie optionnelle"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -453,7 +453,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   maxArmorId: nextVal,
                 });
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Aucune (Tissu / Vêtements)</option>
               {armorsOnly.map((a) => (
@@ -481,7 +481,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   shieldPermission: e.target.value as ShieldPermission,
                 });
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               {SHIELD_PERMS.map((p) => (
                 <option key={p} value={p}>
@@ -516,7 +516,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   armorId: e.target.value || null,
                 });
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Aucune</option>
               {armorsOnly.map((a) => (
@@ -550,7 +550,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   shieldId: e.target.value || null,
                 });
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="">Aucun</option>
               {shieldsOnly.map((s) => (
@@ -586,7 +586,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   defaultWeaponIds: selected,
                 });
               }}
-              className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-28 focus:outline-none focus:border-amber-500"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 h-28 focus:outline-none focus:border-amber-500"
             >
               {allWeapons.map((w) => (
                 <option key={w.id} value={w.id}>

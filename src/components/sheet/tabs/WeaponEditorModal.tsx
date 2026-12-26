@@ -146,10 +146,10 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
         aria-label="Fermer la fenêtre"
         tabIndex={-1}
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default"
+        className="fixed inset-0 bg-black/80 backdrop-blur-xs cursor-default"
       />
       <div className="relative z-10 bg-stone-900 border border-amber-700/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-5 py-3.5 bg-gradient-to-r from-amber-950/90 via-stone-900 to-amber-950/90 border-b border-amber-900/50 flex items-center justify-between gap-2">
+        <div className="px-5 py-3.5 bg-linear-to-r from-amber-950/90 via-stone-900 to-amber-950/90 border-b border-amber-900/50 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <div>
@@ -170,7 +170,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="text-stone-400 hover:text-stone-100 p-1 rounded"
+            className="text-stone-400 hover:text-stone-100 p-1 rounded-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -308,7 +308,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         qualityTarget: opt.id as WeaponQualityTarget,
                       }))
                     }
-                    className={`px-3 py-1.5 rounded border text-xs font-semibold ${
+                    className={`px-3 py-1.5 rounded-sm border text-xs font-semibold ${
                       draft.qualityTarget === opt.id
                         ? "bg-amber-600 border-amber-400 text-stone-950"
                         : "bg-stone-950 border-stone-700 text-stone-300"
@@ -340,7 +340,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       magicBonus: Number.parseInt(e.target.value, 10) || 0,
                     }))
                   }
-                  className="bg-stone-950 border border-purple-600 rounded px-2.5 py-1 font-mono text-purple-200"
+                  className="bg-stone-950 border border-purple-600 rounded-sm px-2.5 py-1 font-mono text-purple-200"
                 >
                   {[0, 1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
@@ -357,11 +357,11 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     type="button"
                     disabled={hasKeen}
                     onClick={() => addProp({ kind: "keen", intensity: 1 })}
-                    className="px-2.5 py-1 rounded bg-stone-900 hover:bg-purple-900/60 border border-purple-700/60 text-purple-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-2.5 py-1 rounded-sm bg-stone-900 hover:bg-purple-900/60 border border-purple-700/60 text-purple-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     + Affûtée (+1 crit, +1d4°)
                   </button>
-                  <div className="inline-flex items-center gap-1 bg-stone-900 border border-purple-700/60 rounded px-1.5 py-0.5">
+                  <div className="inline-flex items-center gap-1 bg-stone-900 border border-purple-700/60 rounded-sm px-1.5 py-0.5">
                     <span className="text-purple-300">Parade +</span>
                     <input
                       type="number"
@@ -371,7 +371,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       onChange={(e) =>
                         setParryDef(Number.parseInt(e.target.value, 10) || 1)
                       }
-                      className="w-10 bg-stone-950 border border-stone-700 rounded text-center font-mono text-purple-200"
+                      className="w-10 bg-stone-950 border border-stone-700 rounded-sm text-center font-mono text-purple-200"
                     />
                     <button
                       type="button"
@@ -382,7 +382,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                           defenseBonus: Math.max(1, parryDef),
                         })
                       }
-                      className="px-1.5 py-0.5 rounded bg-purple-800/80 hover:bg-purple-700 text-white disabled:opacity-40"
+                      className="px-1.5 py-0.5 rounded-sm bg-purple-800/80 hover:bg-purple-700 text-white disabled:opacity-40"
                     >
                       +
                     </button>
@@ -394,7 +394,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   <select
                     value={elementChoice}
                     onChange={(e) => setElementChoice(e.target.value)}
-                    className="bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   >
                     {WEAPON_ELEMENTS.map((el) => (
                       <option key={el} value={el}>
@@ -409,7 +409,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         Number.parseInt(e.target.value, 10) || 1,
                       )
                     }
-                    className="bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   >
                     <option value={1}>×1 (+1d4°, NM +2)</option>
                     <option value={2}>×2 (+2d4°, NM +4)</option>
@@ -423,7 +423,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         intensity: elementIntensity,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-purple-700/60 text-purple-200"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 border border-purple-700/60 text-purple-200"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Ajouter</span>
@@ -435,7 +435,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   <select
                     value={baneChoice}
                     onChange={(e) => setBaneChoice(e.target.value)}
-                    className="bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   >
                     {WEAPON_BANE_TARGETS.map((tgt) => (
                       <option key={tgt} value={tgt}>
@@ -448,7 +448,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     onChange={(e) =>
                       setBaneIntensity(Number.parseInt(e.target.value, 10) || 1)
                     }
-                    className="bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   >
                     <option value={1}>×1 (+1d4°, NM +1)</option>
                     <option value={2}>×2 (+2d4°, NM +2)</option>
@@ -462,7 +462,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         intensity: baneIntensity,
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-purple-700/60 text-purple-200"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 border border-purple-700/60 text-purple-200"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Ajouter</span>
@@ -476,14 +476,14 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     placeholder="Spéciale libre"
                     value={customLabel}
                     onChange={(e) => setCustomLabel(e.target.value)}
-                    className="col-span-4 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="col-span-4 bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   />
                   <input
                     type="text"
                     placeholder="Description"
                     value={customDesc}
                     onChange={(e) => setCustomDesc(e.target.value)}
-                    className="col-span-5 bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                    className="col-span-5 bg-stone-950 border border-stone-700 rounded-sm px-2 py-1 text-stone-200"
                   />
                   <input
                     type="number"
@@ -493,7 +493,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     onChange={(e) =>
                       setCustomNm(Number.parseInt(e.target.value, 10) || 0)
                     }
-                    className="col-span-1 bg-stone-950 border border-stone-700 rounded px-1 py-1 text-center font-mono text-purple-200"
+                    className="col-span-1 bg-stone-950 border border-stone-700 rounded-sm px-1 py-1 text-center font-mono text-purple-200"
                   />
                   <button
                     type="button"
@@ -509,7 +509,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       setCustomDesc("");
                       setCustomNm(1);
                     }}
-                    className="col-span-2 px-1 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-stone-700 text-purple-200"
+                    className="col-span-2 px-1 py-1 rounded-sm bg-stone-800 hover:bg-stone-700 border border-stone-700 text-purple-200"
                   >
                     + Libre
                   </button>
@@ -531,7 +531,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         <button
                           type="button"
                           onClick={() => togglePropIntensity(idx)}
-                          className="text-[9px] px-1 rounded bg-purple-800 hover:bg-purple-700 font-mono"
+                          className="text-[9px] px-1 rounded-sm bg-purple-800 hover:bg-purple-700 font-mono"
                           title="Basculer simple / doublée"
                         >
                           ×{p.intensity ?? 1}
@@ -579,7 +579,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       setDraft((d) => ({ ...d, ammo: { kind: "standard" } }));
                     }
                   }}
-                  className="bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200"
+                  className="bg-stone-900 border border-stone-700 rounded-sm px-2.5 py-1.5 text-stone-200"
                 >
                   <option value="standard">Normaux</option>
                   <option value="quality">De qualité (+1 DM)</option>
@@ -597,7 +597,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                         },
                       }))
                     }
-                    className="bg-stone-900 border border-emerald-700 rounded px-2.5 py-1.5 font-mono text-emerald-200"
+                    className="bg-stone-900 border border-emerald-700 rounded-sm px-2.5 py-1.5 font-mono text-emerald-200"
                   >
                     {[1, 2, 3, 4, 5].map((b) => (
                       <option key={b} value={b}>
@@ -627,7 +627,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       bonusAttack: Number.parseInt(e.target.value, 10) || 0,
                     }))
                   }
-                  className="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
+                  className="w-16 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-stone-200"
                 />
               </label>
               <label className="flex items-center justify-between gap-2 text-[11px] text-stone-300">
@@ -641,7 +641,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       bonusDamage: Number.parseInt(e.target.value, 10) || 0,
                     }))
                   }
-                  className="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
+                  className="w-16 bg-stone-900 border border-stone-700 rounded-sm px-2 py-1 text-center font-mono text-stone-200"
                 />
               </label>
             </div>
@@ -663,7 +663,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                 setDraft((d) => ({ ...d, notes: e.target.value }))
               }
               placeholder="Origine, histoire, conditions particulières..."
-              className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200 focus:border-amber-500 focus:outline-none"
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-stone-200 focus:border-amber-500 focus:outline-none"
             />
           </div>
         </div>
@@ -679,7 +679,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow"
+            className="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow-sm"
           >
             Appliquer
           </button>

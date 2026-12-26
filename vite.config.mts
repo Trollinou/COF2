@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import packageJson from './package.json' with { type: 'json' };
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
@@ -34,7 +35,7 @@ const webWasmCspPlugin = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), webWasmCspPlugin],
+  plugins: [react(), tailwindcss(), webWasmCspPlugin],
   resolve: {
     alias: platformAlias,
   },
@@ -56,10 +57,10 @@ export default defineConfig({
   build: {
     outDir: isWebTarget ? 'dist-web' : 'dist',
     target: isWebTarget
-      ? ['chrome105', 'firefox115', 'safari16']
+      ? ['chrome111', 'firefox128', 'safari16.4']
       : process.env.TAURI_ENV_PLATFORM === 'windows'
-        ? 'chrome105'
-        : 'safari15',
+        ? 'chrome111'
+        : 'safari16.4',
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

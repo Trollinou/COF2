@@ -1,6 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --font-serif:
+    "Cinzel", "Palatino", "Palatino Linotype", "Book Antiqua", "Baskerville",
+    "Georgia", serif;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", "Roboto", "Helvetica", "Arial", sans-serif;
+}
 
 @layer base {
   body {
@@ -8,6 +15,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }
 
@@ -73,8 +85,8 @@
     display: block !important;
     width: 100% !important;
     max-width: 199mm !important;
-    height: 284mm !important;
-    max-height: 284mm !important;
+    height: 266mm !important;
+    max-height: 266mm !important;
     min-height: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
