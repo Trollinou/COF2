@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 import {
   DEFAULT_APP_OPTIONS,
   DEFAULT_UNLOCKED_BOOKS,
@@ -11,10 +11,10 @@ import {
   parseAppOptions,
   parseUnlockedBooks,
   sanitizeOptionsForUnlocks,
-} from '../sourceBooks';
+} from "../sourceBooks";
 
-describe('sourceBooks config', () => {
-  it('defaults to Livre de Base only (all Atlas and Compagnon rules disabled)', () => {
+describe("sourceBooks config", () => {
+  it("defaults to Livre de Base only (all Atlas and Compagnon rules disabled)", () => {
     expect(DEFAULT_APP_OPTIONS.baseRules).toEqual({
       shieldOverflowCritRd: false,
       brulepeste: false,
@@ -26,7 +26,7 @@ describe('sourceBooks config', () => {
       variableStartingAge: false,
       evilDeities: false,
       historicalPaths: false,
-      magicSetting: 'classic',
+      magicSetting: "classic",
     });
     expect(DEFAULT_APP_OPTIONS.compagnonRules).toEqual({
       peoples: false,
@@ -35,13 +35,15 @@ describe('sourceBooks config', () => {
       priestDomains: false,
     });
     expect(countActiveOptions(DEFAULT_APP_OPTIONS)).toBe(0);
-    expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe('Livre de Base');
+    expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe(
+      "Livre de Base",
+    );
   });
 
-  it('parses valid, invalid, partial payloads and migrates legacy enabledExtensions safely', () => {
+  it("parses valid, invalid, partial payloads and migrates legacy enabledExtensions safely", () => {
     expect(parseAppOptions(null)).toEqual(DEFAULT_APP_OPTIONS);
-    expect(parseAppOptions('not-json')).toEqual(DEFAULT_APP_OPTIONS);
-    expect(parseAppOptions('42')).toEqual(DEFAULT_APP_OPTIONS);
+    expect(parseAppOptions("not-json")).toEqual(DEFAULT_APP_OPTIONS);
+    expect(parseAppOptions("42")).toEqual(DEFAULT_APP_OPTIONS);
 
     expect(
       parseAppOptions(
@@ -51,13 +53,13 @@ describe('sourceBooks config', () => {
             brulepeste: true,
             brulepesteThresholdOverride: 8,
           },
-          enabledExtensions: ['compagnon', 'unknown-ext', 'compagnon', 123],
+          enabledExtensions: ["compagnon", "unknown-ext", "compagnon", 123],
           atlasRules: {
             pointBuy: true,
-            optionalPaths: 'yes',
+            optionalPaths: "yes",
             variableStartingAge: true,
             historicalPaths: true,
-            magicSetting: 'high_fantasy',
+            magicSetting: "high_fantasy",
           },
         }),
       ),
@@ -73,7 +75,7 @@ describe('sourceBooks config', () => {
         variableStartingAge: true,
         evilDeities: false,
         historicalPaths: true,
-        magicSetting: 'high_fantasy',
+        magicSetting: "high_fantasy",
       },
       compagnonRules: {
         peoples: true,
@@ -87,7 +89,7 @@ describe('sourceBooks config', () => {
       parseAppOptions(
         JSON.stringify({
           enabledExtensions: [],
-          atlasRules: { magicSetting: 'invalid_value' },
+          atlasRules: { magicSetting: "invalid_value" },
         }),
       ),
     ).toEqual(DEFAULT_APP_OPTIONS);
@@ -95,11 +97,11 @@ describe('sourceBooks config', () => {
     expect(
       parseAppOptions(
         JSON.stringify({
-          enabledExtensions: ['compagnon'],
+          enabledExtensions: ["compagnon"],
           compagnonRules: {
             peoples: true,
             profiles: false,
-            prestigePaths: 'yes',
+            prestigePaths: "yes",
             priestDomains: true,
           },
         }),
@@ -116,16 +118,16 @@ describe('sourceBooks config', () => {
     });
   });
 
-  it('checks source activation and metadata correctly', () => {
-    expect(isBookSourceEnabled('base', false)).toBe(true);
-    expect(isBookSourceEnabled('compagnon', false)).toBe(false);
-    expect(isBookSourceEnabled('compagnon', true)).toBe(true);
+  it("checks source activation and metadata correctly", () => {
+    expect(isBookSourceEnabled("base", false)).toBe(true);
+    expect(isBookSourceEnabled("compagnon", false)).toBe(false);
+    expect(isBookSourceEnabled("compagnon", true)).toBe(true);
 
-    expect(getExtensionMeta('base')).toBeUndefined();
-    expect(getExtensionMeta('compagnon')?.label).toBe('Compagnon');
+    expect(getExtensionMeta("base")).toBeUndefined();
+    expect(getExtensionMeta("compagnon")?.label).toBe("Compagnon");
   });
 
-  it('formats active sources summary in Base -> Atlas -> Compagnon order', () => {
+  it("formats active sources summary in Base -> Atlas -> Compagnon order", () => {
     const partial = {
       baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: {
@@ -134,7 +136,7 @@ describe('sourceBooks config', () => {
         variableStartingAge: true,
         evilDeities: false,
         historicalPaths: false,
-        magicSetting: 'classic' as const,
+        magicSetting: "classic" as const,
       },
       compagnonRules: {
         peoples: true,
@@ -145,7 +147,7 @@ describe('sourceBooks config', () => {
     };
     expect(countActiveOptions(partial)).toBe(3);
     expect(formatActiveSourcesSummary(partial)).toBe(
-      'Base + Atlas (2/6) + Compagnon (1/4)',
+      "Base + Atlas (2/6) + Compagnon (1/4)",
     );
 
     const withAllCompagnon = {
@@ -160,7 +162,7 @@ describe('sourceBooks config', () => {
     };
     expect(countActiveOptions(withAllCompagnon)).toBe(4);
     expect(formatActiveSourcesSummary(withAllCompagnon)).toBe(
-      'Base + Compagnon',
+      "Base + Compagnon",
     );
 
     const withAll = {
@@ -175,7 +177,7 @@ describe('sourceBooks config', () => {
         variableStartingAge: true,
         evilDeities: true,
         historicalPaths: true,
-        magicSetting: 'high_fantasy' as const,
+        magicSetting: "high_fantasy" as const,
       },
       compagnonRules: {
         peoples: true,
@@ -186,17 +188,17 @@ describe('sourceBooks config', () => {
     };
     expect(countActiveOptions(withAll)).toBe(12);
     expect(formatActiveSourcesSummary(withAll)).toBe(
-      'Base + Atlas + Compagnon',
+      "Base + Atlas + Compagnon",
     );
   });
 
-  it('parses unlocked books safely and enforces unlock gating on options', () => {
+  it("parses unlocked books safely and enforces unlock gating on options", () => {
     expect(DEFAULT_UNLOCKED_BOOKS).toEqual({ atlas: false, compagnon: false });
     expect(parseUnlockedBooks(null)).toEqual(DEFAULT_UNLOCKED_BOOKS);
-    expect(parseUnlockedBooks('not-json')).toEqual(DEFAULT_UNLOCKED_BOOKS);
-    expect(parseUnlockedBooks('42')).toEqual(DEFAULT_UNLOCKED_BOOKS);
+    expect(parseUnlockedBooks("not-json")).toEqual(DEFAULT_UNLOCKED_BOOKS);
+    expect(parseUnlockedBooks("42")).toEqual(DEFAULT_UNLOCKED_BOOKS);
     expect(
-      parseUnlockedBooks(JSON.stringify({ atlas: true, compagnon: 'yes' })),
+      parseUnlockedBooks(JSON.stringify({ atlas: true, compagnon: "yes" })),
     ).toEqual({ atlas: true, compagnon: false });
     expect(
       parseUnlockedBooks(JSON.stringify({ atlas: false, compagnon: true })),
@@ -210,7 +212,7 @@ describe('sourceBooks config', () => {
         variableStartingAge: true,
         evilDeities: true,
         historicalPaths: true,
-        magicSetting: 'low_fantasy' as const,
+        magicSetting: "low_fantasy" as const,
       },
       compagnonRules: {
         peoples: true,
@@ -238,8 +240,8 @@ describe('sourceBooks config', () => {
       compagnonRules: allEnabled.compagnonRules,
     });
 
-    expect(getExtensionBookLabel('atlas')).toBe('Atlas');
-    expect(getExtensionBookLabel('compagnon')).toBe('Compagnon');
+    expect(getExtensionBookLabel("atlas")).toBe("Atlas");
+    expect(getExtensionBookLabel("compagnon")).toBe("Compagnon");
 
     expect(
       mergeUnlockedBooks(

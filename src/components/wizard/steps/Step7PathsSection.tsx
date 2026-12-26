@@ -1,14 +1,17 @@
-import type React from 'react';
-import { BookOpen } from 'lucide-react';
-import type { ResolvedExternalGrant, ResolvedHumanDiversity } from '../../../bindings';
+import type React from "react";
+import { BookOpen } from "lucide-react";
+import type {
+  ResolvedExternalGrant,
+  ResolvedHumanDiversity,
+} from "../../../bindings";
 import {
   getDeityByDomainPathId,
   getEffectivePathRank,
   getPathById,
   isDomainPath,
-} from '../../../engine/compendium';
-import type { CharacterSheet } from '../../../types/cof2';
-import { HUMAN_DIVERSITY_PATH_ID } from '../../../utils/uiConstants';
+} from "../../../engine/compendium";
+import type { CharacterSheet } from "../../../types/cof2";
+import { HUMAN_DIVERSITY_PATH_ID } from "../../../utils/uiConstants";
 
 interface Step7PathsSectionProps {
   character: CharacterSheet;
@@ -107,10 +110,10 @@ export const Step7PathsSection: React.FC<Step7PathsSectionProps> = ({
                         )}
                         {diversityResolved && (
                           <span className="text-[10px] text-emerald-300 ml-1.5">
-                            ({diversityResolved.originLabel} :{' '}
+                            ({diversityResolved.originLabel} :{" "}
                             {diversityResolved.effectiveDomains
                               .filter(Boolean)
-                              .join(', ')}
+                              .join(", ")}
                             )
                           </span>
                         )}

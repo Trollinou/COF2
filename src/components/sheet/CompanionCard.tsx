@@ -1,12 +1,12 @@
-import type React from 'react';
+import type React from "react";
 import type {
   CharacterSheet,
   CompanionStatBlock,
   ComputedCharacterStats,
   StatCode,
-} from '../../types/cof2';
-import { PawPrint, Shield, Heart, Zap, Swords, Sparkles } from 'lucide-react';
-import { ScalingDiceText } from '../shared/ScalingDiceText';
+} from "../../types/cof2";
+import { PawPrint, Shield, Heart, Zap, Swords, Sparkles } from "lucide-react";
+import { ScalingDiceText } from "../shared/ScalingDiceText";
 
 interface CompanionCardProps {
   companion: CompanionStatBlock;
@@ -16,16 +16,25 @@ interface CompanionCardProps {
   compact?: boolean;
 }
 
-const STAT_ORDER: StatCode[] = ['FOR', 'AGI', 'CON', 'PER', 'INT', 'VOL', 'CHA'];
+const STAT_ORDER: StatCode[] = [
+  "FOR",
+  "AGI",
+  "CON",
+  "PER",
+  "INT",
+  "VOL",
+  "CHA",
+];
 
 export const CompanionCard: React.FC<CompanionCardProps> = ({
   companion,
   stats,
   pathId,
 }) => {
-  const resolved = stats?.companions?.find(
-    (c) => (!pathId || c.pathId === pathId) && c.name === companion.name,
-  ) ?? null;
+  const resolved =
+    stats?.companions?.find(
+      (c) => (!pathId || c.pathId === pathId) && c.name === companion.name,
+    ) ?? null;
 
   const displayHp = resolved
     ? resolved.hp !== companion.hp
@@ -68,19 +77,28 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
         {/* Vital stats badges: HP / DEF / Init */}
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
           {displayHp && (
-            <span className="flex items-center space-x-1 px-2 py-0.5 rounded bg-red-950/80 text-red-200 border border-red-800/50 font-bold" title="Points de vie / vigueur">
+            <span
+              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-red-950/80 text-red-200 border border-red-800/50 font-bold"
+              title="Points de vie / vigueur"
+            >
               <Heart className="w-3 h-3 text-red-400 inline" />
               <span>{displayHp}</span>
             </span>
           )}
           {displayDef && (
-            <span className="flex items-center space-x-1 px-2 py-0.5 rounded bg-blue-950/80 text-blue-200 border border-blue-800/50 font-bold" title="Défense">
+            <span
+              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-blue-950/80 text-blue-200 border border-blue-800/50 font-bold"
+              title="Défense"
+            >
               <Shield className="w-3 h-3 text-blue-400 inline" />
               <span>DEF {displayDef}</span>
             </span>
           )}
           {displayInit && (
-            <span className="flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-800/50 font-bold" title="Initiative">
+            <span
+              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-800/50 font-bold"
+              title="Initiative"
+            >
               <Zap className="w-3 h-3 text-amber-400 inline" />
               <span>Init {displayInit}</span>
             </span>
@@ -91,13 +109,15 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
       {/* 7 Characteristics Grid */}
       {companion.stats && (
         <div className="grid grid-cols-7 gap-1 bg-stone-900/60 p-1.5 rounded-lg border border-stone-800/80 text-center">
-          {STAT_ORDER.map(st => {
+          {STAT_ORDER.map((st) => {
             const val = companion.stats?.[st];
             return (
               <div key={st} className="flex flex-col">
-                <span className="text-[9px] font-semibold text-stone-400">{st}</span>
+                <span className="text-[9px] font-semibold text-stone-400">
+                  {st}
+                </span>
                 <span className="font-mono font-bold text-xs text-amber-100">
-                  {val ?? '—'}
+                  {val ?? "—"}
                 </span>
               </div>
             );
@@ -122,14 +142,19 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
                 : atk.attackBonus;
 
               return (
-                <div key={idx} className="flex flex-wrap items-center justify-between text-[11px] text-stone-300">
-                  <span className="font-semibold text-stone-200">{atk.name}</span>
+                <div
+                  key={idx}
+                  className="flex flex-wrap items-center justify-between text-[11px] text-stone-300"
+                >
+                  <span className="font-semibold text-stone-200">
+                    {atk.name}
+                  </span>
                   <div className="font-mono space-x-2 text-stone-300">
                     {atkBonusLabel && (
                       <span className="text-amber-300">[{atkBonusLabel}]</span>
                     )}
                     <span className="text-rose-300 font-bold">
-                      DM{' '}
+                      DM{" "}
                       <ScalingDiceText
                         text={atk.damage}
                         scalingDie={stats?.scalingDie}
@@ -172,4 +197,3 @@ export const CompanionCard: React.FC<CompanionCardProps> = ({
     </div>
   );
 };
-

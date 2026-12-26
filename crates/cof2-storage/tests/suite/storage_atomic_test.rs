@@ -1,6 +1,8 @@
 use cof2_core::{CharacterRecord, Coins, StatBlock, StatCode};
 use cof2_core::{ExtensionBookId, UnlockedBooksState};
-use cof2_storage::{CharacterStorage, StorageError, UnlockedBooksStorage, MAX_CHARACTER_FILE_BYTES};
+use cof2_storage::{
+    CharacterStorage, StorageError, UnlockedBooksStorage, MAX_CHARACTER_FILE_BYTES,
+};
 use std::collections::HashMap;
 use std::fs;
 use std::io::ErrorKind;
@@ -77,7 +79,12 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
         inventory: vec![],
         magic_items: vec![],
         magic_rules: None,
-        coins: Coins { pa: 25, pc: 10, po: 5, pp: 0 },
+        coins: Coins {
+            pa: 25,
+            pc: 10,
+            po: 5,
+            pp: 0,
+        },
     }
 }
 
@@ -132,7 +139,10 @@ fn test_backup_created_and_rotated_on_overwrite() {
 
     let v2 = sample_character("hero-bak", "Kael v2", 3);
     CharacterStorage::save_atomic_with_backup(&file_path, &v2).expect("Deuxième sauvegarde");
-    assert!(backup_path.exists(), "Le fichier .bak doit être créé lors d'un écrasement");
+    assert!(
+        backup_path.exists(),
+        "Le fichier .bak doit être créé lors d'un écrasement"
+    );
 
     let loaded_main = CharacterStorage::load(&file_path).expect("Chargement principal v2");
     let loaded_bak = CharacterStorage::load(&backup_path).expect("Chargement backup v1");
@@ -309,7 +319,10 @@ fn test_concurrent_atomic_saves() {
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|name| name != "concurrent.cof2")
         .collect();
-    assert!(temp_files.is_empty(), "Aucun fichier temporaire résiduel : {temp_files:?}");
+    assert!(
+        temp_files.is_empty(),
+        "Aucun fichier temporaire résiduel : {temp_files:?}"
+    );
 }
 
 #[test]

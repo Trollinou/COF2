@@ -1,36 +1,36 @@
-import type React from 'react';
-import { Sparkles } from 'lucide-react';
+import type React from "react";
+import { Sparkles } from "lucide-react";
 import type {
   ActionRank,
   CharacterSheet,
   ComputedCharacterStats,
   PathData,
   RankModifiers,
-} from '../../../types/cof2';
-import { ExternalAbilitySelector } from '../../shared/ExternalAbilitySelector';
-import { HistoricalRankExtrasSelector } from '../../shared/HistoricalRankExtrasSelector';
-import { HumanDiversitySelector } from '../../shared/HumanDiversitySelector';
-import { RankChoiceSelector } from '../../shared/RankChoiceSelector';
-import { ScalingDiceText } from '../../shared/ScalingDiceText';
-import { ActionBadges } from '../ActionBadges';
-import { CompanionCard } from '../CompanionCard';
+} from "../../../types/cof2";
+import { ExternalAbilitySelector } from "../../shared/ExternalAbilitySelector";
+import { HistoricalRankExtrasSelector } from "../../shared/HistoricalRankExtrasSelector";
+import { HumanDiversitySelector } from "../../shared/HumanDiversitySelector";
+import { RankChoiceSelector } from "../../shared/RankChoiceSelector";
+import { ScalingDiceText } from "../../shared/ScalingDiceText";
+import { ActionBadges } from "../ActionBadges";
+import { CompanionCard } from "../CompanionCard";
 
 const TARGET_LABELS: Record<string, string> = {
-  defense: 'DEF',
-  hp: 'PV',
-  initiative: 'Init',
-  pc: 'PC',
-  dr: 'DR',
-  pm: 'PM',
-  damageReduction: 'RD',
-  atkContact: 'ATQ Contact',
-  atkDistance: 'ATQ Distance',
-  atkMagic: 'ATQ Magique',
-  dmContact: 'DM Contact',
-  dmDistance: 'DM Distance',
-  dmMagic: 'DM Magique',
-  critRange: 'Crit',
-  scalingDieStep: 'Dé évolutif',
+  defense: "DEF",
+  hp: "PV",
+  initiative: "Init",
+  pc: "PC",
+  dr: "DR",
+  pm: "PM",
+  damageReduction: "RD",
+  atkContact: "ATQ Contact",
+  atkDistance: "ATQ Distance",
+  atkMagic: "ATQ Magique",
+  dmContact: "DM Contact",
+  dmDistance: "DM Distance",
+  dmMagic: "DM Magique",
+  critRange: "Crit",
+  scalingDieStep: "Dé évolutif",
 };
 
 function renderModifierBadges(modifiers?: RankModifiers) {
@@ -62,18 +62,18 @@ function renderModifierBadges(modifiers?: RankModifiers) {
         if (b.stat) parts.push(`+${b.stat}`);
         if (b.atRank) {
           const vals = Object.values(b.atRank);
-          parts.push(`+${vals.join('/')}`);
+          parts.push(`+${vals.join("/")}`);
         }
-        const valText = parts.join(' ') || '+1';
-        const condText = b.condition === 'noArmor' ? ' (sans armure)' : '';
+        const valText = parts.join(" ") || "+1";
+        const condText = b.condition === "noArmor" ? " (sans armure)" : "";
         const colorClass =
-          b.target === 'defense' || b.target === 'dr'
-            ? 'bg-blue-950/80 text-blue-200 border-blue-800/60'
-            : b.target === 'hp'
-              ? 'bg-red-950/80 text-red-200 border-red-800/60'
-              : b.target === 'critRange'
-                ? 'bg-rose-950/80 text-rose-200 border-rose-800/60'
-                : 'bg-amber-950/80 text-amber-200 border-amber-800/60';
+          b.target === "defense" || b.target === "dr"
+            ? "bg-blue-950/80 text-blue-200 border-blue-800/60"
+            : b.target === "hp"
+              ? "bg-red-950/80 text-red-200 border-red-800/60"
+              : b.target === "critRange"
+                ? "bg-rose-950/80 text-rose-200 border-rose-800/60"
+                : "bg-amber-950/80 text-amber-200 border-amber-800/60";
 
         return (
           <span
@@ -90,7 +90,7 @@ function renderModifierBadges(modifiers?: RankModifiers) {
           key={`wm_${idx}`}
           className="px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-200 border border-emerald-800/60 font-mono font-bold"
         >
-          {wm.note || wm.sourceName || 'Bonus d’arme'}
+          {wm.note || wm.sourceName || "Bonus d’arme"}
         </span>
       ))}
     </div>
@@ -125,8 +125,8 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
     <div
       className={`p-3 rounded-lg transition border ${
         isAcquired
-          ? 'bg-amber-950/20 border-amber-800/40'
-          : 'bg-stone-950/40 border-stone-800/60 opacity-70'
+          ? "bg-amber-950/20 border-amber-800/40"
+          : "bg-stone-950/40 border-stone-800/60 opacity-70"
       }`}
     >
       <div className="flex items-center justify-between mb-1.5">
@@ -134,8 +134,8 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
           <span
             className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold ${
               isAcquired
-                ? 'bg-amber-500 text-stone-950'
-                : 'bg-stone-800 text-stone-400'
+                ? "bg-amber-500 text-stone-950"
+                : "bg-stone-800 text-stone-400"
             }`}
           >
             {rank.rank}
@@ -193,7 +193,7 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
           {(isAcquired && rank.companions.length > 1
             ? [
                 rank.companions.find(
-                  c =>
+                  (c) =>
                     c.name ===
                     character.pathRankChoices?.[`${pathId}_${rank.rank}`],
                 ) || rank.companions[0],
@@ -253,8 +253,8 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
             <div className="flex items-center space-x-1.5 text-xs font-bold text-emerald-300">
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               <span>
-                Rappel : Capacité de peuple conservée ({replacedRacial.path.name}{' '}
-                • Rang 1)
+                Rappel : Capacité de peuple conservée (
+                {replacedRacial.path.name} • Rang 1)
               </span>
             </div>
             <span className="text-[10px] bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded border border-emerald-600/50 font-semibold font-mono">

@@ -1,6 +1,6 @@
-import type React from 'react';
-import { useEffect, useState } from 'react';
-import { AlertTriangle, Shuffle } from 'lucide-react';
+import type React from "react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, Shuffle } from "lucide-react";
 import {
   canUseVoieDuMage,
   getDeityByDomainPathId,
@@ -20,20 +20,20 @@ import {
   isHistoricalMode,
   isHistoricalPath,
   isHistoricalProPath,
-} from '../../../engine/compendium';
+} from "../../../engine/compendium";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   HumanDiversityChoice,
   PeopleData,
   ProfileData,
-} from '../../../types/cof2';
-import { SourceBadge } from '../../shared/SourceBadge';
-import { AgeBonusCapabilitiesPanel } from './AgeBonusCapabilitiesPanel';
-import { MageBonusRank2Panel } from './MageBonusRank2Panel';
-import { Step4HistoricalSection } from './Step4HistoricalSection';
-import { Step4ReplacementSection } from './Step4ReplacementSection';
-import { WizardProfilePathCard } from './WizardProfilePathCard';
+} from "../../../types/cof2";
+import { SourceBadge } from "../../shared/SourceBadge";
+import { AgeBonusCapabilitiesPanel } from "./AgeBonusCapabilitiesPanel";
+import { MageBonusRank2Panel } from "./MageBonusRank2Panel";
+import { Step4HistoricalSection } from "./Step4HistoricalSection";
+import { Step4ReplacementSection } from "./Step4ReplacementSection";
+import { WizardProfilePathCard } from "./WizardProfilePathCard";
 
 interface Step4PathsProps {
   character: CharacterSheet;
@@ -89,7 +89,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
     allProfilePathIds.includes(id),
   );
   const isPriest =
-    selectedProfile.id === 'pretre' || secondaryProfile?.id === 'pretre';
+    selectedProfile.id === "pretre" || secondaryProfile?.id === "pretre";
   const isMage = canUseVoieDuMage(character);
   const hasMageBonus = hasMageCreationBonus(character);
   const defaultRacialPathId = getRacialPathId(character.peopleId);
@@ -132,15 +132,15 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
   const explicitThirdPathId =
     character.selectedPathIds.find(
       (id) => !allProfilePathIds.includes(id) && !isHistoricalPath(id),
-    ) || '';
-  const selectedGeoPathId = getSelectedGeoPathId(character) || '';
-  const selectedProPathId = getSelectedProPathId(character) || '';
+    ) || "";
+  const selectedGeoPathId = getSelectedGeoPathId(character) || "";
+  const selectedProPathId = getSelectedProPathId(character) || "";
   const preservedHistoricalIds = character.selectedPathIds.filter((id) =>
     isHistoricalPath(id),
   );
   const currentThirdPathId = explicitThirdPathId;
   const isDomainActive = isDomainPath(currentThirdPathId);
-  const isVoieDuMageActive = currentThirdPathId === 'voie-du-mage';
+  const isVoieDuMageActive = currentThirdPathId === "voie-du-mage";
   const isRacialActive = Boolean(
     currentThirdPathId && !isDomainActive && !isVoieDuMageActive,
   );
@@ -177,7 +177,11 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
     const dPath = getDomainPathForDeity(deityName);
     if (!dPath) return;
 
-    const nextSelected = [...selectedProfilePaths, dPath.id, ...preservedHistoricalIds];
+    const nextSelected = [
+      ...selectedProfilePaths,
+      dPath.id,
+      ...preservedHistoricalIds,
+    ];
     const nextAcquired = character.acquiredAbilities.filter(
       (a) =>
         selectedProfilePaths.includes(a.pathId) ||
@@ -222,7 +226,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
         ? currentThirdPathId
         : !selectedPeople.selectableRacialPaths?.length
           ? defaultRacialPathId
-          : '';
+          : "";
 
     const nextSelected = rId
       ? [...selectedProfilePaths, rId, ...preservedHistoricalIds]
@@ -248,8 +252,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
       }
     } else {
       const matchingRankProfilePath = nextAcquired.find(
-        (a) =>
-          a.rank === divineRank && selectedProfilePaths.includes(a.pathId),
+        (a) => a.rank === divineRank && selectedProfilePaths.includes(a.pathId),
       )?.pathId;
       nextReplaced = matchingRankProfilePath;
     }
@@ -275,7 +278,11 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
 
   const handleSelectVoieDuMage = () => {
     setDomainPending(false);
-    const nextSelected = [...selectedProfilePaths, 'voie-du-mage', ...preservedHistoricalIds];
+    const nextSelected = [
+      ...selectedProfilePaths,
+      "voie-du-mage",
+      ...preservedHistoricalIds,
+    ];
     const nextAcquired = character.acquiredAbilities.filter(
       (a) =>
         selectedProfilePaths.includes(a.pathId) ||
@@ -291,9 +298,9 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
       nextAcquired.push({ pathId: defaultRacialPathId, rank: 1 });
     }
     if (
-      !nextAcquired.some((a) => a.pathId === 'voie-du-mage' && a.rank === 1)
+      !nextAcquired.some((a) => a.pathId === "voie-du-mage" && a.rank === 1)
     ) {
-      nextAcquired.push({ pathId: 'voie-du-mage', rank: 1 });
+      nextAcquired.push({ pathId: "voie-du-mage", rank: 1 });
     }
 
     onChange({
@@ -309,7 +316,11 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
     const rId = targetRacialId || defaultRacialPathId;
     if (!rId) return;
 
-    const nextSelected = [...selectedProfilePaths, rId, ...preservedHistoricalIds];
+    const nextSelected = [
+      ...selectedProfilePaths,
+      rId,
+      ...preservedHistoricalIds,
+    ];
     const nextAcquired = character.acquiredAbilities.filter(
       (a) =>
         selectedProfilePaths.includes(a.pathId) ||
@@ -330,9 +341,9 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
     });
   };
 
-  const handleSelectHistoricalPath = (pathId: string, kind: 'geo' | 'pro') => {
+  const handleSelectHistoricalPath = (pathId: string, kind: "geo" | "pro") => {
     const isSameKind =
-      kind === 'geo' ? isHistoricalGeoPath : isHistoricalProPath;
+      kind === "geo" ? isHistoricalGeoPath : isHistoricalProPath;
     const oldIds = character.selectedPathIds.filter((id) => isSameKind(id));
     const nextSelected = [
       ...character.selectedPathIds.filter((id) => !isSameKind(id)),
@@ -358,11 +369,11 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
       acquiredAbilities: nextAcquired,
       pathRankChoices: nextChoices,
       expertProfession:
-        kind === 'pro' && pathId !== 'voie-de-l-expert'
+        kind === "pro" && pathId !== "voie-de-l-expert"
           ? undefined
           : character.expertProfession,
       expertSpecialTalent:
-        kind === 'pro' && pathId !== 'voie-de-l-expert'
+        kind === "pro" && pathId !== "voie-de-l-expert"
           ? undefined
           : character.expertSpecialTalent,
       updatedAt: new Date().toISOString(),
@@ -376,7 +387,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
 
   const renderPathCard = (
     pathId: string,
-    options?: { isOptional?: boolean; variant?: 'amber' | 'purple' },
+    options?: { isOptional?: boolean; variant?: "amber" | "purple" },
   ) => {
     const pathData = getPathById(pathId);
     if (!pathData) return null;
@@ -449,12 +460,18 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
         <p className="text-xs text-stone-400">
           {isHist ? (
             <>
-              En mode <strong>Voies d&apos;historique (Atlas)</strong>, votre héros démarre au rang 1 avec sa voie de peuple, <strong>1 voie d&apos;origine géographique</strong>, <strong>1 voie professionnelle</strong> et <strong>1 voie de profil</strong>.
+              En mode <strong>Voies d&apos;historique (Atlas)</strong>, votre
+              héros démarre au rang 1 avec sa voie de peuple,{" "}
+              <strong>1 voie d&apos;origine géographique</strong>,{" "}
+              <strong>1 voie professionnelle</strong> et{" "}
+              <strong>1 voie de profil</strong>.
             </>
           ) : (
             <>
-              Consultez le contenu détaillé des 5 voies de votre profil et choisissez les{' '}
-              <strong>2 voies de départ</strong> pour votre héros. Le rang 1 de chaque voie choisie ainsi que votre voie de peuple sont immédiatement acquis !
+              Consultez le contenu détaillé des 5 voies de votre profil et
+              choisissez les <strong>2 voies de départ</strong> pour votre
+              héros. Le rang 1 de chaque voie choisie ainsi que votre voie de
+              peuple sont immédiatement acquis !
             </>
           )}
         </p>
@@ -503,8 +520,8 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
           selectedProPathId={selectedProPathId}
           expandedPaths={expandedPaths}
           togglePathPreview={togglePathPreview}
-          onSelectGeoPath={(id) => handleSelectHistoricalPath(id, 'geo')}
-          onSelectProPath={(id) => handleSelectHistoricalPath(id, 'pro')}
+          onSelectGeoPath={(id) => handleSelectHistoricalPath(id, "geo")}
+          onSelectProPath={(id) => handleSelectHistoricalPath(id, "pro")}
           handleRankChoice={handleRankChoice}
           handleUpdatePartial={handleUpdatePartial}
         />
@@ -517,11 +534,12 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
           <strong
             className={`font-mono text-sm px-2 py-0.5 rounded ${
               selectedProfilePaths.length >= requiredProfilePaths
-                ? 'bg-amber-950/80 text-amber-300 border border-amber-800/80'
-                : 'bg-stone-800 text-stone-300 border border-stone-700'
+                ? "bg-amber-950/80 text-amber-300 border border-amber-800/80"
+                : "bg-stone-800 text-stone-300 border border-stone-700"
             }`}
           >
-            {Math.min(selectedProfilePaths.length, requiredProfilePaths)} / {requiredProfilePaths}
+            {Math.min(selectedProfilePaths.length, requiredProfilePaths)} /{" "}
+            {requiredProfilePaths}
           </strong>
           {ageBonusExtraPathsCount > 0 && (
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-800">
@@ -530,8 +548,12 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
           )}
           {selectedProfilePaths.length < requiredProfilePaths && (
             <span className="text-amber-400 font-medium">
-              (Choisissez encore {requiredProfilePaths - selectedProfilePaths.length} voie
-              {requiredProfilePaths - selectedProfilePaths.length > 1 ? 's' : ''})
+              (Choisissez encore{" "}
+              {requiredProfilePaths - selectedProfilePaths.length} voie
+              {requiredProfilePaths - selectedProfilePaths.length > 1
+                ? "s"
+                : ""}
+              )
             </span>
           )}
         </div>
@@ -569,9 +591,9 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
                 <SourceBadge source="atlas" size="md" />
               </div>
               <span className="text-[11px] text-stone-400">
-                {selectedProfile.id === 'pretre'
-                  ? 'Prêtre maléfique : remplace la Voie des soins dès le niveau 1.'
-                  : 'Peut remplacer une des 5 voies habituelles dès le niveau 1.'}
+                {selectedProfile.id === "pretre"
+                  ? "Prêtre maléfique : remplace la Voie des soins dès le niveau 1."
+                  : "Peut remplacer une des 5 voies habituelles dès le niveau 1."}
               </span>
             </div>
             {!isAtlasOptionalPathsEnabled && (
@@ -579,7 +601,8 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
                 <span className="flex items-center gap-2 text-sky-200">
                   <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0" />
                   <span>
-                    Cette règle optionnelle (Atlas) est désactivée dans les Options, mais votre sélection existante est conservée.
+                    Cette règle optionnelle (Atlas) est désactivée dans les
+                    Options, mais votre sélection existante est conservée.
                   </span>
                 </span>
                 {onOpenOptions && (
@@ -608,7 +631,9 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
           <div className="flex items-center justify-between">
             <h4 className="font-serif font-semibold text-sm text-purple-300 uppercase tracking-wider flex items-center space-x-2">
               <Shuffle className="w-4 h-4 text-purple-400" />
-              <span>Voies du profil secondaire ({secondaryProfile.name}) :</span>
+              <span>
+                Voies du profil secondaire ({secondaryProfile.name}) :
+              </span>
             </h4>
             <span className="text-[10px] bg-purple-950/80 text-purple-300 px-2 py-0.5 rounded border border-purple-800 uppercase font-semibold">
               Profil Secondaire
@@ -618,7 +643,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {visibleSecondaryPaths.map((pathId) =>
               renderPathCard(pathId, {
-                variant: 'purple',
+                variant: "purple",
                 isOptional: secondaryProfile.optionalPaths?.includes(pathId),
               }),
             )}

@@ -1,7 +1,10 @@
-import type { CharacterWeaponInstance, WeaponItem } from '../types/cof2';
+import type { CharacterWeaponInstance, WeaponItem } from "../types/cof2";
 
 function generateWeaponId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return `w_${crypto.randomUUID()}`;
   }
   return `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -25,12 +28,12 @@ export function createWeaponInstance(
     bonusDamage: 0,
     requiresTwoHands,
     isEquipped: true,
-    wieldMode: requiresTwoHands ? 'two_hands' : 'one_hand',
-    tier: 'standard',
-    qualityTarget: 'attack',
+    wieldMode: requiresTwoHands ? "two_hands" : "one_hand",
+    tier: "standard",
+    qualityTarget: "attack",
     magicBonus: 0,
     magicProperties: [],
-    ammo: { kind: 'standard' },
+    ammo: { kind: "standard" },
     identified: true,
   };
 }

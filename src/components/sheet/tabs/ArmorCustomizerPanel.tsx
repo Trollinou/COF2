@@ -1,19 +1,19 @@
-import type React from 'react';
-import { useRef, useState } from 'react';
-import { Plus, RotateCcw, Trash2 } from 'lucide-react';
+import type React from "react";
+import { useRef, useState } from "react";
+import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import type {
   ArmorCustomization,
   DefenseMagicProperty,
   EquipmentTier,
-} from '../../../types/cof2';
+} from "../../../types/cof2";
 import {
   DEFENSE_SUBSTANCES,
   DEFENSE_TOGGLE_PROPERTIES,
   formatDefensePropertyBadge,
-} from './equipmentLabels';
+} from "./equipmentLabels";
 
 interface ArmorCustomizerPanelProps {
-  kind: 'armor' | 'shield';
+  kind: "armor" | "shield";
   baseName: string;
   baseArmorId: string;
   custom: ArmorCustomization | null | undefined;
@@ -25,7 +25,7 @@ interface ArmorCustomizerPanelProps {
 
 const DEFAULT_CUSTOM: ArmorCustomization = {
   customName: null,
-  tier: 'standard',
+  tier: "standard",
   magicBonus: 0,
   properties: [],
   identified: true,
@@ -42,21 +42,23 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
   onChange,
   onClose,
 }) => {
-  const isArmor = kind === 'armor';
+  const isArmor = kind === "armor";
   const current = custom ?? DEFAULT_CUSTOM;
   const initialSnapshotRef = useRef<ArmorCustomization | null>(
     custom ? structuredClone(custom) : null,
   );
-  const [resSubstance, setResSubstance] = useState<string>(DEFENSE_SUBSTANCES[0]);
+  const [resSubstance, setResSubstance] = useState<string>(
+    DEFENSE_SUBSTANCES[0],
+  );
   const [resAmount, setResAmount] = useState<number>(10);
-  const [customLabel, setCustomLabel] = useState('');
-  const [customDesc, setCustomDesc] = useState('');
+  const [customLabel, setCustomLabel] = useState("");
+  const [customDesc, setCustomDesc] = useState("");
   const [customNm, setCustomNm] = useState(1);
 
   const update = (patch: Partial<ArmorCustomization>) => {
     const next: ArmorCustomization = { ...current, ...patch };
     const isEmpty =
-      next.tier === 'standard' &&
+      next.tier === "standard" &&
       !next.customName?.trim() &&
       !next.notes?.trim() &&
       next.identified !== false;
@@ -64,38 +66,40 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
   };
 
   const setTier = (tier: EquipmentTier) => {
-    if (tier === 'standard') {
+    if (tier === "standard") {
       update({ tier, magicBonus: 0, properties: [] });
-    } else if (tier === 'quality') {
+    } else if (tier === "quality") {
       update({ tier, magicBonus: 0, properties: [] });
     } else {
       update({ tier, magicBonus: Math.max(1, current.magicBonus || 1) });
     }
   };
 
-  const currentRdMode = current.properties.some((p) => p.kind === 'superior_defense_rd')
-    ? 'superior'
-    : current.properties.some((p) => p.kind === 'defense_rd')
-      ? 'normal'
-      : 'none';
+  const currentRdMode = current.properties.some(
+    (p) => p.kind === "superior_defense_rd",
+  )
+    ? "superior"
+    : current.properties.some((p) => p.kind === "defense_rd")
+      ? "normal"
+      : "none";
 
-  const setRdMode = (mode: 'none' | 'normal' | 'superior') => {
+  const setRdMode = (mode: "none" | "normal" | "superior") => {
     const filtered: DefenseMagicProperty[] = current.properties.filter(
-      (p) => p.kind !== 'defense_rd' && p.kind !== 'superior_defense_rd',
+      (p) => p.kind !== "defense_rd" && p.kind !== "superior_defense_rd",
     );
-    if (mode === 'normal') filtered.push({ kind: 'defense_rd' });
-    if (mode === 'superior') filtered.push({ kind: 'superior_defense_rd' });
+    if (mode === "normal") filtered.push({ kind: "defense_rd" });
+    if (mode === "superior") filtered.push({ kind: "superior_defense_rd" });
     update({ properties: filtered });
   };
 
   const toggleSimpleProperty = (
     propKind:
-      | 'free_action'
-      | 'mobile'
-      | 'swimming'
-      | 'shadow'
-      | 'protection'
-      | 'magic_resistance',
+      | "free_action"
+      | "mobile"
+      | "swimming"
+      | "shadow"
+      | "protection"
+      | "magic_resistance",
   ) => {
     const exists = current.properties.some((p) => p.kind === propKind);
     const nextProps: DefenseMagicProperty[] = exists
@@ -110,7 +114,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       properties: [
         ...current.properties,
         {
-          kind: 'substance_resistance',
+          kind: "substance_resistance",
           substance: resSubstance.trim(),
           amount: Math.max(1, resAmount || 10),
         },
@@ -124,15 +128,15 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       properties: [
         ...current.properties,
         {
-          kind: 'custom',
+          kind: "custom",
           label: customLabel.trim(),
           description: customDesc.trim(),
           magicLevel: Math.max(0, customNm || 0),
         },
       ],
     });
-    setCustomLabel('');
-    setCustomDesc('');
+    setCustomLabel("");
+    setCustomDesc("");
     setCustomNm(1);
   };
 
@@ -142,7 +146,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
 
   const isHeavyArmorForShadow =
     isArmor &&
-    ['cotte-mailles', 'plaques', 'plaque-complete'].includes(baseArmorId);
+    ["cotte-mailles", "plaques", "plaque-complete"].includes(baseArmorId);
 
   return (
     <div className="mt-2 p-3 rounded-lg bg-stone-950/90 border border-amber-800/40 space-y-3 text-xs">
@@ -151,7 +155,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
           Personnalisation — {baseName}
         </span>
         <div className="flex items-center gap-2 text-[10px] font-mono">
-          {current.tier === 'magic' && (
+          {current.tier === "magic" && (
             <span className="px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60">
               NM {magicLevel}
             </span>
@@ -168,13 +172,13 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       <div className="grid grid-cols-3 gap-1.5">
         {(isArmor
           ? ([
-              { id: 'standard', label: 'Normale' },
-              { id: 'quality', label: 'Qualité (-1)' },
-              { id: 'magic', label: 'Magique' },
+              { id: "standard", label: "Normale" },
+              { id: "quality", label: "Qualité (-1)" },
+              { id: "magic", label: "Magique" },
             ] as const)
           : ([
-              { id: 'standard', label: 'Normal' },
-              { id: 'magic', label: 'Magique' },
+              { id: "standard", label: "Normal" },
+              { id: "magic", label: "Magique" },
             ] as const)
         ).map((t) => (
           <button
@@ -183,12 +187,12 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
             onClick={() => setTier(t.id)}
             className={`px-2 py-1 rounded border text-[11px] font-semibold transition ${
               current.tier === t.id
-                ? t.id === 'magic'
-                  ? 'bg-purple-700/80 border-purple-400 text-white'
-                  : t.id === 'quality'
-                    ? 'bg-amber-600/80 border-amber-400 text-stone-950'
-                    : 'bg-stone-700 border-stone-500 text-white'
-                : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700'
+                ? t.id === "magic"
+                  ? "bg-purple-700/80 border-purple-400 text-white"
+                  : t.id === "quality"
+                    ? "bg-amber-600/80 border-amber-400 text-stone-950"
+                    : "bg-stone-700 border-stone-500 text-white"
+                : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
             }`}
           >
             {t.label}
@@ -200,7 +204,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
         <input
           type="text"
-          value={current.customName ?? ''}
+          value={current.customName ?? ""}
           onChange={(e) => update({ customName: e.target.value || null })}
           placeholder={`Nom affiché (${baseName})`}
           className="sm:col-span-2 bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
@@ -217,11 +221,11 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       </div>
 
       {/* Magic section */}
-      {current.tier === 'magic' && (
+      {current.tier === "magic" && (
         <div className="space-y-3 pt-2 border-t border-stone-800">
           <div className="flex items-center justify-between gap-2">
             <label className="text-[11px] text-stone-300">
-              Bonus magique DEF{isArmor ? ' (et réduit encombrement)' : ''}
+              Bonus magique DEF{isArmor ? " (et réduit encombrement)" : ""}
             </label>
             <select
               value={current.magicBonus}
@@ -246,9 +250,9 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
             <div className="grid grid-cols-3 gap-1.5">
               {(
                 [
-                  { id: 'none', label: 'Aucune' },
-                  { id: 'normal', label: 'Défense RD 2 (+1)' },
-                  { id: 'superior', label: 'Sup. RD 4 (+2)' },
+                  { id: "none", label: "Aucune" },
+                  { id: "normal", label: "Défense RD 2 (+1)" },
+                  { id: "superior", label: "Sup. RD 4 (+2)" },
                 ] as const
               ).map((opt) => (
                 <button
@@ -257,8 +261,8 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
                   onClick={() => setRdMode(opt.id)}
                   className={`px-1.5 py-1 rounded border text-[10px] font-medium transition ${
                     currentRdMode === opt.id
-                      ? 'bg-purple-900/70 border-purple-500 text-purple-100'
-                      : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700'
+                      ? "bg-purple-900/70 border-purple-500 text-purple-100"
+                      : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
                   }`}
                 >
                   {opt.label}
@@ -269,36 +273,39 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
 
           {/* Simple toggles */}
           <div className="grid grid-cols-2 gap-1.5">
-            {DEFENSE_TOGGLE_PROPERTIES.filter((p) => !p.armorOnly || isArmor).map(
-              (prop) => {
-                const checked = current.properties.some((x) => x.kind === prop.kind);
-                return (
-                  <label
-                    key={prop.kind}
-                    title={prop.desc}
-                    className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer transition ${
-                      checked
-                        ? 'bg-purple-950/60 border-purple-600/70 text-purple-200'
-                        : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleSimpleProperty(prop.kind)}
-                      className="accent-purple-500"
-                    />
-                    <span className="truncate">{prop.label}</span>
-                  </label>
-                );
-              },
-            )}
+            {DEFENSE_TOGGLE_PROPERTIES.filter(
+              (p) => !p.armorOnly || isArmor,
+            ).map((prop) => {
+              const checked = current.properties.some(
+                (x) => x.kind === prop.kind,
+              );
+              return (
+                <label
+                  key={prop.kind}
+                  title={prop.desc}
+                  className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer transition ${
+                    checked
+                      ? "bg-purple-950/60 border-purple-600/70 text-purple-200"
+                      : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleSimpleProperty(prop.kind)}
+                    className="accent-purple-500"
+                  />
+                  <span className="truncate">{prop.label}</span>
+                </label>
+              );
+            })}
           </div>
 
           {isHeavyArmorForShadow &&
-            current.properties.some((p) => p.kind === 'shadow') && (
+            current.properties.some((p) => p.kind === "shadow") && (
               <p className="text-[10px] text-amber-300 bg-amber-950/30 border border-amber-800/50 rounded px-2 py-1">
-                Note : la propriété Ombre est habituellement limitée jusqu&apos;à la chemise de mailles.
+                Note : la propriété Ombre est habituellement limitée
+                jusqu&apos;à la chemise de mailles.
               </p>
             )}
 
@@ -371,11 +378,11 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
 
           {/* Active substance/custom badges */}
           {current.properties.some(
-            (p) => p.kind === 'substance_resistance' || p.kind === 'custom',
+            (p) => p.kind === "substance_resistance" || p.kind === "custom",
           ) && (
             <div className="flex flex-wrap gap-1.5">
               {current.properties.map((p, idx) =>
-                p.kind === 'substance_resistance' || p.kind === 'custom' ? (
+                p.kind === "substance_resistance" || p.kind === "custom" ? (
                   <span
                     key={`${p.kind}-${idx}`}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/70 border border-purple-700/60 text-[10px] text-purple-200"
@@ -400,7 +407,7 @@ export const ArmorCustomizerPanel: React.FC<ArmorCustomizerPanelProps> = ({
       {/* Notes */}
       <input
         type="text"
-        value={current.notes ?? ''}
+        value={current.notes ?? ""}
         onChange={(e) => update({ notes: e.target.value || null })}
         placeholder="Notes complémentaires (origine, histoire, malédiction...)"
         className="w-full bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-[11px] text-stone-300 focus:border-amber-500 focus:outline-none"

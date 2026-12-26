@@ -1,27 +1,27 @@
-import type React from 'react';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { KeyRound, Lock } from 'lucide-react';
-import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
+import type React from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { KeyRound, Lock } from "lucide-react";
+import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
 import {
   type AppOptions,
   type ExtensionBookId,
   getExtensionBookLabel,
-} from '../../config/sourceBooks';
+} from "../../config/sourceBooks";
 import {
   getPeopleById,
   getProfileById,
   getWeaponById,
-} from '../../engine/compendium';
-import { createWeaponInstance } from '../../utils/weaponFactory';
-import { useComputedSheet } from '../../hooks/useComputedSheet';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { HeroBanner } from './HeroBanner';
-import { CharacteristicsCard } from './CharacteristicsCard';
-import { CombatDefensesCard } from './CombatDefensesCard';
-import { CombatTab } from './tabs/CombatTab';
-import { AbilitiesTab } from './tabs/AbilitiesTab';
-import { InventoryTab } from './tabs/InventoryTab';
-import { BioTab } from './tabs/BioTab';
+} from "../../engine/compendium";
+import { createWeaponInstance } from "../../utils/weaponFactory";
+import { useComputedSheet } from "../../hooks/useComputedSheet";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { HeroBanner } from "./HeroBanner";
+import { CharacteristicsCard } from "./CharacteristicsCard";
+import { CombatDefensesCard } from "./CombatDefensesCard";
+import { CombatTab } from "./tabs/CombatTab";
+import { AbilitiesTab } from "./tabs/AbilitiesTab";
+import { InventoryTab } from "./tabs/InventoryTab";
+import { BioTab } from "./tabs/BioTab";
 
 interface CharacterSheetViewProps {
   character: CharacterSheet;
@@ -64,20 +64,34 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (lastDisplayStatsRef.current
       ? { ...lastDisplayStatsRef.current, record: character }
       : null);
-  const is2xl = useMediaQuery('(min-width: 1536px)');
-  const people = useMemo(() => getPeopleById(character.peopleId), [character.peopleId]);
-  const profile = useMemo(() => getProfileById(character.profileId), [character.profileId]);
-  const capabilityBudget = stats?.capabilityPoints ?? { totalEarned: 0, spent: 0, available: 0 };
+  const is2xl = useMediaQuery("(min-width: 1536px)");
+  const people = useMemo(
+    () => getPeopleById(character.peopleId),
+    [character.peopleId],
+  );
+  const profile = useMemo(
+    () => getProfileById(character.profileId),
+    [character.profileId],
+  );
+  const capabilityBudget = stats?.capabilityPoints ?? {
+    totalEarned: 0,
+    spent: 0,
+    available: 0,
+  };
   const equipmentOptions = stats?.equipmentOptions;
 
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>({
-    [character.selectedPathIds[0] || '']: true,
+    [character.selectedPathIds[0] || ""]: true,
   });
 
   // activeTab is used for mobile / standard screens (< 2xl).
   // centerTab is used for the center column in 3-column mode (>= 2xl).
-  const [activeTab, setActiveTab] = useState<'combat' | 'abilities' | 'inventory' | 'bio'>('combat');
-  const [centerTab, setCenterTab] = useState<'combat' | 'inventory' | 'bio'>('combat');
+  const [activeTab, setActiveTab] = useState<
+    "combat" | "abilities" | "inventory" | "bio"
+  >("combat");
+  const [centerTab, setCenterTab] = useState<"combat" | "inventory" | "bio">(
+    "combat",
+  );
 
   const latestCharacterRef = useRef(character);
   latestCharacterRef.current = character;
@@ -98,7 +112,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   );
 
   const togglePathExpand = useCallback((pathId: string) => {
-    setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));
+    setExpandedPaths((prev) => ({ ...prev, [pathId]: !prev[pathId] }));
   }, []);
 
   // Auto-clamp resources if max changed or current value exceeds max
@@ -106,19 +120,31 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     if (!freshStats || isReadOnly) return;
     let needsUpdate = false;
     const patch: Partial<CharacterSheet> = {};
-    if (character.currentDr !== undefined && character.currentDr > freshStats.maxDr) {
+    if (
+      character.currentDr !== undefined &&
+      character.currentDr > freshStats.maxDr
+    ) {
       patch.currentDr = freshStats.maxDr;
       needsUpdate = true;
     }
-    if (character.currentHp !== undefined && character.currentHp > freshStats.maxHp) {
+    if (
+      character.currentHp !== undefined &&
+      character.currentHp > freshStats.maxHp
+    ) {
       patch.currentHp = freshStats.maxHp;
       needsUpdate = true;
     }
-    if (character.currentPc !== undefined && character.currentPc > freshStats.maxPc) {
+    if (
+      character.currentPc !== undefined &&
+      character.currentPc > freshStats.maxPc
+    ) {
       patch.currentPc = freshStats.maxPc;
       needsUpdate = true;
     }
-    if (character.currentPm !== undefined && character.currentPm > freshStats.maxPm) {
+    if (
+      character.currentPm !== undefined &&
+      character.currentPm > freshStats.maxPm
+    ) {
       patch.currentPm = freshStats.maxPm;
       needsUpdate = true;
     }
@@ -140,8 +166,13 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (amount: number) => {
       if (!stats) return;
       const cur = latestCharacterRef.current;
-      const current = cur.currentHp !== undefined ? Math.min(cur.currentHp, stats.maxHp) : stats.maxHp;
-      updateCharacter({ currentHp: Math.min(stats.maxHp, Math.max(0, current + amount)) });
+      const current =
+        cur.currentHp !== undefined
+          ? Math.min(cur.currentHp, stats.maxHp)
+          : stats.maxHp;
+      updateCharacter({
+        currentHp: Math.min(stats.maxHp, Math.max(0, current + amount)),
+      });
     },
     [stats, updateCharacter],
   );
@@ -150,8 +181,13 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (amount: number) => {
       if (!stats) return;
       const cur = latestCharacterRef.current;
-      const current = cur.currentDr !== undefined ? Math.min(cur.currentDr, stats.maxDr) : stats.maxDr;
-      updateCharacter({ currentDr: Math.min(stats.maxDr, Math.max(0, current + amount)) });
+      const current =
+        cur.currentDr !== undefined
+          ? Math.min(cur.currentDr, stats.maxDr)
+          : stats.maxDr;
+      updateCharacter({
+        currentDr: Math.min(stats.maxDr, Math.max(0, current + amount)),
+      });
     },
     [stats, updateCharacter],
   );
@@ -160,8 +196,13 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (amount: number) => {
       if (!stats) return;
       const cur = latestCharacterRef.current;
-      const current = cur.currentPc !== undefined ? Math.min(cur.currentPc, stats.maxPc) : stats.maxPc;
-      updateCharacter({ currentPc: Math.min(stats.maxPc, Math.max(0, current + amount)) });
+      const current =
+        cur.currentPc !== undefined
+          ? Math.min(cur.currentPc, stats.maxPc)
+          : stats.maxPc;
+      updateCharacter({
+        currentPc: Math.min(stats.maxPc, Math.max(0, current + amount)),
+      });
     },
     [stats, updateCharacter],
   );
@@ -170,8 +211,13 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (amount: number) => {
       if (!stats) return;
       const cur = latestCharacterRef.current;
-      const current = cur.currentPm !== undefined ? Math.min(cur.currentPm, stats.maxPm) : stats.maxPm;
-      updateCharacter({ currentPm: Math.min(stats.maxPm, Math.max(0, current + amount)) });
+      const current =
+        cur.currentPm !== undefined
+          ? Math.min(cur.currentPm, stats.maxPm)
+          : stats.maxPm;
+      updateCharacter({
+        currentPm: Math.min(stats.maxPm, Math.max(0, current + amount)),
+      });
     },
     [stats, updateCharacter],
   );
@@ -181,11 +227,15 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
     (weaponRefId: string) => {
       const ref = getWeaponById(weaponRefId);
       if (!ref) return;
-      const allowedOption = equipmentOptions?.allowedWeapons.find(w => w.weaponId === ref.id);
+      const allowedOption = equipmentOptions?.allowedWeapons.find(
+        (w) => w.weaponId === ref.id,
+      );
       if (!allowedOption) return;
 
       const newW = createWeaponInstance(ref, allowedOption.requiresTwoHands);
-      updateCharacter({ weapons: [...latestCharacterRef.current.weapons, newW] });
+      updateCharacter({
+        weapons: [...latestCharacterRef.current.weapons, newW],
+      });
     },
     [equipmentOptions, updateCharacter],
   );
@@ -193,7 +243,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   const removeWeapon = useCallback(
     (id: string) => {
       updateCharacter({
-        weapons: latestCharacterRef.current.weapons.filter(w => w.id !== id),
+        weapons: latestCharacterRef.current.weapons.filter((w) => w.id !== id),
       });
     },
     [updateCharacter],
@@ -209,21 +259,23 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
   const visibleCenterTab = is2xl ? centerTab : activeTab;
 
-  const handleSelectTab = (tab: 'combat' | 'abilities' | 'inventory' | 'bio') => {
+  const handleSelectTab = (
+    tab: "combat" | "abilities" | "inventory" | "bio",
+  ) => {
     setActiveTab(tab);
-    if (tab !== 'abilities') {
+    if (tab !== "abilities") {
       setCenterTab(tab);
     }
   };
 
-  const getTabClass = (tab: 'combat' | 'inventory' | 'bio') => {
+  const getTabClass = (tab: "combat" | "inventory" | "bio") => {
     if (activeTab === tab) {
-      return 'border-amber-500 text-amber-200';
+      return "border-amber-500 text-amber-200";
     }
-    if (activeTab === 'abilities' && centerTab === tab) {
-      return 'border-transparent text-stone-400 hover:text-stone-200 2xl:border-amber-500 2xl:text-amber-200';
+    if (activeTab === "abilities" && centerTab === tab) {
+      return "border-transparent text-stone-400 hover:text-stone-200 2xl:border-amber-500 2xl:text-amber-200";
     }
-    return 'border-transparent text-stone-400 hover:text-stone-200';
+    return "border-transparent text-stone-400 hover:text-stone-200";
   };
 
   return (
@@ -237,13 +289,13 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <p className="font-serif font-bold text-sm text-amber-200">
-                Fiche en lecture seule — ouvrage(s) requis :{' '}
-                {missingBooks.map(getExtensionBookLabel).join(', ')}
+                Fiche en lecture seule — ouvrage(s) requis :{" "}
+                {missingBooks.map(getExtensionBookLabel).join(", ")}
               </p>
               <p className="text-xs text-stone-300">
                 La consultation et l&apos;impression PDF restent disponibles.
-                Déverrouillez l&apos;ouvrage correspondant pour modifier ou faire
-                progresser ce personnage.
+                Déverrouillez l&apos;ouvrage correspondant pour modifier ou
+                faire progresser ce personnage.
               </p>
             </div>
           </div>
@@ -304,8 +356,8 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           {/* Tab selector */}
           <div className="flex border-b border-stone-800 space-x-2">
             <button
-              onClick={() => handleSelectTab('combat')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass('combat')}`}
+              onClick={() => handleSelectTab("combat")}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("combat")}`}
             >
               Armes & Armures
             </button>
@@ -313,11 +365,11 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             {/* Voies & Capacités tab button is only shown on screens < 2xl because on 2xl it is permanently in Column 3 */}
             {!is2xl && (
               <button
-                onClick={() => handleSelectTab('abilities')}
+                onClick={() => handleSelectTab("abilities")}
                 className={`px-4 py-2 text-sm font-medium border-b-2 transition flex items-center space-x-2 ${
-                  activeTab === 'abilities'
-                    ? 'border-amber-500 text-amber-200'
-                    : 'border-transparent text-stone-400 hover:text-stone-200'
+                  activeTab === "abilities"
+                    ? "border-amber-500 text-amber-200"
+                    : "border-transparent text-stone-400 hover:text-stone-200"
                 }`}
               >
                 <span>Voies & Capacités</span>
@@ -328,15 +380,15 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             )}
 
             <button
-              onClick={() => handleSelectTab('inventory')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass('inventory')}`}
+              onClick={() => handleSelectTab("inventory")}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("inventory")}`}
             >
               Équipement & Bourse
             </button>
 
             <button
-              onClick={() => handleSelectTab('bio')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass('bio')}`}
+              onClick={() => handleSelectTab("bio")}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("bio")}`}
             >
               Biographie & Traits
             </button>
@@ -344,7 +396,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
 
           {/* Active Tab rendering */}
           {/* On screens < 2xl, if activeTab is 'abilities', render AbilitiesTab here */}
-          {!is2xl && activeTab === 'abilities' && (
+          {!is2xl && activeTab === "abilities" && (
             <AbilitiesTab
               character={character}
               stats={stats}
@@ -355,8 +407,11 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           )}
 
           {/* Tab 1: Combat (Armes & Armures) */}
-          {visibleCenterTab === 'combat' && (
-            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+          {visibleCenterTab === "combat" && (
+            <fieldset
+              disabled={isReadOnly}
+              className="min-w-0 border-0 p-0 m-0"
+            >
               <CombatTab
                 character={character}
                 stats={stats}
@@ -370,8 +425,11 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           )}
 
           {/* Tab 3: Inventory */}
-          {visibleCenterTab === 'inventory' && (
-            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+          {visibleCenterTab === "inventory" && (
+            <fieldset
+              disabled={isReadOnly}
+              className="min-w-0 border-0 p-0 m-0"
+            >
               <InventoryTab
                 character={character}
                 stats={stats}
@@ -381,8 +439,11 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           )}
 
           {/* Tab 4: Bio */}
-          {visibleCenterTab === 'bio' && (
-            <fieldset disabled={isReadOnly} className="min-w-0 border-0 p-0 m-0">
+          {visibleCenterTab === "bio" && (
+            <fieldset
+              disabled={isReadOnly}
+              className="min-w-0 border-0 p-0 m-0"
+            >
               <BioTab
                 character={character}
                 stats={stats}
@@ -398,13 +459,19 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           <div className="2xl:col-span-5 space-y-4">
             <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-3 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <h3 className="font-serif font-bold text-amber-200 text-sm">Voies & Capacités du Héros</h3>
+                <h3 className="font-serif font-bold text-amber-200 text-sm">
+                  Voies & Capacités du Héros
+                </h3>
                 <span className="bg-stone-800 text-amber-300 text-xs px-2 py-0.5 rounded font-mono">
-                  {character.acquiredAbilities.length} acquise{character.acquiredAbilities.length > 1 ? 's' : ''}
+                  {character.acquiredAbilities.length} acquise
+                  {character.acquiredAbilities.length > 1 ? "s" : ""}
                 </span>
               </div>
               <div className="text-xs text-stone-400">
-                Budget : <span className="font-mono text-amber-300 font-bold">{capabilityBudget.spent} / {capabilityBudget.totalEarned}</span>
+                Budget :{" "}
+                <span className="font-mono text-amber-300 font-bold">
+                  {capabilityBudget.spent} / {capabilityBudget.totalEarned}
+                </span>
               </div>
             </div>
 

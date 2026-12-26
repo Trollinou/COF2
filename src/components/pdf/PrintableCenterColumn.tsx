@@ -1,4 +1,4 @@
-import type React from 'react';
+import type React from "react";
 import type {
   ActionRank,
   ArmorItem,
@@ -8,18 +8,18 @@ import type {
   PathData,
   PeopleData,
   StatCode,
-} from '../../types/cof2';
-import { getEffectivePathRank } from '../../engine/compendium';
-import { HUMAN_DIVERSITY_PATH_ID } from '../../utils/uiConstants';
-import { ActionBadges } from '../sheet/ActionBadges';
-import { ScalingDiceText } from '../shared/ScalingDiceText';
+} from "../../types/cof2";
+import { getEffectivePathRank } from "../../engine/compendium";
+import { HUMAN_DIVERSITY_PATH_ID } from "../../utils/uiConstants";
+import { ActionBadges } from "../sheet/ActionBadges";
+import { ScalingDiceText } from "../shared/ScalingDiceText";
 import {
   formatArmorCustomizationSummary,
   formatMagicItemForPrint,
   formatWeaponElementalSuffix,
   formatWeaponSecondaryNotes,
-} from '../sheet/tabs/equipmentLabels';
-import { PrintableVitalsColumn } from './PrintableVitalsColumn';
+} from "../sheet/tabs/equipmentLabels";
+import { PrintableVitalsColumn } from "./PrintableVitalsColumn";
 
 interface PrintableCenterColumnProps {
   character: CharacterSheet;
@@ -45,10 +45,10 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
 }) => {
   const resolvedDiversity = stats.resolvedHumanDiversity ?? null;
   const contactWeapons = filledWeapons.filter(
-    (w) => w.isEquipped !== false && w.category === 'contact',
+    (w) => w.isEquipped !== false && w.category === "contact",
   );
   const distanceWeapons = filledWeapons.filter(
-    (w) => w.isEquipped !== false && w.category !== 'contact',
+    (w) => w.isEquipped !== false && w.category !== "contact",
   );
   const emptyContactCount = Math.max(0, 2 - contactWeapons.length);
   const emptyDistanceCount = Math.max(0, 2 - distanceWeapons.length);
@@ -59,9 +59,9 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   const shieldCustom =
     character.equippedShieldCustom ??
     (shield ? (character.armorCustomizations?.[shield.id] ?? null) : null);
-  const armorDisplayName = armorCustom?.customName?.trim() || armor?.name || '';
+  const armorDisplayName = armorCustom?.customName?.trim() || armor?.name || "";
   const shieldDisplayName =
-    shieldCustom?.customName?.trim() || shield?.name || '';
+    shieldCustom?.customName?.trim() || shield?.name || "";
   const armorCustomSummary = formatArmorCustomizationSummary(armorCustom);
   const shieldCustomSummary = formatArmorCustomizationSummary(shieldCustom);
   const extraDefenseBonus =
@@ -75,20 +75,20 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
   ];
   const magicItemsPrintText = sortedMagicItems
     .map(formatMagicItemForPrint)
-    .join(', ');
+    .join(", ");
   const estimatedExtraLines =
     sortedMagicItems.length > 0
       ? Math.min(3, Math.ceil(magicItemsPrintText.length / 75))
       : 0;
 
   const pathCategoryTitle =
-    racialPath?.type === 'domain' ? 'VOIE DE DOMAINE' : 'VOIE DU PEUPLE';
+    racialPath?.type === "domain" ? "VOIE DE DOMAINE" : "VOIE DU PEUPLE";
 
   const renderWeaponSection = (
     sectionLabel: string,
     weapons: CharacterWeaponInstance[],
     emptyCount: number,
-    defaultCategory: 'contact' | 'distance',
+    defaultCategory: "contact" | "distance",
   ) => (
     <>
       <tr className="bg-amber-50/70 text-amber-950 border-y border-stone-300 text-[7px] font-bold uppercase tracking-wider">
@@ -101,16 +101,16 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           (cw) => cw.weaponId === w.id,
         ) ?? {
           atkBonus:
-            defaultCategory === 'contact'
+            defaultCategory === "contact"
               ? stats.attacks.contact
               : stats.attacks.distance,
-          statUsed: (defaultCategory === 'contact' ? 'FOR' : 'AGI') as StatCode,
+          statUsed: (defaultCategory === "contact" ? "FOR" : "AGI") as StatCode,
           isSubstituted: false,
-          dmBonus: '',
+          dmBonus: "",
           effectiveDamage: w.damage,
           effectiveRange: w.range,
           critMin: 20,
-          critRange: '20',
+          critRange: "20",
           extraDamageNotes: [] as string[],
         };
         const displayDmg = atkInfo.effectiveDamage || w.damage;
@@ -133,7 +133,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               )}
             </td>
             <td className="py-0.5 px-1 text-center font-mono font-bold">
-              1d20{' '}
+              1d20{" "}
               {atkInfo.atkBonus >= 0
                 ? `+ ${atkInfo.atkBonus}`
                 : `${atkInfo.atkBonus}`}
@@ -145,10 +145,10 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                   scalingDie={stats.scalingDie}
                   variant="print"
                 />
-                {atkInfo.dmBonus ? ` ${atkInfo.dmBonus}` : ''}
+                {atkInfo.dmBonus ? ` ${atkInfo.dmBonus}` : ""}
                 {elemSuffix ? (
                   <>
-                    {' '}
+                    {" "}
                     <ScalingDiceText
                       text={elemSuffix}
                       scalingDie={stats.scalingDie}
@@ -156,7 +156,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                     />
                   </>
                 ) : (
-                  ''
+                  ""
                 )}
               </strong>
               {displayRange && (
@@ -167,7 +167,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               {secondaryNotes.length > 0 && (
                 <div className="text-[6.5px] leading-tight text-amber-950 font-sans">
                   <ScalingDiceText
-                    text={secondaryNotes.join(' • ')}
+                    text={secondaryNotes.join(" • ")}
                     scalingDie={stats.scalingDie}
                     variant="print"
                   />
@@ -178,7 +178,10 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         );
       })}
       {Array.from({ length: emptyCount }).map((_, i) => (
-        <tr key={`empty-${defaultCategory}-${i}`} className="text-stone-400 h-4">
+        <tr
+          key={`empty-${defaultCategory}-${i}`}
+          className="text-stone-400 h-4"
+        >
           <td className="py-0.5 px-1.5 border-b border-stone-200" />
           <td className="py-0.5 px-1 text-center font-mono text-stone-400 border-b border-stone-200">
             1d20 +
@@ -195,7 +198,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       <div className="flex items-stretch gap-2 flex-shrink-0">
         <div className="flex-1 flex flex-col items-center justify-center border-2 border-stone-800 bg-amber-50/40 px-3 py-0.5 rounded">
           <span className="font-serif font-black text-lg text-stone-900 tracking-wide uppercase truncate max-w-full">
-            {character.name || 'Héros sans nom'}
+            {character.name || "Héros sans nom"}
           </span>
           <span className="text-[8px] font-bold tracking-widest text-amber-900 uppercase -mt-0.5">
             NOM DU PERSONNAGE
@@ -218,7 +221,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         <div className="col-span-2 border border-stone-700 rounded overflow-hidden bg-white flex flex-col justify-between shadow-2xs">
           <div className="bg-amber-800 text-white font-serif font-bold text-[9px] tracking-wider px-1.5 py-0.5 uppercase text-center truncate flex-shrink-0">
             <div className="leading-tight truncate">
-              {racialPath?.name || people?.name || '—'}
+              {racialPath?.name || people?.name || "—"}
             </div>
             <div className="text-[6.5px] font-sans font-normal opacity-90 tracking-normal -mt-0.5">
               {pathCategoryTitle}
@@ -228,7 +231,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           <div className="p-1 flex-1 flex flex-col justify-between divide-y divide-stone-200 overflow-hidden">
             {racialPath?.ranks.map((r) => {
               const effRank =
-                getEffectivePathRank(character, racialPath.id, r.rank).rankData ?? r;
+                getEffectivePathRank(character, racialPath.id, r.rank)
+                  .rankData ?? r;
               const isAcquired = character.acquiredAbilities.some(
                 (a) => a.pathId === racialPath.id && a.rank === r.rank,
               );
@@ -254,19 +258,19 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                   <span
                     className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 flex items-center justify-center border border-stone-800 rounded-2xs text-[6.5px] font-bold ${
                       isAcquired
-                        ? 'bg-amber-700 text-white'
-                        : 'bg-white text-transparent'
+                        ? "bg-amber-700 text-white"
+                        : "bg-white text-transparent"
                     }`}
                   >
-                    {isAcquired ? '✓' : ''}
+                    {isAcquired ? "✓" : ""}
                   </span>
                   <div className="flex-1">
                     <strong className="text-stone-900">
                       {r.rank}. {effRank.title}
-                    </strong>{' '}
+                    </strong>{" "}
                     <ActionBadges rank={effRank} variant="print" />
                     <span className="text-stone-700">
-                      {' : '}
+                      {" : "}
                       <ScalingDiceText
                         text={effRank.description}
                         scalingDie={stats.scalingDie}
@@ -278,28 +282,30 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                       r.rank === 1 &&
                       resolvedDiversity && (
                         <span className="text-amber-900 font-semibold">
-                          {' '}
-                          {resolvedDiversity.originId === 'historical'
+                          {" "}
+                          {resolvedDiversity.originId === "historical"
                             ? `[${resolvedDiversity.replacementTrade || resolvedDiversity.effectiveDomains[0]} (+5)]`
-                            : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(', ')} (+3)]`}
+                            : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(", ")} (+3)]`}
                         </span>
                       )}
                     {displayedCompanions.length > 0 && (
                       <div className="mt-0.5 text-[6.5px] text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded border border-amber-200">
                         {displayedCompanions.map((comp, cIdx) => (
                           <div key={cIdx}>
-                            <strong>🐾 {comp.name}</strong>{' '}
-                            {comp.category ? `(${comp.category}) ` : ''}
-                            {comp.hp ? `• PV: ${comp.hp} ` : ''}
-                            {comp.defense ? `• DEF: ${comp.defense} ` : ''}
-                            {comp.initiative ? `• Init: ${comp.initiative} ` : ''}
+                            <strong>🐾 {comp.name}</strong>{" "}
+                            {comp.category ? `(${comp.category}) ` : ""}
+                            {comp.hp ? `• PV: ${comp.hp} ` : ""}
+                            {comp.defense ? `• DEF: ${comp.defense} ` : ""}
+                            {comp.initiative
+                              ? `• Init: ${comp.initiative} `
+                              : ""}
                             {comp.attacks && comp.attacks.length > 0 && (
                               <>
-                                {'• Atk: '}
+                                {"• Atk: "}
                                 <ScalingDiceText
                                   text={comp.attacks
                                     .map((a) => `${a.name} [DM ${a.damage}]`)
-                                    .join(', ')}
+                                    .join(", ")}
                                   scalingDie={stats.scalingDie}
                                   variant="print"
                                 />
@@ -312,8 +318,8 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                     {r.rank === 1 && replacedRacial && (
                       <div className="mt-0.5 p-0.5 bg-emerald-50 border border-emerald-300 rounded text-[7px] text-stone-800">
                         <strong className="text-emerald-900">
-                          Capacité ({replacedRacial.path.name} •{' '}
-                          {replacedRacial.rank1.title}) :{' '}
+                          Capacité ({replacedRacial.path.name} •{" "}
+                          {replacedRacial.rank1.title}) :{" "}
                         </strong>
                         <ScalingDiceText
                           text={replacedRacial.rank1.description}
@@ -326,11 +332,11 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                         {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
                           resolvedDiversity && (
                             <span className="text-emerald-900 font-semibold">
-                              {' '}
-                              [{resolvedDiversity.originLabel} :{' '}
+                              {" "}
+                              [{resolvedDiversity.originLabel} :{" "}
                               {resolvedDiversity.effectiveDomains
                                 .filter(Boolean)
-                                .join(', ')}{' '}
+                                .join(", ")}{" "}
                               (+3)]
                             </span>
                           )}
@@ -370,13 +376,13 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             DÉ ÉVOLUTIF
           </div>
           <div className="font-mono font-black text-sm text-stone-900 leading-tight">
-            {stats.scalingDie?.label ?? 'd4'}
+            {stats.scalingDie?.label ?? "d4"}
           </div>
           <div className="text-[6.5px] text-stone-500">
-            Niv. {stats.scalingDie?.tierRange ?? '1-5'}
+            Niv. {stats.scalingDie?.tierRange ?? "1-5"}
             {(stats.scalingDie?.bonusSteps ?? 0) > 0
               ? ` (+${stats.scalingDie?.bonusSteps})`
-              : ''}
+              : ""}
           </div>
         </div>
 
@@ -392,7 +398,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
             </div>
             <div>
               <div className="text-[6.5px] font-semibold text-stone-500 uppercase">
-                {stats.defenseStat || 'AGI'}
+                {stats.defenseStat || "AGI"}
               </div>
               <div className="font-mono text-[11px] font-bold text-stone-800">
                 {stats.effectiveAgi >= 0
@@ -406,9 +412,9 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               </div>
               <div
                 className="font-mono text-[11px] font-bold text-stone-800 truncate"
-                title={armor ? `${armor.name} (+${armor.def})` : '0'}
+                title={armor ? `${armor.name} (+${armor.def})` : "0"}
               >
-                {armor ? `+${armor.def}` : '0'}
+                {armor ? `+${armor.def}` : "0"}
               </div>
             </div>
             <div>
@@ -417,9 +423,9 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
               </div>
               <div
                 className="font-mono text-[11px] font-bold text-stone-800 truncate"
-                title={shield ? `${shield.name} (+${shield.def})` : '0'}
+                title={shield ? `${shield.name} (+${shield.def})` : "0"}
               >
-                {shield ? `+${shield.def}` : '0'}
+                {shield ? `+${shield.def}` : "0"}
               </div>
             </div>
             <div>
@@ -451,16 +457,16 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
           </thead>
           <tbody>
             {renderWeaponSection(
-              'Armes de contact',
+              "Armes de contact",
               contactWeapons,
               emptyContactCount,
-              'contact',
+              "contact",
             )}
             {renderWeaponSection(
-              'Armes à distance',
+              "Armes à distance",
               distanceWeapons,
               emptyDistanceCount,
-              'distance',
+              "distance",
             )}
           </tbody>
         </table>
@@ -508,47 +514,47 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
         </div>
         <div className="p-1.5 text-[8px] text-stone-800 leading-snug flex-1 flex flex-col justify-between">
           <div>
-            <span className="font-bold">Armure :</span>{' '}
+            <span className="font-bold">Armure :</span>{" "}
             {armor
               ? `${armorDisplayName}${
-                  armorCustomSummary ? ` [${armorCustomSummary}]` : ''
+                  armorCustomSummary ? ` [${armorCustomSummary}]` : ""
                 } (DEF +${stats.armorDefense}${
                   (stats.baseArmorPenalty ?? 0) > 0
                     ? `, malus -${stats.armorPenalty ?? 0}`
-                    : ''
+                    : ""
                 })`
-              : 'Aucune'}
+              : "Aucune"}
             {shield
               ? `, ${shieldDisplayName}${
-                  shieldCustomSummary ? ` [${shieldCustomSummary}]` : ''
+                  shieldCustomSummary ? ` [${shieldCustomSummary}]` : ""
                 } (DEF +${shield.def})`
-              : ''}
-            .{' '}
+              : ""}
+            .{" "}
             {sortedMagicItems.length > 0 && (
               <>
-                <span className="font-bold">Objets magiques :</span>{' '}
+                <span className="font-bold">Objets magiques :</span>{" "}
                 <ScalingDiceText
                   text={magicItemsPrintText}
                   scalingDie={stats.scalingDie}
                   variant="print"
                 />
-                .{' '}
+                .{" "}
               </>
             )}
-            <span className="font-bold">Sac :</span>{' '}
+            <span className="font-bold">Sac :</span>{" "}
             {character.inventory && character.inventory.length > 0 ? (
               <ScalingDiceText
                 text={character.inventory
                   .map(
                     (item) =>
-                      `${item.name}${item.quantity > 1 ? ` (x${item.quantity})` : ''}`,
+                      `${item.name}${item.quantity > 1 ? ` (x${item.quantity})` : ""}`,
                   )
-                  .join(', ')}
+                  .join(", ")}
                 scalingDie={stats.scalingDie}
                 variant="print"
               />
             ) : (
-              'Équipement de départ standard.'
+              "Équipement de départ standard."
             )}
           </div>
           <div className="flex-1 flex flex-col justify-evenly pt-1">

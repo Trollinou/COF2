@@ -18,7 +18,9 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use cof2_core::RulesDatabase;
-    use cof2_desktop_lib::commands::{sanitize_default_filename, validate_character_json, IpcError};
+    use cof2_desktop_lib::commands::{
+        sanitize_default_filename, validate_character_json, IpcError,
+    };
     use cof2_desktop_lib::{render_bindings, resolve_bindings_path, specta_builder};
     use cof2_storage::{StorageError, MAX_CHARACTER_FILE_BYTES};
 
@@ -84,9 +86,7 @@ mod tests {
                 size: 11_000_000,
                 max: 10_485_760
             }),
-            IpcError::FileTooLarge(
-                "11000000 octets (maximum autorisé : 10485760 octets)".into()
-            )
+            IpcError::FileTooLarge("11000000 octets (maximum autorisé : 10485760 octets)".into())
         );
         assert_eq!(
             IpcError::from(StorageError::InvalidRecord("id manquant".into())),

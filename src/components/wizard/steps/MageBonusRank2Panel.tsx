@@ -1,8 +1,11 @@
-import type React from 'react';
-import type { CharacterSheet } from '../../../types/cof2';
-import { getMageCreationRank2Ability, getPathById } from '../../../engine/compendium';
-import { Sparkles, Check } from 'lucide-react';
-import { ActionBadges } from '../../sheet/ActionBadges';
+import type React from "react";
+import type { CharacterSheet } from "../../../types/cof2";
+import {
+  getMageCreationRank2Ability,
+  getPathById,
+} from "../../../engine/compendium";
+import { Sparkles, Check } from "lucide-react";
+import { ActionBadges } from "../../sheet/ActionBadges";
 
 interface MageBonusRank2PanelProps {
   character: CharacterSheet;
@@ -19,7 +22,7 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
 }) => {
   const eligiblePathIds = [
     ...selectedProfilePaths,
-    ...(isVoieDuMageActive ? ['voie-du-mage'] : []),
+    ...(isVoieDuMageActive ? ["voie-du-mage"] : []),
   ];
 
   const selectedRank2 = getMageCreationRank2Ability(character);
@@ -27,8 +30,8 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
   const handleSelectRank2 = (pathId: string) => {
     const isAlreadySelected = selectedRank2?.pathId === pathId;
     const hasAgeBonus =
-      character.startingAgeCategory === 'mur' ||
-      character.startingAgeCategory === 'venerable';
+      character.startingAgeCategory === "mur" ||
+      character.startingAgeCategory === "venerable";
 
     let nextAcquired = character.acquiredAbilities;
     if (isAlreadySelected) {
@@ -38,7 +41,12 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
     } else if (hasAgeBonus) {
       nextAcquired = [
         ...nextAcquired.filter(
-          (a) => !(selectedRank2 && a.pathId === selectedRank2.pathId && a.rank >= 2),
+          (a) =>
+            !(
+              selectedRank2 &&
+              a.pathId === selectedRank2.pathId &&
+              a.rank >= 2
+            ),
         ),
         { pathId, rank: 2 },
       ];
@@ -68,34 +76,41 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
         <span
           className={`font-mono text-xs px-2.5 py-0.5 rounded font-bold border ${
             selectedRank2
-              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
-              : 'bg-amber-950/80 text-amber-300 border-amber-700'
+              ? "bg-emerald-950/80 text-emerald-300 border-emerald-700"
+              : "bg-amber-950/80 text-amber-300 border-amber-700"
           }`}
         >
-          {selectedRank2 ? '1 / 1 choisie ✓' : '0 / 1 — À choisir'}
+          {selectedRank2 ? "1 / 1 choisie ✓" : "0 / 1 — À choisir"}
         </span>
       </div>
 
       <p className="text-xs text-stone-300 leading-relaxed">
-        <strong className="text-cyan-300">Règle officielle COF2 :</strong> En plus de ses capacités de rang 1, un personnage de la famille des mages obtient gratuitement dès le niveau 1 une capacité de{' '}
-        <strong>rang 2</strong> au choix dans l&apos;une de ses deux voies de profil
-        {isVoieDuMageActive ? ' ou le rang 2 de la Voie du Mage (Maîtrise de la magie)' : ''}.
+        <strong className="text-cyan-300">Règle officielle COF2 :</strong> En
+        plus de ses capacités de rang 1, un personnage de la famille des mages
+        obtient gratuitement dès le niveau 1 une capacité de{" "}
+        <strong>rang 2</strong> au choix dans l&apos;une de ses deux voies de
+        profil
+        {isVoieDuMageActive
+          ? " ou le rang 2 de la Voie du Mage (Maîtrise de la magie)"
+          : ""}
+        .
       </p>
 
       {selectedProfilePaths.length < 2 && !isVoieDuMageActive && (
         <p className="text-xs text-amber-400 italic">
-          Sélectionnez d&apos;abord vos 2 voies de profil ci-dessus pour voir toutes les capacités de rang 2 disponibles.
+          Sélectionnez d&apos;abord vos 2 voies de profil ci-dessus pour voir
+          toutes les capacités de rang 2 disponibles.
         </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        {eligiblePathIds.map(pathId => {
+        {eligiblePathIds.map((pathId) => {
           const pathData = getPathById(pathId);
-          const rank2 = pathData?.ranks.find(r => r.rank === 2);
+          const rank2 = pathData?.ranks.find((r) => r.rank === 2);
           if (!pathData || !rank2) return null;
 
           const isSelected = selectedRank2?.pathId === pathId;
-          const isMagePath = pathId === 'voie-du-mage';
+          const isMagePath = pathId === "voie-du-mage";
 
           return (
             <button
@@ -104,8 +119,8 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
               onClick={() => handleSelectRank2(pathId)}
               className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between space-y-2 ${
                 isSelected
-                  ? 'bg-cyan-950/40 border-cyan-400 ring-1 ring-cyan-400 shadow-md'
-                  : 'bg-stone-900/70 border-stone-800 hover:border-stone-600 hover:bg-stone-900'
+                  ? "bg-cyan-950/40 border-cyan-400 ring-1 ring-cyan-400 shadow-md"
+                  : "bg-stone-900/70 border-stone-800 hover:border-stone-600 hover:bg-stone-900"
               }`}
             >
               <div className="space-y-2">
@@ -116,11 +131,11 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
                       isMagePath
-                        ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                        : 'bg-stone-800 text-stone-300 border border-stone-700'
+                        ? "bg-cyan-950 text-cyan-300 border border-cyan-800"
+                        : "bg-stone-800 text-stone-300 border border-stone-700"
                     }`}
                   >
-                    {isMagePath ? 'Voie du Mage' : 'Voie de Profil'}
+                    {isMagePath ? "Voie du Mage" : "Voie de Profil"}
                   </span>
                 </div>
 
@@ -128,8 +143,8 @@ export const MageBonusRank2Panel: React.FC<MageBonusRank2PanelProps> = ({
                   <span
                     className={`w-5 h-5 rounded-full text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-cyan-400 text-stone-950'
-                        : 'bg-stone-800 text-stone-300'
+                        ? "bg-cyan-400 text-stone-950"
+                        : "bg-stone-800 text-stone-300"
                     }`}
                   >
                     2

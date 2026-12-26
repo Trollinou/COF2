@@ -1,11 +1,11 @@
-import type React from 'react';
-import { useEffect, useMemo, useRef } from 'react';
-import type { AppOptions } from '../../config/sourceBooks';
+import type React from "react";
+import { useEffect, useMemo, useRef } from "react";
+import type { AppOptions } from "../../config/sourceBooks";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   PathData,
-} from '../../types/cof2';
+} from "../../types/cof2";
 import {
   getPeopleById,
   getProfileById,
@@ -15,11 +15,11 @@ import {
   isRacialReplacementPath,
   getReplacedRacialPath,
   getRacialPathId,
-} from '../../engine/compendium';
-import { useComputedSheet } from '../../hooks/useComputedSheet';
-import { Printer } from 'lucide-react';
-import { PrintablePage1 } from './PrintablePage1';
-import { PrintablePage2 } from './PrintablePage2';
+} from "../../engine/compendium";
+import { useComputedSheet } from "../../hooks/useComputedSheet";
+import { Printer } from "lucide-react";
+import { PrintablePage1 } from "./PrintablePage1";
+import { PrintablePage2 } from "./PrintablePage2";
 
 interface PrintableCharacterSheetProps {
   character: CharacterSheet;
@@ -30,7 +30,9 @@ interface PrintableCharacterSheetProps {
   onAutoPrintComplete?: () => void;
 }
 
-export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = ({
+export const PrintableCharacterSheet: React.FC<
+  PrintableCharacterSheetProps
+> = ({
   character,
   appOptions,
   computedSheet,
@@ -43,8 +45,7 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
     appOptions,
     computedSheet === undefined,
   );
-  const stats =
-    computedSheet !== undefined ? computedSheet : fallbackStats;
+  const stats = computedSheet !== undefined ? computedSheet : fallbackStats;
   const autoPrintTriggeredRef = useRef(false);
   const onPrintRef = useRef(onPrint);
   onPrintRef.current = onPrint;
@@ -71,8 +72,14 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
       cancelAnimationFrame(raf2);
     };
   }, [autoPrint, stats]);
-  const people = useMemo(() => getPeopleById(character.peopleId), [character.peopleId]);
-  const profile = useMemo(() => getProfileById(character.profileId), [character.profileId]);
+  const people = useMemo(
+    () => getPeopleById(character.peopleId),
+    [character.peopleId],
+  );
+  const profile = useMemo(
+    () => getProfileById(character.profileId),
+    [character.profileId],
+  );
   const secondaryProfile = useMemo(() => {
     return character.isHybrid && character.secondaryProfileId
       ? getProfileById(character.secondaryProfileId)
@@ -80,24 +87,32 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
   }, [character.isHybrid, character.secondaryProfileId]);
 
   const armor = useMemo(
-    () => (character.equippedArmorId ? getArmorById(character.equippedArmorId) : null),
-    [character.equippedArmorId]
+    () =>
+      character.equippedArmorId
+        ? getArmorById(character.equippedArmorId)
+        : null,
+    [character.equippedArmorId],
   );
   const shield = useMemo(
-    () => (character.equippedShieldId ? getArmorById(character.equippedShieldId) : null),
-    [character.equippedShieldId]
+    () =>
+      character.equippedShieldId
+        ? getArmorById(character.equippedShieldId)
+        : null,
+    [character.equippedShieldId],
   );
 
   // Determine racial / domain path for Page 1.
   const racialPath = useMemo(() => {
-    const replacementId = character.selectedPathIds?.find(id => isRacialReplacementPath(id));
+    const replacementId = character.selectedPathIds?.find((id) =>
+      isRacialReplacementPath(id),
+    );
     if (replacementId) {
       const p = getPathById(replacementId);
       if (p) return p;
     }
-    const racialIdFromList = character.selectedPathIds?.find(id => {
+    const racialIdFromList = character.selectedPathIds?.find((id) => {
       const p = getPathById(id);
-      return p?.type === 'racial';
+      return p?.type === "racial";
     });
     if (racialIdFromList) {
       const p = getPathById(racialIdFromList);
@@ -109,7 +124,12 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
 
   const replacedRacial = useMemo(
     () => getReplacedRacialPath(character),
-    [character.peopleId, character.selectedPathIds, character.acquiredAbilities, character],
+    [
+      character.peopleId,
+      character.selectedPathIds,
+      character.acquiredAbilities,
+      character,
+    ],
   );
 
   // Determine ONLY the non-racial paths actually learned/chosen by the character for Page 2.
@@ -142,18 +162,18 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
   }, [character.acquiredAbilities, character.selectedPathIds, racialPath]);
 
   const getPathCategoryLabel = (path: PathData): string => {
-    if (path.type === 'prestige') return 'VOIE DE PRESTIGE';
-    if (path.type === 'historical_geo') return "ORIGINE GÉOGRAPHIQUE";
-    if (path.type === 'historical_pro') return 'VOIE PROFESSIONNELLE';
+    if (path.type === "prestige") return "VOIE DE PRESTIGE";
+    if (path.type === "historical_geo") return "ORIGINE GÉOGRAPHIQUE";
+    if (path.type === "historical_pro") return "VOIE PROFESSIONNELLE";
     if (secondaryProfile && isPathInProfilePool(secondaryProfile, path.id)) {
       return `VOIE HYBRIDE (${secondaryProfile.name.toUpperCase()})`;
     }
     if (profile && isPathInProfilePool(profile, path.id)) {
       return `VOIE DE PROFIL (${profile.name.toUpperCase()})`;
     }
-    if (path.type === 'domain') return 'VOIE DE DOMAINE';
-    if (path.type === 'racial') return 'VOIE DE PEUPLE';
-    return 'VOIE';
+    if (path.type === "domain") return "VOIE DE DOMAINE";
+    if (path.type === "racial") return "VOIE DE PEUPLE";
+    return "VOIE";
   };
 
   const filledWeapons = character.weapons || [];
@@ -172,10 +192,14 @@ export const PrintableCharacterSheet: React.FC<PrintableCharacterSheetProps> = (
             Fiche Officielle COF2 (A4 • 2 Pages)
           </h3>
           <p className="text-xs text-stone-400">
-            Mise en page exacte en 2 pages A4 sur fond blanc, affichant uniquement vos voies réellement apprises.
+            Mise en page exacte en 2 pages A4 sur fond blanc, affichant
+            uniquement vos voies réellement apprises.
           </p>
           <p className="text-[11px] text-stone-500 mt-1">
-            Astuce Safari : si une imprimante physique ajoute des pages blanches à cause de ses marges matérielles, choisissez <em>PDF → Enregistrer au format PDF</em> (ou <em>A4 sans bordures</em> / échelle ~95&nbsp;%).
+            Astuce Safari : si une imprimante physique ajoute des pages blanches
+            à cause de ses marges matérielles, choisissez{" "}
+            <em>PDF → Enregistrer au format PDF</em> (ou{" "}
+            <em>A4 sans bordures</em> / échelle ~95&nbsp;%).
           </p>
         </div>
         <button

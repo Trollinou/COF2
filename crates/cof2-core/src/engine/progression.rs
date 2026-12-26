@@ -4,7 +4,7 @@ use crate::engine::paths::{
     get_conflicting_path_id, get_effective_rank, get_profile_all_pool_path_ids,
     get_specialist_divine_ability_deity, has_conflicting_path, has_mage_creation_bonus,
     is_divine_ability_slot, is_historical_mode, is_historical_path, KEY_ERUDIT_R1, KEY_ERUDIT_R3,
-    PATH_VOIE_DE_LA_CORRUPTION, PATH_VOIE_DES_SOINS,
+    PATH_VOIE_DES_SOINS, PATH_VOIE_DE_LA_CORRUPTION,
 };
 use crate::engine::stats;
 use crate::engine::RulesEngine;
@@ -12,7 +12,9 @@ use crate::models::{
     AcquiredAbility, CharacterRecord, ComputedCharacterSheet, LevelProgressionStep, ProfileFamily,
     StatCode,
 };
-use crate::rules::{AllowedFamiliesRule, PathStatic, PathType, ProfileStatic, RuleError, RulesDatabase};
+use crate::rules::{
+    AllowedFamiliesRule, PathStatic, PathType, ProfileStatic, RuleError, RulesDatabase,
+};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::{HashMap, HashSet};
@@ -33,8 +35,14 @@ fn validate_step_abilities(
                 ability.rank,
             ));
         }
-        let already_known = record.selected_path_ids.iter().any(|id| id == &ability.path_id)
-            || record.acquired_abilities.iter().any(|a| a.path_id == ability.path_id);
+        let already_known = record
+            .selected_path_ids
+            .iter()
+            .any(|id| id == &ability.path_id)
+            || record
+                .acquired_abilities
+                .iter()
+                .any(|a| a.path_id == ability.path_id);
         if is_historical_path(&ability.path_id, rules) && !already_known {
             return Err(RuleError::Custom(
                 "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
@@ -45,7 +53,10 @@ fn validate_step_abilities(
 
     for path_id in &step.selected_path_ids {
         let already_known = record.selected_path_ids.iter().any(|id| id == path_id)
-            || record.acquired_abilities.iter().any(|a| &a.path_id == path_id);
+            || record
+                .acquired_abilities
+                .iter()
+                .any(|a| &a.path_id == path_id);
         if is_historical_path(path_id, rules) && !already_known {
             return Err(RuleError::Custom(
                 "Les voies d'historique ne peuvent être choisies qu'à la création du personnage."
@@ -57,7 +68,10 @@ fn validate_step_abilities(
     Ok(())
 }
 
-fn step_has_mutually_exclusive_paths(record: &CharacterRecord, step: &LevelProgressionStep) -> bool {
+fn step_has_mutually_exclusive_paths(
+    record: &CharacterRecord,
+    step: &LevelProgressionStep,
+) -> bool {
     let touches_exclusive = step
         .abilities_learned
         .iter()
@@ -338,14 +352,26 @@ fn revert_steps_data(
     }
 
     record.languages.retain(|lang| {
-        let in_reverted = languages_to_remove.iter().any(|r| r.eq_ignore_ascii_case(lang));
-        let in_kept = kept_slice.iter().any(|s| s.languages_learned.iter().any(|k| k.eq_ignore_ascii_case(lang)));
+        let in_reverted = languages_to_remove
+            .iter()
+            .any(|r| r.eq_ignore_ascii_case(lang));
+        let in_kept = kept_slice.iter().any(|s| {
+            s.languages_learned
+                .iter()
+                .any(|k| k.eq_ignore_ascii_case(lang))
+        });
         !in_reverted || in_kept
     });
 
     record.secondary_talents.retain(|talent| {
-        let in_reverted = talents_to_remove.iter().any(|r| r.eq_ignore_ascii_case(talent));
-        let in_kept = kept_slice.iter().any(|s| s.secondary_talents_learned.iter().any(|k| k.eq_ignore_ascii_case(talent)));
+        let in_reverted = talents_to_remove
+            .iter()
+            .any(|r| r.eq_ignore_ascii_case(talent));
+        let in_kept = kept_slice.iter().any(|s| {
+            s.secondary_talents_learned
+                .iter()
+                .any(|k| k.eq_ignore_ascii_case(talent))
+        });
         !in_reverted || in_kept
     });
 
@@ -469,8 +495,7 @@ pub fn calculate_creation_free_capability_points(
     let has_domain_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
             && (a.path_id == "voie-du-mage"
-                || rules.paths.get(&a.path_id).and_then(|p| p.path_type)
-                    == Some(PathType::Domain))
+                || rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Domain))
     });
     let has_racial_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
@@ -478,7 +503,8 @@ pub fn calculate_creation_free_capability_points(
     });
 
     let mage_bonus = i32::from(has_mage_creation_bonus(record, rules));
-    let age_bonus = crate::engine::age::age_creation_capability_points(record.starting_age_category);
+    let age_bonus =
+        crate::engine::age::age_creation_capability_points(record.starting_age_category);
     let base_points = if is_historical_mode(record, rules) {
         if has_domain_r1 && has_racial_r1 {
             5
@@ -708,7 +734,10 @@ fn check_prestige_with_ctx(
         };
     }
 
-    let already_started = record.acquired_abilities.iter().any(|a| a.path_id == path_id);
+    let already_started = record
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == path_id);
     if !already_started && ctx.non_racial_count >= 6 {
         return EligibilityCheck {
             eligible: false,
@@ -731,13 +760,15 @@ fn check_prestige_with_ctx(
         }
     }
 
-    let min_level = path.prerequisites.as_ref().and_then(|p| p.min_level).unwrap_or(
-        if path_id == "voie-du-familier-fantastique" {
+    let min_level = path
+        .prerequisites
+        .as_ref()
+        .and_then(|p| p.min_level)
+        .unwrap_or(if path_id == "voie-du-familier-fantastique" {
             3
         } else {
             5
-        },
-    );
+        });
     if target_level < min_level {
         return EligibilityCheck {
             eligible: false,
@@ -892,10 +923,7 @@ pub fn is_racial_or_replacement_path(
         || path_id == get_racial_path_id(people_id, rules)
 }
 
-pub fn get_non_racial_active_paths_count(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> u32 {
+pub fn get_non_racial_active_paths_count(record: &CharacterRecord, rules: &RulesDatabase) -> u32 {
     let active: HashSet<&str> = record
         .acquired_abilities
         .iter()
@@ -1093,7 +1121,10 @@ pub fn calculate_level_up_hp_gain(
             base_hp,
             con_bonus,
             new_half_hp_pending: pending_half_hp,
-            details: format!("{} base ({}) + {} CON", base_hp, unique_families[0], con_bonus),
+            details: format!(
+                "{} base ({}) + {} CON",
+                base_hp, unique_families[0], con_bonus
+            ),
         });
     }
 

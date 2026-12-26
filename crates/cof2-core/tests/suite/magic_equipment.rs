@@ -78,7 +78,10 @@ fn armor_and_shield_non_stacking_keeps_penalty_reduction_and_optional_crit_rd() 
     assert_eq!(sheet.armor_penalty, 3); // -4 base reduced by armor's +1 magic
     assert_eq!(sheet.magic_summary.shield_overflow_crit_rd, 1);
     assert_eq!(sheet.magic_summary.superseded_bonuses.len(), 1);
-    assert_eq!(sheet.magic_summary.superseded_bonuses[0].superseded_value, 1);
+    assert_eq!(
+        sheet.magic_summary.superseded_bonuses[0].superseded_value,
+        1
+    );
 }
 
 #[test]
@@ -395,24 +398,39 @@ fn magic_level_formulas_slots_brulepeste_and_books_detection() {
     let base_sheet = RulesEngine::compute_sheet(&base_rec, rules).expect("base");
     let sheet = RulesEngine::compute_sheet(&rec, rules).expect("sheet");
 
-    assert_eq!(sheet.magic_summary.item_magic_levels.get("wand_small"), Some(&1));
-    assert_eq!(sheet.magic_summary.item_magic_levels.get("wand_big"), Some(&3));
-    assert_eq!(sheet.magic_summary.item_magic_levels.get("grimoire"), Some(&5));
+    assert_eq!(
+        sheet.magic_summary.item_magic_levels.get("wand_small"),
+        Some(&1)
+    );
+    assert_eq!(
+        sheet.magic_summary.item_magic_levels.get("wand_big"),
+        Some(&3)
+    );
+    assert_eq!(
+        sheet.magic_summary.item_magic_levels.get("grimoire"),
+        Some(&5)
+    );
     assert_eq!(sheet.magic_summary.item_magic_levels.get("ring1"), Some(&2)); // ceil(6/5)
     assert_eq!(sheet.magic_summary.slot_warnings.len(), 2); // >2 rings + ring & hands
     assert_eq!(sheet.magic_summary.total_magic_level, 14); // 1+3+5+2+1+1+1
     assert_eq!(sheet.magic_summary.brulepeste_penalty, 10); // 14 - 4
-    // Brûlepeste MUST NOT modify attacks!
+                                                            // Brûlepeste MUST NOT modify attacks!
     assert_eq!(sheet.attacks.contact, base_sheet.attacks.contact);
     assert_eq!(sheet.attacks.distance, base_sheet.attacks.distance);
-    assert!(sheet.situational_notes.iter().any(|n| n.contains("Brûlepeste")));
+    assert!(sheet
+        .situational_notes
+        .iter()
+        .any(|n| n.contains("Brûlepeste")));
 
     assert!(detect_required_books(&rec, rules).is_empty());
     rec.magic_rules = Some(MagicRulesConfig {
         setting: MagicSetting::HighFantasy,
         ..MagicRulesConfig::default()
     });
-    assert_eq!(detect_required_books(&rec, rules), vec![ExtensionBookId::Atlas]);
+    assert_eq!(
+        detect_required_books(&rec, rules),
+        vec![ExtensionBookId::Atlas]
+    );
 }
 
 #[test]

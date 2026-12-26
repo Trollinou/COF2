@@ -1,6 +1,6 @@
-import type React from 'react';
-import { useEffect, useState } from 'react';
-import { Plus, Sparkles, Trash2, X } from 'lucide-react';
+import type React from "react";
+import { useEffect, useState } from "react";
+import { Plus, Sparkles, Trash2, X } from "lucide-react";
 import type {
   ConsumableKind,
   DefenseMagicProperty,
@@ -11,8 +11,8 @@ import type {
   MagicItemEffect,
   MagicResourceTarget,
   StatCode,
-} from '../../../types/cof2';
-import { ALL_STAT_CODES, STAT_NAMES } from '../../../engine/compendium';
+} from "../../../types/cof2";
+import { ALL_STAT_CODES, STAT_NAMES } from "../../../engine/compendium";
 import {
   CONSUMABLE_KIND_LABELS,
   DEFENSE_SUBSTANCES,
@@ -21,7 +21,7 @@ import {
   MAGIC_RESOURCE_LABELS,
   formatDefensePropertyBadge,
   generateItemId,
-} from './equipmentLabels';
+} from "./equipmentLabels";
 
 interface MagicItemModalProps {
   initialItem: MagicItem | null;
@@ -29,74 +29,74 @@ interface MagicItemModalProps {
   onClose: () => void;
 }
 
-type CategoryKey = MagicItemEffect['category'];
+type CategoryKey = MagicItemEffect["category"];
 
 const CATEGORY_OPTIONS: readonly { id: CategoryKey; label: string }[] = [
-  { id: 'defense', label: 'Objet de défense (anneau, cape, robe, bracelets)' },
-  { id: 'power_stat', label: 'Objet de puissance (caractéristique)' },
-  { id: 'power_resource', label: 'Objet mineur de puissance (PV/DR/PC/PM)' },
-  { id: 'scepter', label: 'Sceptre de magie (sorts)' },
-  { id: 'skill', label: 'Objet de compétence (+5)' },
-  { id: 'power_ability', label: 'Objet de pouvoir (capacité)' },
-  { id: 'wand', label: 'Baguette magique (charges)' },
-  { id: 'grimoire', label: 'Grimoire de pouvoir (sorts/jour)' },
-  { id: 'consumable', label: 'Consommable (potion, parchemin, projectiles)' },
+  { id: "defense", label: "Objet de défense (anneau, cape, robe, bracelets)" },
+  { id: "power_stat", label: "Objet de puissance (caractéristique)" },
+  { id: "power_resource", label: "Objet mineur de puissance (PV/DR/PC/PM)" },
+  { id: "scepter", label: "Sceptre de magie (sorts)" },
+  { id: "skill", label: "Objet de compétence (+5)" },
+  { id: "power_ability", label: "Objet de pouvoir (capacité)" },
+  { id: "wand", label: "Baguette magique (charges)" },
+  { id: "grimoire", label: "Grimoire de pouvoir (sorts/jour)" },
+  { id: "consumable", label: "Consommable (potion, parchemin, projectiles)" },
 ];
 
 function createDefaultEffect(category: CategoryKey): MagicItemEffect {
   switch (category) {
-    case 'defense':
+    case "defense":
       return {
-        category: 'defense',
+        category: "defense",
         defenseBonus: 1,
         replacesArmorDef: false,
         properties: [],
       };
-    case 'power_stat':
-      return { category: 'power_stat', stat: 'FOR', bonus: 1 };
-    case 'power_resource':
-      return { category: 'power_resource', resource: 'hp', bonus: 5 };
-    case 'scepter':
+    case "power_stat":
+      return { category: "power_stat", stat: "FOR", bonus: 1 };
+    case "power_resource":
+      return { category: "power_resource", resource: "hp", bonus: 5 };
+    case "scepter":
       return {
-        category: 'scepter',
+        category: "scepter",
         magicAttackBonus: 1,
         magicDamageBonus: 1,
         elementRestriction: null,
       };
-    case 'skill':
-      return { category: 'skill', skillLabel: 'Discrétion', skillBonus: 5 };
-    case 'power_ability':
+    case "skill":
+      return { category: "skill", skillLabel: "Discrétion", skillBonus: 5 };
+    case "power_ability":
       return {
-        category: 'power_ability',
-        abilityLabel: '',
-        description: '',
+        category: "power_ability",
+        abilityLabel: "",
+        description: "",
         abilityRank: 1,
         permanent: false,
         usesPerDay: 1,
         remainingUses: 1,
       };
-    case 'wand':
+    case "wand":
       return {
-        category: 'wand',
-        spellName: '',
+        category: "wand",
+        spellName: "",
         spellRank: 1,
         maxCharges: 20,
         currentCharges: 20,
         commandWord: null,
       };
-    case 'grimoire':
+    case "grimoire":
       return {
-        category: 'grimoire',
-        school: 'profane',
-        spells: [{ name: '', rank: 1, usesPerDay: 1, remainingUses: 1 }],
+        category: "grimoire",
+        school: "profane",
+        spells: [{ name: "", rank: 1, usesPerDay: 1, remainingUses: 1 }],
       };
-    case 'consumable':
+    case "consumable":
       return {
-        category: 'consumable',
-        kind: 'potion',
+        category: "consumable",
+        kind: "potion",
         spellRank: 1,
         quantity: 1,
-        description: '',
+        description: "",
       };
   }
 }
@@ -106,29 +106,29 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
   onSave,
   onClose,
 }) => {
-  const [name, setName] = useState(initialItem?.name ?? '');
-  const [slot, setSlot] = useState<EquipmentSlot>(initialItem?.slot ?? 'none');
+  const [name, setName] = useState(initialItem?.name ?? "");
+  const [slot, setSlot] = useState<EquipmentSlot>(initialItem?.slot ?? "none");
   const [equipped, setEquipped] = useState(initialItem?.equipped ?? true);
   const [identified, setIdentified] = useState(initialItem?.identified ?? true);
   const [nmOverride, setNmOverride] = useState<string>(
     initialItem?.magicLevelOverride !== null &&
       initialItem?.magicLevelOverride !== undefined
       ? String(initialItem.magicLevelOverride)
-      : '',
+      : "",
   );
-  const [notes, setNotes] = useState(initialItem?.notes ?? '');
+  const [notes, setNotes] = useState(initialItem?.notes ?? "");
   const [effect, setEffect] = useState<MagicItemEffect>(
-    () => initialItem?.effect ?? createDefaultEffect('defense'),
+    () => initialItem?.effect ?? createDefaultEffect("defense"),
   );
   const [resSub, setResSub] = useState<string>(DEFENSE_SUBSTANCES[0]);
   const [resAmt, setResAmt] = useState<number>(10);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   const handleCategoryChange = (cat: CategoryKey) => {
@@ -136,18 +136,20 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
   };
 
   const handleSave = () => {
-    const trimmedName = name.trim() || 'Objet magique';
+    const trimmedName = name.trim() || "Objet magique";
     const parsedOverride = nmOverride.trim()
       ? Number.parseInt(nmOverride.trim(), 10)
       : null;
     onSave({
-      id: initialItem?.id ?? generateItemId('mi'),
+      id: initialItem?.id ?? generateItemId("mi"),
       name: trimmedName,
       slot,
       equipped,
       identified,
       magicLevelOverride:
-        parsedOverride !== null && Number.isFinite(parsedOverride) && parsedOverride >= 0
+        parsedOverride !== null &&
+        Number.isFinite(parsedOverride) &&
+        parsedOverride >= 0
           ? parsedOverride
           : null,
       notes: notes.trim() ? notes.trim() : null,
@@ -157,7 +159,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
   };
 
   const updateDefenseProps = (nextProps: DefenseMagicProperty[]) => {
-    if (effect.category !== 'defense') return;
+    if (effect.category !== "defense") return;
     setEffect({ ...effect, properties: nextProps });
   };
 
@@ -176,7 +178,9 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-purple-400" />
             <h3 className="font-serif font-bold text-base text-amber-200">
-              {initialItem ? "Modifier l'objet magique" : 'Nouvel objet magique'}
+              {initialItem
+                ? "Modifier l'objet magique"
+                : "Nouvel objet magique"}
             </h3>
           </div>
           <button
@@ -192,7 +196,9 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-stone-400 mb-1">Nom</label>
+              <label className="block text-[11px] text-stone-400 mb-1">
+                Nom
+              </label>
               <input
                 type="text"
                 value={name}
@@ -257,7 +263,9 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
             </label>
             <select
               value={effect.category}
-              onChange={(e) => handleCategoryChange(e.target.value as CategoryKey)}
+              onChange={(e) =>
+                handleCategoryChange(e.target.value as CategoryKey)
+              }
               className="w-full bg-stone-950 border border-purple-700/70 rounded px-2.5 py-1.5 text-stone-100"
             >
               {CATEGORY_OPTIONS.map((opt) => (
@@ -270,7 +278,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
 
           {/* Dynamic effect editor */}
           <div className="p-3 rounded-lg bg-stone-950/80 border border-stone-800 space-y-3">
-            {effect.category === 'defense' && (
+            {effect.category === "defense" && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex items-center gap-2 text-stone-200">
@@ -283,7 +291,8 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                       onChange={(e) =>
                         setEffect({
                           ...effect,
-                          defenseBonus: Number.parseInt(e.target.value, 10) || 0,
+                          defenseBonus:
+                            Number.parseInt(e.target.value, 10) || 0,
                         })
                       }
                       className="w-16 bg-stone-900 border border-purple-700 rounded px-2 py-1 font-mono text-center text-purple-200"
@@ -294,11 +303,16 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                       type="checkbox"
                       checked={Boolean(effect.replacesArmorDef)}
                       onChange={(e) =>
-                        setEffect({ ...effect, replacesArmorDef: e.target.checked })
+                        setEffect({
+                          ...effect,
+                          replacesArmorDef: e.target.checked,
+                        })
                       }
                       className="accent-purple-500"
                     />
-                    <span>Remplace l&apos;armure (ex. Bracelets de défense)</span>
+                    <span>
+                      Remplace l&apos;armure (ex. Bracelets de défense)
+                    </span>
                   </label>
                 </div>
                 <div className="space-y-1">
@@ -309,17 +323,17 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     {(() => {
                       const props = effect.properties ?? [];
                       const rdMode = props.some(
-                        (p) => p.kind === 'superior_defense_rd',
+                        (p) => p.kind === "superior_defense_rd",
                       )
-                        ? 'superior'
-                        : props.some((p) => p.kind === 'defense_rd')
-                          ? 'normal'
-                          : 'none';
+                        ? "superior"
+                        : props.some((p) => p.kind === "defense_rd")
+                          ? "normal"
+                          : "none";
                       return (
                         [
-                          { id: 'none', label: 'Aucune' },
-                          { id: 'normal', label: 'Défense RD 2 (+1)' },
-                          { id: 'superior', label: 'Sup. RD 4 (+2)' },
+                          { id: "none", label: "Aucune" },
+                          { id: "normal", label: "Défense RD 2 (+1)" },
+                          { id: "superior", label: "Sup. RD 4 (+2)" },
                         ] as const
                       ).map((opt) => (
                         <button
@@ -329,21 +343,21 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                             const filtered: DefenseMagicProperty[] =
                               props.filter(
                                 (p) =>
-                                  p.kind !== 'defense_rd' &&
-                                  p.kind !== 'superior_defense_rd',
+                                  p.kind !== "defense_rd" &&
+                                  p.kind !== "superior_defense_rd",
                               );
-                            if (opt.id === 'normal') {
-                              filtered.push({ kind: 'defense_rd' });
+                            if (opt.id === "normal") {
+                              filtered.push({ kind: "defense_rd" });
                             }
-                            if (opt.id === 'superior') {
-                              filtered.push({ kind: 'superior_defense_rd' });
+                            if (opt.id === "superior") {
+                              filtered.push({ kind: "superior_defense_rd" });
                             }
                             updateDefenseProps(filtered);
                           }}
                           className={`px-1.5 py-1 rounded border text-[10px] font-medium transition ${
                             rdMode === opt.id
-                              ? 'bg-purple-900/70 border-purple-500 text-purple-100'
-                              : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700'
+                              ? "bg-purple-900/70 border-purple-500 text-purple-100"
+                              : "bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700"
                           }`}
                         >
                           {opt.label}
@@ -353,34 +367,36 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {DEFENSE_TOGGLE_PROPERTIES.filter((p) => !p.armorOnly).map((prop) => {
-                    const props = effect.properties ?? [];
-                    const checked = props.some((x) => x.kind === prop.kind);
-                    return (
-                      <label
-                        key={prop.kind}
-                        className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer ${
-                          checked
-                            ? 'bg-purple-950/60 border-purple-600 text-purple-200'
-                            : 'bg-stone-900 border-stone-800 text-stone-400'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            updateDefenseProps(
-                              checked
-                                ? props.filter((x) => x.kind !== prop.kind)
-                                : [...props, { kind: prop.kind }],
-                            )
-                          }
-                          className="accent-purple-500"
-                        />
-                        <span>{prop.label}</span>
-                      </label>
-                    );
-                  })}
+                  {DEFENSE_TOGGLE_PROPERTIES.filter((p) => !p.armorOnly).map(
+                    (prop) => {
+                      const props = effect.properties ?? [];
+                      const checked = props.some((x) => x.kind === prop.kind);
+                      return (
+                        <label
+                          key={prop.kind}
+                          className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[11px] cursor-pointer ${
+                            checked
+                              ? "bg-purple-950/60 border-purple-600 text-purple-200"
+                              : "bg-stone-900 border-stone-800 text-stone-400"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              updateDefenseProps(
+                                checked
+                                  ? props.filter((x) => x.kind !== prop.kind)
+                                  : [...props, { kind: prop.kind }],
+                              )
+                            }
+                            className="accent-purple-500"
+                          />
+                          <span>{prop.label}</span>
+                        </label>
+                      );
+                    },
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <select
@@ -409,7 +425,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                       updateDefenseProps([
                         ...(effect.properties ?? []),
                         {
-                          kind: 'substance_resistance',
+                          kind: "substance_resistance",
                           substance: resSub,
                           amount: Math.max(1, resAmt),
                         },
@@ -433,7 +449,9 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                           type="button"
                           onClick={() =>
                             updateDefenseProps(
-                              (effect.properties ?? []).filter((_, i) => i !== idx),
+                              (effect.properties ?? []).filter(
+                                (_, i) => i !== idx,
+                              ),
                             )
                           }
                         >
@@ -446,10 +464,12 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </>
             )}
 
-            {effect.category === 'power_stat' && (
+            {effect.category === "power_stat" && (
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1">
-                  <span className="text-[11px] text-stone-400">Caractéristique</span>
+                  <span className="text-[11px] text-stone-400">
+                    Caractéristique
+                  </span>
                   <select
                     value={effect.stat}
                     onChange={(e) =>
@@ -465,7 +485,9 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[11px] text-stone-400">Bonus (NM = ×3)</span>
+                  <span className="text-[11px] text-stone-400">
+                    Bonus (NM = ×3)
+                  </span>
                   <select
                     value={effect.bonus}
                     onChange={(e) =>
@@ -486,7 +508,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </div>
             )}
 
-            {effect.category === 'power_resource' && (
+            {effect.category === "power_resource" && (
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1">
                   <span className="text-[11px] text-stone-400">Ressource</span>
@@ -500,11 +522,13 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     }
                     className="w-full bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
                   >
-                    {(['hp', 'dr', 'pc', 'pm'] as MagicResourceTarget[]).map((r) => (
-                      <option key={r} value={r}>
-                        {MAGIC_RESOURCE_LABELS[r]}
-                      </option>
-                    ))}
+                    {(["hp", "dr", "pc", "pm"] as MagicResourceTarget[]).map(
+                      (r) => (
+                        <option key={r} value={r}>
+                          {MAGIC_RESOURCE_LABELS[r]}
+                        </option>
+                      ),
+                    )}
                   </select>
                 </label>
                 <label className="space-y-1">
@@ -525,10 +549,12 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </div>
             )}
 
-            {effect.category === 'scepter' && (
+            {effect.category === "scepter" && (
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-1">
-                  <span className="text-[11px] text-stone-400">ATQ magique +</span>
+                  <span className="text-[11px] text-stone-400">
+                    ATQ magique +
+                  </span>
                   <input
                     type="number"
                     min={0}
@@ -536,7 +562,8 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     onChange={(e) =>
                       setEffect({
                         ...effect,
-                        magicAttackBonus: Number.parseInt(e.target.value, 10) || 0,
+                        magicAttackBonus:
+                          Number.parseInt(e.target.value, 10) || 0,
                       })
                     }
                     className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
@@ -551,18 +578,21 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     onChange={(e) =>
                       setEffect({
                         ...effect,
-                        magicDamageBonus: Number.parseInt(e.target.value, 10) || 0,
+                        magicDamageBonus:
+                          Number.parseInt(e.target.value, 10) || 0,
                       })
                     }
                     className="w-full bg-stone-900 border border-purple-700 rounded px-2 py-1.5 font-mono text-purple-200"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[11px] text-stone-400">Élément (opt.)</span>
+                  <span className="text-[11px] text-stone-400">
+                    Élément (opt.)
+                  </span>
                   <input
                     type="text"
                     placeholder="Tous"
-                    value={effect.elementRestriction ?? ''}
+                    value={effect.elementRestriction ?? ""}
                     onChange={(e) =>
                       setEffect({
                         ...effect,
@@ -575,10 +605,12 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </div>
             )}
 
-            {effect.category === 'skill' && (
+            {effect.category === "skill" && (
               <div className="grid grid-cols-3 gap-2">
                 <label className="col-span-2 space-y-1">
-                  <span className="text-[11px] text-stone-400">Type de test</span>
+                  <span className="text-[11px] text-stone-400">
+                    Type de test
+                  </span>
                   <input
                     type="text"
                     value={effect.skillLabel}
@@ -607,7 +639,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </div>
             )}
 
-            {effect.category === 'power_ability' && (
+            {effect.category === "power_ability" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -656,8 +688,15 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                         min={1}
                         value={effect.usesPerDay ?? 1}
                         onChange={(e) => {
-                          const u = Math.max(1, Number.parseInt(e.target.value, 10) || 1);
-                          setEffect({ ...effect, usesPerDay: u, remainingUses: u });
+                          const u = Math.max(
+                            1,
+                            Number.parseInt(e.target.value, 10) || 1,
+                          );
+                          setEffect({
+                            ...effect,
+                            usesPerDay: u,
+                            remainingUses: u,
+                          });
                         }}
                         className="w-14 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
                       />
@@ -676,7 +715,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
               </div>
             )}
 
-            {effect.category === 'wand' && (
+            {effect.category === "wand" && (
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
@@ -711,8 +750,15 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     max={100}
                     value={effect.maxCharges}
                     onChange={(e) => {
-                      const c = Math.max(1, Number.parseInt(e.target.value, 10) || 1);
-                      setEffect({ ...effect, maxCharges: c, currentCharges: Math.min(effect.currentCharges, c) });
+                      const c = Math.max(
+                        1,
+                        Number.parseInt(e.target.value, 10) || 1,
+                      );
+                      setEffect({
+                        ...effect,
+                        maxCharges: c,
+                        currentCharges: Math.min(effect.currentCharges, c),
+                      });
                     }}
                     className="w-16 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-center font-mono text-stone-200"
                   />
@@ -720,16 +766,19 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                 <input
                   type="text"
                   placeholder="Mot de commande (optionnel)"
-                  value={effect.commandWord ?? ''}
+                  value={effect.commandWord ?? ""}
                   onChange={(e) =>
-                    setEffect({ ...effect, commandWord: e.target.value || null })
+                    setEffect({
+                      ...effect,
+                      commandWord: e.target.value || null,
+                    })
                   }
                   className="col-span-2 bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
                 />
               </div>
             )}
 
-            {effect.category === 'grimoire' && (
+            {effect.category === "grimoire" && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <select
@@ -742,8 +791,12 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     }
                     className="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-200"
                   >
-                    <option value="profane">Magie profane (Mages / Bardes)</option>
-                    <option value="divine">Magie divine (Mystiques / Bardes)</option>
+                    <option value="profane">
+                      Magie profane (Mages / Bardes)
+                    </option>
+                    <option value="divine">
+                      Magie divine (Mystiques / Bardes)
+                    </option>
                   </select>
                   <button
                     type="button"
@@ -752,7 +805,12 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                         ...effect,
                         spells: [
                           ...(effect.spells ?? []),
-                          { name: '', rank: 1, usesPerDay: 1, remainingUses: 1 },
+                          {
+                            name: "",
+                            rank: 1,
+                            usesPerDay: 1,
+                            remainingUses: 1,
+                          },
                         ],
                       })
                     }
@@ -762,66 +820,80 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     <span>Sort</span>
                   </button>
                 </div>
-                {(effect.spells ?? []).map((sp: GrimoireSpellEntry, idx: number) => (
-                  <div key={idx} className="grid grid-cols-12 gap-1.5 items-center">
-                    <input
-                      type="text"
-                      placeholder="Nom du sort"
-                      value={sp.name}
-                      onChange={(e) => {
-                        const next = [...(effect.spells ?? [])];
-                        next[idx] = { ...sp, name: e.target.value };
-                        setEffect({ ...effect, spells: next });
-                      }}
-                      className="col-span-7 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-200"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={5}
-                      title="Rang"
-                      value={sp.rank}
-                      onChange={(e) => {
-                        const next = [...(effect.spells ?? [])];
-                        next[idx] = {
-                          ...sp,
-                          rank: Number.parseInt(e.target.value, 10) || 1,
-                        };
-                        setEffect({ ...effect, spells: next });
-                      }}
-                      className="col-span-2 bg-stone-900 border border-purple-700 rounded px-1 py-1 text-center font-mono text-purple-200"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      title="Utilisations/jour"
-                      value={sp.usesPerDay}
-                      onChange={(e) => {
-                        const u = Math.max(1, Number.parseInt(e.target.value, 10) || 1);
-                        const next = [...(effect.spells ?? [])];
-                        next[idx] = { ...sp, usesPerDay: u, remainingUses: u };
-                        setEffect({ ...effect, spells: next });
-                      }}
-                      className="col-span-2 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEffect({
-                          ...effect,
-                          spells: (effect.spells ?? []).filter((_, i) => i !== idx),
-                        })
-                      }
-                      className="col-span-1 text-stone-500 hover:text-red-400 flex justify-center"
+                {(effect.spells ?? []).map(
+                  (sp: GrimoireSpellEntry, idx: number) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-12 gap-1.5 items-center"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      <input
+                        type="text"
+                        placeholder="Nom du sort"
+                        value={sp.name}
+                        onChange={(e) => {
+                          const next = [...(effect.spells ?? [])];
+                          next[idx] = { ...sp, name: e.target.value };
+                          setEffect({ ...effect, spells: next });
+                        }}
+                        className="col-span-7 bg-stone-900 border border-stone-700 rounded px-2 py-1 text-stone-200"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={5}
+                        title="Rang"
+                        value={sp.rank}
+                        onChange={(e) => {
+                          const next = [...(effect.spells ?? [])];
+                          next[idx] = {
+                            ...sp,
+                            rank: Number.parseInt(e.target.value, 10) || 1,
+                          };
+                          setEffect({ ...effect, spells: next });
+                        }}
+                        className="col-span-2 bg-stone-900 border border-purple-700 rounded px-1 py-1 text-center font-mono text-purple-200"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        title="Utilisations/jour"
+                        value={sp.usesPerDay}
+                        onChange={(e) => {
+                          const u = Math.max(
+                            1,
+                            Number.parseInt(e.target.value, 10) || 1,
+                          );
+                          const next = [...(effect.spells ?? [])];
+                          next[idx] = {
+                            ...sp,
+                            usesPerDay: u,
+                            remainingUses: u,
+                          };
+                          setEffect({ ...effect, spells: next });
+                        }}
+                        className="col-span-2 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEffect({
+                            ...effect,
+                            spells: (effect.spells ?? []).filter(
+                              (_, i) => i !== idx,
+                            ),
+                          })
+                        }
+                        className="col-span-1 text-stone-500 hover:text-red-400 flex justify-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ),
+                )}
               </div>
             )}
 
-            {effect.category === 'consumable' && (
+            {effect.category === "consumable" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-3 gap-2">
                   <select
@@ -834,11 +906,13 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                     }
                     className="bg-stone-900 border border-stone-700 rounded px-2 py-1.5 text-stone-200"
                   >
-                    {(['potion', 'scroll', 'ammo'] as ConsumableKind[]).map((k) => (
-                      <option key={k} value={k}>
-                        {CONSUMABLE_KIND_LABELS[k]}
-                      </option>
-                    ))}
+                    {(["potion", "scroll", "ammo"] as ConsumableKind[]).map(
+                      (k) => (
+                        <option key={k} value={k}>
+                          {CONSUMABLE_KIND_LABELS[k]}
+                        </option>
+                      ),
+                    )}
                   </select>
                   <label className="flex items-center justify-between gap-1 text-stone-300">
                     <span>Rang</span>
@@ -863,7 +937,10 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                       onChange={(e) =>
                         setEffect({
                           ...effect,
-                          quantity: Math.max(1, Number.parseInt(e.target.value, 10) || 1),
+                          quantity: Math.max(
+                            1,
+                            Number.parseInt(e.target.value, 10) || 1,
+                          ),
                         })
                       }
                       className="w-12 bg-stone-900 border border-stone-700 rounded px-1 py-1 text-center font-mono text-stone-200"
@@ -873,7 +950,7 @@ export const MagicItemModal: React.FC<MagicItemModalProps> = ({
                 <input
                   type="text"
                   placeholder="Effet / description"
-                  value={effect.description ?? ''}
+                  value={effect.description ?? ""}
                   onChange={(e) =>
                     setEffect({ ...effect, description: e.target.value })
                   }

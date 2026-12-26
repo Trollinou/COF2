@@ -1,6 +1,6 @@
 use crate::engine::magic_items::{
-    add_meters_to_range, compute_weapon_magic_level, format_magic_item_price,
-    format_quality_price, resolve_weapon_and_ammo_bonuses,
+    add_meters_to_range, compute_weapon_magic_level, format_magic_item_price, format_quality_price,
+    resolve_weapon_and_ammo_bonuses,
 };
 use crate::engine::paths::{KEY_SECONDE_PEAU, PATH_VOIE_DE_L_HOMME_D_ARMES};
 use crate::models::{
@@ -196,8 +196,7 @@ pub fn get_allowed_armor_ids(
         .iter()
         .filter_map(|id| rules.armors.get(id))
         .filter(|a| {
-            if a.item_type != ArmorItemType::Armor
-                || !armor_passes_people_restriction(a, people_id)
+            if a.item_type != ArmorItemType::Armor || !armor_passes_people_restriction(a, people_id)
             {
                 return false;
             }
@@ -303,10 +302,14 @@ pub fn is_shield_allowed(
     false
 }
 
-fn resolve_deity_context<'a>(record: &'a CharacterRecord, rules: &RulesDatabase) -> Option<&'a str> {
-    let domain_path_id = record.selected_path_ids.iter().find(|pid| {
-        rules.paths.get(*pid).and_then(|p| p.path_type) == Some(PathType::Domain)
-    });
+fn resolve_deity_context<'a>(
+    record: &'a CharacterRecord,
+    rules: &RulesDatabase,
+) -> Option<&'a str> {
+    let domain_path_id = record
+        .selected_path_ids
+        .iter()
+        .find(|pid| rules.paths.get(*pid).and_then(|p| p.path_type) == Some(PathType::Domain));
     domain_path_id
         .map(String::as_str)
         .or(record.deity.as_deref())
@@ -864,7 +867,9 @@ pub fn check_weapon_proficiency_with_choices(
     )
 }
 
-fn collect_allowed_weapons_from_ctx(ctx: &WeaponProficiencyContext<'_>) -> Vec<AllowedWeaponOption> {
+fn collect_allowed_weapons_from_ctx(
+    ctx: &WeaponProficiencyContext<'_>,
+) -> Vec<AllowedWeaponOption> {
     ctx.rules
         .weapons_order
         .iter()
@@ -975,14 +980,8 @@ pub fn get_default_equipment_for_profile(
             .collect();
     }
 
-    let ctx = WeaponProficiencyContext::from_parts(
-        profile_id,
-        people_id,
-        None,
-        None,
-        Vec::new(),
-        rules,
-    );
+    let ctx =
+        WeaponProficiencyContext::from_parts(profile_id, people_id, None, None, Vec::new(), rules);
 
     let mut weapons = Vec::new();
     for (idx, wid) in target_weapon_ids.iter().enumerate() {
@@ -1087,8 +1086,7 @@ pub fn sanitize_character_equipment(
 
     if sanitized_weapons.is_empty() {
         sanitized_weapons =
-            get_default_equipment_for_profile(&record.profile_id, &record.people_id, rules)
-                .weapons;
+            get_default_equipment_for_profile(&record.profile_id, &record.people_id, rules).weapons;
     }
 
     let mut next = record.clone();
@@ -1138,9 +1136,7 @@ pub fn get_equipment_options(
     }
 }
 
-fn collect_weapon_property_effects(
-    w: &CharacterWeaponInstance,
-) -> (i32, Vec<String>) {
+fn collect_weapon_property_effects(w: &CharacterWeaponInstance) -> (i32, Vec<String>) {
     if w.tier != EquipmentTier::Magic {
         return (0, Vec::new());
     }
@@ -1285,9 +1281,15 @@ fn resolve_single_weapon_info(
     };
 
     let (path_bonus, path_dm_bonus) = if is_contact {
-        (sheet.path_bonus_attacks.contact, sheet.path_bonus_damage.contact)
+        (
+            sheet.path_bonus_attacks.contact,
+            sheet.path_bonus_damage.contact,
+        )
     } else {
-        (sheet.path_bonus_attacks.distance, sheet.path_bonus_damage.distance)
+        (
+            sheet.path_bonus_attacks.distance,
+            sheet.path_bonus_damage.distance,
+        )
     };
     let atk_bonus = sheet.bab
         + sheet.final_stats.get(stat_used)
@@ -1295,13 +1297,12 @@ fn resolve_single_weapon_info(
         + w.bonus_attack
         + ammo_res.bonus_attack
         + weapon_atk_bonus;
-    let base_dm_stat_mod =
-        match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
-            DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
-            DamageStatOverride::None => 0,
-            DamageStatOverride::Inherit if is_contact => sheet.final_stats.get(StatCode::FOR),
-            DamageStatOverride::Inherit => 0,
-        };
+    let base_dm_stat_mod = match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
+        DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
+        DamageStatOverride::None => 0,
+        DamageStatOverride::Inherit if is_contact => sheet.final_stats.get(StatCode::FOR),
+        DamageStatOverride::Inherit => 0,
+    };
     let dm_bonus = format_weapon_dm_bonus(
         base_dm_stat_mod + w.bonus_damage + ammo_res.bonus_damage + weapon_dm_bonus + path_dm_bonus,
     );

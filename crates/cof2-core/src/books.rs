@@ -218,7 +218,11 @@ fn fold_diacritic(ch: char) -> char {
 
 /// Normalise une réponse utilisateur avant hachage (minuscules, sans accents ni ponctuation).
 pub fn normalize_book_answer(raw: &str) -> String {
-    let lowered = raw.trim().to_lowercase().replace('œ', "oe").replace('æ', "ae");
+    let lowered = raw
+        .trim()
+        .to_lowercase()
+        .replace('œ', "oe")
+        .replace('æ', "ae");
     let mut out = String::with_capacity(lowered.len());
     let mut prev_space = true;
 

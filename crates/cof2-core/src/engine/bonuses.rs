@@ -205,7 +205,13 @@ pub(crate) fn evaluate_single_bonus<'a>(
 
     let (max_rank_in_path, effective_rank_count) =
         resolve_path_rank_metrics(path_id, rank, effective_abilities, rules);
-    let mut val = compute_bonus_value(b, max_rank_in_path, effective_rank_count, level, final_stats);
+    let mut val = compute_bonus_value(
+        b,
+        max_rank_in_path,
+        effective_rank_count,
+        level,
+        final_stats,
+    );
 
     if let Some(ref group) = b.non_stacking_group {
         let key = (b.target, group.as_str());

@@ -1,22 +1,22 @@
-import type { LevelUpHpGainResult } from '../../bindings';
+import type { LevelUpHpGainResult } from "../../bindings";
 import {
   getPathById,
   getPathConflictReason,
   getProfileAllPoolPathIds,
   isRacialReplacementPath,
   type SpecialistDivineAbilityInfo,
-} from '../../engine/compendium';
+} from "../../engine/compendium";
 import type {
   AbilityRef,
   CharacterSheet,
   LevelProgressionStep,
   PathData,
   ProfileData,
-} from '../../types/cof2';
+} from "../../types/cof2";
 import {
   getPathRankLevelRequirement,
   getPathRankPointCost,
-} from '../../utils/uiConstants';
+} from "../../utils/uiConstants";
 
 export interface AbilityToggleResult {
   error?: string;
@@ -58,7 +58,7 @@ export function computeAbilityToggle(params: {
     (a) => a.pathId === pathId && a.rank === rank,
   );
   const pathData = getPathById(pathId);
-  const isPrestige = pathData?.type === 'prestige';
+  const isPrestige = pathData?.type === "prestige";
   const minRank = isPrestige ? pathData?.ranks[0]?.rank || 4 : 1;
   const reqLevel = getPathRankLevelRequirement(pathId, rank);
   const cost = getPathRankPointCost(pathId, rank);
@@ -97,7 +97,7 @@ export function computeAbilityToggle(params: {
 
   const isNewNonRacial =
     !acquired.some((a) => a.pathId === pathId) &&
-    pathData?.type !== 'racial' &&
+    pathData?.type !== "racial" &&
     !isRacialReplacementPath(pathId);
   if (isNewNonRacial) {
     const activeNonRacial = new Set(
@@ -105,13 +105,13 @@ export function computeAbilityToggle(params: {
         .map((a) => a.pathId)
         .filter((pid) => {
           const p = getPathById(pid);
-          return p && p.type !== 'racial' && !isRacialReplacementPath(pid);
+          return p && p.type !== "racial" && !isRacialReplacementPath(pid);
         }),
     );
     if (activeNonRacial.size >= 6) {
       return {
         error:
-          'Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622).',
+          "Plafond atteint : un personnage ne peut jamais posséder plus de 6 voies au total, plus la voie de peuple (Règles COF2, p. 622).",
       };
     }
   }
@@ -136,7 +136,7 @@ export function computeAbilityToggle(params: {
   const nextDivine =
     specialistInfo &&
     !draftDivineReplacedPathId &&
-    pathData?.type === 'profile' &&
+    pathData?.type === "profile" &&
     rank === specialistInfo.rank
       ? pathId
       : draftDivineReplacedPathId;
@@ -191,7 +191,7 @@ export function buildLevelUpConfirmPayload(params: {
     const pth = getPathById(a.pathId);
     return (
       pth &&
-      pth.type === 'profile' &&
+      pth.type === "profile" &&
       !profile.paths.includes(a.pathId) &&
       !(profile.optionalPaths || []).includes(a.pathId)
     );
@@ -259,7 +259,5 @@ export function getAvailableHybridPathsForProfile(params: {
         getPathConflictReason(pid, draftActivePathIds) === null,
     )
     .map((pid) => getPathById(pid))
-    .filter(
-      (p): p is PathData => p !== undefined && !modalPathIdSet.has(p.id),
-    );
+    .filter((p): p is PathData => p !== undefined && !modalPathIdSet.has(p.id));
 }

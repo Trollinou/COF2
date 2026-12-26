@@ -113,9 +113,10 @@
     color: #1c1917;
     border: 1px solid #d6d3d1;
     border-radius: 2px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.4),
+      0 8px 10px -6px rgba(0, 0, 0, 0.3);
     overflow: hidden;
     position: relative;
   }
 }
-

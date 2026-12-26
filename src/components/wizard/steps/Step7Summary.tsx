@@ -1,14 +1,14 @@
-import type React from 'react';
+import type React from "react";
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
-} from '../../../utils/ageCategories';
+} from "../../../utils/ageCategories";
 import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
-} from '../../../utils/measurements';
-import { SourceBadge } from '../../shared/SourceBadge';
+} from "../../../utils/measurements";
+import { SourceBadge } from "../../shared/SourceBadge";
 import {
   CheckCircle2,
   Coins,
@@ -16,22 +16,22 @@ import {
   Sparkles,
   Swords,
   User,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   ALL_STAT_CODES,
   STAT_NAMES,
   getArmorById,
   getPathById,
   getProfileById,
-} from '../../../engine/compendium';
+} from "../../../engine/compendium";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   PeopleData,
   ProfileData,
-} from '../../../types/cof2';
-import { Step7PathsSection } from './Step7PathsSection';
-import { Step7VitalsAndStats } from './Step7VitalsAndStats';
+} from "../../../types/cof2";
+import { Step7PathsSection } from "./Step7PathsSection";
+import { Step7VitalsAndStats } from "./Step7VitalsAndStats";
 
 interface Step7SummaryProps {
   character: CharacterSheet;
@@ -87,7 +87,8 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
           Étape 7 : Bilan du Héros (Niveau 1)
         </h3>
         <p className="text-xs text-stone-400">
-          Récapitulatif complet de votre personnage avant son ouverture sur la fiche interactive. Utilisez « Précédent » pour modifier un choix.
+          Récapitulatif complet de votre personnage avant son ouverture sur la
+          fiche interactive. Utilisez « Précédent » pour modifier un choix.
         </p>
       </div>
 
@@ -108,7 +109,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             <span>Peuple & Modificateurs raciaux</span>
           </div>
           <div className="text-sm font-serif font-bold text-stone-100">
-            {selectedPeople?.name || '—'}
+            {selectedPeople?.name || "—"}
             {heritagePath && (
               <span className="ml-2 text-xs font-sans font-normal text-amber-300">
                 ({heritagePath})
@@ -155,7 +156,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             <div className="pt-2 border-t border-stone-800/80 space-y-1 text-xs">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sky-300 font-semibold">
-                  Âge de départ :{' '}
+                  Âge de départ :{" "}
                   <strong className="text-stone-100">
                     {getAgeCategoryLabel(character.startingAgeCategory)}
                   </strong>
@@ -175,7 +176,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
         <div className="bg-stone-950/80 p-4 rounded-xl border border-stone-800 space-y-2.5">
           <div className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{secondaryProfile ? 'Profils (Hybride)' : 'Profil'}</span>
+            <span>{secondaryProfile ? "Profils (Hybride)" : "Profil"}</span>
           </div>
           {secondaryProfile ? (
             <div className="space-y-1.5 text-xs">
@@ -194,13 +195,13 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                   {secondaryProfile.name}
                 </strong>
                 <span className="text-stone-400 ml-1.5">
-                  ({secondaryProfile.family ?? 'Au choix'})
+                  ({secondaryProfile.family ?? "Au choix"})
                 </span>
               </div>
             </div>
           ) : (
             <div className="text-sm font-serif font-bold text-stone-100">
-              {selectedProfile?.name || '—'}
+              {selectedProfile?.name || "—"}
               {selectedProfile && (
                 <span className="ml-2 text-xs font-sans font-normal text-amber-300">
                   ({computed.effectiveFamily})
@@ -209,12 +210,12 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             </div>
           )}
           <div className="text-xs text-stone-400 font-mono">
-            Initiative :{' '}
+            Initiative :{" "}
             <strong className="text-stone-200">{computed.initiative}</strong>
             {computed.maxPm > 0 && (
               <>
-                {' • '}
-                {computed.energyType} :{' '}
+                {" • "}
+                {computed.energyType} :{" "}
                 <strong className="text-cyan-300">{computed.maxPm}</strong>
               </>
             )}
@@ -240,15 +241,13 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             <div className="bg-stone-900 p-2 rounded border border-stone-800">
               <span className="text-[10px] text-stone-400 block">Armure</span>
               <span className="text-stone-200 font-medium">
-                {armor ? `${armor.name} (DEF +${armor.def})` : 'Aucune'}
+                {armor ? `${armor.name} (DEF +${armor.def})` : "Aucune"}
               </span>
             </div>
             <div className="bg-stone-900 p-2 rounded border border-stone-800">
-              <span className="text-[10px] text-stone-400 block">
-                Bouclier
-              </span>
+              <span className="text-[10px] text-stone-400 block">Bouclier</span>
               <span className="text-stone-200 font-medium">
-                {shield ? `${shield.name} (DEF +${shield.def})` : 'Aucun'}
+                {shield ? `${shield.name} (DEF +${shield.def})` : "Aucun"}
               </span>
             </div>
           </div>
@@ -268,7 +267,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
                     className="text-xs bg-stone-900 border border-stone-800 px-2.5 py-1 rounded text-stone-200"
                   >
                     <strong>{w.name}</strong> ({w.damage}
-                    {w.range ? ` • ${w.range}` : ''})
+                    {w.range ? ` • ${w.range}` : ""})
                   </span>
                 ))}
               </div>
@@ -282,56 +281,52 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
             <span>Bourse & Identité</span>
           </div>
           <div className="text-xs text-stone-200">
-            Bourse de départ :{' '}
+            Bourse de départ :{" "}
             <strong className="text-amber-300 font-mono">
               {character.coins.pa} pa
-              {character.coins.po > 0 ? ` • ${character.coins.po} po` : ''}
-              {character.coins.pc > 0 ? ` • ${character.coins.pc} pc` : ''}
+              {character.coins.po > 0 ? ` • ${character.coins.po} po` : ""}
+              {character.coins.pc > 0 ? ` • ${character.coins.pc} pc` : ""}
             </strong>
           </div>
           <div className="text-xs text-stone-300 space-y-1 pt-1 border-t border-stone-800/80">
             <div>
-              <strong>{character.name}</strong> ({character.sex}) — Joueur :{' '}
+              <strong>{character.name}</strong> ({character.sex}) — Joueur :{" "}
               <strong>{character.playerName}</strong>
             </div>
             <div className="text-stone-400">
-              Âge :{' '}
+              Âge :{" "}
               {character.age
                 ? formatAgeWithUnit(character.age)
-                : selectedPeople?.startingAge || '—'}
+                : selectedPeople?.startingAge || "—"}
               {character.startingAgeCategory
                 ? ` (${getAgeCategoryLabel(character.startingAgeCategory)})`
-                : ''}{' '}
-              • Taille :{' '}
-              {character.height
-                ? formatHeightWithUnit(character.height)
-                : '—'}{' '}
-              • Poids :{' '}
-              {character.weight
-                ? formatWeightWithUnit(character.weight)
-                : '—'}
+                : ""}{" "}
+              • Taille :{" "}
+              {character.height ? formatHeightWithUnit(character.height) : "—"}{" "}
+              • Poids :{" "}
+              {character.weight ? formatWeightWithUnit(character.weight) : "—"}
             </div>
             {(character.ideal || character.flaw) && (
               <div className="text-stone-400">
-                Idéal :{' '}
-                <span className="text-stone-200">{character.ideal || '—'}</span>{' '}
-                • Travers :{' '}
-                <span className="text-stone-200">{character.flaw || '—'}</span>
+                Idéal :{" "}
+                <span className="text-stone-200">{character.ideal || "—"}</span>{" "}
+                • Travers :{" "}
+                <span className="text-stone-200">{character.flaw || "—"}</span>
               </div>
             )}
             <div className="text-stone-400">
-              Langues :{' '}
+              Langues :{" "}
               <span className="text-amber-200">
                 {[
                   ...computed.languagesInfo.automaticLanguages,
                   ...(character.languages || []),
-                ].join(', ')}
+                ].join(", ")}
               </span>
               {(character.secondaryTalents?.length || 0) > 0 && (
                 <>
-                  {' • '}Talents :{' '}
+                  {" • "}Talents :{" "}
                   <span className="text-indigo-200">
-                    {character.secondaryTalents?.join(', ')}
+                    {character.secondaryTalents?.join(", ")}
                   </span>
                 </>
               )}

@@ -1,13 +1,13 @@
-import type React from 'react';
-import { AlertTriangle, Clock } from 'lucide-react';
+import type React from "react";
+import { AlertTriangle, Clock } from "lucide-react";
 import type {
   CharacterSheet,
   PeopleData,
   StartingAgeCategory,
   VeryYoungBonus,
-} from '../../../types/cof2';
-import { computePeopleAgeBrackets } from '../../../utils/ageCategories';
-import { SourceBadge } from '../../shared/SourceBadge';
+} from "../../../types/cof2";
+import { computePeopleAgeBrackets } from "../../../utils/ageCategories";
+import { SourceBadge } from "../../shared/SourceBadge";
 
 interface Step1VariableAgeSelectorProps {
   character: CharacterSheet;
@@ -39,7 +39,7 @@ export const Step1VariableAgeSelector: React.FC<
     update({
       startingAgeCategory: cat,
       veryYoungBonus:
-        cat === 'tres_jeune' ? character.veryYoungBonus : undefined,
+        cat === "tres_jeune" ? character.veryYoungBonus : undefined,
       age: bracket?.suggestedAge ?? selectedPeople.startingAge,
     });
   };
@@ -68,7 +68,8 @@ export const Step1VariableAgeSelector: React.FC<
           <span className="flex items-center gap-2 text-sky-200">
             <AlertTriangle className="w-3.5 h-3.5 text-sky-400 shrink-0" />
             <span>
-              Règle Atlas désactivée dans Options (catégorie actuelle conservée).
+              Règle Atlas désactivée dans Options (catégorie actuelle
+              conservée).
             </span>
           </span>
           <div className="flex items-center gap-2">
@@ -99,7 +100,7 @@ export const Step1VariableAgeSelector: React.FC<
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         {brackets.map((b) => {
           const isChosen =
-            activeCategory === b.id || (!activeCategory && b.id === 'jeune');
+            activeCategory === b.id || (!activeCategory && b.id === "jeune");
           return (
             <button
               key={b.id}
@@ -107,13 +108,15 @@ export const Step1VariableAgeSelector: React.FC<
               onClick={() => handleSelectCategory(b.id)}
               className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between space-y-1 ${
                 isChosen
-                  ? 'bg-sky-900/50 border-sky-400 text-sky-100 shadow ring-1 ring-sky-400/70'
-                  : 'bg-stone-900/80 border-stone-800 text-stone-300 hover:border-sky-700/70'
+                  ? "bg-sky-900/50 border-sky-400 text-sky-100 shadow ring-1 ring-sky-400/70"
+                  : "bg-stone-900/80 border-stone-800 text-stone-300 hover:border-sky-700/70"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-serif font-bold text-xs">{b.label}</span>
+                  <span className="font-serif font-bold text-xs">
+                    {b.label}
+                  </span>
                   <span className="text-[10px] font-mono text-sky-300">
                     {b.ageRangeLabel}
                   </span>
@@ -127,7 +130,7 @@ export const Step1VariableAgeSelector: React.FC<
         })}
       </div>
 
-      {activeCategory === 'tres_jeune' && (
+      {activeCategory === "tres_jeune" && (
         <div className="bg-stone-900/90 border border-amber-700/60 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-amber-200">
             Bonus « Très jeune » au choix * :
@@ -135,22 +138,22 @@ export const Step1VariableAgeSelector: React.FC<
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => handleSelectVeryYoungBonus('pc')}
+              onClick={() => handleSelectVeryYoungBonus("pc")}
               className={`px-3 py-1 rounded text-xs font-semibold border transition ${
-                character.veryYoungBonus === 'pc'
-                  ? 'bg-amber-600 text-stone-950 border-amber-500 font-bold'
-                  : 'bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600'
+                character.veryYoungBonus === "pc"
+                  ? "bg-amber-600 text-stone-950 border-amber-500 font-bold"
+                  : "bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600"
               }`}
             >
               +1 Point de Chance (PC)
             </button>
             <button
               type="button"
-              onClick={() => handleSelectVeryYoungBonus('dr')}
+              onClick={() => handleSelectVeryYoungBonus("dr")}
               className={`px-3 py-1 rounded text-xs font-semibold border transition ${
-                character.veryYoungBonus === 'dr'
-                  ? 'bg-amber-600 text-stone-950 border-amber-500 font-bold'
-                  : 'bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600'
+                character.veryYoungBonus === "dr"
+                  ? "bg-amber-600 text-stone-950 border-amber-500 font-bold"
+                  : "bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-600"
               }`}
             >
               +1 Dé de Récupération (DR)

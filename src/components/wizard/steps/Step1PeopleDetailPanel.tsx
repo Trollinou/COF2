@@ -1,11 +1,11 @@
-import type React from 'react';
-import { AlertTriangle } from 'lucide-react';
-import { commands } from '@platform';
-import { isBookSourceEnabled } from '../../../config/sourceBooks';
-import { STAT_NAMES, getPathById } from '../../../engine/compendium';
-import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
-import { SourceBadge } from '../../shared/SourceBadge';
-import { Step1VariableAgeSelector } from './Step1VariableAgeSelector';
+import type React from "react";
+import { AlertTriangle } from "lucide-react";
+import { commands } from "@platform";
+import { isBookSourceEnabled } from "../../../config/sourceBooks";
+import { STAT_NAMES, getPathById } from "../../../engine/compendium";
+import type { CharacterSheet, PeopleData, StatCode } from "../../../types/cof2";
+import { SourceBadge } from "../../shared/SourceBadge";
+import { Step1VariableAgeSelector } from "./Step1VariableAgeSelector";
 
 interface Step1PeopleDetailPanelProps {
   character: CharacterSheet;
@@ -33,7 +33,8 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
           Aucun peuple sélectionné
         </p>
         <p className="text-xs text-stone-400">
-          Choisissez un peuple dans la liste à gauche pour consulter ses caractéristiques, ses modificateurs raciaux et ses traits culturels.
+          Choisissez un peuple dans la liste à gauche pour consulter ses
+          caractéristiques, ses modificateurs raciaux et ses traits culturels.
         </p>
       </div>
     );
@@ -52,7 +53,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   );
   const visibleRacialPaths = selectedPeople.selectableRacialPaths?.filter(
     (pathId) =>
-      pathId !== 'voie-du-demi-elfe' ||
+      pathId !== "voie-du-demi-elfe" ||
       isCompagnonPeoplesEnabled ||
       character.selectedPathIds.includes(pathId),
   );
@@ -64,7 +65,8 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
           <div className="flex items-center gap-2 text-amber-200">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              Ce peuple provient d'une extension actuellement désactivée. La sélection existante est conservée intacte.
+              Ce peuple provient d'une extension actuellement désactivée. La
+              sélection existante est conservée intacte.
             </span>
           </div>
           <button
@@ -87,7 +89,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
             <SourceBadge source={selectedPeople.source} size="md" />
           </div>
           <span className="text-xs text-stone-400 font-mono">
-            Espérance de vie :{' '}
+            Espérance de vie :{" "}
             <strong className="text-amber-200">
               {selectedPeople.lifeExpectancy}
             </strong>
@@ -166,14 +168,16 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                 Héritage culturel du Demi-elfe (Voie de Peuple) :
               </span>
               <span className="text-[11px] text-stone-400">
-                {isCompagnonPeoplesEnabled ? 'Règles COF2 & Compagnon' : 'Règles COF2'}
+                {isCompagnonPeoplesEnabled
+                  ? "Règles COF2 & Compagnon"
+                  : "Règles COF2"}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {visibleRacialPaths.map((pathId) => {
                 const pth = getPathById(pathId);
                 const isChosen = character.selectedPathIds.includes(pathId);
-                const isDemiElfeCompagnonPath = pathId === 'voie-du-demi-elfe';
+                const isDemiElfeCompagnonPath = pathId === "voie-du-demi-elfe";
                 return (
                   <button
                     key={pathId}
@@ -181,7 +185,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                     onClick={async () => {
                       const rec = await commands.applyRacialDefaultsCharacter(
                         character,
-                        'demi-elfe',
+                        "demi-elfe",
                         pathId,
                         true,
                       );
@@ -193,8 +197,8 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                     }}
                     className={`p-2.5 rounded text-left border text-xs transition flex flex-col justify-between ${
                       isChosen
-                        ? 'bg-amber-600 text-stone-950 font-bold border-amber-500 shadow'
-                        : 'bg-stone-900 text-stone-300 border-stone-700 hover:border-amber-600'
+                        ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow"
+                        : "bg-stone-900 text-stone-300 border-stone-700 hover:border-amber-600"
                     }`}
                   >
                     <div className="font-serif flex items-center justify-between gap-1.5">
@@ -204,13 +208,13 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                       )}
                     </div>
                     <div className="text-[10px] opacity-80 font-normal mt-0.5">
-                      {pathId.includes('humain')
-                        ? 'Culture & éducation humaine'
-                        : pathId.includes('haut')
-                          ? 'Culture des Elfes hauts'
-                          : pathId.includes('sylvain')
-                            ? 'Culture des Elfes sylvains'
-                            : 'Voie propre du Demi-elfe'}
+                      {pathId.includes("humain")
+                        ? "Culture & éducation humaine"
+                        : pathId.includes("haut")
+                          ? "Culture des Elfes hauts"
+                          : pathId.includes("sylvain")
+                            ? "Culture des Elfes sylvains"
+                            : "Voie propre du Demi-elfe"}
                     </div>
                   </button>
                 );
@@ -228,8 +232,8 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
 
             {(selectedPeople.statChoices || []).map((choice, cIdx) => {
               if (choice.value <= 0) return null;
-              const isAny = choice.options.includes('ANY_LOWEST');
-              const currentVal = character.racialStatChoices?.[cIdx] || '';
+              const isAny = choice.options.includes("ANY_LOWEST");
+              const currentVal = character.racialStatChoices?.[cIdx] || "";
               const signStr = `+${choice.value}`;
 
               return (
@@ -247,19 +251,27 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                       ).map((_, idx) => {
                         if (idx === cIdx) return e.target.value as StatCode;
                         return (character.racialStatChoices?.[idx] ||
-                          '') as StatCode;
+                          "") as StatCode;
                       });
                       update({
                         racialStatChoices: nextChoices,
                       });
                     }}
                     className={`w-full bg-stone-900 border rounded px-2.5 py-1.5 text-xs text-stone-200 ${
-                      !currentVal ? 'border-amber-600/70' : 'border-stone-700'
+                      !currentVal ? "border-amber-600/70" : "border-stone-700"
                     }`}
                   >
                     <option value="">— Choisir une caractéristique —</option>
                     {(isAny
-                      ? (['FOR', 'AGI', 'CON', 'PER', 'INT', 'VOL', 'CHA'] as StatCode[])
+                      ? ([
+                          "FOR",
+                          "AGI",
+                          "CON",
+                          "PER",
+                          "INT",
+                          "VOL",
+                          "CHA",
+                        ] as StatCode[])
                       : (choice.options as StatCode[])
                     ).map((code) => (
                       <option key={code} value={code}>
@@ -292,7 +304,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
 
             {(selectedPeople.statChoices || []).map((choice, cIdx) => {
               if (choice.value >= 0) return null;
-              const currentVal = character.racialStatChoices?.[cIdx] || '';
+              const currentVal = character.racialStatChoices?.[cIdx] || "";
 
               return (
                 <div key={`m_choice_${cIdx}`}>
@@ -307,14 +319,14 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                       ).map((_, idx) => {
                         if (idx === cIdx) return e.target.value as StatCode;
                         return (character.racialStatChoices?.[idx] ||
-                          '') as StatCode;
+                          "") as StatCode;
                       });
                       update({
                         racialStatChoices: nextChoices,
                       });
                     }}
                     className={`w-full bg-stone-900 border rounded px-2.5 py-1.5 text-xs text-stone-200 ${
-                      !currentVal ? 'border-amber-600/70' : 'border-stone-700'
+                      !currentVal ? "border-amber-600/70" : "border-stone-700"
                     }`}
                   >
                     <option value="">— Choisir une caractéristique —</option>

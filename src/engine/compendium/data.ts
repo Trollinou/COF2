@@ -34,9 +34,9 @@ export const PATHS = pathsData as PathData[];
 export const ARMORS = equipmentData.armors as ArmorItem[];
 export const WEAPONS = equipmentData.weapons as WeaponItem[];
 export const ADVENTURER_KIT = equipmentData.startingAdventurerKit;
-export const ADVENTURER_GEAR = (
-  equipmentData as { adventurerGear?: AdventurerGearItem[] }
-).adventurerGear ?? [];
+export const ADVENTURER_GEAR =
+  (equipmentData as { adventurerGear?: AdventurerGearItem[] }).adventurerGear ??
+  [];
 export const PROFILE_FAMILIES = tablesData.profileFamilies as Record<
   ProfileFamily,
   ProfileFamilyRules
@@ -105,9 +105,7 @@ export function getDomainPaths(): PathData[] {
   return DOMAIN_PATHS;
 }
 
-export function getDeityByDomainPathId(
-  pathId: string,
-): DeityData | undefined {
+export function getDeityByDomainPathId(pathId: string): DeityData | undefined {
   return DOMAIN_PATHS_MAP.get(pathId);
 }
 

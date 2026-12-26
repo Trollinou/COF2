@@ -1,7 +1,21 @@
-import React, { useState } from 'react';
-import type { PathData, PathSource, ActionRank, WeaponItem, ProfileFamily } from '../../../../src/types/cof2.ts';
-import { Plus, Trash2, ChevronDown, ChevronRight, Shield, Zap, BookOpen } from 'lucide-react';
-import { ModifiersBuilder } from './ModifiersBuilder';
+import React, { useState } from "react";
+import type {
+  PathData,
+  PathSource,
+  ActionRank,
+  WeaponItem,
+  ProfileFamily,
+} from "../../../../src/types/cof2.ts";
+import {
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronRight,
+  Shield,
+  Zap,
+  BookOpen,
+} from "lucide-react";
+import { ModifiersBuilder } from "./ModifiersBuilder";
 
 interface PathFormProps {
   path: PathData;
@@ -9,38 +23,65 @@ interface PathFormProps {
   onChange: (updated: PathData) => void;
 }
 
-const ACTION_TYPES: ActionRank['actionType'][] = ['Action', 'Limitée', 'Attaque', 'Mouvement', 'Gratuite'];
-const PATH_TYPES: PathData['type'][] = ['profile', 'racial', 'generic', 'prestige', 'domain'];
-const FAMILIES: ProfileFamily[] = ['Aventuriers', 'Combattants', 'Mages', 'Mystiques'];
+const ACTION_TYPES: ActionRank["actionType"][] = [
+  "Action",
+  "Limitée",
+  "Attaque",
+  "Mouvement",
+  "Gratuite",
+];
+const PATH_TYPES: PathData["type"][] = [
+  "profile",
+  "racial",
+  "generic",
+  "prestige",
+  "domain",
+];
+const FAMILIES: ProfileFamily[] = [
+  "Aventuriers",
+  "Combattants",
+  "Mages",
+  "Mystiques",
+];
 
-const PATH_SOURCE_BADGE: Record<PathSource, { label: string; className: string }> = {
+const PATH_SOURCE_BADGE: Record<
+  PathSource,
+  { label: string; className: string }
+> = {
   base: {
-    label: 'Livre de Base',
-    className: 'bg-stone-800 border-stone-700 text-stone-300',
+    label: "Livre de Base",
+    className: "bg-stone-800 border-stone-700 text-stone-300",
   },
   compagnon: {
-    label: 'Compagnon',
-    className: 'bg-amber-950/70 border-amber-700/70 text-amber-300',
+    label: "Compagnon",
+    className: "bg-amber-950/70 border-amber-700/70 text-amber-300",
   },
   atlas: {
-    label: 'Atlas',
-    className: 'bg-indigo-950/70 border-indigo-700/70 text-indigo-300',
+    label: "Atlas",
+    className: "bg-indigo-950/70 border-indigo-700/70 text-indigo-300",
   },
 };
 
-export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }) => {
+export const PathForm: React.FC<PathFormProps> = ({
+  path,
+  allWeapons,
+  onChange,
+}) => {
   const [openRank, setOpenRank] = useState<number>(1);
-  const currentSource: PathSource = path.source || 'base';
+  const currentSource: PathSource = path.source || "base";
   const sourceBadge = PATH_SOURCE_BADGE[currentSource];
 
-  const updateField = <K extends keyof PathData>(field: K, value: PathData[K]) => {
+  const updateField = <K extends keyof PathData>(
+    field: K,
+    value: PathData[K],
+  ) => {
     onChange({ ...path, [field]: value });
   };
 
   const updateRank = (index: number, patch: Partial<ActionRank>) => {
     const nextRanks = [...(path.ranks || [])];
     nextRanks[index] = { ...nextRanks[index], ...patch };
-    updateField('ranks', nextRanks);
+    updateField("ranks", nextRanks);
   };
 
   return (
@@ -50,10 +91,14 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
         <div className="flex items-center justify-between border-b border-stone-800 pb-3">
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-amber-500" />
-            <h3 className="text-lg font-bold text-stone-100">Voie : {path.name || '(Sans nom)'}</h3>
+            <h3 className="text-lg font-bold text-stone-100">
+              Voie : {path.name || "(Sans nom)"}
+            </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`text-xs px-2.5 py-1 rounded border font-medium ${sourceBadge.className}`}>
+            <span
+              className={`text-xs px-2.5 py-1 rounded border font-medium ${sourceBadge.className}`}
+            >
               {sourceBadge.label}
             </span>
             <span className="text-xs px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
@@ -70,7 +115,12 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             <input
               type="text"
               value={path.id}
-              onChange={e => updateField('id', e.target.value.toLowerCase().replace(/\s+/g, '-'))}
+              onChange={(e) =>
+                updateField(
+                  "id",
+                  e.target.value.toLowerCase().replace(/\s+/g, "-"),
+                )
+              }
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500"
             />
           </div>
@@ -82,7 +132,7 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             <input
               type="text"
               value={path.name}
-              onChange={e => updateField('name', e.target.value)}
+              onChange={(e) => updateField("name", e.target.value)}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             />
           </div>
@@ -93,11 +143,15 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             </label>
             <select
               value={path.type}
-              onChange={e => updateField('type', e.target.value as PathData['type'])}
+              onChange={(e) =>
+                updateField("type", e.target.value as PathData["type"])
+              }
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
-              {PATH_TYPES.map(t => (
-                <option key={t} value={t}>{t}</option>
+              {PATH_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
               ))}
             </select>
           </div>
@@ -107,8 +161,10 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               Ouvrage Source
             </label>
             <select
-              value={path.source || 'base'}
-              onChange={e => updateField('source', e.target.value as PathSource)}
+              value={path.source || "base"}
+              onChange={(e) =>
+                updateField("source", e.target.value as PathSource)
+              }
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
             >
               <option value="base">Livre de Base (base)</option>
@@ -117,34 +173,43 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             </select>
           </div>
 
-          {path.type === 'profile' && (
+          {path.type === "profile" && (
             <div>
               <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
                 Profil Propriétaire (optionnel)
               </label>
               <input
                 type="text"
-                value={path.owner || ''}
-                onChange={e => updateField('owner', e.target.value || undefined)}
+                value={path.owner || ""}
+                onChange={(e) =>
+                  updateField("owner", e.target.value || undefined)
+                }
                 placeholder="ex: barbare, barde..."
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
             </div>
           )}
 
-          {path.type === 'prestige' && (
+          {path.type === "prestige" && (
             <div>
               <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
                 Restriction de Famille
               </label>
               <select
-                value={path.familyRestriction || 'All'}
-                onChange={e => updateField('familyRestriction', (e.target.value === 'All' ? 'All' : e.target.value) as any)}
+                value={path.familyRestriction || "All"}
+                onChange={(e) =>
+                  updateField(
+                    "familyRestriction",
+                    (e.target.value === "All" ? "All" : e.target.value) as any,
+                  )
+                }
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               >
                 <option value="All">Toutes familles ('All')</option>
-                {FAMILIES.map(f => (
-                  <option key={f} value={f}>{f}</option>
+                {FAMILIES.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
                 ))}
               </select>
             </div>
@@ -152,7 +217,7 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
         </div>
 
         {/* Domaine / Divinité if domain */}
-        {path.type === 'domain' && (
+        {path.type === "domain" && (
           <div className="pt-3 border-t border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider">
@@ -160,8 +225,10 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               </label>
               <input
                 type="text"
-                value={path.deity || ''}
-                onChange={e => updateField('deity', e.target.value || undefined)}
+                value={path.deity || ""}
+                onChange={(e) =>
+                  updateField("deity", e.target.value || undefined)
+                }
                 placeholder="ex: Céres, Gorrim..."
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
@@ -172,8 +239,10 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               </label>
               <input
                 type="text"
-                value={path.domainTitle || ''}
-                onChange={e => updateField('domainTitle', e.target.value || undefined)}
+                value={path.domainTitle || ""}
+                onChange={(e) =>
+                  updateField("domainTitle", e.target.value || undefined)
+                }
                 placeholder="ex: Domaine de la Guerre..."
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
@@ -184,8 +253,10 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               </label>
               <input
                 type="text"
-                value={path.sacredWeapon || ''}
-                onChange={e => updateField('sacredWeapon', e.target.value || undefined)}
+                value={path.sacredWeapon || ""}
+                onChange={(e) =>
+                  updateField("sacredWeapon", e.target.value || undefined)
+                }
                 placeholder="ex: Épée longue"
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
               />
@@ -197,14 +268,21 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
               <select
                 multiple
                 value={path.sacredWeaponIds || []}
-                onChange={e => {
-                  const selected = Array.from(e.target.selectedOptions).map(o => o.value);
-                  updateField('sacredWeaponIds', selected.length > 0 ? selected : undefined);
+                onChange={(e) => {
+                  const selected = Array.from(e.target.selectedOptions).map(
+                    (o) => o.value,
+                  );
+                  updateField(
+                    "sacredWeaponIds",
+                    selected.length > 0 ? selected : undefined,
+                  );
                 }}
                 className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 h-24 focus:outline-none focus:border-amber-500"
               >
-                {allWeapons.map(w => (
-                  <option key={w.id} value={w.id}>{w.name} ({w.id})</option>
+                {allWeapons.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name} ({w.id})
+                  </option>
                 ))}
               </select>
             </div>
@@ -226,7 +304,9 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
             <div
               key={rankNum}
               className={`border rounded-xl transition-all ${
-                isOpen ? 'bg-stone-900/90 border-amber-600/60 shadow-lg' : 'bg-stone-900/40 border-stone-800 hover:border-stone-700'
+                isOpen
+                  ? "bg-stone-900/90 border-amber-600/60 shadow-lg"
+                  : "bg-stone-900/40 border-stone-800 hover:border-stone-700"
               }`}
             >
               <button
@@ -239,7 +319,9 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                     {rankNum}
                   </span>
                   <div>
-                    <span className="font-semibold text-stone-100">{rank.title || `Rang ${rankNum}`}</span>
+                    <span className="font-semibold text-stone-100">
+                      {rank.title || `Rang ${rankNum}`}
+                    </span>
                     <span className="ml-3 text-xs px-2 py-0.5 rounded bg-stone-800 text-stone-400">
                       {rank.actionType}
                     </span>
@@ -255,30 +337,47 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                     )}
                   </div>
                 </div>
-                {isOpen ? <ChevronDown className="w-4 h-4 text-stone-400" /> : <ChevronRight className="w-4 h-4 text-stone-400" />}
+                {isOpen ? (
+                  <ChevronDown className="w-4 h-4 text-stone-400" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-stone-400" />
+                )}
               </button>
 
               {isOpen && (
                 <div className="px-5 pb-5 pt-2 border-t border-stone-800/80 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-xs font-semibold text-stone-400 mb-1">Titre de la capacité</label>
+                      <label className="block text-xs font-semibold text-stone-400 mb-1">
+                        Titre de la capacité
+                      </label>
                       <input
                         type="text"
                         value={rank.title}
-                        onChange={e => updateRank(idx, { title: e.target.value })}
+                        onChange={(e) =>
+                          updateRank(idx, { title: e.target.value })
+                        }
                         className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-400 mb-1">Type d'action</label>
+                      <label className="block text-xs font-semibold text-stone-400 mb-1">
+                        Type d'action
+                      </label>
                       <select
                         value={rank.actionType}
-                        onChange={e => updateRank(idx, { actionType: e.target.value as ActionRank['actionType'] })}
+                        onChange={(e) =>
+                          updateRank(idx, {
+                            actionType: e.target
+                              .value as ActionRank["actionType"],
+                          })
+                        }
                         className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
                       >
-                        {ACTION_TYPES.map(a => (
-                          <option key={a} value={a}>{a}</option>
+                        {ACTION_TYPES.map((a) => (
+                          <option key={a} value={a}>
+                            {a}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -289,7 +388,9 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                       <input
                         type="checkbox"
                         checked={!!rank.isSpell}
-                        onChange={e => updateRank(idx, { isSpell: e.target.checked })}
+                        onChange={(e) =>
+                          updateRank(idx, { isSpell: e.target.checked })
+                        }
                         className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Est un sort (PM)
@@ -298,7 +399,9 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                       <input
                         type="checkbox"
                         checked={!!rank.isPassive}
-                        onChange={e => updateRank(idx, { isPassive: e.target.checked })}
+                        onChange={(e) =>
+                          updateRank(idx, { isPassive: e.target.checked })
+                        }
                         className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Capacité passive permanente
@@ -307,7 +410,9 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                       <input
                         type="checkbox"
                         checked={!!rank.isAttack}
-                        onChange={e => updateRank(idx, { isAttack: e.target.checked })}
+                        onChange={(e) =>
+                          updateRank(idx, { isAttack: e.target.checked })
+                        }
                         className="rounded border-stone-700 text-amber-500 focus:ring-amber-500"
                       />
                       Attaque spéciale
@@ -315,11 +420,15 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-stone-400 mb-1">Description complète</label>
+                    <label className="block text-xs font-semibold text-stone-400 mb-1">
+                      Description complète
+                    </label>
                     <textarea
                       rows={4}
                       value={rank.description}
-                      onChange={e => updateRank(idx, { description: e.target.value })}
+                      onChange={(e) =>
+                        updateRank(idx, { description: e.target.value })
+                      }
                       className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500 font-sans leading-relaxed"
                     />
                   </div>
@@ -328,7 +437,7 @@ export const PathForm: React.FC<PathFormProps> = ({ path, allWeapons, onChange }
                   <ModifiersBuilder
                     modifiers={rank.modifiers}
                     rank={rank}
-                    onChange={mod => updateRank(idx, { modifiers: mod })}
+                    onChange={(mod) => updateRank(idx, { modifiers: mod })}
                   />
                 </div>
               )}

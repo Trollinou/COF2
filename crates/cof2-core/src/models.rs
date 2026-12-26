@@ -449,11 +449,7 @@ pub enum MagicItemEffect {
     },
     Consumable {
         kind: ConsumableKind,
-        #[serde(
-            default,
-            rename = "spellRank",
-            skip_serializing_if = "Option::is_none"
-        )]
+        #[serde(default, rename = "spellRank", skip_serializing_if = "Option::is_none")]
         spell_rank: Option<u8>,
         #[serde(default = "default_i32_one")]
         quantity: i32,

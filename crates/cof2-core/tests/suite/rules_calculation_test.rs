@@ -7,7 +7,7 @@ use cof2_core::engine::wizard::validate_wizard_step;
 use cof2_core::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, EnergyType,
     HumanDiversityChoice, LevelProgressionStep, LiteracyStatus, ProfileFamily, RuleError,
-    RulesDatabase, RulesEngine, StatBlock, StatCode, StartingAgeCategory, VeryYoungBonus,
+    RulesDatabase, RulesEngine, StartingAgeCategory, StatBlock, StatCode, VeryYoungBonus,
     WeaponCategory,
 };
 use std::collections::HashMap;
@@ -210,10 +210,7 @@ fn test_level_up_progression_history_and_rollback() {
     assert_eq!(record.acquired_abilities.len(), 2);
     assert_eq!(sheet_rollback.max_hp, 22);
     assert!(
-        !record
-            .acquired_abilities
-            .iter()
-            .any(|a| a.rank == 3),
+        !record.acquired_abilities.iter().any(|a| a.rank == 3),
         "Le rang 3 appris au niveau 3 doit avoir été retiré"
     );
 
@@ -508,7 +505,9 @@ fn test_profile_families_and_psionic_variants() {
             cof2_core::engine::paths::has_mage_creation_bonus(&psion, &rules),
             family == ProfileFamily::Mages
         );
-        assert!(!cof2_core::engine::paths::can_use_voie_du_mage(&psion, &rules));
+        assert!(!cof2_core::engine::paths::can_use_voie_du_mage(
+            &psion, &rules
+        ));
     }
 
     // Primaliste : famille Mages (DR d6, bonus création Mage), mais 4 PV/niv et pas d'accès Voie du mage
@@ -518,8 +517,14 @@ fn test_profile_families_and_psionic_variants() {
     assert_eq!(prim_sheet.dr_dice, "d6");
     assert_eq!(prim_sheet.max_hp, 10); // 2 * 4 PV (override) + 2 CON
     assert_eq!(prim_sheet.max_dr, 4); // 2 + 2 CON
-    assert!(cof2_core::engine::paths::has_mage_creation_bonus(&primaliste, &rules));
-    assert!(!cof2_core::engine::paths::can_use_voie_du_mage(&primaliste, &rules));
+    assert!(cof2_core::engine::paths::has_mage_creation_bonus(
+        &primaliste,
+        &rules
+    ));
+    assert!(!cof2_core::engine::paths::can_use_voie_du_mage(
+        &primaliste,
+        &rules
+    ));
 }
 
 #[test]
@@ -756,7 +761,10 @@ fn test_stat_substitutions_defense_attack_and_weapons() {
     }];
     let sheet_con_def = RulesEngine::compute_sheet(&record, &rules).unwrap();
     assert_eq!(sheet_con_def.defense_stat, StatCode::CON);
-    assert_eq!(sheet_con_def.defense_stat_source.as_deref(), Some("Peau de pierre"));
+    assert_eq!(
+        sheet_con_def.defense_stat_source.as_deref(),
+        Some("Peau de pierre")
+    );
     assert_eq!(sheet_con_def.defense, 14); // 10 + 4 CON
 
     // Si AGI >= CON, fallbackDefenseBonus (+1) s'applique
@@ -789,7 +797,10 @@ fn test_stat_substitutions_defense_attack_and_weapons() {
         ..CharacterWeaponInstance::default()
     }];
     let sheet_weapon = RulesEngine::compute_sheet(&escrimeur, &rules).unwrap();
-    assert_eq!(sheet_weapon.record.weapons[0].attack_stat_used, Some(StatCode::AGI));
+    assert_eq!(
+        sheet_weapon.record.weapons[0].attack_stat_used,
+        Some(StatCode::AGI)
+    );
     assert_eq!(
         sheet_weapon.record.weapons[0].attack_stat_source.as_deref(),
         Some("Précision")
@@ -873,12 +884,18 @@ fn test_variable_starting_age_modifiers_and_resources() {
     // Baseline Jeune / None
     let base = create_test_record("guerrier", "nain", 1);
     let sheet_base = RulesEngine::compute_sheet(&base, &rules).unwrap();
-    assert!(!sheet_base.situational_notes.iter().any(|n| n.starts_with("Âge (")));
+    assert!(!sheet_base
+        .situational_notes
+        .iter()
+        .any(|n| n.starts_with("Âge (")));
 
     let mut jeune = create_test_record("guerrier", "nain", 1);
     jeune.starting_age_category = Some(StartingAgeCategory::Jeune);
     let sheet_jeune = RulesEngine::compute_sheet(&jeune, &rules).unwrap();
-    assert!(!sheet_jeune.situational_notes.iter().any(|n| n.starts_with("Âge (")));
+    assert!(!sheet_jeune
+        .situational_notes
+        .iter()
+        .any(|n| n.starts_with("Âge (")));
 
     // 1. Très jeune (+1 PC) : -1 INT, +1 PC
     let mut tj_pc = create_test_record("guerrier", "nain", 1);
@@ -971,7 +988,11 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
     assert!(validate_wizard_step(1, &ch, &rules).valid);
 
     // Vénérable Warrior: 3 base rank-1 paths + 4 age bonus pts (R2 (1) + R3 (2) + open 3rd profile path R1 (1))
-    let mut ven = select_profile_with_defaults(&create_test_record("guerrier", "nain", 1), "guerrier", &rules);
+    let mut ven = select_profile_with_defaults(
+        &create_test_record("guerrier", "nain", 1),
+        "guerrier",
+        &rules,
+    );
     ven.starting_age_category = Some(StartingAgeCategory::Venerable);
     ven.selected_path_ids = vec![
         "voie-du-bouclier".into(),
@@ -980,21 +1001,42 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         "voie-du-nain".into(),
     ];
     ven.acquired_abilities = vec![
-        AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 1 },
-        AcquiredAbility { path_id: "voie-du-combat".into(), rank: 1 },
-        AcquiredAbility { path_id: "voie-du-nain".into(), rank: 1 },
+        AcquiredAbility {
+            path_id: "voie-du-bouclier".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-combat".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-nain".into(),
+            rank: 1,
+        },
     ];
     assert!(!validate_wizard_step(4, &ven, &rules).valid);
 
     // Spend 4 pts: R2 (+1) + R3 (+2) on voie-du-bouclier, plus R1 (+1) on voie-de-la-resistance
-    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 2 });
-    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-du-bouclier".into(), rank: 3 });
-    ven.acquired_abilities.push(AcquiredAbility { path_id: "voie-de-la-resistance".into(), rank: 1 });
+    ven.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-bouclier".into(),
+        rank: 2,
+    });
+    ven.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-bouclier".into(),
+        rank: 3,
+    });
+    ven.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-resistance".into(),
+        rank: 1,
+    });
     assert!(validate_wizard_step(4, &ven, &rules).valid);
 
     // Sanitizer preserves rank 2 and rank 3 for Vénérable
     let sanitized_ven = sanitize_wizard_paths(&ven, &rules);
-    assert!(sanitized_ven.acquired_abilities.iter().any(|a| a.path_id == "voie-du-bouclier" && a.rank == 3));
+    assert!(sanitized_ven
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == "voie-du-bouclier" && a.rank == 3));
 
     // Computed capability points at level 1: 0 spent beyond creation budget, 0 available
     let sheet_l1 = RulesEngine::compute_sheet(&ven, &rules).unwrap();
@@ -1006,8 +1048,14 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         level: 2,
         hp_gain: 7,
         abilities_learned: vec![
-            AcquiredAbility { path_id: "voie-du-combat".into(), rank: 2 },
-            AcquiredAbility { path_id: "voie-du-nain".into(), rank: 2 },
+            AcquiredAbility {
+                path_id: "voie-du-combat".into(),
+                rank: 2,
+            },
+            AcquiredAbility {
+                path_id: "voie-du-nain".into(),
+                rank: 2,
+            },
         ],
         selected_path_ids: vec![],
         path_rank_choices: HashMap::new(),
@@ -1027,7 +1075,11 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
     assert_eq!(get_rank_level_requirement(false, 3, None), 3);
 
     // Stacks with Mage family free rank 2 (Magicien Vénérable: 3 base + 1 Mage R2 + 4 Age = 8 pts)
-    let mut ven_mage = select_profile_with_defaults(&create_test_record("magicien", "humain", 1), "magicien", &rules);
+    let mut ven_mage = select_profile_with_defaults(
+        &create_test_record("magicien", "humain", 1),
+        "magicien",
+        &rules,
+    );
     ven_mage.starting_age_category = Some(StartingAgeCategory::Venerable);
     ven_mage.selected_path_ids = vec![
         "voie-de-la-magie-universelle".into(),
@@ -1035,15 +1087,36 @@ fn test_variable_starting_age_wizard_validation_and_progression() {
         "voie-de-l-humain".into(),
     ];
     ven_mage.acquired_abilities = vec![
-        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 1 },
-        AcquiredAbility { path_id: "voie-de-la-magie-elementaire".into(), rank: 1 },
-        AcquiredAbility { path_id: "voie-de-l-humain".into(), rank: 1 },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-universelle".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-elementaire".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-humain".into(),
+            rank: 1,
+        },
         // Mage free R2 (1 pt)
-        AcquiredAbility { path_id: "voie-de-la-magie-elementaire".into(), rank: 2 },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-elementaire".into(),
+            rank: 2,
+        },
         // Age 4 pts: R2 (1) + R3 (2) on magie-universelle + R2 (1) on voie-de-l-humain
-        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 2 },
-        AcquiredAbility { path_id: "voie-de-la-magie-universelle".into(), rank: 3 },
-        AcquiredAbility { path_id: "voie-de-l-humain".into(), rank: 2 },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-universelle".into(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-universelle".into(),
+            rank: 3,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-humain".into(),
+            rank: 2,
+        },
     ];
     ven_mage.human_diversity = Some(HumanDiversityChoice {
         origin_id: "citadin".into(),
@@ -1119,7 +1192,8 @@ fn test_age_bounds_and_step6_age_validation() {
     // apply_racial_defaults preserves valid Vénérable age when picking a Demi-elfe cultural path
     de.starting_age_category = Some(StartingAgeCategory::Venerable);
     de.age = "125 ans".into();
-    let updated_de = apply_racial_defaults(&de, "demi-elfe", Some("voie-du-demi-elfe"), true, &rules);
+    let updated_de =
+        apply_racial_defaults(&de, "demi-elfe", Some("voie-du-demi-elfe"), true, &rules);
     assert_eq!(updated_de.age, "125 ans");
 }
 
@@ -1133,9 +1207,18 @@ fn test_enriched_situational_notes_all_sources() {
     half.base_stats.set(StatCode::AGI, 4);
     half.base_stats.set(StatCode::FOR, 0);
     half.acquired_abilities = vec![
-        AcquiredAbility { path_id: "voie-de-la-precision".into(), rank: 2 },
-        AcquiredAbility { path_id: "voie-du-spadassin".into(), rank: 2 },
-        AcquiredAbility { path_id: "voie-du-duelliste".into(), rank: 3 },
+        AcquiredAbility {
+            path_id: "voie-de-la-precision".into(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-spadassin".into(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-duelliste".into(),
+            rank: 3,
+        },
     ];
     let sheet_half = RulesEngine::compute_sheet(&half, &rules).unwrap();
     assert!(
@@ -1150,11 +1233,16 @@ fn test_enriched_situational_notes_all_sources() {
         !sheet_half
             .situational_notes
             .iter()
-            .any(|n| n.contains("INT -2") || n.contains("Illettré") || n.contains("Lecture hésitante")),
+            .any(|n| n.contains("INT -2")
+                || n.contains("Illettré")
+                || n.contains("Lecture hésitante")),
         "literacy status must not be in situational_notes: {:?}",
         sheet_half.situational_notes
     );
-    assert_eq!(sheet_half.languages_info.literacy, LiteracyStatus::Illiterate);
+    assert_eq!(
+        sheet_half.languages_info.literacy,
+        LiteracyStatus::Illiterate
+    );
     assert!(sheet_half
         .languages_info
         .int_note
@@ -1211,7 +1299,9 @@ fn test_enriched_situational_notes_all_sources() {
     // 4. Prêtre with Domain path -> Deity info (name, domain, sacred weapon, symbol)
     let mut priest = create_test_record("pretre", "humain", 1);
     priest.deity = Some("Arcanna".into());
-    priest.selected_path_ids.push("voie-du-domaine-arcanna".into());
+    priest
+        .selected_path_ids
+        .push("voie-du-domaine-arcanna".into());
     priest.acquired_abilities.push(AcquiredAbility {
         path_id: "voie-du-domaine-arcanna".into(),
         rank: 1,
@@ -1245,7 +1335,10 @@ fn test_scaling_die_demi_elfe_progression() {
     assert_eq!(sheet_l5_base.scaling_die.bonus_steps, 0);
     assert_eq!(sheet_l5_base.scaling_die.effective_step, 0);
     assert_eq!(sheet_l5_base.scaling_die.next_tier_level, Some(6));
-    assert_eq!(sheet_l5_base.scaling_die.next_tier_label.as_deref(), Some("d6"));
+    assert_eq!(
+        sheet_l5_base.scaling_die.next_tier_label.as_deref(),
+        Some("d6")
+    );
 
     // Demi-elfe level 5 WITH voie-du-demi-elfe rank 3 -> d6 (+1 step)
     rec.acquired_abilities.push(AcquiredAbility {
@@ -1265,7 +1358,10 @@ fn test_scaling_die_demi_elfe_progression() {
     );
     assert_eq!(sheet_l5_r3.scaling_die.bonus_sources[0].steps, 1);
     assert_eq!(sheet_l5_r3.scaling_die.next_tier_level, Some(6));
-    assert_eq!(sheet_l5_r3.scaling_die.next_tier_label.as_deref(), Some("d8"));
+    assert_eq!(
+        sheet_l5_r3.scaling_die.next_tier_label.as_deref(),
+        Some("d8")
+    );
 
     // Demi-elfe level 6 WITH rank 3 -> d8
     rec.level = 6;
@@ -1273,7 +1369,10 @@ fn test_scaling_die_demi_elfe_progression() {
     assert_eq!(sheet_l6_r3.scaling_die.label, "d8");
     assert_eq!(sheet_l6_r3.scaling_die.tier_range, "6-8");
     assert_eq!(sheet_l6_r3.scaling_die.next_tier_level, Some(9));
-    assert_eq!(sheet_l6_r3.scaling_die.next_tier_label.as_deref(), Some("d10"));
+    assert_eq!(
+        sheet_l6_r3.scaling_die.next_tier_label.as_deref(),
+        Some("d10")
+    );
 
     // Demi-elfe level 15 WITH rank 3 -> 2d6 (max tier)
     rec.level = 15;

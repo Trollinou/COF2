@@ -1,5 +1,5 @@
-import type React from 'react';
-import { useEffect, useState } from 'react';
+import type React from "react";
+import { useEffect, useState } from "react";
 import {
   BookOpen,
   KeyRound,
@@ -9,7 +9,7 @@ import {
   Settings,
   Sparkles,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   ATLAS_RULES,
   type AppOptions,
@@ -21,9 +21,9 @@ import {
   type MagicSetting,
   type UnlockedBooks,
   countActiveOptions,
-} from '../../config/sourceBooks';
-import { SourceBadge } from '../shared/SourceBadge';
-import { BookUnlockPanel } from './BookUnlockPanel';
+} from "../../config/sourceBooks";
+import { SourceBadge } from "../shared/SourceBadge";
+import { BookUnlockPanel } from "./BookUnlockPanel";
 
 interface OptionsModalProps {
   isOpen: boolean;
@@ -68,12 +68,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -117,7 +117,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 Options &amp; Extensions
               </h3>
               <p className="text-xs text-stone-400">
-                Sélectionnez les extensions et règles optionnelles prises en compte dans l&apos;application.
+                Sélectionnez les extensions et règles optionnelles prises en
+                compte dans l&apos;application.
               </p>
             </div>
           </div>
@@ -141,7 +142,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   Livre de Base (COF2)
                 </div>
                 <p className="text-xs text-stone-400">
-                  8 peuples, 14 profils (dont l&apos;option Profil Hybride) et règles fondamentales.
+                  8 peuples, 14 profils (dont l&apos;option Profil Hybride) et
+                  règles fondamentales.
                 </p>
               </div>
               <span className="text-[10px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold shrink-0">
@@ -156,7 +158,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     RD critiques bouclier / armure
                   </div>
                   <p className="text-[11px] text-stone-400 leading-relaxed">
-                    Si une armure et un bouclier sont tous deux magiques et non cumulés en DEF, le bonus non retenu est converti en RD contre les coups critiques.
+                    Si une armure et un bouclier sont tous deux magiques et non
+                    cumulés en DEF, le bonus non retenu est converti en RD
+                    contre les coups critiques.
                   </p>
                 </div>
                 <input
@@ -164,7 +168,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                   checked={options.baseRules.shieldOverflowCritRd}
                   onChange={() =>
                     onUpdateBaseRules({
-                      shieldOverflowCritRd: !options.baseRules.shieldOverflowCritRd,
+                      shieldOverflowCritRd:
+                        !options.baseRules.shieldOverflowCritRd,
                     })
                   }
                   className="mt-0.5 h-4 w-4 rounded border-stone-600 bg-stone-900 text-amber-500 accent-amber-500 cursor-pointer shrink-0"
@@ -178,7 +183,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       Brûlepeste (alerte &amp; rappel)
                     </div>
                     <p className="text-[11px] text-stone-400 leading-relaxed">
-                      Signale un malus de -1 à tous les tests par niveau de magie excédant le seuil autorisé (bandeau d&apos;alerte et note situationnelle).
+                      Signale un malus de -1 à tous les tests par niveau de
+                      magie excédant le seuil autorisé (bandeau d&apos;alerte et
+                      note situationnelle).
                     </p>
                   </div>
                   <input
@@ -201,15 +208,21 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       type="number"
                       min={0}
                       placeholder="Auto"
-                      value={options.baseRules.brulepesteThresholdOverride ?? ''}
+                      value={
+                        options.baseRules.brulepesteThresholdOverride ?? ""
+                      }
                       onChange={(e) => {
                         const raw = e.target.value.trim();
-                        if (raw === '') {
-                          onUpdateBaseRules({ brulepesteThresholdOverride: null });
+                        if (raw === "") {
+                          onUpdateBaseRules({
+                            brulepesteThresholdOverride: null,
+                          });
                         } else {
                           const parsed = Number.parseInt(raw, 10);
                           if (Number.isFinite(parsed) && parsed >= 0) {
-                            onUpdateBaseRules({ brulepesteThresholdOverride: parsed });
+                            onUpdateBaseRules({
+                              brulepesteThresholdOverride: parsed,
+                            });
                           }
                         }
                       }}
@@ -249,12 +262,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     onClick={() => onSetAllAtlasRules(!allAtlasEnabled)}
                     className="text-[11px] font-medium text-sky-300 hover:text-sky-200 px-2 py-0.5 rounded border border-sky-800/70 bg-sky-950/40 hover:bg-sky-950/70 transition"
                   >
-                    {allAtlasEnabled ? 'Tout désactiver' : 'Tout activer'}
+                    {allAtlasEnabled ? "Tout désactiver" : "Tout activer"}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setUnlockingBook('atlas')}
+                    onClick={() => setUnlockingBook("atlas")}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-200 hover:text-white px-2.5 py-1 rounded border border-sky-600/70 bg-sky-950/60 hover:bg-sky-900/70 transition"
                   >
                     <KeyRound className="w-3 h-3" />
@@ -264,7 +277,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               </div>
             </div>
 
-            {unlockingBook === 'atlas' && !isAtlasUnlocked && (
+            {unlockingBook === "atlas" && !isAtlasUnlocked && (
               <BookUnlockPanel
                 book="atlas"
                 onUnlocked={handleBookUnlocked}
@@ -280,10 +293,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     key={rule.id}
                     className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
                       !isAtlasUnlocked
-                        ? 'opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800'
+                        ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
                         : checked
-                          ? 'cursor-pointer bg-sky-950/25 border-sky-600/70 shadow-sm'
-                          : 'cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                          ? "cursor-pointer bg-sky-950/25 border-sky-600/70 shadow-sm"
+                          : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
                     }`}
                   >
                     <div className="space-y-1 flex-1">
@@ -310,10 +323,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               <div
                 className={`p-3.5 rounded-xl border transition space-y-2.5 ${
                   !isAtlasUnlocked
-                    ? 'opacity-50 bg-stone-950/50 border-stone-800'
-                    : options.atlasRules.magicSetting !== 'classic'
-                      ? 'bg-sky-950/25 border-sky-600/70 shadow-sm'
-                      : 'bg-stone-950/70 border-stone-800'
+                    ? "opacity-50 bg-stone-950/50 border-stone-800"
+                    : options.atlasRules.magicSetting !== "classic"
+                      ? "bg-sky-950/25 border-sky-600/70 shadow-sm"
+                      : "bg-stone-950/70 border-stone-800"
                 }`}
               >
                 <div className="space-y-1">
@@ -324,15 +337,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     <SourceBadge source="atlas" size="md" />
                   </div>
                   <p className="text-xs text-stone-400 leading-relaxed">
-                    Classique : 1 bonus magique max / paramètre (limite = niv.). High Fantasy : 2 bonus cumulables (limite = 2× niv.). Low Fantasy : magie rare (limite = niv. / 4).
+                    Classique : 1 bonus magique max / paramètre (limite = niv.).
+                    High Fantasy : 2 bonus cumulables (limite = 2× niv.). Low
+                    Fantasy : magie rare (limite = niv. / 4).
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {(
                     [
-                      { id: 'classic', label: 'Classique' },
-                      { id: 'high_fantasy', label: 'High Fantasy' },
-                      { id: 'low_fantasy', label: 'Low Fantasy' },
+                      { id: "classic", label: "Classique" },
+                      { id: "high_fantasy", label: "High Fantasy" },
+                      { id: "low_fantasy", label: "Low Fantasy" },
                     ] as const
                   ).map((opt) => {
                     const active = options.atlasRules.magicSetting === opt.id;
@@ -344,8 +359,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                         onClick={() => onSetMagicSetting(opt.id)}
                         className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition disabled:cursor-not-allowed ${
                           active
-                            ? 'bg-sky-600 border-sky-400 text-stone-950 shadow'
-                            : 'bg-stone-900 border-stone-700 text-stone-300 hover:border-stone-600'
+                            ? "bg-sky-600 border-sky-400 text-stone-950 shadow"
+                            : "bg-stone-900 border-stone-700 text-stone-300 hover:border-stone-600"
                         }`}
                       >
                         {opt.label}
@@ -385,12 +400,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
                     className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
                   >
-                    {allCompagnonEnabled ? 'Tout désactiver' : 'Tout activer'}
+                    {allCompagnonEnabled ? "Tout désactiver" : "Tout activer"}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setUnlockingBook('compagnon')}
+                    onClick={() => setUnlockingBook("compagnon")}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
                   >
                     <KeyRound className="w-3 h-3" />
@@ -400,7 +415,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
               </div>
             </div>
 
-            {unlockingBook === 'compagnon' && !isCompagnonUnlocked && (
+            {unlockingBook === "compagnon" && !isCompagnonUnlocked && (
               <BookUnlockPanel
                 book="compagnon"
                 onUnlocked={handleBookUnlocked}
@@ -416,10 +431,10 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                     key={rule.id}
                     className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
                       !isCompagnonUnlocked
-                        ? 'opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800'
+                        ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
                         : checked
-                          ? 'cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-sm'
-                          : 'cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700'
+                          ? "cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-sm"
+                          : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
                     }`}
                   >
                     <div className="space-y-1 flex-1">

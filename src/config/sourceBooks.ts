@@ -1,21 +1,21 @@
-import type { ExtensionBookId, MagicSetting } from '../bindings';
-import type { BookSource } from '../types/cof2';
+import type { ExtensionBookId, MagicSetting } from "../bindings";
+import type { BookSource } from "../types/cof2";
 
 export type { ExtensionBookId, MagicSetting };
-export type ExtensionSource = Exclude<BookSource, 'base'>;
+export type ExtensionSource = Exclude<BookSource, "base">;
 
 export type AtlasRuleId =
-  | 'pointBuy'
-  | 'optionalPaths'
-  | 'variableStartingAge'
-  | 'evilDeities'
-  | 'historicalPaths';
+  | "pointBuy"
+  | "optionalPaths"
+  | "variableStartingAge"
+  | "evilDeities"
+  | "historicalPaths";
 
 export type CompagnonRuleId =
-  | 'peoples'
-  | 'profiles'
-  | 'prestigePaths'
-  | 'priestDomains';
+  | "peoples"
+  | "profiles"
+  | "prestigePaths"
+  | "priestDomains";
 
 export interface ExtensionBookMeta {
   id: ExtensionSource;
@@ -27,12 +27,13 @@ export interface ExtensionBookMeta {
 
 export const EXTENSION_BOOKS: readonly ExtensionBookMeta[] = [
   {
-    id: 'compagnon',
-    label: 'Compagnon',
-    description: 'Peuples, profils et options de voies issus du Compagnon COF2.',
+    id: "compagnon",
+    label: "Compagnon",
+    description:
+      "Peuples, profils et options de voies issus du Compagnon COF2.",
     contentSummary:
-      '17 peuples, 5 profils, voie propre du Demi-elfe et Voies de Domaine du Prêtre',
-    badgeClass: 'bg-amber-900/50 text-amber-300 border-amber-700/60',
+      "17 peuples, 5 profils, voie propre du Demi-elfe et Voies de Domaine du Prêtre",
+    badgeClass: "bg-amber-900/50 text-amber-300 border-amber-700/60",
   },
 ] as const;
 
@@ -44,31 +45,31 @@ export interface AtlasRuleMeta {
 
 export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
   {
-    id: 'pointBuy',
-    label: 'Méthode par achat (caractéristiques)',
+    id: "pointBuy",
+    label: "Méthode par achat (caractéristiques)",
     description:
       "Permet de répartir les caractéristiques par budget de 7 points (valeurs de -1 à +4) à l'Étape 3.",
   },
   {
-    id: 'optionalPaths',
-    label: 'Voies supplémentaires de profil',
+    id: "optionalPaths",
+    label: "Voies supplémentaires de profil",
     description:
       "Débloque les voies alternatives de l'Atlas (Magicien, Sorcier, Prêtre maléfique) à l'Étape 4.",
   },
   {
-    id: 'variableStartingAge',
-    label: 'Âge de départ variable',
+    id: "variableStartingAge",
+    label: "Âge de départ variable",
     description:
       "Ajuste les caractéristiques, ressources et points de capacité de départ selon la catégorie d'âge (Très jeune, Jeune, Mûr, Vénérable).",
   },
   {
-    id: 'evilDeities',
-    label: 'Divinités maléfiques ou discrètes',
+    id: "evilDeities",
+    label: "Divinités maléfiques ou discrètes",
     description:
       "Débloque les 21 divinités maléfiques ou discrètes de l'Atlas pour les prêtres spécialistes (Étape 4).",
   },
   {
-    id: 'historicalPaths',
+    id: "historicalPaths",
     label: "Voies d'historique",
     description:
       "Remplace une voie de profil à la création par une voie d'origine géographique et une voie professionnelle (1 PC/rang, sans limite de rang).",
@@ -83,26 +84,26 @@ export interface CompagnonRuleMeta {
 
 export const COMPAGNON_RULES: readonly CompagnonRuleMeta[] = [
   {
-    id: 'peoples',
-    label: 'Peuples',
+    id: "peoples",
+    label: "Peuples",
     description:
       "Débloque les 17 peuples du Compagnon (Étape 1) ainsi que la voie propre du Demi-elfe (Étape 4).",
   },
   {
-    id: 'profiles',
-    label: 'Profils',
+    id: "profiles",
+    label: "Profils",
     description:
-      'Débloque les 5 profils du Compagnon (Caravanier, Chamane, Parangon, Primaliste, Psionique) à la création et en hybridation.',
+      "Débloque les 5 profils du Compagnon (Caravanier, Chamane, Parangon, Primaliste, Psionique) à la création et en hybridation.",
   },
   {
-    id: 'prestigePaths',
-    label: 'Voies de prestige',
+    id: "prestigePaths",
+    label: "Voies de prestige",
     description:
       "Débloque les voies de prestige issues du Compagnon (Voie de l'entité, Voie des mutations) lors des montées de niveau.",
   },
   {
-    id: 'priestDomains',
-    label: 'Voies de domaines de prêtre',
+    id: "priestDomains",
+    label: "Voies de domaines de prêtre",
     description:
       "Débloque les Voies de Domaine du Prêtre spécialiste (31 divinités de base et Méphistère) à l'Étape 4.",
   },
@@ -132,7 +133,7 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
     variableStartingAge: false,
     evilDeities: false,
     historicalPaths: false,
-    magicSetting: 'classic',
+    magicSetting: "classic",
   },
   compagnonRules: {
     peoples: false,
@@ -142,8 +143,8 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
   },
 };
 
-export const APP_OPTIONS_STORAGE_KEY = 'cof2_app_options';
-export const BOOK_UNLOCKS_STORAGE_KEY = 'cof2_unlocked_books';
+export const APP_OPTIONS_STORAGE_KEY = "cof2_app_options";
+export const BOOK_UNLOCKS_STORAGE_KEY = "cof2_unlocked_books";
 
 export type UnlockedBooks = Record<ExtensionBookId, boolean>;
 
@@ -158,7 +159,7 @@ export function parseUnlockedBooks(raw: string | null): UnlockedBooks {
   }
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== "object") {
       return { ...DEFAULT_UNLOCKED_BOOKS };
     }
     const record = parsed as Record<string, unknown>;
@@ -197,12 +198,12 @@ export function mergeUnlockedBooks(
 }
 
 export function getExtensionBookLabel(book: ExtensionBookId): string {
-  return book === 'atlas' ? 'Atlas' : 'Compagnon';
+  return book === "atlas" ? "Atlas" : "Compagnon";
 }
 
 function parseMagicSetting(raw: unknown): MagicSetting {
-  if (raw === 'high_fantasy' || raw === 'low_fantasy') return raw;
-  return 'classic';
+  if (raw === "high_fantasy" || raw === "low_fantasy") return raw;
+  return "classic";
 }
 
 export function parseAppOptions(raw: string | null): AppOptions {
@@ -218,22 +219,22 @@ export function parseAppOptions(raw: string | null): AppOptions {
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== "object") {
       return createDefault();
     }
 
     const record = parsed as Record<string, unknown>;
     const rawBase =
-      record.baseRules && typeof record.baseRules === 'object'
+      record.baseRules && typeof record.baseRules === "object"
         ? (record.baseRules as Record<string, unknown>)
         : {};
     const rawAtlas =
-      record.atlasRules && typeof record.atlasRules === 'object'
+      record.atlasRules && typeof record.atlasRules === "object"
         ? (record.atlasRules as Record<string, unknown>)
         : {};
 
     let compagnonRules: Record<CompagnonRuleId, boolean>;
-    if (record.compagnonRules && typeof record.compagnonRules === 'object') {
+    if (record.compagnonRules && typeof record.compagnonRules === "object") {
       const rawCompagnon = record.compagnonRules as Record<string, unknown>;
       compagnonRules = {
         peoples: rawCompagnon.peoples === true,
@@ -243,7 +244,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
       };
     } else if (
       Array.isArray(record.enabledExtensions) &&
-      record.enabledExtensions.includes('compagnon')
+      record.enabledExtensions.includes("compagnon")
     ) {
       compagnonRules = {
         peoples: true,
@@ -257,7 +258,9 @@ export function parseAppOptions(raw: string | null): AppOptions {
 
     const rawThreshold = rawBase.brulepesteThresholdOverride;
     const brulepesteThresholdOverride =
-      typeof rawThreshold === 'number' && Number.isFinite(rawThreshold) && rawThreshold >= 0
+      typeof rawThreshold === "number" &&
+      Number.isFinite(rawThreshold) &&
+      rawThreshold >= 0
         ? Math.floor(rawThreshold)
         : null;
 
@@ -286,13 +289,13 @@ export function isBookSourceEnabled(
   source: BookSource,
   isCompagnonOptionEnabled: boolean,
 ): boolean {
-  return source === 'base' || isCompagnonOptionEnabled;
+  return source === "base" || isCompagnonOptionEnabled;
 }
 
 export function getExtensionMeta(
   source: BookSource,
 ): ExtensionBookMeta | undefined {
-  if (source === 'base') return undefined;
+  if (source === "base") return undefined;
   return EXTENSION_BOOKS.find((b) => b.id === source);
 }
 
@@ -302,7 +305,7 @@ export function countActiveOptions(options: AppOptions): number {
     (options.baseRules.brulepeste ? 1 : 0);
   const atlasCount =
     ATLAS_RULES.filter((r) => options.atlasRules[r.id]).length +
-    (options.atlasRules.magicSetting !== 'classic' ? 1 : 0);
+    (options.atlasRules.magicSetting !== "classic" ? 1 : 0);
   const compagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
@@ -312,28 +315,28 @@ export function countActiveOptions(options: AppOptions): number {
 export function formatActiveSourcesSummary(options: AppOptions): string {
   const activeAtlasCount =
     ATLAS_RULES.filter((r) => options.atlasRules[r.id]).length +
-    (options.atlasRules.magicSetting !== 'classic' ? 1 : 0);
+    (options.atlasRules.magicSetting !== "classic" ? 1 : 0);
   const activeCompagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
   if (activeAtlasCount === 0 && activeCompagnonCount === 0) {
-    return 'Livre de Base';
+    return "Livre de Base";
   }
 
-  const parts = ['Base'];
+  const parts = ["Base"];
   if (activeAtlasCount > 0) {
     parts.push(
       activeAtlasCount === ATLAS_RULES.length + 1
-        ? 'Atlas'
+        ? "Atlas"
         : `Atlas (${activeAtlasCount}/${ATLAS_RULES.length + 1})`,
     );
   }
   if (activeCompagnonCount > 0) {
     parts.push(
       activeCompagnonCount === COMPAGNON_RULES.length
-        ? 'Compagnon'
+        ? "Compagnon"
         : `Compagnon (${activeCompagnonCount}/${COMPAGNON_RULES.length})`,
     );
   }
-  return parts.join(' + ');
+  return parts.join(" + ");
 }

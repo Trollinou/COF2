@@ -1,8 +1,8 @@
-import type { ScalingDieInfo } from '../types/cof2';
+import type { ScalingDieInfo } from "../types/cof2";
 
 export type ScalingDieSegment =
-  | { type: 'text'; value: string }
-  | { type: 'die'; raw: string; resolved: string };
+  | { type: "text"; value: string }
+  | { type: "die"; raw: string; resolved: string };
 
 const SCALING_DIE_REGEX = /(\d+)?d4°/g;
 
@@ -36,8 +36,8 @@ export function tokenizeScalingDice(
   text: string,
   scalingDie?: ScalingDieInfo | null,
 ): ScalingDieSegment[] {
-  if (!text || !isScalingDieUpgraded(scalingDie) || !text.includes('d4°')) {
-    return [{ type: 'text', value: text }];
+  if (!text || !isScalingDieUpgraded(scalingDie) || !text.includes("d4°")) {
+    return [{ type: "text", value: text }];
   }
 
   const segments: ScalingDieSegment[] = [];
@@ -49,7 +49,7 @@ export function tokenizeScalingDice(
   while (match !== null) {
     if (match.index > lastIndex) {
       segments.push({
-        type: 'text',
+        type: "text",
         value: text.slice(lastIndex, match.index),
       });
     }
@@ -58,7 +58,7 @@ export function tokenizeScalingDice(
     const countStr = match[1];
     const multiplier = countStr ? Number.parseInt(countStr, 10) : 1;
     segments.push({
-      type: 'die',
+      type: "die",
       raw,
       resolved: resolveScalingDiceExpression(multiplier, scalingDie),
     });
@@ -68,8 +68,8 @@ export function tokenizeScalingDice(
   }
 
   if (lastIndex < text.length) {
-    segments.push({ type: 'text', value: text.slice(lastIndex) });
+    segments.push({ type: "text", value: text.slice(lastIndex) });
   }
 
-  return segments.length > 0 ? segments : [{ type: 'text', value: text }];
+  return segments.length > 0 ? segments : [{ type: "text", value: text }];
 }

@@ -1,14 +1,14 @@
 use crate::engine::bonuses::{evaluate_fallback_defense_bonus, EvaluatedBonuses};
 use crate::engine::diversity::{format_human_diversity_note_for_mode, has_human_diversity_rank1};
 use crate::engine::equipment::get_seconde_peau_armor_id;
+use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::paths::{
     get_geo_terrain_label, get_selected_geo_path_id, get_selected_pro_path_id,
     get_specialist_divine_ability_deity, has_wood_elf_racial_path, is_historical_mode,
-    KEY_ERUDIT_R1, KEY_ERUDIT_R3, KEY_EXPERT_R3, PATH_VOIE_DES_CAMPAGNES, PATH_VOIE_DU_COURTISAN,
-    PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_DU_PEUPLE,
+    KEY_ERUDIT_R1, KEY_ERUDIT_R3, KEY_EXPERT_R3, PATH_VOIE_DES_CAMPAGNES, PATH_VOIE_DE_L_ERUDIT,
+    PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_DU_PEUPLE, PATH_VOIE_DU_COURTISAN,
     PATH_VOIE_DU_NANTI,
 };
-use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::stats::CollectedSubstitution;
 use crate::engine::ComputeContext;
 use crate::models::{
@@ -299,10 +299,7 @@ fn best_general_attack_stat(
     let mut best_val = final_stats.get(default_stat);
 
     for sub in substitutions.iter().filter(|s| {
-        s.rule.target == target
-            && s.rule
-                .weapon_filter
-                .is_none_or(|f| f == WeaponFilter::Any)
+        s.rule.target == target && s.rule.weapon_filter.is_none_or(|f| f == WeaponFilter::Any)
     }) {
         let rep_val = final_stats.get(sub.rule.replacement_stat);
         if rep_val > best_val {
@@ -324,11 +321,13 @@ pub(crate) fn resolve_weapon_instances(
     for w in weapons {
         let base_w = rules.weapons.get(&w.weapon_ref_id);
         let is_contact = w.category == WeaponCategory::Contact;
-        let default_stat = base_w.and_then(|bw| bw.attack_stat).unwrap_or(if is_contact {
-            StatCode::FOR
-        } else {
-            StatCode::AGI
-        });
+        let default_stat = base_w
+            .and_then(|bw| bw.attack_stat)
+            .unwrap_or(if is_contact {
+                StatCode::FOR
+            } else {
+                StatCode::AGI
+            });
         let mut best_stat = default_stat;
         let mut best_source = base_w
             .filter(|bw| bw.attack_stat.is_some())
@@ -534,7 +533,11 @@ fn append_deity_notes(
 
     if let Some(dp) = domain_path {
         if let Some(deity_name) = dp.deity.as_deref().or(record.deity.as_deref()) {
-            let mut label = match dp.domain_title.as_deref().map(str::trim).filter(|s| !s.is_empty())
+            let mut label = match dp
+                .domain_title
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
             {
                 Some(dom) => format!("Divinité : {deity_name} ({dom})"),
                 None => format!("Divinité : {deity_name}"),
@@ -683,7 +686,12 @@ fn append_erudit_and_expert_notes(
         if let Some(talent) = record
             .expert_special_talent
             .as_deref()
-            .or_else(|| record.path_rank_choices.get(KEY_EXPERT_R3).map(String::as_str))
+            .or_else(|| {
+                record
+                    .path_rank_choices
+                    .get(KEY_EXPERT_R3)
+                    .map(String::as_str)
+            })
             .map(str::trim)
             .filter(|s| !s.is_empty())
         {
@@ -751,13 +759,7 @@ fn append_historical_notes(
         ));
     }
     append_erudit_and_expert_notes(
-        collector,
-        record,
-        erudit_max,
-        erudit_r2,
-        erudit_r3,
-        expert_max,
-        expert_r3,
+        collector, record, erudit_max, erudit_r2, erudit_r3, expert_max, expert_r3,
     );
     if peuple_r2 {
         let bonus = i32::from(peuple_max) + 2;

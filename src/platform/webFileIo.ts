@@ -67,7 +67,9 @@ export async function saveCharacterFileWeb(
 }
 
 export interface WebImportCallbacks {
-  validateCharacter(rawJson: string): Promise<Result<ValidationResult, IpcError>>;
+  validateCharacter(
+    rawJson: string,
+  ): Promise<Result<ValidationResult, IpcError>>;
   computeCharacter(
     record: CharacterRecord,
   ): Promise<Result<ComputedCharacterSheet, IpcError>>;
@@ -169,7 +171,9 @@ export function loadCharacterFileWeb(
 /**
  * Déclenche l'impression native du navigateur en s'appuyant sur le gabarit A4 `@media print`.
  */
-export async function printCharacterSheetWeb(): Promise<Result<null, IpcError>> {
+export async function printCharacterSheetWeb(): Promise<
+  Result<null, IpcError>
+> {
   try {
     window.print();
     return { status: "ok", data: null };

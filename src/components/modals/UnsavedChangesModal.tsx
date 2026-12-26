@@ -1,10 +1,10 @@
-import type React from 'react';
-import { AlertTriangle, FileDown, Trash2, X } from 'lucide-react';
+import type React from "react";
+import { AlertTriangle, FileDown, Trash2, X } from "lucide-react";
 
 interface UnsavedChangesModalProps {
   isOpen: boolean;
   characterName: string;
-  pendingAction: 'new' | 'load' | null;
+  pendingAction: "new" | "load" | null;
   onSaveAndContinue: () => void;
   onDiscardAndContinue: () => void;
   onCancel: () => void;
@@ -20,11 +20,11 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
 }) => {
   if (!isOpen || !pendingAction) return null;
 
-  const displayName = characterName.trim() || 'Personnage sans nom';
+  const displayName = characterName.trim() || "Personnage sans nom";
   const actionLabel =
-    pendingAction === 'new'
-      ? 'créer un nouveau personnage'
-      : 'charger un autre personnage';
+    pendingAction === "new"
+      ? "créer un nouveau personnage"
+      : "charger un autre personnage";
 
   return (
     <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -49,8 +49,8 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
         {/* Body */}
         <div className="px-5 py-4 space-y-2 text-sm text-stone-300">
           <p>
-            Le personnage{' '}
-            <span className="font-semibold text-amber-300">{displayName}</span>{' '}
+            Le personnage{" "}
+            <span className="font-semibold text-amber-300">{displayName}</span>{" "}
             contient des modifications non sauvegardées sur fichier.
           </p>
           <p className="text-stone-400 text-xs">

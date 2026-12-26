@@ -1,17 +1,26 @@
-import type React from 'react';
-import { useEffect, useState } from 'react';
-import { commands } from '@platform';
-import type { PointBuyEvaluation } from '../../../bindings';
-import type { CharacterSheet, StatCode, ProfileData, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
-import { STAT_NAMES } from '../../../engine/compendium';
-import { POINT_BUY_COSTS, POINT_BUY_MAX_WEAK_STATS } from '../../../utils/uiConstants';
-import tablesData from '../../../data/tables.json';
-import { AlertTriangle, RotateCcw, Target, Wand } from 'lucide-react';
+import type React from "react";
+import { useEffect, useState } from "react";
+import { commands } from "@platform";
+import type { PointBuyEvaluation } from "../../../bindings";
+import type {
+  CharacterSheet,
+  StatCode,
+  ProfileData,
+  PeopleData,
+  ComputedCharacterStats,
+} from "../../../types/cof2";
+import { STAT_NAMES } from "../../../engine/compendium";
+import {
+  POINT_BUY_COSTS,
+  POINT_BUY_MAX_WEAK_STATS,
+} from "../../../utils/uiConstants";
+import tablesData from "../../../data/tables.json";
+import { AlertTriangle, RotateCcw, Target, Wand } from "lucide-react";
 import {
   getAgeCategoryLabel,
   getAgeStatModifiers,
-} from '../../../utils/ageCategories';
-import { SourceBadge } from '../../shared/SourceBadge';
+} from "../../../utils/ageCategories";
+import { SourceBadge } from "../../shared/SourceBadge";
 
 interface Step3StatsProps {
   character: CharacterSheet;
@@ -29,22 +38,37 @@ interface Step3StatsProps {
 }
 
 export const Step3Stats: React.FC<Step3StatsProps> = ({
-  character, selectedProfile, selectedPeople, computed, arrayPreset, setArrayPreset,
-  handleAutoAssignStats, handleSetStatValue, handleSelectArrayPreset, handleResetPointBuy,
+  character,
+  selectedProfile,
+  selectedPeople,
+  computed,
+  arrayPreset,
+  setArrayPreset,
+  handleAutoAssignStats,
+  handleSetStatValue,
+  handleSelectArrayPreset,
+  handleResetPointBuy,
   isPointBuyEnabled = false,
   onOpenOptions,
 }) => {
-  const isPointBuy = arrayPreset === 'achat' || arrayPreset === 'libre';
+  const isPointBuy = arrayPreset === "achat" || arrayPreset === "libre";
   const showPointBuyCard = isPointBuyEnabled || isPointBuy;
   const [pointBuy, setPointBuy] = useState<PointBuyEvaluation | null>(null);
 
   useEffect(() => {
-    if (!isPointBuy) { setPointBuy(null); return; }
+    if (!isPointBuy) {
+      setPointBuy(null);
+      return;
+    }
     let cancelled = false;
-    commands.evaluatePointBuy(computed.baseStats ?? character.baseStats).then((res) => {
-      if (!cancelled) setPointBuy(res);
-    });
-    return () => { cancelled = true; };
+    commands
+      .evaluatePointBuy(computed.baseStats ?? character.baseStats)
+      .then((res) => {
+        if (!cancelled) setPointBuy(res);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [isPointBuy, computed.baseStats, character.baseStats]);
 
   const formatPointBuyOptionLabel = (v: number): string => {
@@ -53,7 +77,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
     if (v === 0) return `${valStr} (0 pt)`;
     const cost = POINT_BUY_COSTS[v];
     if (cost === undefined) return valStr;
-    return `${valStr} (${cost} ${cost > 1 ? 'pts' : 'pt'})`;
+    return `${valStr} (${cost} ${cost > 1 ? "pts" : "pt"})`;
   };
 
   return (
@@ -65,7 +89,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         <p className="text-xs text-stone-400">
           {showPointBuyCard
             ? "Choisissez une série de valeurs officielle ou la méthode par achat de l'Atlas. Vos modificateurs de peuple s'ajoutent ensuite automatiquement."
-            : 'Choisissez une série de valeurs officielle. Vos modificateurs de peuple s\'ajoutent ensuite automatiquement.'}
+            : "Choisissez une série de valeurs officielle. Vos modificateurs de peuple s'ajoutent ensuite automatiquement."}
         </p>
       </div>
 
@@ -88,7 +112,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             ))}
           </div>
           <div className="text-[11px] text-stone-400 leading-tight">
-            Privilégiez vos valeurs les plus fortes (+4, +3, +2) sur ces 3 caractéristiques.
+            Privilégiez vos valeurs les plus fortes (+4, +3, +2) sur ces 3
+            caractéristiques.
           </div>
         </div>
 
@@ -98,13 +123,17 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             Modificateurs raciaux ({selectedPeople.name}) :
           </div>
           {(() => {
-            const entries = Object.entries(computed.racialBonusStats).filter(([, val]) => val !== 0);
+            const entries = Object.entries(computed.racialBonusStats).filter(
+              ([, val]) => val !== 0,
+            );
             const bonuses = entries.filter(([, val]) => val > 0);
             const maluses = entries.filter(([, val]) => val < 0);
             return (
               <div className="space-y-1 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">Bonus :</span>
+                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">
+                    Bonus :
+                  </span>
                   {bonuses.length > 0 ? (
                     bonuses.map(([code, val]) => (
                       <span
@@ -119,7 +148,9 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">Malus :</span>
+                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">
+                    Malus :
+                  </span>
                   {maluses.length > 0 ? (
                     maluses.map(([code, val]) => (
                       <span
@@ -137,7 +168,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             );
           })()}
           <div className="text-[11px] text-stone-400 leading-tight">
-            Appliqués automatiquement en temps réel sur le total final de vos caractéristiques.
+            Appliqués automatiquement en temps réel sur le total final de vos
+            caractéristiques.
           </div>
           {(() => {
             const ageMods = Object.entries(
@@ -181,8 +213,10 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
           </button>
         </div>
 
-        <div className={`grid grid-cols-1 ${showPointBuyCard ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3`}>
-          {tablesData.characteristicArrays.map(arr => (
+        <div
+          className={`grid grid-cols-1 ${showPointBuyCard ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-3`}
+        >
+          {tablesData.characteristicArrays.map((arr) => (
             <button
               key={arr.id}
               onClick={() => {
@@ -197,15 +231,19 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               }}
               className={`p-3 rounded-lg border text-left transition ${
                 arrayPreset === arr.id
-                  ? 'bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500'
-                  : 'bg-stone-950 border-stone-800 hover:border-stone-700'
+                  ? "bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500"
+                  : "bg-stone-950 border-stone-800 hover:border-stone-700"
               }`}
             >
-              <div className="font-semibold text-sm text-stone-200">{arr.name}</div>
-              <div className="font-mono text-xs text-amber-300 my-1 font-bold">
-                {arr.values.map(v => (v >= 0 ? `+${v}` : v)).join(', ')}
+              <div className="font-semibold text-sm text-stone-200">
+                {arr.name}
               </div>
-              <div className="text-[11px] text-stone-400">{arr.description}</div>
+              <div className="font-mono text-xs text-amber-300 my-1 font-bold">
+                {arr.values.map((v) => (v >= 0 ? `+${v}` : v)).join(", ")}
+              </div>
+              <div className="text-[11px] text-stone-400">
+                {arr.description}
+              </div>
             </button>
           ))}
 
@@ -216,20 +254,22 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               onClick={() => {
                 if (!isPointBuy) {
                   if (handleSelectArrayPreset) {
-                    handleSelectArrayPreset('achat');
+                    handleSelectArrayPreset("achat");
                   } else {
-                    setArrayPreset('achat');
+                    setArrayPreset("achat");
                   }
                 }
               }}
               className={`p-3 rounded-lg border text-left transition ${
                 isPointBuy
-                  ? 'bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500'
-                  : 'bg-stone-950 border-stone-800 hover:border-stone-700'
+                  ? "bg-amber-950/40 border-amber-500 shadow-md ring-1 ring-amber-500"
+                  : "bg-stone-950 border-stone-800 hover:border-stone-700"
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-semibold text-sm text-stone-200">Méthode par achat</span>
+                <span className="font-semibold text-sm text-stone-200">
+                  Méthode par achat
+                </span>
                 <SourceBadge source="atlas" />
               </div>
               <div className="font-mono text-xs text-amber-300 my-1 font-bold">
@@ -247,7 +287,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             <div className="flex items-center gap-2 text-sky-200">
               <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0" />
               <span>
-                La méthode par achat (Atlas) est désactivée dans les Options, mais vos valeurs actuelles sont conservées intactes.
+                La méthode par achat (Atlas) est désactivée dans les Options,
+                mais vos valeurs actuelles sont conservées intactes.
               </span>
             </div>
             {onOpenOptions && (
@@ -272,13 +313,19 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
           <div className="text-xs text-stone-400">
             {!arrayPreset ? (
               <span className="text-amber-400 font-semibold">
-                Veuillez d'abord sélectionner une méthode d'attribution ci-dessus.
+                Veuillez d'abord sélectionner une méthode d'attribution
+                ci-dessus.
               </span>
             ) : !isPointBuy ? (
               <span>
-                Série active : <strong className="text-amber-300 font-mono">
-                  {tablesData.characteristicArrays.find(a => a.id === arrayPreset)?.values.map(v => (v >= 0 ? `+${v}` : v)).join(', ')}
-                </strong> (échange automatique lors de la sélection)
+                Série active :{" "}
+                <strong className="text-amber-300 font-mono">
+                  {tablesData.characteristicArrays
+                    .find((a) => a.id === arrayPreset)
+                    ?.values.map((v) => (v >= 0 ? `+${v}` : v))
+                    .join(", ")}
+                </strong>{" "}
+                (échange automatique lors de la sélection)
               </span>
             ) : (
               <span>Méthode par achat (valeurs de -1 à +4)</span>
@@ -294,10 +341,10 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 <span
                   className={`font-mono font-bold px-2 py-0.5 rounded border ${
                     pointBuy.remaining === 0 && pointBuy.isValid
-                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700'
+                      ? "bg-emerald-950/60 text-emerald-300 border-emerald-700"
                       : pointBuy.remaining > 0 && pointBuy.isValid
-                      ? 'bg-amber-950/60 text-amber-300 border-amber-700'
-                      : 'bg-red-950/60 text-red-300 border-red-700'
+                        ? "bg-amber-950/60 text-amber-300 border-amber-700"
+                        : "bg-red-950/60 text-red-300 border-red-700"
                   }`}
                 >
                   {pointBuy.remaining} / {pointBuy.totalBudget}
@@ -309,8 +356,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 <span
                   className={`font-mono font-bold px-2 py-0.5 rounded border ${
                     pointBuy.tooManyWeakStats
-                      ? 'bg-red-950/60 text-red-300 border-red-700'
-                      : 'bg-stone-950 text-stone-200 border-stone-700'
+                      ? "bg-red-950/60 text-red-300 border-red-700"
+                      : "bg-stone-950 text-stone-200 border-stone-700"
                   }`}
                 >
                   {pointBuy.weakCount} / {POINT_BUY_MAX_WEAK_STATS} max
@@ -336,21 +383,28 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(['FOR', 'AGI', 'CON', 'PER', 'INT', 'VOL', 'CHA'] as StatCode[]).map(code => {
+          {(
+            ["FOR", "AGI", "CON", "PER", "INT", "VOL", "CHA"] as StatCode[]
+          ).map((code) => {
             const total = computed.finalStats[code];
-            const base = computed.baseStats?.[code] ?? character.baseStats[code] ?? 0;
+            const base =
+              computed.baseStats?.[code] ?? character.baseStats[code] ?? 0;
             const isPrimary = selectedProfile.primaryStats.includes(code);
             const primaryIndex = selectedProfile.primaryStats.indexOf(code);
             const racialMod = computed.racialBonusStats[code] || 0;
             const otherMod =
               computed.otherBonusStats?.[code] ??
-              (computed.pathBonusStats?.[code] ?? 0) + (computed.manualBonusStats?.[code] ?? 0);
+              (computed.pathBonusStats?.[code] ?? 0) +
+                (computed.manualBonusStats?.[code] ?? 0);
 
             // Possible choices in dropdown
-            const currentArray = tablesData.characteristicArrays.find(a => a.id === arrayPreset);
-            const baseChoices = isPointBuy || !currentArray
-              ? [-1, 0, 1, 2, 3, 4]
-              : Array.from(new Set(currentArray.values));
+            const currentArray = tablesData.characteristicArrays.find(
+              (a) => a.id === arrayPreset,
+            );
+            const baseChoices =
+              isPointBuy || !currentArray
+                ? [-1, 0, 1, 2, 3, 4]
+                : Array.from(new Set(currentArray.values));
             if (!baseChoices.includes(base)) {
               baseChoices.push(base);
             }
@@ -366,7 +420,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 const currentCost = base > 0 ? (POINT_BUY_COSTS[base] ?? 0) : 0;
                 const newCost = POINT_BUY_COSTS[v];
                 if (newCost === undefined) return true;
-                const effectiveRemaining = pointBuy.remaining - (base === -1 ? 1 : 0);
+                const effectiveRemaining =
+                  pointBuy.remaining - (base === -1 ? 1 : 0);
                 return newCost - currentCost > effectiveRemaining;
               }
               return true;
@@ -377,8 +432,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 key={code}
                 className={`flex items-center justify-between p-3 rounded-lg border transition ${
                   isPrimary
-                    ? 'bg-stone-900/90 border-amber-800/60 shadow-sm ring-1 ring-amber-600/30'
-                    : 'bg-stone-900 border-stone-800'
+                    ? "bg-stone-900/90 border-amber-800/60 shadow-sm ring-1 ring-amber-600/30"
+                    : "bg-stone-900 border-stone-800"
                 }`}
               >
                 <div className="space-y-1.5">
@@ -395,32 +450,50 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
 
                   <div className="flex items-center gap-1.5">
                     <div className="w-11 h-10 rounded-lg bg-stone-950 border-2 border-amber-500/70 flex flex-col items-center justify-center font-mono shrink-0">
-                      <span className="text-[7px] uppercase text-amber-300/80 font-bold leading-none">TOTAL</span>
-                      <span className={`text-sm font-black leading-tight ${total >= 0 ? 'text-amber-300' : 'text-red-400'}`}>
+                      <span className="text-[7px] uppercase text-amber-300/80 font-bold leading-none">
+                        TOTAL
+                      </span>
+                      <span
+                        className={`text-sm font-black leading-tight ${total >= 0 ? "text-amber-300" : "text-red-400"}`}
+                      >
                         {total >= 0 ? `+${total}` : total}
                       </span>
                     </div>
                     <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
-                      <span className="text-[7px] text-stone-400 uppercase leading-none">Init.</span>
+                      <span className="text-[7px] text-stone-400 uppercase leading-none">
+                        Init.
+                      </span>
                       <span className="text-[11px] font-bold text-stone-200 leading-tight">
                         {base >= 0 ? `+${base}` : base}
                       </span>
                     </div>
                     <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
-                      <span className="text-[7px] text-stone-400 uppercase leading-none">Peuple</span>
+                      <span className="text-[7px] text-stone-400 uppercase leading-none">
+                        Peuple
+                      </span>
                       <span
                         className={`text-[11px] font-bold leading-tight ${
-                          racialMod > 0 ? 'text-emerald-400' : racialMod < 0 ? 'text-red-400' : 'text-stone-500'
+                          racialMod > 0
+                            ? "text-emerald-400"
+                            : racialMod < 0
+                              ? "text-red-400"
+                              : "text-stone-500"
                         }`}
                       >
                         {racialMod > 0 ? `+${racialMod}` : racialMod}
                       </span>
                     </div>
                     <div className="w-10 h-8 rounded bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
-                      <span className="text-[7px] text-stone-400 uppercase leading-none">Autres</span>
+                      <span className="text-[7px] text-stone-400 uppercase leading-none">
+                        Autres
+                      </span>
                       <span
                         className={`text-[11px] font-bold leading-tight ${
-                          otherMod > 0 ? 'text-amber-300' : otherMod < 0 ? 'text-red-400' : 'text-stone-500'
+                          otherMod > 0
+                            ? "text-amber-300"
+                            : otherMod < 0
+                              ? "text-red-400"
+                              : "text-stone-500"
                         }`}
                       >
                         {otherMod > 0 ? `+${otherMod}` : otherMod}
@@ -430,16 +503,24 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 </div>
 
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs text-stone-400 font-medium">Base :</span>
+                  <span className="text-xs text-stone-400 font-medium">
+                    Base :
+                  </span>
                   <select
                     disabled={!arrayPreset}
                     value={base}
-                    onChange={e => handleSetStatValue(code, parseInt(e.target.value, 10))}
+                    onChange={(e) =>
+                      handleSetStatValue(code, parseInt(e.target.value, 10))
+                    }
                     className="bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-500 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    {options.map(v => (
+                    {options.map((v) => (
                       <option key={v} value={v} disabled={isOptionDisabled(v)}>
-                        {isPointBuy ? formatPointBuyOptionLabel(v) : v >= 0 ? `+${v}` : v}
+                        {isPointBuy
+                          ? formatPointBuyOptionLabel(v)
+                          : v >= 0
+                            ? `+${v}`
+                            : v}
                       </option>
                     ))}
                   </select>

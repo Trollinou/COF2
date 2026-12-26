@@ -4,24 +4,24 @@ use crate::engine::age::{
 use crate::engine::equipment::{get_default_equipment_for_profile, sanitize_character_equipment};
 use crate::engine::paths::{
     can_use_voie_du_mage, get_profile_all_pool_path_ids, get_specialist_divine_ability_deity,
-    has_conflicting_path, has_mage_creation_bonus, is_domain_path, is_geo_path_forbidden_for_record,
-    is_historical_geo_path, is_historical_mode, is_historical_path, is_historical_pro_path,
-    is_racial_replacement_path,
+    has_conflicting_path, has_mage_creation_bonus, is_domain_path,
+    is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
+    is_historical_path, is_historical_pro_path, is_racial_replacement_path,
 };
 use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, ALL_STAT_CODES};
 use crate::engine::RulesEngine;
 use crate::models::{
-    AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, InventoryItem, StatBlock,
-    StatCode, StartingAgeCategory, WeaponCategory,
+    AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, InventoryItem,
+    StartingAgeCategory, StatBlock, StatCode, WeaponCategory,
 };
 use crate::rules::{PeopleStatic, RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashMap;
-#[cfg(not(target_arch = "wasm32"))]
-use std::time::{SystemTime, UNIX_EPOCH};
 #[cfg(target_arch = "wasm32")]
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(target_arch = "wasm32")]
 static WASM_CLOCK_MILLIS: AtomicU64 = AtomicU64::new(0);
@@ -177,7 +177,10 @@ fn default_base_stats() -> StatBlock {
 pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
     let (id, updated_at) = generate_character_id_and_timestamp();
     let people_id = rules.default_people_id().unwrap_or("humain").to_string();
-    let profile_id = rules.default_profile_id().unwrap_or("arquebusier").to_string();
+    let profile_id = rules
+        .default_profile_id()
+        .unwrap_or("arquebusier")
+        .to_string();
 
     let people = rules.peoples.get(&people_id);
     let profile = rules.profiles.get(&profile_id);
@@ -220,7 +223,9 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         very_young_bonus: None,
         height: people.map(|p| p.height_range.clone()).unwrap_or_default(),
         weight: people.map(|p| p.weight_range.clone()).unwrap_or_default(),
-        physical_traits: people.map(|p| p.physical_traits.clone()).unwrap_or_default(),
+        physical_traits: people
+            .map(|p| p.physical_traits.clone())
+            .unwrap_or_default(),
         languages: Vec::new(),
         secondary_talents: Vec::new(),
         background: String::new(),
@@ -266,7 +271,12 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
         inventory: default_starting_inventory(rules),
         magic_items: Vec::new(),
         magic_rules: None,
-        coins: Coins { pa: 12, pc: 0, po: 0, pp: 0 },
+        coins: Coins {
+            pa: 12,
+            pc: 0,
+            po: 0,
+            pp: 0,
+        },
     };
 
     if let Ok(computed) = RulesEngine::compute_sheet(&record, rules) {
@@ -350,7 +360,10 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
     }
 }
 
-fn default_racial_stat_choices(people: &PeopleStatic, preserve_empty_choices: bool) -> Vec<StatCode> {
+fn default_racial_stat_choices(
+    people: &PeopleStatic,
+    preserve_empty_choices: bool,
+) -> Vec<StatCode> {
     if preserve_empty_choices {
         return Vec::new();
     }
@@ -721,10 +734,7 @@ pub fn evaluate_point_buy_stats(base_stats: &StatBlock) -> PointBuyEvaluation {
 }
 
 /// Détecte le tableau de caractéristiques prédéfini correspondant, ou `"achat"`.
-pub fn detect_characteristic_array_preset(
-    base_stats: &StatBlock,
-    rules: &RulesDatabase,
-) -> String {
+pub fn detect_characteristic_array_preset(base_stats: &StatBlock, rules: &RulesDatabase) -> String {
     let mut current: Vec<i32> = ALL_STAT_CODES
         .iter()
         .map(|code| base_stats.get(*code))
@@ -792,7 +802,9 @@ fn prune_invalid_wizard_paths(
             updated.deity = None;
             updated.divine_ability_replaced_path_id = None;
         }
-        updated.acquired_abilities.retain(|a| &a.path_id != invalid_id);
+        updated
+            .acquired_abilities
+            .retain(|a| &a.path_id != invalid_id);
     }
 
     if !is_hist {
@@ -948,7 +960,9 @@ pub fn select_profile_with_defaults(
         record
             .selected_path_ids
             .iter()
-            .filter(|id| is_historical_path(id, rules) && !is_geo_path_forbidden_for_record(&temp, id))
+            .filter(|id| {
+                is_historical_path(id, rules) && !is_geo_path_forbidden_for_record(&temp, id)
+            })
             .cloned()
             .collect()
     } else {
@@ -1123,8 +1137,7 @@ pub fn toggle_wizard_profile_path(
             new_profile_paths.contains(&a.path_id)
                 || existing_historical.contains(&a.path_id)
                 || (!third_path.is_empty()
-                    && (a.path_id == third_path
-                        || (is_special_third && a.path_id == racial_path)))
+                    && (a.path_id == third_path || (is_special_third && a.path_id == racial_path)))
         })
         .cloned()
         .collect();

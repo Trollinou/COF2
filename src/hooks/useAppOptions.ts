@@ -1,5 +1,5 @@
-import { commands } from '@platform';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { commands } from "@platform";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   APP_OPTIONS_STORAGE_KEY,
   type AppOptions,
@@ -16,11 +16,11 @@ import {
   parseAppOptions,
   parseUnlockedBooks,
   sanitizeOptionsForUnlocks,
-} from '../config/sourceBooks';
+} from "../config/sourceBooks";
 
 const DEV_UNLOCKED_BOOKS: UnlockedBooks = { atlas: true, compagnon: true };
 const IS_DEV_BOOKS_UNLOCKED =
-  import.meta.env.DEV && import.meta.env.VITE_DEV_UNLOCK_BOOKS === 'true';
+  import.meta.env.DEV && import.meta.env.VITE_DEV_UNLOCK_BOOKS === "true";
 
 function readStoredUnlockedBooks(): UnlockedBooks {
   try {
@@ -106,8 +106,8 @@ export function useAppOptions() {
         return next;
       });
     };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
   const unlockedBooks = IS_DEV_BOOKS_UNLOCKED
@@ -121,8 +121,8 @@ export function useAppOptions() {
 
   const unlockBook = useCallback((book: ExtensionBookId) => {
     const next = mergeUnlockedBooks(readStoredUnlockedBooks(), {
-      atlas: book === 'atlas',
-      compagnon: book === 'compagnon',
+      atlas: book === "atlas",
+      compagnon: book === "compagnon",
     });
     if (!IS_DEV_BOOKS_UNLOCKED) {
       persistUnlockedBooksToLocalStorage(next);
@@ -194,7 +194,7 @@ export function useAppOptions() {
           variableStartingAge: enabled,
           evilDeities: enabled,
           historicalPaths: enabled,
-          magicSetting: enabled ? prev.atlasRules.magicSetting : 'classic',
+          magicSetting: enabled ? prev.atlasRules.magicSetting : "classic",
         },
       }));
     },

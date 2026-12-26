@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { commands } from '@platform';
-import { type AppOptions, isBookSourceEnabled } from '../config/sourceBooks';
+import { useCallback, useMemo, useRef, useState } from "react";
+import { commands } from "@platform";
+import { type AppOptions, isBookSourceEnabled } from "../config/sourceBooks";
 import {
   ALL_STAT_CODES,
   PEOPLES,
@@ -8,13 +8,13 @@ import {
   getPeopleById,
   getProfileById,
   getWeaponById,
-} from '../engine/compendium';
-import { computeSheetAsync } from '../engine/rustBridge';
-import type { CharacterSheet, ProfileFamily, StatCode } from '../types/cof2';
-import { computePeopleAgeBrackets } from '../utils/ageCategories';
-import { createWeaponInstance } from '../utils/weaponFactory';
-import { useComputedSheet } from './useComputedSheet';
-import { useWizardValidation } from './wizard/useWizardValidation';
+} from "../engine/compendium";
+import { computeSheetAsync } from "../engine/rustBridge";
+import type { CharacterSheet, ProfileFamily, StatCode } from "../types/cof2";
+import { computePeopleAgeBrackets } from "../utils/ageCategories";
+import { createWeaponInstance } from "../utils/weaponFactory";
+import { useComputedSheet } from "./useComputedSheet";
+import { useWizardValidation } from "./wizard/useWizardValidation";
 import {
   type PeopleStatFilters,
   createZeroStats,
@@ -24,7 +24,7 @@ import {
   rollRandomFlaw,
   rollRandomIdeal,
   rollStartingPursePa,
-} from './wizard/wizardHelpers';
+} from "./wizard/wizardHelpers";
 
 export function useWizardState(
   character: CharacterSheet,
@@ -42,9 +42,9 @@ export function useWizardState(
   const mutationRequestIdRef = useRef(0);
 
   const initialPreset = useMemo(() => {
-    if (!character.statArrayPreset) return '';
-    return character.statArrayPreset === 'libre'
-      ? 'achat'
+    if (!character.statArrayPreset) return "";
+    return character.statArrayPreset === "libre"
+      ? "achat"
       : character.statArrayPreset;
   }, [character.statArrayPreset]);
 
@@ -52,23 +52,24 @@ export function useWizardState(
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>(
     {},
   );
-  const [peopleSearch, setPeopleSearch] = useState<string>('');
-  const [peopleStatFilters, setPeopleStatFilters] =
-    useState<PeopleStatFilters>({});
+  const [peopleSearch, setPeopleSearch] = useState<string>("");
+  const [peopleStatFilters, setPeopleStatFilters] = useState<PeopleStatFilters>(
+    {},
+  );
   const [profileFamilyFilter, setProfileFamilyFilter] = useState<
-    ProfileFamily | 'all'
-  >('all');
-  const [profileSearch, setProfileSearch] = useState<string>('');
+    ProfileFamily | "all"
+  >("all");
+  const [profileSearch, setProfileSearch] = useState<string>("");
   const [profileStatFilters, setProfileStatFilters] = useState<StatCode[]>([]);
 
   const togglePeopleStatFilter = useCallback((stat: StatCode) => {
     setPeopleStatFilters((prev) => {
       const current = prev[stat];
       if (!current) {
-        return { ...prev, [stat]: 'bonus' };
+        return { ...prev, [stat]: "bonus" };
       }
-      if (current === 'bonus') {
-        return { ...prev, [stat]: 'malus' };
+      if (current === "bonus") {
+        return { ...prev, [stat]: "malus" };
       }
       const { [stat]: _, ...rest } = prev;
       return rest;
@@ -210,7 +211,7 @@ export function useWizardState(
         }
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.error('[useWizardState] handleSelectProfile error:', err);
+          console.error("[useWizardState] handleSelectProfile error:", err);
         }
       }
     },
@@ -235,7 +236,7 @@ export function useWizardState(
       onFinish();
     } catch (err) {
       if (import.meta.env.DEV) {
-        console.error('[useWizardState] handleFinishWizard error:', err);
+        console.error("[useWizardState] handleFinishWizard error:", err);
       }
     }
   }, [onFinish]);
@@ -261,7 +262,7 @@ export function useWizardState(
         });
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.error('[useWizardState] handleAddWeapon error:', err);
+          console.error("[useWizardState] handleAddWeapon error:", err);
         }
       }
     },
@@ -307,7 +308,7 @@ export function useWizardState(
         latestOnChangeRef.current(updatedRecord);
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.error('[useWizardState] handleSelectPeople error:', err);
+          console.error("[useWizardState] handleSelectPeople error:", err);
         }
       }
     },
@@ -329,7 +330,7 @@ export function useWizardState(
         }
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.error('[useWizardState] handleAutoAssignStats error:', err);
+          console.error("[useWizardState] handleAutoAssignStats error:", err);
         }
       }
     },
@@ -339,8 +340,8 @@ export function useWizardState(
   const handleSelectArrayPreset = useCallback(
     (presetId: string) => {
       setArrayPreset(presetId);
-      if (presetId === 'achat') {
-        update({ baseStats: createZeroStats(), statArrayPreset: 'achat' });
+      if (presetId === "achat") {
+        update({ baseStats: createZeroStats(), statArrayPreset: "achat" });
       } else {
         void handleAutoAssignStats(presetId);
       }
@@ -349,17 +350,17 @@ export function useWizardState(
   );
 
   const handleResetPointBuy = useCallback(() => {
-    setArrayPreset('achat');
-    update({ baseStats: createZeroStats(), statArrayPreset: 'achat' });
+    setArrayPreset("achat");
+    update({ baseStats: createZeroStats(), statArrayPreset: "achat" });
   }, [update]);
 
   const handleSetStatValue = useCallback(
     (targetStat: StatCode, newValue: number) => {
       const cur = latestCharacterRef.current;
-      if (arrayPreset === 'achat' || arrayPreset === 'libre') {
+      if (arrayPreset === "achat" || arrayPreset === "libre") {
         update({
           baseStats: { ...cur.baseStats, [targetStat]: newValue },
-          statArrayPreset: 'achat',
+          statArrayPreset: "achat",
         });
         return;
       }
@@ -389,7 +390,7 @@ export function useWizardState(
       }
     } catch (err) {
       if (import.meta.env.DEV) {
-        console.error('[useWizardState] toggleProfilePath error:', err);
+        console.error("[useWizardState] toggleProfilePath error:", err);
       }
     }
   }, []);

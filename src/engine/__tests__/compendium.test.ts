@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import peoplesData from '../../data/peoples.json';
-import profilesData from '../../data/profiles.json';
+import { describe, expect, it } from "vitest";
+import peoplesData from "../../data/peoples.json";
+import profilesData from "../../data/profiles.json";
 import {
   DEITIES,
   DOMAIN_PATHS,
@@ -21,42 +21,42 @@ import {
   isGeoPathForbidden,
   isPathInProfilePool,
   resolveDeityDivineAbility,
-} from '../compendium';
+} from "../compendium";
 
-describe('compendium mutual path exclusions', () => {
-  it('identifies voie-des-soins and voie-de-la-corruption as mutually exclusive', () => {
-    expect(getConflictingPathId('voie-des-soins')).toBe(
-      'voie-de-la-corruption',
+describe("compendium mutual path exclusions", () => {
+  it("identifies voie-des-soins and voie-de-la-corruption as mutually exclusive", () => {
+    expect(getConflictingPathId("voie-des-soins")).toBe(
+      "voie-de-la-corruption",
     );
-    expect(getConflictingPathId('voie-de-la-corruption')).toBe(
-      'voie-des-soins',
+    expect(getConflictingPathId("voie-de-la-corruption")).toBe(
+      "voie-des-soins",
     );
-    expect(getConflictingPathId('voie-de-la-mort')).toBeNull();
-    expect(getConflictingPathId('voie-de-la-foi')).toBeNull();
+    expect(getConflictingPathId("voie-de-la-mort")).toBeNull();
+    expect(getConflictingPathId("voie-de-la-foi")).toBeNull();
   });
 
-  it('returns an incompatibility reason only when the conflicting path is active', () => {
+  it("returns an incompatibility reason only when the conflicting path is active", () => {
     expect(
-      getPathConflictReason('voie-de-la-corruption', ['voie-des-soins']),
-    ).toBe('Incompatible avec la Voie des soins');
+      getPathConflictReason("voie-de-la-corruption", ["voie-des-soins"]),
+    ).toBe("Incompatible avec la Voie des soins");
     expect(
-      getPathConflictReason('voie-des-soins', ['voie-de-la-corruption']),
-    ).toBe('Incompatible avec la Voie de la corruption');
+      getPathConflictReason("voie-des-soins", ["voie-de-la-corruption"]),
+    ).toBe("Incompatible avec la Voie de la corruption");
 
     expect(
-      getPathConflictReason('voie-de-la-corruption', [
-        'voie-de-la-foi',
-        'voie-de-la-mort',
+      getPathConflictReason("voie-de-la-corruption", [
+        "voie-de-la-foi",
+        "voie-de-la-mort",
       ]),
     ).toBeNull();
     expect(
-      getPathConflictReason('voie-de-la-mort', ['voie-des-soins']),
+      getPathConflictReason("voie-de-la-mort", ["voie-des-soins"]),
     ).toBeNull();
   });
 });
 
-describe('compendium deities & specialist divine abilities', () => {
-  it('contains all 52 deities with resolvable divine abilities', () => {
+describe("compendium deities & specialist divine abilities", () => {
+  it("contains all 52 deities with resolvable divine abilities", () => {
     expect(DEITIES).toHaveLength(52);
     for (const deity of DEITIES) {
       const resolved = resolveDeityDivineAbility(deity);
@@ -65,7 +65,7 @@ describe('compendium deities & specialist divine abilities', () => {
     }
   });
 
-  it('filters evil deities by Atlas option while preserving Méphistère under Compagnon or existing selection', () => {
+  it("filters evil deities by Atlas option while preserving Méphistère under Compagnon or existing selection", () => {
     const baseOnly = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
@@ -77,14 +77,14 @@ describe('compendium deities & specialist divine abilities', () => {
       isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: false,
     });
-    expect(compagnonOnly.evil.map((d) => d.name)).toEqual(['Méphistère']);
+    expect(compagnonOnly.evil.map((d) => d.name)).toEqual(["Méphistère"]);
 
     const withCurrentAtlas = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
-      currentDeityName: 'Khalima',
+      currentDeityName: "Khalima",
     });
-    expect(withCurrentAtlas.evil.map((d) => d.name)).toEqual(['Khalima']);
+    expect(withCurrentAtlas.evil.map((d) => d.name)).toEqual(["Khalima"]);
 
     const allEnabled = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: true,
@@ -93,112 +93,124 @@ describe('compendium deities & specialist divine abilities', () => {
     expect(allEnabled.evil).toHaveLength(21);
   });
 
-  it('resolves effective replaced rank for specialist priests without domain path', () => {
-    const khalima = getDeityByName('Khalima');
-    expect(khalima?.sacredWeaponIds).toEqual(['stylet']);
+  it("resolves effective replaced rank for specialist priests without domain path", () => {
+    const khalima = getDeityByName("Khalima");
+    expect(khalima?.sacredWeaponIds).toEqual(["stylet"]);
 
     const specialistChar = {
-      profileId: 'pretre',
-      deity: 'Méphistère',
-      divineAbilityReplacedPathId: 'voie-de-la-priere',
-      selectedPathIds: ['voie-de-la-foi', 'voie-de-la-priere', 'voie-de-l-humain'],
+      profileId: "pretre",
+      deity: "Méphistère",
+      divineAbilityReplacedPathId: "voie-de-la-priere",
+      selectedPathIds: [
+        "voie-de-la-foi",
+        "voie-de-la-priere",
+        "voie-de-l-humain",
+      ],
     };
     const info = getSpecialistDivineAbilityInfo(specialistChar);
-    expect(info?.rankData.title).toBe('Discrétion');
+    expect(info?.rankData.title).toBe("Discrétion");
 
-    const effective = getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1);
+    const effective = getEffectivePathRank(
+      specialistChar,
+      "voie-de-la-priere",
+      1,
+    );
     expect(effective.isDivineAbility).toBe(true);
-    expect(effective.rankData?.title).toBe('Discrétion');
-    expect(effective.replacedOriginalTitle).toBe('Bénédiction');
+    expect(effective.rankData?.title).toBe("Discrétion");
+    expect(effective.replacedOriginalTitle).toBe("Bénédiction");
 
-    const nonReplaced = getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1);
+    const nonReplaced = getEffectivePathRank(
+      specialistChar,
+      "voie-de-la-foi",
+      1,
+    );
     expect(nonReplaced.isDivineAbility).toBe(false);
   });
 });
 
-describe('compendium historical paths (Atlas)', () => {
-  it('loads 9 geographical paths and 8 professional paths', () => {
+describe("compendium historical paths (Atlas)", () => {
+  it("loads 9 geographical paths and 8 professional paths", () => {
     expect(HISTORICAL_GEO_PATHS).toHaveLength(9);
     expect(HISTORICAL_PRO_PATHS).toHaveLength(8);
   });
 
-  it('forbids Cités and Campagnes for wood elf or half-elf with wood elf path', () => {
-    const elf = { peopleId: 'elfe-sylvain', selectedPathIds: [] };
-    expect(isGeoPathForbidden(elf, 'voie-des-cites')).toBe(true);
-    expect(isGeoPathForbidden(elf, 'voie-des-campagnes')).toBe(true);
-    expect(isGeoPathForbidden(elf, 'voie-des-forets')).toBe(false);
+  it("forbids Cités and Campagnes for wood elf or half-elf with wood elf path", () => {
+    const elf = { peopleId: "elfe-sylvain", selectedPathIds: [] };
+    expect(isGeoPathForbidden(elf, "voie-des-cites")).toBe(true);
+    expect(isGeoPathForbidden(elf, "voie-des-campagnes")).toBe(true);
+    expect(isGeoPathForbidden(elf, "voie-des-forets")).toBe(false);
 
     const halfElfWithWood = {
-      peopleId: 'demi-elfe',
-      selectedPathIds: ['voie-de-l-elfe-sylvain'],
+      peopleId: "demi-elfe",
+      selectedPathIds: ["voie-de-l-elfe-sylvain"],
     };
-    expect(isGeoPathForbidden(halfElfWithWood, 'voie-des-cites')).toBe(true);
+    expect(isGeoPathForbidden(halfElfWithWood, "voie-des-cites")).toBe(true);
   });
 
-  it('adapts Lumière des étoiles (+5) and Elfe sauvage alias and Seconde peau armors', () => {
+  it("adapts Lumière des étoiles (+5) and Elfe sauvage alias and Seconde peau armors", () => {
     const wildElf = {
-      peopleId: 'elfe-sylvain',
-      profileId: 'rodeur',
+      peopleId: "elfe-sylvain",
+      profileId: "rodeur",
       useHistoricalPaths: true,
       wildElfAlias: true,
-      selectedPathIds: ['voie-de-l-elfe-sylvain', 'voie-des-marais'],
+      selectedPathIds: ["voie-de-l-elfe-sylvain", "voie-des-marais"],
     };
-    expect(getEffectivePeopleDisplayName(wildElf, null)).toBe('Elfe sauvage');
-    const eff = getEffectivePathRank(wildElf, 'voie-de-l-elfe-sylvain', 1);
-    expect(eff.rankData?.description).toContain('+5');
-    expect(eff.rankData?.description).toContain('en marécages');
+    expect(getEffectivePeopleDisplayName(wildElf, null)).toBe("Elfe sauvage");
+    const eff = getEffectivePathRank(wildElf, "voie-de-l-elfe-sylvain", 1);
+    expect(eff.rankData?.description).toContain("+5");
+    expect(eff.rankData?.description).toContain("en marécages");
 
-    const armors = getEligibleSecondePeauArmors('humain');
-    expect(armors.some((a) => a.id === 'chemise-mailles')).toBe(true);
-    expect(armors.some((a) => a.id === 'plaque-complete')).toBe(false);
-    expect(armors.some((a) => a.id === 'cotte-ecorce')).toBe(false);
+    const armors = getEligibleSecondePeauArmors("humain");
+    expect(armors.some((a) => a.id === "chemise-mailles")).toBe(true);
+    expect(armors.some((a) => a.id === "plaque-complete")).toBe(false);
+    expect(armors.some((a) => a.id === "cotte-ecorce")).toBe(false);
   });
 });
 
-describe('compendium alphabetical ordering', () => {
-  it('sorts PEOPLES alphabetically in French regardless of source', () => {
+describe("compendium alphabetical ordering", () => {
+  it("sorts PEOPLES alphabetically in French regardless of source", () => {
     expect(PEOPLES).toHaveLength(peoplesData.length);
-    expect(PEOPLES[0].id).toBe('ame-forgee');
+    expect(PEOPLES[0].id).toBe("ame-forgee");
 
     for (let i = 1; i < PEOPLES.length; i += 1) {
       expect(
-        PEOPLES[i - 1].name.localeCompare(PEOPLES[i].name, 'fr', {
-          sensitivity: 'base',
+        PEOPLES[i - 1].name.localeCompare(PEOPLES[i].name, "fr", {
+          sensitivity: "base",
         }),
       ).toBeLessThanOrEqual(0);
     }
 
     const indexOf = (id: string) => PEOPLES.findIndex((p) => p.id === id);
-    expect(indexOf('demi-elfe')).toBeLessThan(indexOf('demi-ogre'));
-    expect(indexOf('demi-ogre')).toBeLessThan(indexOf('demi-orc'));
-    expect(indexOf('elfe-profondeurs')).toBeLessThan(indexOf('elfe-haut'));
-    expect(indexOf('farfadet')).toBeLessThan(indexOf('fee'));
-    expect(indexOf('fee')).toBeLessThan(indexOf('felis'));
+    expect(indexOf("demi-elfe")).toBeLessThan(indexOf("demi-ogre"));
+    expect(indexOf("demi-ogre")).toBeLessThan(indexOf("demi-orc"));
+    expect(indexOf("elfe-profondeurs")).toBeLessThan(indexOf("elfe-haut"));
+    expect(indexOf("farfadet")).toBeLessThan(indexOf("fee"));
+    expect(indexOf("fee")).toBeLessThan(indexOf("felis"));
   });
 
-  it('sorts PROFILES alphabetically in French regardless of source and family', () => {
+  it("sorts PROFILES alphabetically in French regardless of source and family", () => {
     expect(PROFILES).toHaveLength(profilesData.length);
 
     for (let i = 1; i < PROFILES.length; i += 1) {
       expect(
-        PROFILES[i - 1].name.localeCompare(PROFILES[i].name, 'fr', {
-          sensitivity: 'base',
+        PROFILES[i - 1].name.localeCompare(PROFILES[i].name, "fr", {
+          sensitivity: "base",
         }),
       ).toBeLessThanOrEqual(0);
     }
 
     const indexOf = (id: string) => PROFILES.findIndex((p) => p.id === id);
-    expect(indexOf('arquebusier')).toBeLessThan(indexOf('barbare'));
-    expect(indexOf('barbare')).toBeLessThan(indexOf('barde'));
-    expect(indexOf('barde')).toBeLessThan(indexOf('caravanier'));
-    expect(indexOf('caravanier')).toBeLessThan(indexOf('chamane'));
-    expect(indexOf('chamane')).toBeLessThan(indexOf('chevalier'));
-    expect(indexOf('pretre')).toBeLessThan(indexOf('primaliste'));
+    expect(indexOf("arquebusier")).toBeLessThan(indexOf("barbare"));
+    expect(indexOf("barbare")).toBeLessThan(indexOf("barde"));
+    expect(indexOf("barde")).toBeLessThan(indexOf("caravanier"));
+    expect(indexOf("caravanier")).toBeLessThan(indexOf("chamane"));
+    expect(indexOf("chamane")).toBeLessThan(indexOf("chevalier"));
+    expect(indexOf("pretre")).toBeLessThan(indexOf("primaliste"));
   });
 });
 
-describe('compendium pool & precomputed optimizations', () => {
-  it('includes both core and optional paths in isPathInProfilePool', () => {
+describe("compendium pool & precomputed optimizations", () => {
+  it("includes both core and optional paths in isPathInProfilePool", () => {
     const profileWithOptional = PROFILES.find(
       (p) => (p.optionalPaths?.length ?? 0) > 0,
     );
@@ -209,36 +221,36 @@ describe('compendium pool & precomputed optimizations', () => {
     const optionalPathId = profileWithOptional.optionalPaths?.[0] as string;
     expect(isPathInProfilePool(profileWithOptional, corePathId)).toBe(true);
     expect(isPathInProfilePool(profileWithOptional, optionalPathId)).toBe(true);
-    expect(isPathInProfilePool(profileWithOptional, 'voie-inexistante')).toBe(
+    expect(isPathInProfilePool(profileWithOptional, "voie-inexistante")).toBe(
       false,
     );
     expect(isPathInProfilePool(undefined, corePathId)).toBe(false);
     expect(getProfileById(profileWithOptional.id)).toBe(profileWithOptional);
   });
 
-  it('returns precomputed DOMAIN_PATHS from getDomainPaths()', () => {
+  it("returns precomputed DOMAIN_PATHS from getDomainPaths()", () => {
     expect(getDomainPaths()).toBe(DOMAIN_PATHS);
     expect(DOMAIN_PATHS.length).toBeGreaterThan(0);
-    expect(DOMAIN_PATHS.every((p) => p.type === 'domain')).toBe(true);
+    expect(DOMAIN_PATHS.every((p) => p.type === "domain")).toBe(true);
   });
 
-  it('produces identical results when precomputedDivineInfo is passed to getEffectivePathRank', () => {
+  it("produces identical results when precomputedDivineInfo is passed to getEffectivePathRank", () => {
     const specialistChar = {
-      profileId: 'pretre',
-      deity: 'Méphistère',
-      divineAbilityReplacedPathId: 'voie-de-la-priere',
+      profileId: "pretre",
+      deity: "Méphistère",
+      divineAbilityReplacedPathId: "voie-de-la-priere",
       selectedPathIds: [
-        'voie-de-la-foi',
-        'voie-de-la-priere',
-        'voie-de-l-humain',
+        "voie-de-la-foi",
+        "voie-de-la-priere",
+        "voie-de-l-humain",
       ],
     };
     const info = getSpecialistDivineAbilityInfo(specialistChar);
     expect(
-      getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1, info),
-    ).toEqual(getEffectivePathRank(specialistChar, 'voie-de-la-priere', 1));
+      getEffectivePathRank(specialistChar, "voie-de-la-priere", 1, info),
+    ).toEqual(getEffectivePathRank(specialistChar, "voie-de-la-priere", 1));
     expect(
-      getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1, info),
-    ).toEqual(getEffectivePathRank(specialistChar, 'voie-de-la-foi', 1));
+      getEffectivePathRank(specialistChar, "voie-de-la-foi", 1, info),
+    ).toEqual(getEffectivePathRank(specialistChar, "voie-de-la-foi", 1));
   });
 });

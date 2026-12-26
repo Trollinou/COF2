@@ -1,4 +1,4 @@
-import type React from 'react';
+import type React from "react";
 import {
   FileDown,
   FolderOpen,
@@ -10,14 +10,14 @@ import {
   Undo2,
   Redo2,
   Settings,
-} from 'lucide-react';
-import type { CharacterSheet } from '../types/cof2';
-import appLogo from '../assets/icon.png';
+} from "lucide-react";
+import type { CharacterSheet } from "../types/cof2";
+import appLogo from "../assets/icon.png";
 
 interface NavbarProps {
   character: CharacterSheet;
-  activeTab: 'wizard' | 'sheet' | 'pdf';
-  setActiveTab: (tab: 'wizard' | 'sheet' | 'pdf') => void;
+  activeTab: "wizard" | "sheet" | "pdf";
+  setActiveTab: (tab: "wizard" | "sheet" | "pdf") => void;
   onNewCharacter: () => void;
   onSave: () => void;
   onLoad: () => void;
@@ -78,20 +78,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Creation & Level-Up Group */}
             <div className="flex items-center space-x-1.5 shrink-0">
               <button
-                onClick={() => setActiveTab('wizard')}
+                onClick={() => setActiveTab("wizard")}
                 disabled={isCreationCompleted && isCharacterLocked}
                 title={
                   isCreationCompleted && isCharacterLocked
-                    ? 'Ouvrage requis non déverrouillé — impossible de modifier ce personnage'
-                    : 'Assistant de Création'
+                    ? "Ouvrage requis non déverrouillé — impossible de modifier ce personnage"
+                    : "Assistant de Création"
                 }
                 className={`flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-                  activeTab === 'wizard'
-                    ? 'bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm border border-indigo-400/70'
-                    : 'bg-indigo-950/70 hover:bg-indigo-900/90 text-indigo-300 border border-indigo-700/60 shadow-sm font-semibold'
+                  activeTab === "wizard"
+                    ? "bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm border border-indigo-400/70"
+                    : "bg-indigo-950/70 hover:bg-indigo-900/90 text-indigo-300 border border-indigo-700/60 shadow-sm font-semibold"
                 }`}
               >
-                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'wizard' ? 'text-white' : 'text-indigo-400'}`} />
+                <Sparkles
+                  className={`w-3.5 h-3.5 shrink-0 ${activeTab === "wizard" ? "text-white" : "text-indigo-400"}`}
+                />
                 <span>Assistant</span>
               </button>
 
@@ -102,8 +104,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   !isCreationCompleted
                     ? "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau"
                     : isCharacterLocked
-                      ? 'Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage'
-                      : 'Faire progresser le personnage au niveau supérieur'
+                      ? "Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage"
+                      : "Faire progresser le personnage au niveau supérieur"
                 }
                 className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-semibold whitespace-nowrap bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-950/70 transition"
               >
@@ -142,17 +144,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Sheet & Printable View Switcher */}
             <nav className="inline-flex items-center bg-stone-900/90 p-1 rounded-lg border border-stone-800/80 shadow-inner whitespace-nowrap shrink-0">
               <button
-                onClick={() => isCreationCompleted && setActiveTab('sheet')}
+                onClick={() => isCreationCompleted && setActiveTab("sheet")}
                 disabled={!isCreationCompleted}
                 title={
                   isCreationCompleted
-                    ? 'Fiche de Personnage'
+                    ? "Fiche de Personnage"
                     : "Validez l'étape 7 (Bilan) de l'Assistant pour accéder à la fiche"
                 }
                 className={`flex items-center justify-center space-x-1.5 h-7 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-                  activeTab === 'sheet'
-                    ? 'bg-amber-600 text-stone-950 font-bold shadow-sm'
-                    : 'text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium'
+                  activeTab === "sheet"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
+                    : "text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium"
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -160,17 +162,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               <button
-                onClick={() => isCreationCompleted && setActiveTab('pdf')}
+                onClick={() => isCreationCompleted && setActiveTab("pdf")}
                 disabled={!isCreationCompleted}
                 title={
                   isCreationCompleted
-                    ? 'Fiche Imprimable / Export PDF (Cmd/Ctrl+P)'
+                    ? "Fiche Imprimable / Export PDF (Cmd/Ctrl+P)"
                     : "Validez l'étape 7 (Bilan) de l'Assistant pour accéder à l'aperçu PDF"
                 }
                 className={`flex items-center justify-center space-x-1.5 h-7 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-                  activeTab === 'pdf'
-                    ? 'bg-amber-600 text-stone-950 font-bold shadow-sm'
-                    : 'text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium'
+                  activeTab === "pdf"
+                    ? "bg-amber-600 text-stone-950 font-bold shadow-sm"
+                    : "text-stone-300 hover:text-stone-100 hover:bg-stone-800/60 font-medium"
                 }`}
               >
                 <Printer className="w-3.5 h-3.5 shrink-0" />
@@ -203,17 +205,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onSave}
               title={
                 isDirty
-                  ? 'Modifications non sauvegardées — Sauvegarder (.cof2) (Cmd/Ctrl+S)'
-                  : 'Sauvegarder le personnage (.cof2) (Cmd/Ctrl+S)'
+                  ? "Modifications non sauvegardées — Sauvegarder (.cof2) (Cmd/Ctrl+S)"
+                  : "Sauvegarder le personnage (.cof2) (Cmd/Ctrl+S)"
               }
               className={`relative flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs whitespace-nowrap transition ${
                 isDirty
-                  ? 'font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 border border-amber-500/60 shadow-sm'
-                  : 'font-medium bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 hover:border-stone-700'
+                  ? "font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 border border-amber-500/60 shadow-sm"
+                  : "font-medium bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 hover:border-stone-700"
               }`}
             >
               <FileDown
-                className={`w-3.5 h-3.5 shrink-0 ${isDirty ? 'text-stone-950' : 'text-stone-400'}`}
+                className={`w-3.5 h-3.5 shrink-0 ${isDirty ? "text-stone-950" : "text-stone-400"}`}
               />
               <span>Sauver</span>
               {isDirty && (

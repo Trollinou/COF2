@@ -53,10 +53,7 @@ pub fn evaluate_point_buy(base_stats: StatBlock) -> PointBuyEvaluation {
 
 #[tauri::command]
 #[specta::specta]
-pub fn detect_stat_array_preset(
-    base_stats: StatBlock,
-    state: State<'_, AppState>,
-) -> String {
+pub fn detect_stat_array_preset(base_stats: StatBlock, state: State<'_, AppState>) -> String {
     detect_characteristic_array_preset(&base_stats, state.rules)
 }
 

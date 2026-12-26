@@ -1,10 +1,10 @@
-import { useReducer, useCallback, useEffect } from 'react';
-import type { CharacterSheet } from '../types/cof2';
+import { useReducer, useCallback, useEffect } from "react";
+import type { CharacterSheet } from "../types/cof2";
 
 const MAX_HISTORY = 30;
 const COALESCE_WINDOW_MS = 500;
 const IS_MAC =
-  typeof navigator !== 'undefined' &&
+  typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 export interface HistoryState {
@@ -16,13 +16,21 @@ export interface HistoryState {
 }
 
 export type HistoryAction =
-  | { type: 'UNDO' }
-  | { type: 'REDO' }
-  | { type: 'SET'; payload: CharacterSheet; record?: boolean; timestamp?: number }
-  | { type: 'RESET'; payload: CharacterSheet }
-  | { type: 'MARK_SAVED' };
+  | { type: "UNDO" }
+  | { type: "REDO" }
+  | {
+      type: "SET";
+      payload: CharacterSheet;
+      record?: boolean;
+      timestamp?: number;
+    }
+  | { type: "RESET"; payload: CharacterSheet }
+  | { type: "MARK_SAVED" };
 
-function isStructuralChange(prev: CharacterSheet, next: CharacterSheet): boolean {
+function isStructuralChange(
+  prev: CharacterSheet,
+  next: CharacterSheet,
+): boolean {
   return (
     prev.id !== next.id ||
     prev.level !== next.level ||
@@ -43,9 +51,12 @@ function isStructuralChange(prev: CharacterSheet, next: CharacterSheet): boolean
   );
 }
 
-export function characterHistoryReducer(state: HistoryState, action: HistoryAction): HistoryState {
+export function characterHistoryReducer(
+  state: HistoryState,
+  action: HistoryAction,
+): HistoryState {
   switch (action.type) {
-    case 'UNDO': {
+    case "UNDO": {
       if (state.past.length === 0) return state;
       const previous = state.past[state.past.length - 1];
       const newPast = state.past.slice(0, state.past.length - 1);
@@ -57,7 +68,7 @@ export function characterHistoryReducer(state: HistoryState, action: HistoryActi
         lastEditTime: undefined,
       };
     }
-    case 'REDO': {
+    case "REDO": {
       if (state.future.length === 0) return state;
       const next = state.future[0];
       const newFuture = state.future.slice(1);
@@ -69,7 +80,7 @@ export function characterHistoryReducer(state: HistoryState, action: HistoryActi
         lastEditTime: undefined,
       };
     }
-    case 'SET': {
+    case "SET": {
       if (action.payload === state.present) return state;
       if (action.record === false) {
         return {
@@ -99,7 +110,7 @@ export function characterHistoryReducer(state: HistoryState, action: HistoryActi
         lastEditTime: action.timestamp,
       };
     }
-    case 'RESET': {
+    case "RESET": {
       return {
         past: [],
         present: action.payload,
@@ -108,7 +119,7 @@ export function characterHistoryReducer(state: HistoryState, action: HistoryActi
         lastEditTime: undefined,
       };
     }
-    case 'MARK_SAVED': {
+    case "MARK_SAVED": {
       return {
         ...state,
         savedPresent: state.present,
@@ -127,16 +138,16 @@ export function useCharacterHistory(initialCharacter: CharacterSheet) {
     savedPresent: initialCharacter,
   });
 
-  const undo = useCallback(() => dispatch({ type: 'UNDO' }), []);
-  const redo = useCallback(() => dispatch({ type: 'REDO' }), []);
+  const undo = useCallback(() => dispatch({ type: "UNDO" }), []);
+  const redo = useCallback(() => dispatch({ type: "REDO" }), []);
   const setCharacter = useCallback((updated: CharacterSheet, record = true) => {
-    dispatch({ type: 'SET', payload: updated, record, timestamp: Date.now() });
+    dispatch({ type: "SET", payload: updated, record, timestamp: Date.now() });
   }, []);
   const resetCharacter = useCallback((fresh: CharacterSheet) => {
-    dispatch({ type: 'RESET', payload: fresh });
+    dispatch({ type: "RESET", payload: fresh });
   }, []);
   const markSaved = useCallback(() => {
-    dispatch({ type: 'MARK_SAVED' });
+    dispatch({ type: "MARK_SAVED" });
   }, []);
 
   // Keyboard shortcut listener (Cmd+Z / Ctrl+Z / Cmd+Shift+Z / Ctrl+Y)
@@ -145,9 +156,9 @@ export function useCharacterHistory(initialCharacter: CharacterSheet) {
       const active = document.activeElement as HTMLElement | null;
       const tag = active?.tagName;
       const isInputFocused =
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
         Boolean(active?.isContentEditable);
 
       // Let native input undo work when typing inside text controls
@@ -155,21 +166,21 @@ export function useCharacterHistory(initialCharacter: CharacterSheet) {
 
       const modifier = IS_MAC ? e.metaKey : e.ctrlKey;
 
-      if (modifier && e.key.toLowerCase() === 'z') {
+      if (modifier && e.key.toLowerCase() === "z") {
         e.preventDefault();
         if (e.shiftKey) {
           redo();
         } else {
           undo();
         }
-      } else if (modifier && e.key.toLowerCase() === 'y' && !IS_MAC) {
+      } else if (modifier && e.key.toLowerCase() === "y" && !IS_MAC) {
         e.preventDefault();
         redo();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [undo, redo]);
 
   return {

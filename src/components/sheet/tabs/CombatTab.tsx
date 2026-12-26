@@ -1,5 +1,5 @@
-import type React from 'react';
-import { useMemo, useState } from 'react';
+import type React from "react";
+import { useMemo, useState } from "react";
 import type {
   ArmorCustomization,
   ArmorItem,
@@ -10,9 +10,9 @@ import type {
   ProfileData,
   StatCode,
   WeaponItem,
-} from '../../../types/cof2';
-import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from '../../../engine/compendium';
-import { ScalingDiceText } from '../../shared/ScalingDiceText';
+} from "../../../types/cof2";
+import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from "../../../engine/compendium";
+import { ScalingDiceText } from "../../shared/ScalingDiceText";
 import {
   AlertTriangle,
   Crosshair,
@@ -20,14 +20,14 @@ import {
   Sparkles,
   Swords,
   Trash2,
-} from 'lucide-react';
-import { ArmorCustomizerPanel } from './ArmorCustomizerPanel';
-import { WeaponEditorModal } from './WeaponEditorModal';
+} from "lucide-react";
+import { ArmorCustomizerPanel } from "./ArmorCustomizerPanel";
+import { WeaponEditorModal } from "./WeaponEditorModal";
 import {
   formatDefensePropertyBadge,
   formatWeaponElementalSuffix,
   formatWeaponPropertyBadge,
-} from './equipmentLabels';
+} from "./equipmentLabels";
 
 interface CombatTabProps {
   character: CharacterSheet;
@@ -54,11 +54,11 @@ export const CombatTab: React.FC<CombatTabProps> = ({
 
   const equipmentOptions = stats.equipmentOptions;
   const profileRule = profile?.equipmentRules || {
-    maxArmorId: 'chemise-mailles',
-    shieldPermission: 'any',
-    summaryArmor: 'Armure standard',
-    summaryShield: 'Boucliers autorisés',
-    summaryWeapons: 'Armes courantes',
+    maxArmorId: "chemise-mailles",
+    shieldPermission: "any",
+    summaryArmor: "Armure standard",
+    summaryShield: "Boucliers autorisés",
+    summaryWeapons: "Armes courantes",
   };
 
   const allowedArmors = useMemo(
@@ -100,7 +100,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
   const hasShield = Boolean(character.equippedShieldId);
 
   const editingWeapon = editingWeaponId
-    ? character.weapons.find((w) => w.id === editingWeaponId) ?? null
+    ? (character.weapons.find((w) => w.id === editingWeaponId) ?? null)
     : null;
   const editingWeaponBase = editingWeapon
     ? WEAPONS_MAP.get(editingWeapon.weaponRefId)
@@ -121,12 +121,12 @@ export const CombatTab: React.FC<CombatTabProps> = ({
   const armorCustom =
     character.equippedArmorCustom ??
     (character.equippedArmorId
-      ? armorCustomMap[character.equippedArmorId] ?? null
+      ? (armorCustomMap[character.equippedArmorId] ?? null)
       : null);
   const shieldCustom =
     character.equippedShieldCustom ??
     (character.equippedShieldId
-      ? armorCustomMap[character.equippedShieldId] ?? null
+      ? (armorCustomMap[character.equippedShieldId] ?? null)
       : null);
   const armorMagicLevel = stats.magicSummary?.armorMagicLevel ?? 0;
   const shieldMagicLevel = stats.magicSummary?.shieldMagicLevel ?? 0;
@@ -145,9 +145,15 @@ export const CombatTab: React.FC<CombatTabProps> = ({
       }
     }
     if (isShield) {
-      updateCharacter({ equippedShieldCustom: next, armorCustomizations: nextMap });
+      updateCharacter({
+        equippedShieldCustom: next,
+        armorCustomizations: nextMap,
+      });
     } else {
-      updateCharacter({ equippedArmorCustom: next, armorCustomizations: nextMap });
+      updateCharacter({
+        equippedArmorCustom: next,
+        armorCustomizations: nextMap,
+      });
     }
   };
 
@@ -163,7 +169,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
     }
     updateCharacter({
       equippedArmorId: nextId,
-      equippedArmorCustom: nextId ? nextMap[nextId] ?? null : null,
+      equippedArmorCustom: nextId ? (nextMap[nextId] ?? null) : null,
       armorCustomizations: nextMap,
     });
     setEditingArmor(false);
@@ -181,7 +187,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
     }
     updateCharacter({
       equippedShieldId: nextId,
-      equippedShieldCustom: nextId ? nextMap[nextId] ?? null : null,
+      equippedShieldCustom: nextId ? (nextMap[nextId] ?? null) : null,
       armorCustomizations: nextMap,
     });
     setEditingShield(false);
@@ -190,17 +196,17 @@ export const CombatTab: React.FC<CombatTabProps> = ({
   const formatPieceOptionLabel = (piece: ArmorItem, includeMaxAgi: boolean) => {
     const saved = armorCustomMap[piece.id];
     const displayName = saved?.customName?.trim() || piece.name;
-    let suffix = '';
-    if (saved?.tier === 'magic') {
+    let suffix = "";
+    if (saved?.tier === "magic") {
       suffix = ` ★ +${saved.magicBonus}`;
-    } else if (saved?.tier === 'quality') {
-      suffix = ' ★ Qualité';
+    } else if (saved?.tier === "quality") {
+      suffix = " ★ Qualité";
     }
     const defPart =
-      saved?.tier === 'magic' && saved.magicBonus > 0
+      saved?.tier === "magic" && saved.magicBonus > 0
         ? `DEF +${piece.def} +${saved.magicBonus} mag.`
         : `DEF +${piece.def}`;
-    const agiPart = includeMaxAgi ? `, AGI max ${piece.maxAgi ?? '—'}` : '';
+    const agiPart = includeMaxAgi ? `, AGI max ${piece.maxAgi ?? "—"}` : "";
     return `${displayName}${suffix} (${defPart}${agiPart})`;
   };
 
@@ -213,9 +219,11 @@ export const CombatTab: React.FC<CombatTabProps> = ({
             Armure et Bouclier équipés
           </h4>
           <span className="text-xs text-stone-400">
-            Règles :{' '}
-            <strong className="text-amber-300">{profileRule.summaryArmor}</strong>{' '}
-            •{' '}
+            Règles :{" "}
+            <strong className="text-amber-300">
+              {profileRule.summaryArmor}
+            </strong>{" "}
+            •{" "}
             <strong className="text-amber-300">
               {profileRule.summaryShield}
             </strong>
@@ -226,7 +234,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
           {/* Armor Selector */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs text-stone-400">Armure portée</label>
+              <label className="block text-xs text-stone-400">
+                Armure portée
+              </label>
               {equippedArmor && (
                 <button
                   type="button"
@@ -234,19 +244,24 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   className="inline-flex items-center gap-1 text-[11px] text-amber-300 hover:text-amber-200"
                 >
                   <SlidersHorizontal className="w-3 h-3" />
-                  <span>{editingArmor ? 'Masquer options' : 'Personnaliser'}</span>
+                  <span>
+                    {editingArmor ? "Masquer options" : "Personnaliser"}
+                  </span>
                 </button>
               )}
             </div>
             {allowedArmors.length === 0 ? (
               <div className="p-2.5 rounded bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
-                Aucune armure permise pour le profil {profile?.name || 'choisi'}.
+                Aucune armure permise pour le profil {profile?.name || "choisi"}
+                .
               </div>
             ) : (
               <>
                 <select
-                  value={character.equippedArmorId || ''}
-                  onChange={(e) => handleSelectArmor(e.target.value || undefined)}
+                  value={character.equippedArmorId || ""}
+                  onChange={(e) =>
+                    handleSelectArmor(e.target.value || undefined)
+                  }
                   className="w-full bg-stone-950 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:border-amber-500 focus:outline-none"
                 >
                   <option value="">Aucune armure (DEF +0)</option>
@@ -258,14 +273,15 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 </select>
                 {equippedArmor && armorCustom && (
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    {armorCustom.tier === 'quality' && (
+                    {armorCustom.tier === "quality" && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-200 border border-amber-700/60 font-medium">
                         Qualité (-1 malus)
                       </span>
                     )}
-                    {armorCustom.tier === 'magic' && (
+                    {armorCustom.tier === "magic" && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
-                        DEF +{equippedArmor.def} + {armorCustom.magicBonus} mag. (NM {armorMagicLevel})
+                        DEF +{equippedArmor.def} + {armorCustom.magicBonus} mag.
+                        (NM {armorMagicLevel})
                       </span>
                     )}
                     {armorCustom.properties.map((p, idx) => (
@@ -280,11 +296,12 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 )}
                 {(stats.baseArmorPenalty ?? 0) > 0 && (
                   <p className="text-[11px] text-sky-300/90 bg-sky-950/30 border border-sky-800/50 rounded px-2 py-1 mt-1.5">
-                    Malus d&apos;armure (tests AGI/CON) :{' '}
+                    Malus d&apos;armure (tests AGI/CON) :{" "}
                     <strong>-{stats.armorPenalty ?? 0}</strong>
-                    {(stats.armorPenalty ?? 0) < (stats.baseArmorPenalty ?? 0) && (
+                    {(stats.armorPenalty ?? 0) <
+                      (stats.baseArmorPenalty ?? 0) && (
                       <span className="text-emerald-300">
-                        {' '}
+                        {" "}
                         (réduit depuis -{stats.baseArmorPenalty ?? 0})
                       </span>
                     )}
@@ -303,7 +320,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                     baseArmorId={equippedArmor.id}
                     custom={armorCustom}
                     magicLevel={armorMagicLevel}
-                    estimatedPrice={stats.magicSummary?.armorEstimatedPrice ?? null}
+                    estimatedPrice={
+                      stats.magicSummary?.armorEstimatedPrice ?? null
+                    }
                     onChange={(next) =>
                       setArmorCustomForId(equippedArmor.id, next, false)
                     }
@@ -327,19 +346,24 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   className="inline-flex items-center gap-1 text-[11px] text-amber-300 hover:text-amber-200"
                 >
                   <SlidersHorizontal className="w-3 h-3" />
-                  <span>{editingShield ? 'Masquer options' : 'Personnaliser'}</span>
+                  <span>
+                    {editingShield ? "Masquer options" : "Personnaliser"}
+                  </span>
                 </button>
               )}
             </div>
             {allowedShields.length === 0 ? (
               <div className="p-2.5 rounded bg-stone-950 border border-stone-800 text-xs text-stone-400 italic">
-                Aucun bouclier permis pour le profil {profile?.name || 'choisi'}.
+                Aucun bouclier permis pour le profil {profile?.name || "choisi"}
+                .
               </div>
             ) : (
               <>
                 <select
-                  value={character.equippedShieldId || ''}
-                  onChange={(e) => handleSelectShield(e.target.value || undefined)}
+                  value={character.equippedShieldId || ""}
+                  onChange={(e) =>
+                    handleSelectShield(e.target.value || undefined)
+                  }
                   className="w-full bg-stone-950 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-200 focus:border-amber-500 focus:outline-none"
                 >
                   <option value="">Aucun bouclier (DEF +0)</option>
@@ -351,9 +375,10 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                 </select>
                 {equippedShield && shieldCustom && (
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    {shieldCustom.tier === 'magic' && (
+                    {shieldCustom.tier === "magic" && (
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-700/60 font-mono">
-                        DEF +{equippedShield.def} + {shieldCustom.magicBonus} mag. (NM {shieldMagicLevel})
+                        DEF +{equippedShield.def} + {shieldCustom.magicBonus}{" "}
+                        mag. (NM {shieldMagicLevel})
                       </span>
                     )}
                     {shieldCustom.properties.map((p, idx) => (
@@ -374,7 +399,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                     baseArmorId={equippedShield.id}
                     custom={shieldCustom}
                     magicLevel={shieldMagicLevel}
-                    estimatedPrice={stats.magicSummary?.shieldEstimatedPrice ?? null}
+                    estimatedPrice={
+                      stats.magicSummary?.shieldEstimatedPrice ?? null
+                    }
                     onChange={(next) =>
                       setArmorCustomForId(equippedShield.id, next, true)
                     }
@@ -390,7 +417,9 @@ export const CombatTab: React.FC<CombatTabProps> = ({
           <div className="p-3 rounded-lg bg-amber-950/30 border border-amber-800/50 flex items-center space-x-2 text-xs text-amber-300">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong>Attention combat :</strong> Vous avez équipé un bouclier et au moins une arme à deux mains. Le bonus de bouclier ne s&apos;applique pas lorsqu&apos;une arme est maniée à deux mains.
+              <strong>Attention combat :</strong> Vous avez équipé un bouclier
+              et au moins une arme à deux mains. Le bonus de bouclier ne
+              s&apos;applique pas lorsqu&apos;une arme est maniée à deux mains.
             </span>
           </div>
         )}
@@ -412,7 +441,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
             onChange={(e) => {
               if (e.target.value) {
                 addWeapon(e.target.value);
-                e.target.value = '';
+                e.target.value = "";
               }
             }}
             className="bg-stone-800 border border-stone-700 text-xs text-stone-200 rounded px-2 py-1.5 focus:outline-none"
@@ -423,27 +452,27 @@ export const CombatTab: React.FC<CombatTabProps> = ({
             </option>
             <optgroup label="Armes de contact autorisées">
               {allowedWeapons
-                .filter((w) => w.category === 'contact')
+                .filter((w) => w.category === "contact")
                 .map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name} ({w.damage})
                     {w.requiresTwoHands &&
                     people?.equipmentRules?.twoHandedMinDamageDice
                       ? ` [2 mains ${people.name}]`
-                      : ''}
+                      : ""}
                   </option>
                 ))}
             </optgroup>
             <optgroup label="Armes à distance autorisées">
               {allowedWeapons
-                .filter((w) => w.category === 'distance')
+                .filter((w) => w.category === "distance")
                 .map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name} ({w.damage})
                     {w.requiresTwoHands &&
                     people?.equipmentRules?.twoHandedMinDamageDice
                       ? ` [2 mains ${people.name}]`
-                      : ''}
+                      : ""}
                   </option>
                 ))}
             </optgroup>
@@ -463,28 +492,29 @@ export const CombatTab: React.FC<CombatTabProps> = ({
         <div className="space-y-2">
           {character.weapons.length === 0 ? (
             <div className="text-center py-6 text-stone-500 text-sm italic">
-              Aucune arme équipée. Ajoutez une arme depuis le menu déroulant ci-dessus.
+              Aucune arme équipée. Ajoutez une arme depuis le menu déroulant
+              ci-dessus.
             </div>
           ) : (
             character.weapons.map((w) => {
-              const isContact = w.category === 'contact';
+              const isContact = w.category === "contact";
               const atkInfo = stats.computedWeapons?.find(
                 (cw) => cw.weaponId === w.id,
               ) ?? {
                 atkBonus: isContact
                   ? stats.attacks.contact
                   : stats.attacks.distance,
-                statUsed: (isContact ? 'FOR' : 'AGI') as StatCode,
+                statUsed: (isContact ? "FOR" : "AGI") as StatCode,
                 sourceName: undefined,
                 isSubstituted: false,
-                dmBonus: '',
+                dmBonus: "",
                 critMin: 20,
-                critRange: '20',
+                critRange: "20",
                 effectiveDamage: w.damage,
                 effectiveRange: w.range,
                 extraDamageNotes: [] as string[],
                 magicLevel: 0,
-                estimatedPrice: '',
+                estimatedPrice: "",
                 qualityLabel: null,
               };
               const baseW = WEAPONS.find((item) => item.id === w.weaponRefId);
@@ -500,8 +530,8 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   key={w.id}
                   className={`flex items-start justify-between gap-2 p-3 rounded-lg border transition ${
                     isEquipped
-                      ? 'bg-stone-950/70 border-stone-800 hover:border-amber-700/50'
-                      : 'bg-stone-950/35 border-stone-800/60 opacity-65'
+                      ? "bg-stone-950/70 border-stone-800 hover:border-amber-700/50"
+                      : "bg-stone-950/35 border-stone-800/60 opacity-65"
                   }`}
                 >
                   <div className="flex items-start space-x-3 min-w-0">
@@ -522,12 +552,12 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                             Rangée
                           </span>
                         )}
-                        {w.tier === 'quality' && atkInfo.qualityLabel && (
+                        {w.tier === "quality" && atkInfo.qualityLabel && (
                           <span className="text-[10px] bg-amber-950/80 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded">
                             {atkInfo.qualityLabel}
                           </span>
                         )}
-                        {w.tier === 'magic' && (
+                        {w.tier === "magic" && (
                           <span className="text-[10px] bg-purple-950/80 text-purple-200 border border-purple-700/70 px-1.5 py-0.5 rounded font-mono">
                             Magie +{w.magicBonus ?? 0} (NM {atkInfo.magicLevel})
                           </span>
@@ -553,26 +583,30 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                         )}
                       </div>
 
-                      {w.tier === 'magic' && (w.magicProperties?.length ?? 0) > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {(w.magicProperties ?? []).map((p, idx) => (
-                            <span
-                              key={`${p.kind}-${idx}`}
-                              className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950/50 text-purple-200 border border-purple-800/60"
-                            >
-                              {formatWeaponPropertyBadge(p)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      {w.tier === "magic" &&
+                        (w.magicProperties?.length ?? 0) > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {(w.magicProperties ?? []).map((p, idx) => (
+                              <span
+                                key={`${p.kind}-${idx}`}
+                                className="text-[10px] px-1.5 py-0.2 rounded bg-purple-950/50 text-purple-200 border border-purple-800/60"
+                              >
+                                {formatWeaponPropertyBadge(p)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                       <div className="text-xs text-stone-400">
-                        Portée : {atkInfo.effectiveRange || w.range || 'Contact'}
-                        {w.ammo?.kind === 'quality' && ' • Munitions qualité (+1 DM)'}
-                        {w.ammo?.kind === 'magic' && ` • Munitions +${w.ammo.bonus}`}
+                        Portée :{" "}
+                        {atkInfo.effectiveRange || w.range || "Contact"}
+                        {w.ammo?.kind === "quality" &&
+                          " • Munitions qualité (+1 DM)"}
+                        {w.ammo?.kind === "magic" &&
+                          ` • Munitions +${w.ammo.bonus}`}
                         {baseW?.notes ? (
                           <>
-                            {' • '}
+                            {" • "}
                             <ScalingDiceText
                               text={baseW.notes}
                               scalingDie={stats.scalingDie}
@@ -583,7 +617,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                       {(atkInfo.extraDamageNotes?.length ?? 0) > 0 && (
                         <div className="text-[11px] text-purple-300">
                           <ScalingDiceText
-                            text={atkInfo.extraDamageNotes?.join(' • ') ?? ''}
+                            text={atkInfo.extraDamageNotes?.join(" • ") ?? ""}
                             scalingDie={stats.scalingDie}
                           />
                         </div>
@@ -594,7 +628,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   <div className="flex items-start space-x-2 shrink-0">
                     <div className="text-right font-mono">
                       <div className="text-xs text-amber-400 font-bold">
-                        d20{' '}
+                        d20{" "}
                         {atkInfo.atkBonus >= 0
                           ? `+ ${atkInfo.atkBonus}`
                           : `- ${Math.abs(atkInfo.atkBonus)}`}
@@ -605,7 +639,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                             text={atkInfo.effectiveDamage || w.damage}
                             scalingDie={stats.scalingDie}
                           />
-                        </span>{' '}
+                        </span>{" "}
                         {atkInfo.dmBonus}
                         {elemSuffix && (
                           <span className="ml-1 text-purple-300 font-semibold">
@@ -647,7 +681,7 @@ export const CombatTab: React.FC<CombatTabProps> = ({
           weapon={editingWeapon}
           baseWeapon={editingWeaponBase}
           magicLevel={editingWeaponInfo?.magicLevel ?? 0}
-          estimatedPrice={editingWeaponInfo?.estimatedPrice ?? ''}
+          estimatedPrice={editingWeaponInfo?.estimatedPrice ?? ""}
           isRacialTwoHanded={Boolean(
             people?.equipmentRules?.twoHandedMinDamageDice &&
               editingWeaponBase?.hands === 1 &&

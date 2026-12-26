@@ -1,6 +1,6 @@
-import type React from 'react';
-import { useMemo } from 'react';
-import { ChevronDown, ChevronRight, Shield, Sparkles } from 'lucide-react';
+import type React from "react";
+import { useMemo } from "react";
+import { ChevronDown, ChevronRight, Shield, Sparkles } from "lucide-react";
 import {
   getEffectivePathRank,
   getPathById,
@@ -11,10 +11,13 @@ import {
   isHistoricalProPath,
   isPathInProfilePool,
   isRacialReplacementPath,
-} from '../../../engine/compendium';
-import type { CharacterSheet, ComputedCharacterStats } from '../../../types/cof2';
-import { ScalingDiceText } from '../../shared/ScalingDiceText';
-import { AbilityRankItem } from './AbilityRankItem';
+} from "../../../engine/compendium";
+import type {
+  CharacterSheet,
+  ComputedCharacterStats,
+} from "../../../types/cof2";
+import { ScalingDiceText } from "../../shared/ScalingDiceText";
+import { AbilityRankItem } from "./AbilityRankItem";
 
 interface AbilitiesTabProps {
   character: CharacterSheet;
@@ -38,28 +41,28 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
   );
   const acquiredSet = useMemo(
     () =>
-      new Set(
-        character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`),
-      ),
+      new Set(character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`)),
     [character.acquiredAbilities],
   );
   const replacedRacial = useMemo(
     () => getReplacedRacialPath(character),
     [
-      character.peopleId, 
-      character.selectedPathIds, 
-      character.acquiredAbilities, character
+      character.peopleId,
+      character.selectedPathIds,
+      character.acquiredAbilities,
+      character,
     ],
   );
   const specialistInfo = useMemo(
     () => getSpecialistDivineAbilityInfo(character),
     [
-      character.profileId, 
-      character.isHybrid, 
-      character.secondaryProfileId, 
-      character.deity, 
-      character.divineAbilityReplacedPathId, 
-      character.selectedPathIds, character
+      character.profileId,
+      character.isHybrid,
+      character.secondaryProfileId,
+      character.deity,
+      character.divineAbilityReplacedPathId,
+      character.selectedPathIds,
+      character,
     ],
   );
 
@@ -69,8 +72,8 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
         <div className="text-xs text-stone-300">
           <span className="text-amber-400 font-semibold">
             {character.acquiredAbilities.length}
-          </span>{' '}
-          capacités acquises. Budget points de capacités dépensés :{' '}
+          </span>{" "}
+          capacités acquises. Budget points de capacités dépensés :{" "}
           <span className="font-mono text-amber-300">
             {capabilityBudget.spent} / {capabilityBudget.totalEarned}
           </span>
@@ -86,7 +89,7 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
           ? replacedRacial
           : null;
         const isHybrid =
-          pathData.type === 'profile' &&
+          pathData.type === "profile" &&
           mainProfile !== undefined &&
           !isPathInProfilePool(mainProfile, pathData.id);
 
@@ -113,40 +116,40 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                 </span>
                 <span
                   className={`text-[10px] uppercase tracking-wide px-2 py-0.5 rounded ${
-                    pathData.type === 'prestige'
-                      ? 'bg-purple-900/60 text-purple-300 border border-purple-700/50'
+                    pathData.type === "prestige"
+                      ? "bg-purple-900/60 text-purple-300 border border-purple-700/50"
                       : isHybrid
-                        ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
-                        : pathData.id === 'voie-du-mage'
-                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                        ? "bg-indigo-950 text-indigo-300 border border-indigo-800"
+                        : pathData.id === "voie-du-mage"
+                          ? "bg-cyan-950 text-cyan-300 border border-cyan-800"
                           : isHistoricalGeoPath(pathData)
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                            ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
                             : isHistoricalProPath(pathData)
-                              ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
-                              : pathData.type === 'domain'
-                                ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                                : pathData.type === 'racial'
-                                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                                  : 'bg-stone-800 text-stone-400'
+                              ? "bg-indigo-950 text-indigo-300 border border-indigo-800"
+                              : pathData.type === "domain"
+                                ? "bg-amber-950 text-amber-300 border border-amber-800"
+                                : pathData.type === "racial"
+                                  ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                                  : "bg-stone-800 text-stone-400"
                   }`}
                 >
-                  {pathData.type === 'prestige'
-                    ? 'Voie de Prestige'
+                  {pathData.type === "prestige"
+                    ? "Voie de Prestige"
                     : isHybrid
-                      ? 'Voie Hybride'
-                      : pathData.id === 'voie-du-mage'
-                        ? 'Voie du Mage'
+                      ? "Voie Hybride"
+                      : pathData.id === "voie-du-mage"
+                        ? "Voie du Mage"
                         : isHistoricalGeoPath(pathData)
-                          ? 'Origine Géographique'
+                          ? "Origine Géographique"
                           : isHistoricalProPath(pathData)
-                            ? 'Voie Professionnelle'
-                            : pathData.type === 'domain'
-                              ? 'Voie de Domaine'
-                              : pathData.type === 'racial'
-                                ? 'Voie de Peuple'
-                                : 'Voie de Profil'}
+                            ? "Voie Professionnelle"
+                            : pathData.type === "domain"
+                              ? "Voie de Domaine"
+                              : pathData.type === "racial"
+                                ? "Voie de Peuple"
+                                : "Voie de Profil"}
                 </span>
-                {pathData.type === 'domain' && pathData.deity && (
+                {pathData.type === "domain" && pathData.deity && (
                   <span className="text-[11px] text-stone-400">
                     ({pathData.deity} — {pathData.domainTitle})
                   </span>
@@ -168,10 +171,10 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                       key={r.rank}
                       className={`w-6 h-6 rounded flex items-center justify-center text-xs font-mono font-bold ${
                         acquired
-                          ? pathData.type === 'prestige'
-                            ? 'bg-purple-500 text-stone-950 shadow'
-                            : 'bg-amber-500 text-stone-950 shadow'
-                          : 'bg-stone-800 text-stone-500 border border-stone-700'
+                          ? pathData.type === "prestige"
+                            ? "bg-purple-500 text-stone-950 shadow"
+                            : "bg-amber-500 text-stone-950 shadow"
+                          : "bg-stone-800 text-stone-500 border border-stone-700"
                       }`}
                     >
                       {r.rank}
@@ -203,7 +206,9 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
                       }
                       character={character}
                       stats={stats}
-                      replacedRacial={rank.rank === 1 ? pathReplacedRacial : null}
+                      replacedRacial={
+                        rank.rank === 1 ? pathReplacedRacial : null
+                      }
                       divineBadge={
                         effective.isDivineAbility && effective.divineDeityName
                           ? {
@@ -228,7 +233,8 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
           <div className="flex items-center space-x-2 text-xs font-bold text-amber-300 uppercase tracking-wide border-b border-stone-800 pb-2">
             <Shield className="w-4 h-4 text-amber-400" />
             <span>
-              Rappels &amp; Modificateurs actifs ({stats.situationalNotes.length})
+              Rappels &amp; Modificateurs actifs (
+              {stats.situationalNotes.length})
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">

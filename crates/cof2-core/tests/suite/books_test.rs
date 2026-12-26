@@ -1,6 +1,6 @@
 use cof2_core::{
-    detect_required_books, AcquiredAbility, CharacterRecord, ExtensionBookId,
-    LevelProgressionStep, RulesDatabase, RulesEngine, StartingAgeCategory,
+    detect_required_books, AcquiredAbility, CharacterRecord, ExtensionBookId, LevelProgressionStep,
+    RulesDatabase, RulesEngine, StartingAgeCategory,
 };
 
 fn base_record() -> CharacterRecord {

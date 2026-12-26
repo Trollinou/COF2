@@ -21,9 +21,9 @@ use cof2_core::engine::wizard::{get_max_unlocked_wizard_step, validate_wizard_st
 use cof2_core::models::{
     AcquiredAbility, HumanDiversityChoice, LevelProgressionStep, StatBlock, StatCode,
 };
-use std::collections::HashMap;
 use cof2_core::{validate_and_migrate_record, RulesDatabase, RulesEngine, APP_VERSION};
 use serde_json::json;
+use std::collections::HashMap;
 
 #[test]
 fn test_validation_and_migration_repairs_corrupted_and_legacy_records() {
@@ -54,7 +54,10 @@ fn test_validation_and_migration_repairs_corrupted_and_legacy_records() {
     assert_eq!(res.character.level, 3);
     assert!(!res.character.path_rank_choices.contains_key("__proto__"));
     assert_eq!(
-        res.character.path_rank_choices.get("valid_key_1").map(String::as_str),
+        res.character
+            .path_rank_choices
+            .get("valid_key_1")
+            .map(String::as_str),
         Some("opt_a")
     );
 }
@@ -237,7 +240,10 @@ fn test_wizard_coherence_functions() {
 
     // Toggling a 3rd profile path replaces the 2nd profile path
     mage = toggle_wizard_profile_path(&mage, &mage_paths[2], &rules);
-    assert_eq!(mage.selected_path_ids, vec![mage_paths[0].clone(), mage_paths[2].clone()]);
+    assert_eq!(
+        mage.selected_path_ids,
+        vec![mage_paths[0].clone(), mage_paths[2].clone()]
+    );
 
     mage.selected_path_ids.push("voie-du-mage".to_string());
     mage.acquired_abilities.push(AcquiredAbility {
@@ -252,14 +258,19 @@ fn test_wizard_coherence_functions() {
     // Changement vers guerrier : sanitize_wizard_paths doit retirer voie-du-mage et le rang 2
     mage.profile_id = "guerrier".to_string();
     let sanitized = sanitize_wizard_paths(&mage, &rules);
-    assert!(!sanitized.selected_path_ids.contains(&"voie-du-mage".to_string()));
+    assert!(!sanitized
+        .selected_path_ids
+        .contains(&"voie-du-mage".to_string()));
     assert!(!sanitized.acquired_abilities.iter().any(|a| a.rank == 2));
 
     // Auto-assignation du tableau de caractéristiques selon le profil
     let warrior = select_profile_with_defaults(&blank, "guerrier", &rules);
     let assigned = auto_assign_characteristic_array(&warrior, "polyvalent", &rules);
     assert_eq!(assigned.stat_array_preset.as_deref(), Some("polyvalent"));
-    assert_eq!(detect_characteristic_array_preset(&assigned.base_stats, &rules), "polyvalent");
+    assert_eq!(
+        detect_characteristic_array_preset(&assigned.base_stats, &rules),
+        "polyvalent"
+    );
 }
 
 #[test]
@@ -271,7 +282,9 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
 
     // 1. Wizard : Soins bloque Corruption (avec 1 puis 2 voies), puis la désélection débloque
     priest = toggle_wizard_profile_path(&priest, "voie-des-soins", &rules);
-    assert!(priest.selected_path_ids.contains(&"voie-des-soins".to_string()));
+    assert!(priest
+        .selected_path_ids
+        .contains(&"voie-des-soins".to_string()));
 
     let blocked = toggle_wizard_profile_path(&priest, "voie-de-la-corruption", &rules);
     assert!(!blocked
@@ -303,14 +316,15 @@ fn test_priest_soins_and_corruption_mutual_exclusion() {
 
     // 2. Validation étape 4 rejette un record corrompu contenant les deux voies
     let mut invalid_priest = priest.clone();
-    invalid_priest.selected_path_ids.push("voie-des-soins".to_string());
+    invalid_priest
+        .selected_path_ids
+        .push("voie-des-soins".to_string());
     let step4 = validate_wizard_step(4, &invalid_priest, &rules);
     assert!(!step4.valid);
 
     // 3. Montée de niveau : get_accessible_path_ids_for_level_up masque l'antagoniste
     let accessible_with_corruption = get_accessible_path_ids_for_level_up(&priest, &rules);
-    assert!(accessible_with_corruption
-        .contains(&"voie-de-la-corruption".to_string()));
+    assert!(accessible_with_corruption.contains(&"voie-de-la-corruption".to_string()));
     assert!(!accessible_with_corruption.contains(&"voie-des-soins".to_string()));
 
     // Si aucune des deux n'est présente, les deux restent accessibles
@@ -417,27 +431,31 @@ fn test_deities_database_integrity_and_stylet_no_str_damage() {
     let mut priest = select_profile_with_defaults(&blank, "pretre", &rules);
     priest = toggle_wizard_profile_path(&priest, "voie-de-la-foi", &rules);
     priest = toggle_wizard_profile_path(&priest, "voie-de-la-priere", &rules);
-    priest.selected_path_ids.push("voie-de-l-humain".to_string());
+    priest
+        .selected_path_ids
+        .push("voie-de-l-humain".to_string());
     priest.acquired_abilities.push(AcquiredAbility {
         path_id: "voie-de-l-humain".to_string(),
         rank: 1,
     });
     priest.deity = Some("Khalima".to_string());
     priest.base_stats.set(StatCode::FOR, 3);
-    priest.weapons.push(cof2_core::models::CharacterWeaponInstance {
-        id: "w-stylet".to_string(),
-        weapon_ref_id: "stylet".to_string(),
-        name: "Stylet".to_string(),
-        damage: "1d3".to_string(),
-        range: "Contact".to_string(),
-        category: cof2_core::models::WeaponCategory::Contact,
-        bonus_attack: 0,
-        bonus_damage: 0,
-        requires_two_hands: false,
-        attack_stat_used: None,
-        attack_stat_source: None,
-        ..cof2_core::models::CharacterWeaponInstance::default()
-    });
+    priest
+        .weapons
+        .push(cof2_core::models::CharacterWeaponInstance {
+            id: "w-stylet".to_string(),
+            weapon_ref_id: "stylet".to_string(),
+            name: "Stylet".to_string(),
+            damage: "1d3".to_string(),
+            range: "Contact".to_string(),
+            category: cof2_core::models::WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            attack_stat_used: None,
+            attack_stat_source: None,
+            ..cof2_core::models::CharacterWeaponInstance::default()
+        });
 
     let prof = cof2_core::engine::equipment::check_weapon_proficiency(
         "stylet",
@@ -448,7 +466,10 @@ fn test_deities_database_integrity_and_stylet_no_str_damage() {
         &priest.acquired_abilities,
         &rules,
     );
-    assert!(prof.allowed, "Khalima priest should be proficient with stylet");
+    assert!(
+        prof.allowed,
+        "Khalima priest should be proficient with stylet"
+    );
 
     let sheet = RulesEngine::compute_sheet(&priest, &rules).unwrap();
     let stylet_info = sheet
@@ -506,7 +527,9 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
     let mut arcanna = select_profile_with_defaults(&blank, "pretre", &rules);
     arcanna = toggle_wizard_profile_path(&arcanna, "voie-de-la-foi", &rules);
     arcanna = toggle_wizard_profile_path(&arcanna, "voie-de-la-priere", &rules);
-    arcanna.selected_path_ids.push("voie-de-l-humain".to_string());
+    arcanna
+        .selected_path_ids
+        .push("voie-de-l-humain".to_string());
     arcanna.acquired_abilities.push(AcquiredAbility {
         path_id: "voie-de-l-humain".to_string(),
         rank: 1,
@@ -580,9 +603,12 @@ fn test_priest_specialist_divine_ability_creation_levelup_and_rollback() {
 #[test]
 fn test_priest_sacred_weapon_in_equipment_options() {
     let rules = RulesDatabase::global().unwrap();
-    let mut priest = select_profile_with_defaults(&blank_wizard_character_record(rules), "pretre", rules);
+    let mut priest =
+        select_profile_with_defaults(&blank_wizard_character_record(rules), "pretre", rules);
     priest = apply_racial_defaults(&priest, "humain", None, false, rules);
-    priest.selected_path_ids.push("voie-du-domaine-axender".to_string());
+    priest
+        .selected_path_ids
+        .push("voie-du-domaine-axender".to_string());
     priest.deity = Some("Axënder".to_string());
 
     let sheet = RulesEngine::compute_sheet(&priest, rules).unwrap();
@@ -633,11 +659,17 @@ fn test_level_up_and_rollback_preserve_computed_weapons() {
         timestamp: "2026-12-13T00:00:00Z".to_string(),
     };
     let sheet_lvl2 = RulesEngine::apply_level_up(&mut hero, step2, rules).unwrap();
-    assert_eq!(sheet_lvl2.record.weapons[0].attack_stat_used, Some(StatCode::AGI));
+    assert_eq!(
+        sheet_lvl2.record.weapons[0].attack_stat_used,
+        Some(StatCode::AGI)
+    );
     assert!(sheet_lvl2.record.weapons[0].attack_stat_source.is_some());
 
     let sheet_rb = RulesEngine::rollback_to_level(&mut hero, 1, rules).unwrap();
-    assert_eq!(sheet_rb.record.weapons[0].attack_stat_used, Some(StatCode::AGI));
+    assert_eq!(
+        sheet_rb.record.weapons[0].attack_stat_used,
+        Some(StatCode::AGI)
+    );
     assert!(sheet_rb.record.weapons[0].attack_stat_source.is_some());
 }
 
@@ -706,20 +738,37 @@ fn test_global_rules_database_indexes_and_app_version() {
     assert_eq!(rules.peoples.len(), embedded.peoples.len());
     assert_eq!(rules.paths.len(), embedded.paths.len());
 
-    assert_eq!(rules.find_deity("axender").map(|d| d.id.as_str()), Some("axender"));
-    assert_eq!(rules.find_deity("  Axënder  ").map(|d| d.id.as_str()), Some("axender"));
     assert_eq!(
-        rules.find_deity("voie-du-domaine-axender").map(|d| d.id.as_str()),
+        rules.find_deity("axender").map(|d| d.id.as_str()),
         Some("axender")
     );
-    assert_eq!(rules.find_deity("Méphistère").map(|d| d.id.as_str()), Some("mephistere"));
+    assert_eq!(
+        rules.find_deity("  Axënder  ").map(|d| d.id.as_str()),
+        Some("axender")
+    );
+    assert_eq!(
+        rules
+            .find_deity("voie-du-domaine-axender")
+            .map(|d| d.id.as_str()),
+        Some("axender")
+    );
+    assert_eq!(
+        rules.find_deity("Méphistère").map(|d| d.id.as_str()),
+        Some("mephistere")
+    );
 
     assert_eq!(
-        rules.path_owner_profile.get("voie-du-bouclier").map(String::as_str),
+        rules
+            .path_owner_profile
+            .get("voie-du-bouclier")
+            .map(String::as_str),
         Some("guerrier")
     );
     assert_eq!(
-        rules.path_owner_profile.get("voie-de-la-corruption").map(String::as_str),
+        rules
+            .path_owner_profile
+            .get("voie-de-la-corruption")
+            .map(String::as_str),
         Some("pretre")
     );
 

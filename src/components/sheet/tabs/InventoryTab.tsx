@@ -1,21 +1,21 @@
-import type React from 'react';
-import { useState } from 'react';
+import type React from "react";
+import { useState } from "react";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   MagicItem,
-} from '../../../types/cof2';
-import { ADVENTURER_GEAR } from '../../../engine/compendium';
-import { Edit2, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { MagicItemModal } from './MagicItemModal';
-import { MagicSummaryBanner } from './MagicSummaryBanner';
-import { ScalingDiceText } from '../../shared/ScalingDiceText';
+} from "../../../types/cof2";
+import { ADVENTURER_GEAR } from "../../../engine/compendium";
+import { Edit2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { MagicItemModal } from "./MagicItemModal";
+import { MagicSummaryBanner } from "./MagicSummaryBanner";
+import { ScalingDiceText } from "../../shared/ScalingDiceText";
 import {
   EQUIPMENT_SLOT_LABELS,
   formatMagicItemCategoryLabel,
   generateItemId,
   summarizeMagicItemEffect,
-} from './equipmentLabels';
+} from "./equipmentLabels";
 
 interface InventoryTabProps {
   character: CharacterSheet;
@@ -54,18 +54,18 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
     updateCharacter({
       magicItems: magicItems.map((m) => {
         if (m.id !== id) return m;
-        if (m.effect.category === 'wand') {
+        if (m.effect.category === "wand") {
           const nextCharges = Math.min(
             m.effect.maxCharges,
             Math.max(0, m.effect.currentCharges + delta),
           );
           return { ...m, effect: { ...m.effect, currentCharges: nextCharges } };
         }
-        if (m.effect.category === 'consumable') {
+        if (m.effect.category === "consumable") {
           const nextQty = Math.max(0, (m.effect.quantity ?? 1) + delta);
           return { ...m, effect: { ...m.effect, quantity: nextQty } };
         }
-        if (m.effect.category === 'power_ability' && !m.effect.permanent) {
+        if (m.effect.category === "power_ability" && !m.effect.permanent) {
           const maxUses = m.effect.usesPerDay ?? 1;
           const cur = m.effect.remainingUses ?? maxUses;
           const nextUses = Math.min(maxUses, Math.max(0, cur + delta));
@@ -89,7 +89,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
       inventory: [
         ...character.inventory,
         {
-          id: generateItemId('inv'),
+          id: generateItemId("inv"),
           name: ref.name,
           quantity: 1,
           notes: ref.notes ?? ref.price,
@@ -223,15 +223,15 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               const estPrice = magicSummary?.itemEstimatedPrices?.[item.id];
               const isEquipped = item.equipped !== false;
               const slotLabel =
-                EQUIPMENT_SLOT_LABELS[item.slot ?? 'none'] ?? '—';
+                EQUIPMENT_SLOT_LABELS[item.slot ?? "none"] ?? "—";
 
               return (
                 <div
                   key={item.id}
                   className={`flex items-start justify-between gap-2 p-2.5 rounded-lg border transition ${
                     isEquipped
-                      ? 'bg-stone-950/75 border-purple-900/50'
-                      : 'bg-stone-950/35 border-stone-800 opacity-65'
+                      ? "bg-stone-950/75 border-purple-900/50"
+                      : "bg-stone-950/35 border-stone-800 opacity-65"
                   }`}
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
@@ -253,7 +253,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                         <span className="text-[10px] px-1.5 py-0.2 rounded bg-stone-800 text-stone-300 border border-stone-700">
                           {formatMagicItemCategoryLabel(item)}
                         </span>
-                        {item.slot && item.slot !== 'none' && (
+                        {item.slot && item.slot !== "none" && (
                           <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-950/60 text-amber-300 border border-amber-800/60">
                             {slotLabel}
                           </span>
@@ -285,7 +285,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {item.effect.category === 'wand' && (
+                    {item.effect.category === "wand" && (
                       <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
                         <button
                           type="button"
@@ -306,7 +306,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                         </button>
                       </div>
                     )}
-                    {item.effect.category === 'consumable' && (
+                    {item.effect.category === "consumable" && (
                       <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
                         <button
                           type="button"
@@ -327,7 +327,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                         </button>
                       </div>
                     )}
-                    {item.effect.category === 'power_ability' &&
+                    {item.effect.category === "power_ability" &&
                       !item.effect.permanent &&
                       item.effect.usesPerDay && (
                         <div className="inline-flex items-center gap-1 text-[10px] font-mono bg-stone-900 border border-stone-700 rounded px-1.5 py-0.5">
@@ -339,8 +339,9 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                             -
                           </button>
                           <span className="text-purple-200">
-                            {item.effect.remainingUses ?? item.effect.usesPerDay}/
-                            {item.effect.usesPerDay}
+                            {item.effect.remainingUses ??
+                              item.effect.usesPerDay}
+                            /{item.effect.usesPerDay}
                           </span>
                           <button
                             type="button"
@@ -391,7 +392,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                 onChange={(e) => {
                   if (e.target.value) {
                     addCatalogGear(e.target.value);
-                    e.target.value = '';
+                    e.target.value = "";
                   }
                 }}
                 className="bg-stone-800 border border-stone-700 text-xs text-stone-200 rounded px-2 py-1 focus:outline-none"
@@ -400,7 +401,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   + Catalogue LDB...
                 </option>
                 <optgroup label="Matériel d'aventurier">
-                  {ADVENTURER_GEAR.filter((g) => g.category === 'materiel').map(
+                  {ADVENTURER_GEAR.filter((g) => g.category === "materiel").map(
                     (g) => (
                       <option key={g.id} value={g.id}>
                         {g.name} ({g.price})
@@ -409,7 +410,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   )}
                 </optgroup>
                 <optgroup label="Montures & véhicules">
-                  {ADVENTURER_GEAR.filter((g) => g.category === 'monture').map(
+                  {ADVENTURER_GEAR.filter((g) => g.category === "monture").map(
                     (g) => (
                       <option key={g.id} value={g.id}>
                         {g.name} ({g.price})
@@ -423,11 +424,13 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               type="button"
               onClick={() => {
                 const newItem = {
-                  id: generateItemId('item'),
-                  name: 'Nouvel objet',
+                  id: generateItemId("item"),
+                  name: "Nouvel objet",
                   quantity: 1,
                 };
-                updateCharacter({ inventory: [...character.inventory, newItem] });
+                updateCharacter({
+                  inventory: [...character.inventory, newItem],
+                });
               }}
               className="flex items-center space-x-1 text-xs bg-stone-800 hover:bg-stone-700 text-amber-300 px-2.5 py-1 rounded border border-stone-700"
             >
@@ -470,7 +473,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                 />
                 <input
                   type="text"
-                  value={item.notes ?? ''}
+                  value={item.notes ?? ""}
                   placeholder="Note / prix..."
                   onChange={(e) => {
                     const updated = [...character.inventory];

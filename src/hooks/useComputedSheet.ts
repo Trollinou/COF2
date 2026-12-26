@@ -185,7 +185,9 @@ export function clearComputedSheetCache(): void {
 export function fetchComputedSheetDeduplicated(
   mechanicalKey: string,
   payload: CharacterSheet,
-  fetcher: (character: CharacterSheet) => Promise<ComputedCharacterStats> = computeSheetAsync,
+  fetcher: (
+    character: CharacterSheet,
+  ) => Promise<ComputedCharacterStats> = computeSheetAsync,
 ): Promise<ComputedCharacterStats> {
   const cached = getCachedComputedSheet(mechanicalKey);
   if (cached) {
@@ -285,7 +287,9 @@ export function useComputedSheet(
     [effectiveCharacter],
   );
 
-  const cachedHit = enabled ? (computedSheetCache.get(mechanicalKey) ?? null) : null;
+  const cachedHit = enabled
+    ? (computedSheetCache.get(mechanicalKey) ?? null)
+    : null;
 
   const [rustStats, setRustStats] = useState<{
     key: string;

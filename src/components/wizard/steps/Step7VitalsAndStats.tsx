@@ -1,16 +1,16 @@
-import type React from 'react';
+import type React from "react";
 import {
   ALL_STAT_CODES,
   getFamilyRules,
   getProfileHpPerLevel,
-} from '../../../engine/compendium';
+} from "../../../engine/compendium";
 import type {
   ArmorItem,
   CharacterSheet,
   ComputedCharacterStats,
   ProfileData,
   StatCode,
-} from '../../../types/cof2';
+} from "../../../types/cof2";
 
 interface Step7VitalsAndStatsProps {
   character: CharacterSheet;
@@ -39,8 +39,11 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
       ? `${getProfileHpPerLevel(selectedProfile, character.profileFamily)} (${selectedProfile.name}) + ${getProfileHpPerLevel(secondaryProfile, character.profileFamily)} (${secondaryProfile.name})`
       : selectedProfile
         ? `2 × ${getProfileHpPerLevel(selectedProfile, character.profileFamily)} (${selectedProfile.name})`
-        : 'Base';
-  const hpParts = [hpBaseLabel, `${formatSigned(computed.finalStats.CON)} (CON)`];
+        : "Base";
+  const hpParts = [
+    hpBaseLabel,
+    `${formatSigned(computed.finalStats.CON)} (CON)`,
+  ];
   if (computed.pathBonusHp !== 0) {
     hpParts.push(`${formatSigned(computed.pathBonusHp)} (Voies)`);
   }
@@ -48,7 +51,10 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
     hpParts.push(`${formatSigned(character.maxHpBonus || 0)} (Bonus)`);
   }
 
-  const drParts = ['2 (Base)', `${formatSigned(computed.finalStats.CON)} (CON)`];
+  const drParts = [
+    "2 (Base)",
+    `${formatSigned(computed.finalStats.CON)} (CON)`,
+  ];
   const drFamilyBonus = familyRules.bonusDR;
   if (drFamilyBonus > 0) {
     drParts.push(`+${drFamilyBonus} (${computed.effectiveFamily})`);
@@ -59,7 +65,10 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
     drParts.push(`${formatSigned(drPathDiff)} (Voies)`);
   }
 
-  const pcParts = ['2 (Base)', `${formatSigned(computed.finalStats.CHA)} (CHA)`];
+  const pcParts = [
+    "2 (Base)",
+    `${formatSigned(computed.finalStats.CHA)} (CHA)`,
+  ];
   const pcFamilyBonus = familyRules.bonusPC;
   if (pcFamilyBonus > 0) {
     pcParts.push(`+${pcFamilyBonus} (${computed.effectiveFamily})`);
@@ -71,14 +80,14 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
   }
 
   const defParts = [
-    '10 (Base)',
+    "10 (Base)",
     `${formatSigned(computed.effectiveAgi)} (${computed.defenseStat} eff.)`,
   ];
   if (computed.armorDefense !== 0) {
-    defParts.push(`+${computed.armorDefense} (${armor?.name || 'Armure'})`);
+    defParts.push(`+${computed.armorDefense} (${armor?.name || "Armure"})`);
   }
   if (computed.shieldDefense !== 0) {
-    defParts.push(`+${computed.shieldDefense} (${shield?.name || 'Bouclier'})`);
+    defParts.push(`+${computed.shieldDefense} (${shield?.name || "Bouclier"})`);
   }
   if (computed.pathBonusDefense !== 0) {
     defParts.push(`${formatSigned(computed.pathBonusDefense)} (Voies)`);
@@ -96,7 +105,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
             {computed.maxHp} PV
           </div>
           <div className="text-[11px] text-stone-400 text-center font-mono leading-snug pt-1 border-t border-stone-800/80">
-            {hpParts.join(' ')}
+            {hpParts.join(" ")}
           </div>
         </div>
 
@@ -108,7 +117,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
             {computed.maxDr} {computed.drDice}
           </div>
           <div className="text-[11px] text-stone-400 text-center font-mono leading-snug pt-1 border-t border-stone-800/80">
-            {drParts.join(' ')}
+            {drParts.join(" ")}
           </div>
         </div>
 
@@ -120,7 +129,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
             {computed.maxPc} PC
           </div>
           <div className="text-[11px] text-stone-400 text-center font-mono leading-snug pt-1 border-t border-stone-800/80">
-            {pcParts.join(' ')}
+            {pcParts.join(" ")}
           </div>
         </div>
 
@@ -132,7 +141,7 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
             {computed.defense}
           </div>
           <div className="text-[11px] text-stone-400 text-center font-mono leading-snug pt-1 border-t border-stone-800/80">
-            {defParts.join(' ')}
+            {defParts.join(" ")}
           </div>
         </div>
       </div>
@@ -153,10 +162,12 @@ export const Step7VitalsAndStats: React.FC<Step7VitalsAndStatsProps> = ({
                 key={`sum_stat_${code}`}
                 className="bg-stone-900 border border-stone-800 rounded-lg p-2.5 text-center space-y-1"
               >
-                <div className="text-[11px] font-bold text-stone-300">{code}</div>
+                <div className="text-[11px] font-bold text-stone-300">
+                  {code}
+                </div>
                 <div
                   className={`text-lg font-black font-mono ${
-                    total >= 0 ? 'text-amber-300' : 'text-red-400'
+                    total >= 0 ? "text-amber-300" : "text-red-400"
                   }`}
                 >
                   {formatSigned(total)}

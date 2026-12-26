@@ -2,21 +2,17 @@ use crate::engine::stats::ALL_STAT_CODES;
 use crate::models::{
     ArmorCustomization, CharacterRecord, CharacterWeaponInstance, DefenseMagicProperty,
     EquipmentSlot, EquipmentTier, MagicEquipmentSummary, MagicItem, MagicItemEffect,
-    MagicResourceTarget, MagicRulesConfig, MagicSetting, StatBlock, StatCode,
-    SupersededBonusInfo, WeaponAmmoConfig, WeaponMagicProperty, WeaponQualityTarget,
+    MagicResourceTarget, MagicRulesConfig, MagicSetting, StatBlock, StatCode, SupersededBonusInfo,
+    WeaponAmmoConfig, WeaponMagicProperty, WeaponQualityTarget,
 };
 use crate::rules::ArmorStatic;
 use std::collections::HashMap;
 
-const MAJOR_ITEM_CAP_CLASSIC: [i32; 20] = [
-    0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6,
-];
-const MAJOR_ITEM_CAP_HIGH: [i32; 20] = [
-    0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10,
-];
-const MAJOR_ITEM_CAP_LOW: [i32; 20] = [
-    0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3,
-];
+const MAJOR_ITEM_CAP_CLASSIC: [i32; 20] =
+    [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6];
+const MAJOR_ITEM_CAP_HIGH: [i32; 20] =
+    [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10];
+const MAJOR_ITEM_CAP_LOW: [i32; 20] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3];
 
 #[derive(Debug, Default)]
 pub(crate) struct MagicEquipmentEvaluation {
@@ -508,8 +504,12 @@ fn evaluate_stat_and_resource_pools(
     for stat in ALL_STAT_CODES {
         if let Some(cands) = collectors.stats.remove(&stat) {
             let param = format!("{stat:?}");
-            let (val, _) =
-                resolve_top_k(&param, cands, max_stack, &mut eval.summary.superseded_bonuses);
+            let (val, _) = resolve_top_k(
+                &param,
+                cands,
+                max_stack,
+                &mut eval.summary.superseded_bonuses,
+            );
             eval.magic_bonus_stats.set(stat, val);
         }
     }
@@ -521,8 +521,12 @@ fn evaluate_stat_and_resource_pools(
         (MagicResourceTarget::Pm, "PM"),
     ] {
         if let Some(cands) = collectors.resources.remove(&res) {
-            let (val, _) =
-                resolve_top_k(label, cands, max_stack, &mut eval.summary.superseded_bonuses);
+            let (val, _) = resolve_top_k(
+                label,
+                cands,
+                max_stack,
+                &mut eval.summary.superseded_bonuses,
+            );
             match res {
                 MagicResourceTarget::Hp => eval.magic_bonus_hp = val,
                 MagicResourceTarget::Dr => eval.magic_bonus_dr = val,
@@ -638,7 +642,12 @@ fn evaluate_armor_and_shield_penalty_and_notes(
     armor: Option<&ArmorStatic>,
     shield: Option<&ArmorStatic>,
     eval: &mut MagicEquipmentEvaluation,
-) -> (Vec<BonusCandidate>, Vec<BonusCandidate>, Option<i32>, Option<i32>) {
+) -> (
+    Vec<BonusCandidate>,
+    Vec<BonusCandidate>,
+    Option<i32>,
+    Option<i32>,
+) {
     let mut normal_def_cands = Vec::new();
     let mut replacing_armor_cands = Vec::new();
     let mut armor_magic_opt = None;
@@ -733,10 +742,7 @@ fn evaluate_defense_and_parrying(
     let armor_base = armor.map_or(0, |a| a.def);
     let mut best_replacing: Option<BonusCandidate> = None;
     for cand in replacing_armor_cands {
-        if best_replacing
-            .as_ref()
-            .is_none_or(|b| cand.value > b.value)
-        {
+        if best_replacing.as_ref().is_none_or(|b| cand.value > b.value) {
             best_replacing = Some(cand);
         }
     }
@@ -762,9 +768,13 @@ fn evaluate_defense_and_parrying(
                 parameter: "DEF magique".to_string(),
                 superseded_source: rep.source,
                 superseded_value: rep.value,
-                kept_sources: vec![armor.map_or("DEF actuelle", |a| a.name.as_str()).to_string()],
+                kept_sources: vec![armor
+                    .map_or("DEF actuelle", |a| a.name.as_str())
+                    .to_string()],
                 kept_value: normal_total,
-                note: Some("Ne se cumule pas avec une armure ou un autre bonus de DEF magique".to_string()),
+                note: Some(
+                    "Ne se cumule pas avec une armure ou un autre bonus de DEF magique".to_string(),
+                ),
             });
         }
     } else {
@@ -909,19 +919,25 @@ pub(crate) fn resolve_weapon_and_ammo_bonuses(
     } else {
         0
     };
-    let w_qual_atk = if w.tier == EquipmentTier::Quality && w.quality_target == WeaponQualityTarget::Attack {
-        1
-    } else {
-        0
-    };
-    let w_qual_dm = if w.tier == EquipmentTier::Quality && w.quality_target == WeaponQualityTarget::Damage {
-        1
-    } else {
-        0
-    };
+    let w_qual_atk =
+        if w.tier == EquipmentTier::Quality && w.quality_target == WeaponQualityTarget::Attack {
+            1
+        } else {
+            0
+        };
+    let w_qual_dm =
+        if w.tier == EquipmentTier::Quality && w.quality_target == WeaponQualityTarget::Damage {
+            1
+        } else {
+            0
+        };
     let quality_label = match (w.tier, w.quality_target) {
-        (EquipmentTier::Quality, WeaponQualityTarget::Attack) => Some("Qualité (+1 ATQ)".to_string()),
-        (EquipmentTier::Quality, WeaponQualityTarget::Damage) => Some("Qualité (+1 DM)".to_string()),
+        (EquipmentTier::Quality, WeaponQualityTarget::Attack) => {
+            Some("Qualité (+1 ATQ)".to_string())
+        }
+        (EquipmentTier::Quality, WeaponQualityTarget::Damage) => {
+            Some("Qualité (+1 DM)".to_string())
+        }
         _ => None,
     };
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import type React from 'react';
-import type { ComputedCharacterStats } from '../../types/cof2';
+import { useEffect, useRef, useState } from "react";
+import type React from "react";
+import type { ComputedCharacterStats } from "../../types/cof2";
 import {
   AlertTriangle,
   Dices,
@@ -10,20 +10,22 @@ import {
   Swords,
   Crosshair,
   Wand2,
-} from 'lucide-react';
+} from "lucide-react";
 
 interface CombatDefensesCardProps {
   stats: ComputedCharacterStats;
 }
 
-export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats }) => {
+export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
+  stats,
+}) => {
   const brulepestePenalty = stats.magicSummary?.brulepestePenalty ?? 0;
   const magicDef = stats.magicBonusDefense ?? 0;
   const parryDef = stats.parryingBonusDefense ?? 0;
   const magicAtk = stats.magicBonusAttackMagic ?? 0;
   const scalingDie = stats.scalingDie;
-  const scalingLabel = scalingDie?.label ?? 'd4';
-  const scalingTierRange = scalingDie?.tierRange ?? '1-5';
+  const scalingLabel = scalingDie?.label ?? "d4";
+  const scalingTierRange = scalingDie?.tierRange ?? "1-5";
   const scalingBonusSteps = scalingDie?.bonusSteps ?? 0;
   const scalingSources = scalingDie?.bonusSources ?? [];
   const [isDiePopoverOpen, setIsDiePopoverOpen] = useState(false);
@@ -41,15 +43,15 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setIsDiePopoverOpen(false);
       }
     };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isDiePopoverOpen]);
 
@@ -65,7 +67,8 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
         <div className="p-2 rounded-lg bg-red-950/50 border border-red-700/70 flex items-center gap-2 text-[11px] text-red-200">
           <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
           <span>
-            <strong>Brûlepeste : -{brulepestePenalty} à tous les tests</strong> (rappel)
+            <strong>Brûlepeste : -{brulepestePenalty} à tous les tests</strong>{" "}
+            (rappel)
           </span>
         </div>
       )}
@@ -81,9 +84,11 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             {stats.defense}
           </div>
           <div className="text-[10px] text-stone-400 mt-1">
-            10 + {stats.defenseStat || 'AGI'}(
-            {stats.effectiveAgi >= 0 ? `+${stats.effectiveAgi}` : stats.effectiveAgi}
-            {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ''})
+            10 + {stats.defenseStat || "AGI"}(
+            {stats.effectiveAgi >= 0
+              ? `+${stats.effectiveAgi}`
+              : stats.effectiveAgi}
+            {stats.defenseStatSource ? ` [${stats.defenseStatSource}]` : ""})
             {stats.armorDefense > 0 && ` + Armure(+${stats.armorDefense})`}
             {stats.shieldDefense > 0 && ` + Bouclier(+${stats.shieldDefense})`}
             {magicDef > 0 && (
@@ -96,7 +101,8 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
                 {` + Parade(+${parryDef})`}
               </span>
             )}
-            {stats.pathBonusDefense > 0 && ` + Voies(+${stats.pathBonusDefense})`}
+            {stats.pathBonusDefense > 0 &&
+              ` + Voies(+${stats.pathBonusDefense})`}
           </div>
         </div>
 
@@ -110,8 +116,11 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             {stats.initiative}
           </div>
           <div className="text-[10px] text-stone-400 mt-1 leading-tight">
-            10 + PER({stats.finalStats.PER >= 0 ? `+${stats.finalStats.PER}` : stats.finalStats.PER})
-            {stats.pathBonusInitiative > 0 && ` +${stats.pathBonusInitiative}`}
+            10 + PER(
+            {stats.finalStats.PER >= 0
+              ? `+${stats.finalStats.PER}`
+              : stats.finalStats.PER}
+            ){stats.pathBonusInitiative > 0 && ` +${stats.pathBonusInitiative}`}
           </div>
         </div>
 
@@ -130,8 +139,8 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             aria-label={`Dé évolutif ${scalingLabel}, niveau ${scalingTierRange}`}
             className={`w-full h-full bg-stone-950/70 border rounded-lg p-2.5 text-center transition focus:outline-none focus:ring-2 focus:ring-amber-500/70 ${
               scalingBonusSteps > 0
-                ? 'border-amber-700/70 hover:border-amber-500/80'
-                : 'border-stone-800 hover:border-stone-700'
+                ? "border-amber-700/70 hover:border-amber-500/80"
+                : "border-stone-800 hover:border-stone-700"
             }`}
           >
             <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300 font-semibold mb-1">
@@ -141,7 +150,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             </div>
             <div
               className={`text-3xl font-extrabold font-mono ${
-                scalingBonusSteps > 0 ? 'text-amber-300' : 'text-amber-100'
+                scalingBonusSteps > 0 ? "text-amber-300" : "text-amber-100"
               }`}
             >
               {scalingLabel}
@@ -175,7 +184,7 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
                 <div className="flex items-center justify-between">
                   <span className="text-stone-400">Palier de niveau</span>
                   <span className="font-mono">
-                    Niv. {scalingTierRange} → {scalingDie?.baseLabel ?? 'd4'}
+                    Niv. {scalingTierRange} → {scalingDie?.baseLabel ?? "d4"}
                   </span>
                 </div>
 
@@ -187,14 +196,16 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
                     <span className="truncate">{src.label}</span>
                     <span className="font-mono shrink-0">
                       {src.steps >= 0 ? `+${src.steps}` : src.steps} cran
-                      {Math.abs(src.steps) > 1 ? 's' : ''}
+                      {Math.abs(src.steps) > 1 ? "s" : ""}
                     </span>
                   </div>
                 ))}
 
                 <div className="flex items-center justify-between border-t border-stone-800 pt-1 font-semibold">
                   <span className="text-stone-400">Valeur active</span>
-                  <span className="font-mono text-amber-100">{scalingLabel}</span>
+                  <span className="font-mono text-amber-100">
+                    {scalingLabel}
+                  </span>
                 </div>
 
                 {(scalingDie?.diceCount ?? 1) > 1 && (
@@ -208,9 +219,10 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
               <div className="text-[10px] text-stone-400 border-t border-stone-800 pt-1.5">
                 {scalingDie?.nextTierLevel && scalingDie?.nextTierLabel ? (
                   <span>
-                    Prochain palier :{' '}
+                    Prochain palier :{" "}
                     <strong className="text-stone-200 font-mono">
-                      Niv. {scalingDie.nextTierLevel} → {scalingDie.nextTierLabel}
+                      Niv. {scalingDie.nextTierLevel} →{" "}
+                      {scalingDie.nextTierLabel}
                     </strong>
                   </span>
                 ) : (
@@ -230,11 +242,19 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             <span>Attaque au Contact :</span>
           </div>
           <div className="font-mono font-bold text-amber-300">
-            d20 {stats.attacks.contact >= 0 ? `+ ${stats.attacks.contact}` : `- ${Math.abs(stats.attacks.contact)}`}
+            d20{" "}
+            {stats.attacks.contact >= 0
+              ? `+ ${stats.attacks.contact}`
+              : `- ${Math.abs(stats.attacks.contact)}`}
             <span className="text-stone-500 font-normal ml-1 text-[10px]">
-              (Niv + {stats.contactAttackStat || 'FOR'}
-              {stats.contactAttackStatSource ? ` [${stats.contactAttackStatSource}]` : ''}
-              {stats.pathBonusAttacks.contact > 0 ? ` +${stats.pathBonusAttacks.contact} voie` : ''})
+              (Niv + {stats.contactAttackStat || "FOR"}
+              {stats.contactAttackStatSource
+                ? ` [${stats.contactAttackStatSource}]`
+                : ""}
+              {stats.pathBonusAttacks.contact > 0
+                ? ` +${stats.pathBonusAttacks.contact} voie`
+                : ""}
+              )
             </span>
           </div>
         </div>
@@ -245,11 +265,19 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             <span>Attaque à Distance :</span>
           </div>
           <div className="font-mono font-bold text-emerald-300">
-            d20 {stats.attacks.distance >= 0 ? `+ ${stats.attacks.distance}` : `- ${Math.abs(stats.attacks.distance)}`}
+            d20{" "}
+            {stats.attacks.distance >= 0
+              ? `+ ${stats.attacks.distance}`
+              : `- ${Math.abs(stats.attacks.distance)}`}
             <span className="text-stone-500 font-normal ml-1 text-[10px]">
-              (Niv + {stats.distanceAttackStat || 'AGI'}
-              {stats.distanceAttackStatSource ? ` [${stats.distanceAttackStatSource}]` : ''}
-              {stats.pathBonusAttacks.distance > 0 ? ` +${stats.pathBonusAttacks.distance} voie` : ''})
+              (Niv + {stats.distanceAttackStat || "AGI"}
+              {stats.distanceAttackStatSource
+                ? ` [${stats.distanceAttackStatSource}]`
+                : ""}
+              {stats.pathBonusAttacks.distance > 0
+                ? ` +${stats.pathBonusAttacks.distance} voie`
+                : ""}
+              )
             </span>
           </div>
         </div>
@@ -260,9 +288,16 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
             <span>Attaque Magique :</span>
           </div>
           <div className="font-mono font-bold text-purple-300">
-            d20 {stats.attacks.magique >= 0 ? `+ ${stats.attacks.magique}` : `- ${Math.abs(stats.attacks.magique)}`}
+            d20{" "}
+            {stats.attacks.magique >= 0
+              ? `+ ${stats.attacks.magique}`
+              : `- ${Math.abs(stats.attacks.magique)}`}
             <span className="text-stone-500 font-normal ml-1 text-[10px]">
-              (Niv + VOL{stats.pathBonusAttacks.magique > 0 ? ` +${stats.pathBonusAttacks.magique} voie` : ''}{magicAtk > 0 ? ` +${magicAtk} sceptre` : ''})
+              (Niv + VOL
+              {stats.pathBonusAttacks.magique > 0
+                ? ` +${stats.pathBonusAttacks.magique} voie`
+                : ""}
+              {magicAtk > 0 ? ` +${magicAtk} sceptre` : ""})
             </span>
           </div>
         </div>
@@ -270,4 +305,3 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({ stats })
     </div>
   );
 };
-

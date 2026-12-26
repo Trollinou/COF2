@@ -34,7 +34,10 @@ impl CharacterStorage {
     ///
     /// Note : la validation d'extension et de contenu est déléguée à la couche appelante (IPC),
     /// afin de permettre notamment la lecture et l'écriture de copies `.bak`.
-    pub fn save_atomic<P: AsRef<Path>>(path: P, record: &CharacterRecord) -> Result<(), StorageError> {
+    pub fn save_atomic<P: AsRef<Path>>(
+        path: P,
+        record: &CharacterRecord,
+    ) -> Result<(), StorageError> {
         write_atomic_with(path, |writer| {
             serde_json::to_writer_pretty(writer, record)?;
             Ok(())
@@ -297,7 +300,9 @@ fn persist_with_retry(mut tmp: NamedTempFile, target_path: &Path) -> Result<(), 
 /// Persiste atomiquement un fichier temporaire sur les systèmes non-Windows.
 #[cfg(not(windows))]
 fn persist_with_retry(tmp: NamedTempFile, target_path: &Path) -> Result<(), io::Error> {
-    tmp.persist(target_path).map(|_| ()).map_err(|err| err.error)
+    tmp.persist(target_path)
+        .map(|_| ())
+        .map_err(|err| err.error)
 }
 
 #[cfg(unix)]

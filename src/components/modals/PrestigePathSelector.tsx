@@ -1,23 +1,13 @@
-import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { commands } from '@platform';
-import type { CharacterSheet, PathData, ProfileFamily } from '../../types/cof2';
-import {
-  getPathById,
-  getProfileById,
-  PROFILES,
-} from '../../engine/compendium';
-import {
-  Sparkles,
-  Plus,
-  ShieldAlert,
-  CheckCircle2,
-  Info,
-} from 'lucide-react';
-import { isBookSourceEnabled } from '../../config/sourceBooks';
-import { ActionBadges } from '../sheet/ActionBadges';
-import { CompanionCard } from '../sheet/CompanionCard';
-import { SourceBadge } from '../shared/SourceBadge';
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { commands } from "@platform";
+import type { CharacterSheet, PathData, ProfileFamily } from "../../types/cof2";
+import { getPathById, getProfileById, PROFILES } from "../../engine/compendium";
+import { Sparkles, Plus, ShieldAlert, CheckCircle2, Info } from "lucide-react";
+import { isBookSourceEnabled } from "../../config/sourceBooks";
+import { ActionBadges } from "../sheet/ActionBadges";
+import { CompanionCard } from "../sheet/CompanionCard";
+import { SourceBadge } from "../shared/SourceBadge";
 
 interface PrestigePathSelectorProps {
   character: CharacterSheet;
@@ -38,11 +28,14 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
   onPrestigeIdChange,
   onAdoptPrestigePath,
 }) => {
-  const profile = useMemo(() => getProfileById(character.profileId) || PROFILES[0], [character.profileId]);
+  const profile = useMemo(
+    () => getProfileById(character.profileId) || PROFILES[0],
+    [character.profileId],
+  );
   const effectiveFamily: ProfileFamily =
     (profile.isFamilySelectable ? character.profileFamily : profile.family) ??
     character.profileFamily ??
-    'Mystiques';
+    "Mystiques";
 
   const [prestigeCandidates, setPrestigeCandidates] = useState<
     Array<{ path: PathData; eligible: boolean; reason?: string }>
@@ -68,8 +61,13 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
             };
           })
           .filter(
-            (x): x is { path: PathData; eligible: boolean; reason: string | undefined } =>
-              x !== null,
+            (
+              x,
+            ): x is {
+              path: PathData;
+              eligible: boolean;
+              reason: string | undefined;
+            } => x !== null,
           );
         setPrestigeCandidates(mapped);
       });
@@ -81,7 +79,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
   const visibleCandidates = useMemo(() => {
     return prestigeCandidates.filter((c) =>
       isBookSourceEnabled(
-        c.path.source === 'compagnon' ? 'compagnon' : 'base',
+        c.path.source === "compagnon" ? "compagnon" : "base",
         isCompagnonPrestigePathsEnabled,
       ),
     );
@@ -99,7 +97,8 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
         <div className="flex items-center space-x-2">
           <Sparkles className="w-4 h-4 text-purple-400" />
           <h4 className="font-serif font-bold text-sm text-purple-200">
-            Voie de Prestige disponible (Niveau {newLevel} {newLevel >= 5 ? '≥ 5' : '— Exception'})
+            Voie de Prestige disponible (Niveau {newLevel}{" "}
+            {newLevel >= 5 ? "≥ 5" : "— Exception"})
           </h4>
         </div>
         <span className="text-[10px] px-2 py-0.5 rounded bg-purple-900/60 text-purple-300 border border-purple-700/50 uppercase font-semibold">
@@ -108,34 +107,42 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
       </div>
 
       <p className="text-xs text-stone-300">
-        À partir du niveau 5 (ou niveau 3 pour le familier fantastique), vous pouvez choisir une voie de prestige adaptée à votre profil (famille <strong>{effectiveFamily}</strong>) ou générique :
+        À partir du niveau 5 (ou niveau 3 pour le familier fantastique), vous
+        pouvez choisir une voie de prestige adaptée à votre profil (famille{" "}
+        <strong>{effectiveFamily}</strong>) ou générique :
       </p>
 
       {/* Dropdown & Adopt Button */}
       <div className="flex gap-2">
         <select
           value={selectedPrestigeId}
-          onChange={e => onPrestigeIdChange(e.target.value)}
+          onChange={(e) => onPrestigeIdChange(e.target.value)}
           className="flex-1 bg-stone-900 border border-purple-700/60 rounded-lg px-3 py-1.5 text-xs text-purple-100 focus:outline-none focus:border-purple-400"
         >
-          <option value="">-- Choisir une voie de prestige pour consultation --</option>
-          <optgroup label={`Voies de votre famille (${effectiveFamily}) & Génériques éligibles`}>
+          <option value="">
+            -- Choisir une voie de prestige pour consultation --
+          </option>
+          <optgroup
+            label={`Voies de votre famille (${effectiveFamily}) & Génériques éligibles`}
+          >
             {visibleCandidates
-              .filter(c => c.eligible)
-              .map(c => (
+              .filter((c) => c.eligible)
+              .map((c) => (
                 <option key={c.path.id} value={c.path.id}>
                   {c.path.name}
-                  {c.path.source === 'compagnon' ? ' [Compagnon]' : ''} ({c.path.owner || 'Prestige'})
+                  {c.path.source === "compagnon" ? " [Compagnon]" : ""} (
+                  {c.path.owner || "Prestige"})
                 </option>
               ))}
           </optgroup>
           <optgroup label="Autres voies de prestige (prérequis manquants)">
             {visibleCandidates
-              .filter(c => !c.eligible)
-              .map(c => (
+              .filter((c) => !c.eligible)
+              .map((c) => (
                 <option key={c.path.id} value={c.path.id}>
                   {c.path.name}
-                  {c.path.source === 'compagnon' ? ' [Compagnon]' : ''} ({c.path.owner || 'Prestige'}) [Non éligible]
+                  {c.path.source === "compagnon" ? " [Compagnon]" : ""} (
+                  {c.path.owner || "Prestige"}) [Non éligible]
                 </option>
               ))}
           </optgroup>
@@ -164,7 +171,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
                 )}
               </div>
               <div className="text-[11px] text-purple-400">
-                Famille : {previewPath.owner || 'Prestige'}
+                Famille : {previewPath.owner || "Prestige"}
               </div>
             </div>
 
@@ -176,7 +183,9 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
             ) : (
               <span className="flex items-center space-x-1 text-xs text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-800/60">
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>{selectedCandidate?.reason || 'Prérequis non rempli'}</span>
+                <span>
+                  {selectedCandidate?.reason || "Prérequis non rempli"}
+                </span>
               </span>
             )}
           </div>
@@ -189,7 +198,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
             </div>
 
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-              {previewPath.ranks.map(r => (
+              {previewPath.ranks.map((r) => (
                 <div
                   key={r.rank}
                   className="p-2.5 rounded bg-stone-950/60 border border-stone-800 text-xs space-y-1"
@@ -199,7 +208,9 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
                       <span className="w-4 h-4 rounded-full bg-purple-900 text-purple-200 text-[10px] font-mono font-bold flex items-center justify-center">
                         {r.rank}
                       </span>
-                      <strong className="text-stone-200 text-xs">{r.title}</strong>
+                      <strong className="text-stone-200 text-xs">
+                        {r.title}
+                      </strong>
                       <ActionBadges rank={r} compact />
                     </div>
                   </div>
@@ -222,4 +233,3 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
     </div>
   );
 };
-

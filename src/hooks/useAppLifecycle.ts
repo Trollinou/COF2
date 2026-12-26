@@ -1,36 +1,44 @@
-import { commands, subscribeMenuActions } from '@platform';
-import { useEffect, useRef, useState } from 'react';
-import type { CharacterSheet } from '../types/cof2';
+import { commands, subscribeMenuActions } from "@platform";
+import { useEffect, useRef, useState } from "react";
+import type { CharacterSheet } from "../types/cof2";
 
-const STORAGE_KEY = 'cof2_active_character';
+const STORAGE_KEY = "cof2_active_character";
 
-export type { MenuActionType } from '../platform/types';
-import type { MenuActionType } from '../platform/types';
+export type { MenuActionType } from "../platform/types";
+import type { MenuActionType } from "../platform/types";
 
 export const PLACEHOLDER_CHARACTER: CharacterSheet = {
-  id: 'init',
-  version: '1.0.0',
-  updatedAt: '',
+  id: "init",
+  version: "1.0.0",
+  updatedAt: "",
   creationCompleted: true,
-  name: '',
-  playerName: '',
-  sex: '',
-  age: '',
-  height: '',
-  weight: '',
-  physicalTraits: '',
+  name: "",
+  playerName: "",
+  sex: "",
+  age: "",
+  height: "",
+  weight: "",
+  physicalTraits: "",
   languages: [],
   secondaryTalents: [],
-  background: '',
-  ideal: '',
-  flaw: '',
-  notes: '',
-  peopleId: 'humain',
-  profileId: 'arquebusier',
+  background: "",
+  ideal: "",
+  flaw: "",
+  notes: "",
+  peopleId: "humain",
+  profileId: "arquebusier",
   level: 1,
   baseStats: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
   racialStatChoices: [],
-  racialStatModifiers: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
+  racialStatModifiers: {
+    FOR: 0,
+    AGI: 0,
+    CON: 0,
+    PER: 0,
+    INT: 0,
+    VOL: 0,
+    CHA: 0,
+  },
   manualStatBonuses: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
   selectedPathIds: [],
   acquiredAbilities: [],
@@ -51,7 +59,7 @@ export const PLACEHOLDER_CHARACTER: CharacterSheet = {
 interface UseAppLifecycleParams {
   character: CharacterSheet;
   resetCharacter: (fresh: CharacterSheet) => void;
-  onInitialTab: (tab: 'sheet' | 'wizard') => void;
+  onInitialTab: (tab: "sheet" | "wizard") => void;
   menuHandlers: Record<MenuActionType, () => void>;
 }
 
@@ -86,7 +94,7 @@ export function useAppLifecycle({
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const res = await commands.validateCharacter(saved);
-          if (res.status === 'ok') {
+          if (res.status === "ok") {
             initial = res.data.character;
           } else {
             shouldClearCorrupted = true;
@@ -110,7 +118,7 @@ export function useAppLifecycle({
             setHydrationError(
               err instanceof Error && err.message
                 ? err.message
-                : 'Impossible d’initialiser le moteur COF2.',
+                : "Impossible d’initialiser le moteur COF2.",
             );
             setIsHydrated(true);
           }
@@ -120,7 +128,7 @@ export function useAppLifecycle({
       if (!cancelled && initial) {
         resetCharacter(initial);
         onInitialTabRef.current(
-          initial.creationCompleted === false ? 'wizard' : 'sheet',
+          initial.creationCompleted === false ? "wizard" : "sheet",
         );
         setIsHydrated(true);
       }
@@ -138,7 +146,7 @@ export function useAppLifecycle({
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(character));
       } catch (e) {
-        console.warn('LocalStorage save failed', e);
+        console.warn("LocalStorage save failed", e);
       }
     }, 400);
 
@@ -152,17 +160,17 @@ export function useAppLifecycle({
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(characterRef.current));
       } catch (e) {
-        console.warn('LocalStorage flush failed', e);
+        console.warn("LocalStorage flush failed", e);
       }
     };
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') flushNow();
+      if (document.visibilityState === "hidden") flushNow();
     };
-    window.addEventListener('pagehide', flushNow);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener("pagehide", flushNow);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
-      window.removeEventListener('pagehide', flushNow);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener("pagehide", flushNow);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [isHydrated, hydrationError]);
 

@@ -1,10 +1,10 @@
-import type React from 'react';
-import { CheckCircle2, ChevronRight, Search } from 'lucide-react';
-import type { PeopleStatFilters } from '../../../hooks/wizard/wizardHelpers';
-import type { CharacterSheet, PeopleData, StatCode } from '../../../types/cof2';
-import { SourceBadge } from '../../shared/SourceBadge';
-import { Step1PeopleDetailPanel } from './Step1PeopleDetailPanel';
-import { PeopleStatFilterBar } from './WizardStatFilterBar';
+import type React from "react";
+import { CheckCircle2, ChevronRight, Search } from "lucide-react";
+import type { PeopleStatFilters } from "../../../hooks/wizard/wizardHelpers";
+import type { CharacterSheet, PeopleData, StatCode } from "../../../types/cof2";
+import { SourceBadge } from "../../shared/SourceBadge";
+import { Step1PeopleDetailPanel } from "./Step1PeopleDetailPanel";
+import { PeopleStatFilterBar } from "./WizardStatFilterBar";
 
 interface Step1PeoplesProps {
   character: CharacterSheet;
@@ -37,8 +37,8 @@ export function getPeopleModifierBadges(p: PeopleData): {
   });
 
   (p.statChoices || []).forEach((choice) => {
-    const isAny = choice.options.includes('ANY_LOWEST');
-    const label = isAny ? 'Choix' : choice.options.join('/');
+    const isAny = choice.options.includes("ANY_LOWEST");
+    const label = isAny ? "Choix" : choice.options.join("/");
     if (choice.value > 0) bonuses.push(`+${label}`);
     else if (choice.value < 0) maluses.push(`-${label}`);
   });
@@ -70,12 +70,13 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
             Étape 1 : Choix du Peuple
           </h3>
           <p className="text-xs text-stone-400">
-            Sélectionnez votre peuple dans la liste à gauche. Sa description et ses détails s'affichent instantanément à droite.
+            Sélectionnez votre peuple dans la liste à gauche. Sa description et
+            ses détails s'affichent instantanément à droite.
           </p>
         </div>
         <div className="text-xs font-mono text-stone-400">
-          {filteredPeoples.length} peuple{filteredPeoples.length > 1 ? 's' : ''}{' '}
-          disponible{filteredPeoples.length > 1 ? 's' : ''}
+          {filteredPeoples.length} peuple{filteredPeoples.length > 1 ? "s" : ""}{" "}
+          disponible{filteredPeoples.length > 1 ? "s" : ""}
         </div>
       </div>
 
@@ -115,15 +116,15 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
                   onClick={() => handleSelectPeople(p.id)}
                   className={`w-full p-2.5 rounded-lg border text-left transition flex items-center justify-between gap-2 ${
                     isSelected
-                      ? 'bg-amber-950/60 border-amber-500 shadow-md ring-1 ring-amber-500'
-                      : 'bg-stone-950/70 border-stone-800/80 hover:border-stone-700 hover:bg-stone-900/60'
+                      ? "bg-amber-950/60 border-amber-500 shadow-md ring-1 ring-amber-500"
+                      : "bg-stone-950/70 border-stone-800/80 hover:border-stone-700 hover:bg-stone-900/60"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`font-serif font-bold text-sm truncate ${
-                          isSelected ? 'text-amber-200' : 'text-stone-200'
+                          isSelected ? "text-amber-200" : "text-stone-200"
                         }`}
                       >
                         {p.name}

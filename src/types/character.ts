@@ -31,7 +31,7 @@ import type {
   WeaponMagicProperty,
   WeaponQualityTarget,
   WeaponWieldMode,
-} from '../bindings';
+} from "../bindings";
 
 export type {
   ArmorCustomization,

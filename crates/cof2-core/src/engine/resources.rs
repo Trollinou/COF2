@@ -76,8 +76,8 @@ pub(crate) fn compute_resources(
         record.very_young_bonus,
     );
 
-    let max_dr = (2 + stat_con + bonus_dr + bonuses.dr + magic_eval.magic_bonus_dr + age_bonus_dr)
-        .max(0);
+    let max_dr =
+        (2 + stat_con + bonus_dr + bonuses.dr + magic_eval.magic_bonus_dr + age_bonus_dr).max(0);
 
     let luck_stat_val = luck_stat_replacement.map_or(stat_cha, |s| final_stats.get(s));
     let max_pc =

@@ -1,6 +1,6 @@
-import type React from 'react';
-import { AlertTriangle, Sparkles, Target } from 'lucide-react';
-import { isBookSourceEnabled } from '../../../config/sourceBooks';
+import type React from "react";
+import { AlertTriangle, Sparkles, Target } from "lucide-react";
+import { isBookSourceEnabled } from "../../../config/sourceBooks";
 import {
   STAT_NAMES,
   getPathById,
@@ -8,9 +8,9 @@ import {
   getProfileBonusPC,
   getProfileHd,
   getProfileHpPerLevel,
-} from '../../../engine/compendium';
-import type { CharacterSheet, ProfileData } from '../../../types/cof2';
-import { SourceBadge } from '../../shared/SourceBadge';
+} from "../../../engine/compendium";
+import type { CharacterSheet, ProfileData } from "../../../types/cof2";
+import { SourceBadge } from "../../shared/SourceBadge";
 
 interface Step2ProfileDetailPanelProps {
   character: CharacterSheet;
@@ -20,7 +20,9 @@ interface Step2ProfileDetailPanelProps {
   update: (partial: Partial<CharacterSheet>) => void;
 }
 
-export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = ({
+export const Step2ProfileDetailPanel: React.FC<
+  Step2ProfileDetailPanelProps
+> = ({
   character,
   selectedProfile,
   isCompagnonProfilesEnabled,
@@ -34,7 +36,8 @@ export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = (
           Aucun profil sélectionné
         </p>
         <p className="text-xs text-stone-400">
-          Choisissez un profil dans la liste à gauche pour découvrir ses caractéristiques clés, ses voies et ses règles d'équipement.
+          Choisissez un profil dans la liste à gauche pour découvrir ses
+          caractéristiques clés, ses voies et ses règles d'équipement.
         </p>
       </div>
     );
@@ -52,7 +55,8 @@ export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = (
           <div className="flex items-center gap-2 text-amber-200">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              Ce profil provient d'une extension actuellement désactivée. La sélection existante est conservée intacte.
+              Ce profil provient d'une extension actuellement désactivée. La
+              sélection existante est conservée intacte.
             </span>
           </div>
           <button
@@ -74,15 +78,17 @@ export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = (
             </h4>
             <SourceBadge source={selectedProfile.source} size="md" />
             <span className="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800 font-medium">
-              Famille :{' '}
+              Famille :{" "}
               {selectedProfile.isFamilySelectable
-                ? character.profileFamily || 'À choisir'
+                ? character.profileFamily || "À choisir"
                 : selectedProfile.family}
             </span>
           </div>
           <div className="text-xs text-stone-400 font-mono">
-            {getProfileHpPerLevel(selectedProfile, character.profileFamily)} PV/niv • DR :{' '}
-            {getProfileHd(selectedProfile, character.profileFamily) ?? 'selon famille'}
+            {getProfileHpPerLevel(selectedProfile, character.profileFamily)}{" "}
+            PV/niv • DR :{" "}
+            {getProfileHd(selectedProfile, character.profileFamily) ??
+              "selon famille"}
             {getProfileBonusPC(selectedProfile, character.profileFamily) > 0 &&
               ` • +${getProfileBonusPC(selectedProfile, character.profileFamily)} PC`}
             {getProfileBonusDR(selectedProfile, character.profileFamily) > 0 &&
@@ -98,38 +104,40 @@ export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = (
                 <span>Famille d'intégration du Psionique * :</span>
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded bg-purple-900/80 text-purple-200 font-mono">
-                {character.profileFamily || 'Non choisie'}
+                {character.profileFamily || "Non choisie"}
               </span>
             </div>
             <p className="text-[11px] text-stone-300 leading-relaxed">
-              Le Psionique ne dépend d'aucune famille par défaut. Votre choix détermine votre dé de récupération (DR), vos bonus éventuels et vos voies de prestige accessibles dès le niveau 5 :
+              Le Psionique ne dépend d'aucune famille par défaut. Votre choix
+              détermine votre dé de récupération (DR), vos bonus éventuels et
+              vos voies de prestige accessibles dès le niveau 5 :
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(['Aventuriers', 'Combattants', 'Mages', 'Mystiques'] as const).map(
-                (fam) => {
-                  const isChosen = character.profileFamily === fam;
-                  return (
-                    <button
-                      key={fam}
-                      type="button"
-                      onClick={() => update({ profileFamily: fam })}
-                      className={`p-2 rounded-lg border text-left transition ${
-                        isChosen
-                          ? 'bg-purple-900/70 border-purple-400 text-purple-100 shadow-md ring-1 ring-purple-400'
-                          : 'bg-stone-900/90 border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
-                      }`}
-                    >
-                      <div className="font-bold text-xs">{fam}</div>
-                      <div className="text-[10px] opacity-80 mt-0.5 font-mono">
-                        {fam === 'Aventuriers' && 'DR d8 • +1 PC'}
-                        {fam === 'Combattants' && 'DR d10'}
-                        {fam === 'Mages' && 'DR d6 • +1 cap. niv. 1'}
-                        {fam === 'Mystiques' && 'DR d8 • +1 DR'}
-                      </div>
-                    </button>
-                  );
-                },
-              )}
+              {(
+                ["Aventuriers", "Combattants", "Mages", "Mystiques"] as const
+              ).map((fam) => {
+                const isChosen = character.profileFamily === fam;
+                return (
+                  <button
+                    key={fam}
+                    type="button"
+                    onClick={() => update({ profileFamily: fam })}
+                    className={`p-2 rounded-lg border text-left transition ${
+                      isChosen
+                        ? "bg-purple-900/70 border-purple-400 text-purple-100 shadow-md ring-1 ring-purple-400"
+                        : "bg-stone-900/90 border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700"
+                    }`}
+                  >
+                    <div className="font-bold text-xs">{fam}</div>
+                    <div className="text-[10px] opacity-80 mt-0.5 font-mono">
+                      {fam === "Aventuriers" && "DR d8 • +1 PC"}
+                      {fam === "Combattants" && "DR d10"}
+                      {fam === "Mages" && "DR d6 • +1 cap. niv. 1"}
+                      {fam === "Mystiques" && "DR d8 • +1 DR"}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -152,7 +160,8 @@ export const Step2ProfileDetailPanel: React.FC<Step2ProfileDetailPanelProps> = (
               </span>
             </div>
             <div className="text-[11px] text-stone-400">
-              Privilégiez vos meilleures valeurs à l'Étape 3 sur ces caractéristiques :
+              Privilégiez vos meilleures valeurs à l'Étape 3 sur ces
+              caractéristiques :
             </div>
           </div>
 

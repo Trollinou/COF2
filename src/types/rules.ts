@@ -4,7 +4,7 @@ import type {
   StatCode,
   WeaponCategory,
   WeaponModifierRule,
-} from '../bindings';
+} from "../bindings";
 
 export type {
   AcquiredAbility,
@@ -16,43 +16,46 @@ export type {
 
 export type AbilityRef = AcquiredAbility;
 
-export type BookSource = 'base' | 'compagnon';
+export type BookSource = "base" | "compagnon";
 
-export type PathSource = BookSource | 'atlas';
+export type PathSource = BookSource | "atlas";
 
 export type WeaponTag =
-  | 'legere'
-  | 'lancer'
-  | 'allonge'
-  | 'deux-mains'
-  | 'polyvalente'
-  | 'epee'
-  | 'sabre'
-  | 'hache'
-  | 'marteau'
-  | 'masse'
-  | 'lance'
-  | 'baton'
-  | 'arc'
-  | 'arbalete'
-  | 'poudre'
-  | 'fronde'
-  | 'mains-nues'
-  | 'escrime'
-  | 'duelliste'
-  | 'danseur'
-  | 'outil';
+  | "legere"
+  | "lancer"
+  | "allonge"
+  | "deux-mains"
+  | "polyvalente"
+  | "epee"
+  | "sabre"
+  | "hache"
+  | "marteau"
+  | "masse"
+  | "lance"
+  | "baton"
+  | "arc"
+  | "arbalete"
+  | "poudre"
+  | "fronde"
+  | "mains-nues"
+  | "escrime"
+  | "duelliste"
+  | "danseur"
+  | "outil";
 
-export type StatSubstitutionTarget = 'attackContact' | 'attackDistance' | 'defense';
+export type StatSubstitutionTarget =
+  | "attackContact"
+  | "attackDistance"
+  | "defense";
 export type WeaponFilterCategory =
-  | 'bareHands'
-  | 'lightWeapons'
-  | 'oneHanded'
-  | 'sabres'
-  | 'duellisteWeapons'
-  | 'danseurWeapons'
-  | 'projectiles'
-  | 'any';
+  | "bareHands"
+  | "lightWeapons"
+  | "oneHanded"
+  | "sabres"
+  | "duellisteWeapons"
+  | "danseurWeapons"
+  | "projectiles"
+  | "any";
 
 export interface StatSubstitutionRule {
   target: StatSubstitutionTarget;
@@ -68,21 +71,21 @@ export interface StatSubstitutionRule {
 }
 
 export type BonusTarget =
-  | 'defense'
-  | 'hp'
-  | 'initiative'
-  | 'pc'
-  | 'dr'
-  | 'pm'
-  | 'damageReduction'
-  | 'atkContact'
-  | 'atkDistance'
-  | 'atkMagic'
-  | 'dmContact'
-  | 'dmDistance'
-  | 'dmMagic'
-  | 'critRange'
-  | 'scalingDieStep';
+  | "defense"
+  | "hp"
+  | "initiative"
+  | "pc"
+  | "dr"
+  | "pm"
+  | "damageReduction"
+  | "atkContact"
+  | "atkDistance"
+  | "atkMagic"
+  | "dmContact"
+  | "dmDistance"
+  | "dmMagic"
+  | "critRange"
+  | "scalingDieStep";
 
 export interface ScalingBonusRule {
   target: BonusTarget;
@@ -92,15 +95,15 @@ export interface ScalingBonusRule {
   perLevel?: number;
   atRank?: Record<string, number>;
   atLevel?: Record<string, number>;
-  cap?: 'rank' | number;
-  condition?: 'noArmor' | 'noShield' | 'lightArmor';
+  cap?: "rank" | number;
+  condition?: "noArmor" | "noShield" | "lightArmor";
   nonStackingGroup?: string;
   note?: string;
 }
 
 export interface ExternalAbilityGrantRule {
-  allowedProfiles?: string[] | 'any';
-  allowedFamilies?: ProfileFamily[] | 'All';
+  allowedProfiles?: string[] | "any";
+  allowedFamilies?: ProfileFamily[] | "All";
   maxRank: number;
   alternativeMaxRankNoArmor?: number;
   ignoreArmorPenalty?: boolean;

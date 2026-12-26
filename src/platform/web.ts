@@ -28,7 +28,11 @@ import {
   mergeUnlockedBooks,
   parseUnlockedBooks,
 } from "../config/sourceBooks";
-import type { MenuActionType, PlatformAdapter, PlatformCommands } from "./types";
+import type {
+  MenuActionType,
+  PlatformAdapter,
+  PlatformCommands,
+} from "./types";
 import {
   loadCharacterFileWeb,
   printCharacterSheetWeb,

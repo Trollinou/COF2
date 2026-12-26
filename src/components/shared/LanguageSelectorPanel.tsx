@@ -1,13 +1,13 @@
-import type React from 'react';
-import { useState } from 'react';
-import { BookOpen, Plus, X, Sparkles } from 'lucide-react';
-import type { LiteracyStatus } from '../../types/cof2';
+import type React from "react";
+import { useState } from "react";
+import { BookOpen, Plus, X, Sparkles } from "lucide-react";
+import type { LiteracyStatus } from "../../types/cof2";
 import {
   OFFICIAL_LANGUAGES,
   SECONDARY_TALENT_EXAMPLES,
   getLiteracyLabel,
   isSameLanguage,
-} from '../../utils/uiConstants';
+} from "../../utils/uiConstants";
 
 interface LanguageSelectorPanelProps {
   automaticLanguages: string[];
@@ -42,28 +42,28 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
   compact = false,
   enforceSlotLimit = false,
 }) => {
-  const [customLang, setCustomLang] = useState('');
-  const [customTalent, setCustomTalent] = useState('');
+  const [customLang, setCustomLang] = useState("");
+  const [customTalent, setCustomTalent] = useState("");
 
   const remainingSlots = bonusLanguageSlots - usedBonusSlots;
   const isOverLimit = remainingSlots < 0;
   const noSlotsLeft = enforceSlotLimit && remainingSlots <= 0;
 
   const literacyBadgeClass =
-    literacy === 'literate'
-      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/70'
-      : literacy === 'hesitant'
-        ? 'bg-amber-950/60 text-amber-300 border-amber-800/70'
-        : 'bg-red-950/60 text-red-300 border-red-800/70';
+    literacy === "literate"
+      ? "bg-emerald-950/60 text-emerald-300 border-emerald-800/70"
+      : literacy === "hesitant"
+        ? "bg-amber-950/60 text-amber-300 border-amber-800/70"
+        : "bg-red-950/60 text-red-300 border-red-800/70";
 
   const handleAddCustomLang = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = customLang.trim();
     if (!trimmed) return;
-    const cost = trimmed.toLowerCase() === 'argotien' ? argotienSlotCost : 1;
+    const cost = trimmed.toLowerCase() === "argotien" ? argotienSlotCost : 1;
     if (enforceSlotLimit && remainingSlots < cost) return;
     onAddLanguage(trimmed);
-    setCustomLang('');
+    setCustomLang("");
   };
 
   const handleAddCustomTalent = (e: React.FormEvent) => {
@@ -72,11 +72,13 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
     if (!trimmed) return;
     if (noSlotsLeft) return;
     onAddSecondaryTalent(trimmed);
-    setCustomTalent('');
+    setCustomTalent("");
   };
 
   return (
-    <div className={`bg-stone-950/70 rounded-lg border border-stone-800 ${compact ? 'p-3 space-y-2.5' : 'p-4 space-y-3'}`}>
+    <div
+      className={`bg-stone-950/70 rounded-lg border border-stone-800 ${compact ? "p-3 space-y-2.5" : "p-4 space-y-3"}`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-amber-400" />
@@ -85,16 +87,18 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`px-2 py-0.5 rounded text-[11px] border ${literacyBadgeClass}`}>
+          <span
+            className={`px-2 py-0.5 rounded text-[11px] border ${literacyBadgeClass}`}
+          >
             {getLiteracyLabel(literacy)}
           </span>
           <span
             className={`px-2 py-0.5 rounded text-[11px] font-mono border ${
               isOverLimit
-                ? 'bg-red-950/60 text-red-300 border-red-800/70'
+                ? "bg-red-950/60 text-red-300 border-red-800/70"
                 : remainingSlots > 0
-                  ? 'bg-amber-950/60 text-amber-300 border-amber-800/70'
-                  : 'bg-stone-900 text-stone-300 border-stone-700'
+                  ? "bg-amber-950/60 text-amber-300 border-amber-800/70"
+                  : "bg-stone-900 text-stone-300 border-stone-700"
             }`}
           >
             Bonus : {usedBonusSlots} / {bonusLanguageSlots}
@@ -110,9 +114,11 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
 
       {/* Automatic languages */}
       <div className="space-y-1">
-        <div className="text-[11px] text-stone-400">Langues de départ (automatiques) :</div>
+        <div className="text-[11px] text-stone-400">
+          Langues de départ (automatiques) :
+        </div>
         <div className="flex flex-wrap gap-1.5">
-          {automaticLanguages.map(lang => (
+          {automaticLanguages.map((lang) => (
             <span
               key={lang}
               className="px-2.5 py-0.5 rounded text-[11px] bg-stone-800 text-amber-200 border border-stone-700"
@@ -126,17 +132,22 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
       {/* Selected bonus languages */}
       {selectedLanguages.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[11px] text-stone-400">Langues supplémentaires choisies :</div>
+          <div className="text-[11px] text-stone-400">
+            Langues supplémentaires choisies :
+          </div>
           <div className="flex flex-wrap gap-1.5">
-            {selectedLanguages.map(lang => (
+            {selectedLanguages.map((lang) => (
               <span
                 key={lang}
                 className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] bg-amber-950/50 text-amber-200 border border-amber-800/70"
               >
                 <span>{lang}</span>
-                {lang.toLowerCase() === 'argotien' && argotienSlotCost === 2 && (
-                  <span className="text-[10px] text-amber-400">(2 empl.)</span>
-                )}
+                {lang.toLowerCase() === "argotien" &&
+                  argotienSlotCost === 2 && (
+                    <span className="text-[10px] text-amber-400">
+                      (2 empl.)
+                    </span>
+                  )}
                 <button
                   type="button"
                   onClick={() => onRemoveLanguage(lang)}
@@ -154,13 +165,21 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
       {/* Quick-add official languages */}
       <div className="space-y-1.5">
         <div className="text-[11px] text-stone-400">
-          Ajouter une langue {argotienSlotCost === 2 ? '(Argotien = 2 emplacements hors Voleur/Barde)' : ''} :
+          Ajouter une langue{" "}
+          {argotienSlotCost === 2
+            ? "(Argotien = 2 emplacements hors Voleur/Barde)"
+            : ""}{" "}
+          :
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {OFFICIAL_LANGUAGES.map(lang => {
-            const isAuto = automaticLanguages.some(l => isSameLanguage(l, lang));
-            const isSelected = selectedLanguages.some(l => isSameLanguage(l, lang));
-            const cost = lang === 'Argotien' ? argotienSlotCost : 1;
+          {OFFICIAL_LANGUAGES.map((lang) => {
+            const isAuto = automaticLanguages.some((l) =>
+              isSameLanguage(l, lang),
+            );
+            const isSelected = selectedLanguages.some((l) =>
+              isSameLanguage(l, lang),
+            );
+            const cost = lang === "Argotien" ? argotienSlotCost : 1;
             const insufficientSlots = enforceSlotLimit && remainingSlots < cost;
             const disabled = isAuto || isSelected || insufficientSlots;
             return (
@@ -171,12 +190,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 onClick={() => onAddLanguage(lang)}
                 className={`px-2 py-0.5 rounded text-[11px] transition border ${
                   disabled
-                    ? 'bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60'
-                    : 'bg-stone-800 hover:bg-stone-700 text-stone-200 border-stone-700'
+                    ? "bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60"
+                    : "bg-stone-800 hover:bg-stone-700 text-stone-200 border-stone-700"
                 }`}
               >
                 {lang}
-                {lang === 'Argotien' && !isAuto && ` (${argotienSlotCost})`}
+                {lang === "Argotien" && !isAuto && ` (${argotienSlotCost})`}
               </button>
             );
           })}
@@ -187,8 +206,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
             type="text"
             value={customLang}
             disabled={noSlotsLeft}
-            onChange={e => setCustomLang(e.target.value)}
-            placeholder={noSlotsLeft ? 'Aucun emplacement disponible' : 'Autre langue (dialecte, langue ancienne...)'}
+            onChange={(e) => setCustomLang(e.target.value)}
+            placeholder={
+              noSlotsLeft
+                ? "Aucun emplacement disponible"
+                : "Autre langue (dialecte, langue ancienne...)"
+            }
             className="flex-1 bg-stone-900 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button
@@ -206,12 +229,15 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
       <div className="pt-2 border-t border-stone-800/80 space-y-1.5">
         <div className="flex items-center gap-1.5 text-[11px] text-stone-400">
           <Sparkles className="w-3.5 h-3.5 text-amber-400/80" />
-          <span>Talents secondaires (option MJ : 1 langue bonus = 1 talent, +3 aux tests) :</span>
+          <span>
+            Talents secondaires (option MJ : 1 langue bonus = 1 talent, +3 aux
+            tests) :
+          </span>
         </div>
 
         {secondaryTalents.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {secondaryTalents.map(talent => (
+            {secondaryTalents.map((talent) => (
               <span
                 key={talent}
                 className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] bg-indigo-950/50 text-indigo-200 border border-indigo-800/70"
@@ -231,8 +257,10 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
         )}
 
         <div className="flex flex-wrap gap-1.5">
-          {SECONDARY_TALENT_EXAMPLES.map(example => {
-            const exists = secondaryTalents.some(t => t.toLowerCase() === example.toLowerCase());
+          {SECONDARY_TALENT_EXAMPLES.map((example) => {
+            const exists = secondaryTalents.some(
+              (t) => t.toLowerCase() === example.toLowerCase(),
+            );
             const disabled = exists || noSlotsLeft;
             return (
               <button
@@ -242,8 +270,8 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
                 onClick={() => onAddSecondaryTalent(example)}
                 className={`px-2 py-0.5 rounded text-[10px] transition border ${
                   disabled
-                    ? 'bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60'
-                    : 'bg-stone-900 hover:bg-stone-800 text-stone-300 border-stone-700'
+                    ? "bg-stone-900 text-stone-500 border-stone-800 cursor-default opacity-60"
+                    : "bg-stone-900 hover:bg-stone-800 text-stone-300 border-stone-700"
                 }`}
               >
                 + {example}
@@ -257,8 +285,12 @@ export const LanguageSelectorPanel: React.FC<LanguageSelectorPanelProps> = ({
             type="text"
             value={customTalent}
             disabled={noSlotsLeft}
-            onChange={e => setCustomTalent(e.target.value)}
-            placeholder={noSlotsLeft ? 'Aucun emplacement disponible' : 'Autre talent secondaire / loisir...'}
+            onChange={(e) => setCustomTalent(e.target.value)}
+            placeholder={
+              noSlotsLeft
+                ? "Aucun emplacement disponible"
+                : "Autre talent secondaire / loisir..."
+            }
             className="flex-1 bg-stone-900 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200 focus:border-amber-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <button

@@ -1,30 +1,30 @@
-import type React from 'react';
-import { getAgeCategoryLabel } from '../../utils/ageCategories';
+import type React from "react";
+import { getAgeCategoryLabel } from "../../utils/ageCategories";
 import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
-} from '../../utils/measurements';
+} from "../../utils/measurements";
 import {
   getEffectivePeopleDisplayName,
   STAT_NAMES,
-} from '../../engine/compendium';
+} from "../../engine/compendium";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   PeopleData,
   ProfileData,
   StatCode,
-} from '../../types/cof2';
+} from "../../types/cof2";
 
 const STAT_DISPLAY_ORDER: StatCode[] = [
-  'FOR',
-  'AGI',
-  'CON',
-  'PER',
-  'INT',
-  'VOL',
-  'CHA',
+  "FOR",
+  "AGI",
+  "CON",
+  "PER",
+  "INT",
+  "VOL",
+  "CHA",
 ];
 
 interface PrintableLeftColumnProps {
@@ -75,7 +75,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
           Joueur :
         </span>
         <span className="font-semibold text-stone-900 min-w-0 flex-1 truncate">
-          {character.playerName || '—'}
+          {character.playerName || "—"}
         </span>
       </div>
 
@@ -143,7 +143,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
               Peuple :
             </span>
             <span className="font-semibold text-stone-900 min-w-0 truncate">
-              {getEffectivePeopleDisplayName(character, people) || '—'}
+              {getEffectivePeopleDisplayName(character, people) || "—"}
             </span>
           </div>
           <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
@@ -151,7 +151,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
               Famille :
             </span>
             <span className="font-semibold text-stone-900 min-w-0 truncate">
-              {character.profileFamily || profile?.family || '—'}
+              {character.profileFamily || profile?.family || "—"}
             </span>
           </div>
           <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
@@ -159,7 +159,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
               Profil :
             </span>
             <span className="font-bold text-stone-900 min-w-0 truncate">
-              {profile?.name || '—'}
+              {profile?.name || "—"}
               {secondaryProfile && ` / ${secondaryProfile.name}`}
             </span>
           </div>
@@ -169,9 +169,9 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             </span>
             <span
               className="text-stone-800 italic min-w-0 truncate"
-              title={character.ideal || '—'}
+              title={character.ideal || "—"}
             >
-              {character.ideal || '—'}
+              {character.ideal || "—"}
             </span>
           </div>
           <div className="py-0.5 px-1.5 flex items-baseline gap-1.5">
@@ -180,9 +180,9 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
             </span>
             <span
               className="text-stone-800 italic min-w-0 truncate"
-              title={character.flaw || '—'}
+              title={character.flaw || "—"}
             >
-              {character.flaw || '—'}
+              {character.flaw || "—"}
             </span>
           </div>
         </div>
@@ -196,36 +196,36 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
         <div className="p-1.5 text-[8px] text-stone-800 leading-snug space-y-0.5">
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
             <span>
-              <strong>Âge :</strong>{' '}
+              <strong>Âge :</strong>{" "}
               {character.age
                 ? formatAgeWithUnit(character.age)
-                : people?.startingAge || '—'}
+                : people?.startingAge || "—"}
               {character.startingAgeCategory
                 ? ` (${getAgeCategoryLabel(character.startingAgeCategory)})`
-                : ''}
+                : ""}
             </span>
             <span>
-              <strong>Sexe :</strong> {character.sex || '—'}
+              <strong>Sexe :</strong> {character.sex || "—"}
             </span>
             <span>
-              <strong>Taille :</strong>{' '}
+              <strong>Taille :</strong>{" "}
               {character.height
                 ? formatHeightWithUnit(character.height)
-                : people?.heightRange || '—'}
+                : people?.heightRange || "—"}
             </span>
             <span>
-              <strong>Poids :</strong>{' '}
+              <strong>Poids :</strong>{" "}
               {character.weight
                 ? formatWeightWithUnit(character.weight)
-                : people?.weightRange || '—'}
+                : people?.weightRange || "—"}
             </span>
           </div>
           <div>
-            <strong>Langues :</strong>{' '}
-            {allKnownLanguages.join(', ') || 'Commun'}
-            {stats.languagesInfo.literacy === 'illiterate' && ' (illettré)'}
-            {stats.languagesInfo.literacy === 'hesitant' &&
-              ' (lecture hésitante)'}
+            <strong>Langues :</strong>{" "}
+            {allKnownLanguages.join(", ") || "Commun"}
+            {stats.languagesInfo.literacy === "illiterate" && " (illettré)"}
+            {stats.languagesInfo.literacy === "hesitant" &&
+              " (lecture hésitante)"}
           </div>
           {stats.languagesInfo.intNote && (
             <div className="text-[7.5px] italic text-stone-600">
@@ -234,8 +234,8 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
           )}
           {(character.secondaryTalents?.length || 0) > 0 && (
             <div>
-              <strong>Talents sec. (+3) :</strong>{' '}
-              {character.secondaryTalents?.join(', ')}
+              <strong>Talents sec. (+3) :</strong>{" "}
+              {character.secondaryTalents?.join(", ")}
             </div>
           )}
           {(character.physicalTraits || people?.physicalTraits) && (
@@ -267,7 +267,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
                 : stats.attacks.contact}
             </span>
             <span className="col-span-4 font-mono text-[7.5px] text-stone-600">
-              +{stats.bab} {stats.contactAttackStat || 'FOR'}
+              +{stats.bab} {stats.contactAttackStat || "FOR"}
             </span>
           </div>
 
@@ -281,7 +281,7 @@ export const PrintableLeftColumn: React.FC<PrintableLeftColumnProps> = ({
                 : stats.attacks.distance}
             </span>
             <span className="col-span-4 font-mono text-[7.5px] text-stone-600">
-              +{stats.bab} {stats.distanceAttackStat || 'AGI'}
+              +{stats.bab} {stats.distanceAttackStat || "AGI"}
             </span>
           </div>
 

@@ -1,21 +1,21 @@
-import type React from 'react';
+import type React from "react";
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
   getAllowedAgeRange,
-} from '../../../utils/ageCategories';
+} from "../../../utils/ageCategories";
 import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
-} from '../../../utils/measurements';
-import { SourceBadge } from '../../shared/SourceBadge';
-import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
+} from "../../../utils/measurements";
+import { SourceBadge } from "../../shared/SourceBadge";
+import { LanguageSelectorPanel } from "../../shared/LanguageSelectorPanel";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
   PeopleData,
-} from '../../../types/cof2';
+} from "../../../types/cof2";
 import {
   getPathById,
   getRacialPathId,
@@ -23,9 +23,9 @@ import {
   isPriestCharacter,
   getDeityByDomainPathId,
   getSpecialistDivineAbilityInfo,
-} from '../../../engine/compendium';
-import { Sparkles } from 'lucide-react';
-import { isSameLanguage } from '../../../utils/uiConstants';
+} from "../../../engine/compendium";
+import { Sparkles } from "lucide-react";
+import { isSameLanguage } from "../../../utils/uiConstants";
 
 interface BioTabProps {
   character: CharacterSheet;
@@ -59,15 +59,23 @@ export const BioTab: React.FC<BioTabProps> = ({
           {/* Racial Benchmarks Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-950/70 p-3 rounded-lg border border-stone-800 text-xs">
             <div>
-              <span className="text-stone-400 block font-semibold">Âge moyen de départ :</span>
-              <span className="text-stone-200">{people.startingAge} (max ~{people.lifeExpectancy})</span>
+              <span className="text-stone-400 block font-semibold">
+                Âge moyen de départ :
+              </span>
+              <span className="text-stone-200">
+                {people.startingAge} (max ~{people.lifeExpectancy})
+              </span>
             </div>
             <div>
-              <span className="text-stone-400 block font-semibold">Fourchette de taille :</span>
+              <span className="text-stone-400 block font-semibold">
+                Fourchette de taille :
+              </span>
               <span className="text-stone-200">{people.heightRange}</span>
             </div>
             <div>
-              <span className="text-stone-400 block font-semibold">Fourchette de poids :</span>
+              <span className="text-stone-400 block font-semibold">
+                Fourchette de poids :
+              </span>
               <span className="text-stone-200">{people.weightRange}</span>
             </div>
           </div>
@@ -106,7 +114,8 @@ export const BioTab: React.FC<BioTabProps> = ({
                 </span>
               </div>
               <span className="bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs font-semibold text-amber-300">
-                {getPathById(character.selectedPathIds[2])?.name || character.selectedPathIds[2]}
+                {getPathById(character.selectedPathIds[2])?.name ||
+                  character.selectedPathIds[2]}
               </span>
             </div>
           )}
@@ -114,100 +123,131 @@ export const BioTab: React.FC<BioTabProps> = ({
       )}
 
       {/* Priest Religion & Domain Path Card (read-only on sheet) */}
-      {isPriestCharacter(character) && (() => {
-        const defaultRacialId = getRacialPathId(character.peopleId);
-        const defaultRacial = getPathById(defaultRacialId);
-        const domainPathId = character.selectedPathIds.find(pid => isDomainPath(pid));
-        const activeDomain = domainPathId ? getPathById(domainPathId) : undefined;
-        const deityInfo = domainPathId ? getDeityByDomainPathId(domainPathId) : undefined;
-        const specialistInfo = getSpecialistDivineAbilityInfo(character);
+      {isPriestCharacter(character) &&
+        (() => {
+          const defaultRacialId = getRacialPathId(character.peopleId);
+          const defaultRacial = getPathById(defaultRacialId);
+          const domainPathId = character.selectedPathIds.find((pid) =>
+            isDomainPath(pid),
+          );
+          const activeDomain = domainPathId
+            ? getPathById(domainPathId)
+            : undefined;
+          const deityInfo = domainPathId
+            ? getDeityByDomainPathId(domainPathId)
+            : undefined;
+          const specialistInfo = getSpecialistDivineAbilityInfo(character);
 
-        return (
-          <div className="bg-stone-900 border border-amber-800/80 rounded-xl p-5 shadow space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span className="font-serif font-bold text-amber-200 text-base">
-                  Sacerdoce & Divinité tutélaire
+          return (
+            <div className="bg-stone-900 border border-amber-800/80 rounded-xl p-5 shadow space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-3">
+                <div className="flex items-center space-x-2">
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span className="font-serif font-bold text-amber-200 text-base">
+                    Sacerdoce & Divinité tutélaire
+                  </span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-800">
+                  {activeDomain
+                    ? "Spécialiste • Voie de Domaine"
+                    : specialistInfo
+                      ? "Spécialiste • Capacité divine"
+                      : `Généraliste • Voie de Peuple (${people?.name})`}
                 </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-950/70 text-amber-300 border border-amber-800">
-                {activeDomain
-                  ? 'Spécialiste • Voie de Domaine'
-                  : specialistInfo
-                    ? 'Spécialiste • Capacité divine'
-                    : `Généraliste • Voie de Peuple (${people?.name})`}
-              </span>
+
+              {activeDomain && deityInfo ? (
+                <div className="space-y-3 bg-stone-950/70 p-3.5 rounded-lg border border-amber-900/60">
+                  <div>
+                    <span className="font-serif font-bold text-amber-300 text-sm">
+                      {activeDomain.name}
+                    </span>
+                    <div className="text-xs text-stone-400 mt-0.5">
+                      Divinité :{" "}
+                      <strong className="text-stone-200">
+                        {deityInfo.name}
+                      </strong>{" "}
+                      ({deityInfo.domainTitle})
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-stone-800/80">
+                    <div>
+                      <span className="text-stone-400">
+                        Arme sacrée de la religion :{" "}
+                      </span>
+                      <strong className="text-amber-300">
+                        {deityInfo.sacredWeapon}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-stone-400">Symbole divin : </span>
+                      <span className="text-stone-300 italic">
+                        {deityInfo.symbolDesc}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-[11px] text-stone-400 italic bg-amber-950/30 p-2 rounded border border-amber-900/40">
+                    ℹ️ Cette voie de domaine remplace la voie de peuple pour la
+                    progression sacerdotale. La capacité originale de rang 1 du
+                    peuple (<em>{defaultRacial?.ranks[0]?.title}</em>) reste
+                    active !
+                  </div>
+                </div>
+              ) : specialistInfo ? (
+                <div className="space-y-3 bg-stone-950/70 p-3.5 rounded-lg border border-amber-900/60">
+                  <div>
+                    <span className="font-serif font-bold text-amber-300 text-sm">
+                      Prêtre spécialiste : {specialistInfo.deity.name}
+                    </span>
+                    <div className="text-xs text-stone-400 mt-0.5">
+                      Domaine :{" "}
+                      <strong className="text-stone-200">
+                        {specialistInfo.deity.domainTitle}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-stone-800/80">
+                    <div>
+                      <span className="text-stone-400">
+                        Arme sacrée maîtrisée :{" "}
+                      </span>
+                      <strong className="text-amber-300">
+                        {specialistInfo.deity.sacredWeapon}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-stone-400">Symbole divin : </span>
+                      <span className="text-stone-300 italic">
+                        {specialistInfo.deity.symbolDesc}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-xs bg-amber-950/30 p-2.5 rounded border border-amber-900/40 space-y-1">
+                    <div className="text-amber-200 font-semibold">
+                      Capacité divine (Rang {specialistInfo.rank}) :{" "}
+                      {specialistInfo.rankData.title}
+                    </div>
+                    <div className="text-[11px] text-stone-300">
+                      {specialistInfo.replacedPathId
+                        ? `Remplace le rang ${specialistInfo.rank} de « ${getPathById(specialistInfo.replacedPathId)?.name ?? specialistInfo.replacedPathId} ».`
+                        : `Remplacera automatiquement la première capacité de rang ${specialistInfo.rank} acquise sur une voie de profil.`}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-stone-400 bg-stone-950/40 p-3 rounded-lg border border-stone-800">
+                  Ce prêtre est un <strong>prêtre généraliste</strong> et suit
+                  la <strong>Voie de Peuple</strong> de son peuple
+                  d&apos;origine ({people?.name}).
+                </div>
+              )}
             </div>
-
-            {activeDomain && deityInfo ? (
-              <div className="space-y-3 bg-stone-950/70 p-3.5 rounded-lg border border-amber-900/60">
-                <div>
-                  <span className="font-serif font-bold text-amber-300 text-sm">
-                    {activeDomain.name}
-                  </span>
-                  <div className="text-xs text-stone-400 mt-0.5">
-                    Divinité : <strong className="text-stone-200">{deityInfo.name}</strong> ({deityInfo.domainTitle})
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-stone-800/80">
-                  <div>
-                    <span className="text-stone-400">Arme sacrée de la religion : </span>
-                    <strong className="text-amber-300">{deityInfo.sacredWeapon}</strong>
-                  </div>
-                  <div>
-                    <span className="text-stone-400">Symbole divin : </span>
-                    <span className="text-stone-300 italic">{deityInfo.symbolDesc}</span>
-                  </div>
-                </div>
-
-                <div className="text-[11px] text-stone-400 italic bg-amber-950/30 p-2 rounded border border-amber-900/40">
-                  ℹ️ Cette voie de domaine remplace la voie de peuple pour la progression sacerdotale.
-                  La capacité originale de rang 1 du peuple (<em>{defaultRacial?.ranks[0]?.title}</em>) reste active !
-                </div>
-              </div>
-            ) : specialistInfo ? (
-              <div className="space-y-3 bg-stone-950/70 p-3.5 rounded-lg border border-amber-900/60">
-                <div>
-                  <span className="font-serif font-bold text-amber-300 text-sm">
-                    Prêtre spécialiste : {specialistInfo.deity.name}
-                  </span>
-                  <div className="text-xs text-stone-400 mt-0.5">
-                    Domaine : <strong className="text-stone-200">{specialistInfo.deity.domainTitle}</strong>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-stone-800/80">
-                  <div>
-                    <span className="text-stone-400">Arme sacrée maîtrisée : </span>
-                    <strong className="text-amber-300">{specialistInfo.deity.sacredWeapon}</strong>
-                  </div>
-                  <div>
-                    <span className="text-stone-400">Symbole divin : </span>
-                    <span className="text-stone-300 italic">{specialistInfo.deity.symbolDesc}</span>
-                  </div>
-                </div>
-
-                <div className="text-xs bg-amber-950/30 p-2.5 rounded border border-amber-900/40 space-y-1">
-                  <div className="text-amber-200 font-semibold">
-                    Capacité divine (Rang {specialistInfo.rank}) : {specialistInfo.rankData.title}
-                  </div>
-                  <div className="text-[11px] text-stone-300">
-                    {specialistInfo.replacedPathId
-                      ? `Remplace le rang ${specialistInfo.rank} de « ${getPathById(specialistInfo.replacedPathId)?.name ?? specialistInfo.replacedPathId} ».`
-                      : `Remplacera automatiquement la première capacité de rang ${specialistInfo.rank} acquise sur une voie de profil.`}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="text-xs text-stone-400 bg-stone-950/40 p-3 rounded-lg border border-stone-800">
-                Ce prêtre est un <strong>prêtre généraliste</strong> et suit la <strong>Voie de Peuple</strong> de son peuple d&apos;origine ({people?.name}).
-              </div>
-            )}
-          </div>
-        );
-      })()}
+          );
+        })()}
 
       {/* Bio & Appearance Custom Fields */}
       <div className="bg-stone-900 border border-stone-800 rounded-xl p-5 shadow space-y-4">
@@ -219,7 +259,7 @@ export const BioTab: React.FC<BioTabProps> = ({
           <div className="bg-sky-950/25 border border-sky-800/60 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sky-200 font-semibold">
-                Tranche d'âge :{' '}
+                Tranche d'âge :{" "}
                 <strong className="text-amber-200">
                   {getAgeCategoryLabel(character.startingAgeCategory)}
                 </strong>
@@ -227,7 +267,12 @@ export const BioTab: React.FC<BioTabProps> = ({
               <SourceBadge source="atlas" />
               {people && (
                 <span className="text-[11px] font-mono text-stone-400">
-                  ({getAllowedAgeRange(people, character.startingAgeCategory).label})
+                  (
+                  {
+                    getAllowedAgeRange(people, character.startingAgeCategory)
+                      .label
+                  }
+                  )
                 </span>
               )}
             </div>
@@ -245,11 +290,11 @@ export const BioTab: React.FC<BioTabProps> = ({
             <label className="block text-xs text-stone-400 mb-1">Âge</label>
             <input
               type="text"
-              value={character.age || ''}
-              onChange={e => updateCharacter({ age: e.target.value })}
-              onBlur={e => {
+              value={character.age || ""}
+              onChange={(e) => updateCharacter({ age: e.target.value })}
+              onBlur={(e) => {
                 const formatted = formatAgeWithUnit(e.target.value);
-                if (formatted !== (character.age || '')) {
+                if (formatted !== (character.age || "")) {
                   updateCharacter({ age: formatted });
                 }
               }}
@@ -261,8 +306,8 @@ export const BioTab: React.FC<BioTabProps> = ({
             <label className="block text-xs text-stone-400 mb-1">Sexe</label>
             <input
               type="text"
-              value={character.sex || ''}
-              onChange={e => updateCharacter({ sex: e.target.value })}
+              value={character.sex || ""}
+              onChange={(e) => updateCharacter({ sex: e.target.value })}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
             />
           </div>
@@ -270,11 +315,11 @@ export const BioTab: React.FC<BioTabProps> = ({
             <label className="block text-xs text-stone-400 mb-1">Taille</label>
             <input
               type="text"
-              value={character.height || ''}
-              onChange={e => updateCharacter({ height: e.target.value })}
-              onBlur={e => {
+              value={character.height || ""}
+              onChange={(e) => updateCharacter({ height: e.target.value })}
+              onBlur={(e) => {
                 const formatted = formatHeightWithUnit(e.target.value);
-                if (formatted !== (character.height || '')) {
+                if (formatted !== (character.height || "")) {
                   updateCharacter({ height: formatted });
                 }
               }}
@@ -286,11 +331,11 @@ export const BioTab: React.FC<BioTabProps> = ({
             <label className="block text-xs text-stone-400 mb-1">Poids</label>
             <input
               type="text"
-              value={character.weight || ''}
-              onChange={e => updateCharacter({ weight: e.target.value })}
-              onBlur={e => {
+              value={character.weight || ""}
+              onChange={(e) => updateCharacter({ weight: e.target.value })}
+              onBlur={(e) => {
                 const formatted = formatWeightWithUnit(e.target.value);
-                if (formatted !== (character.weight || '')) {
+                if (formatted !== (character.weight || "")) {
                   updateCharacter({ weight: formatted });
                 }
               }}
@@ -306,8 +351,10 @@ export const BioTab: React.FC<BioTabProps> = ({
           </label>
           <textarea
             rows={2}
-            value={character.physicalTraits || ''}
-            onChange={e => updateCharacter({ physicalTraits: e.target.value })}
+            value={character.physicalTraits || ""}
+            onChange={(e) =>
+              updateCharacter({ physicalTraits: e.target.value })
+            }
             placeholder="Traits du visage, couleur des yeux, cicatrices, coiffure..."
             className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
           />
@@ -315,21 +362,25 @@ export const BioTab: React.FC<BioTabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Idéal héroïque</label>
+            <label className="block text-xs text-stone-400 mb-1">
+              Idéal héroïque
+            </label>
             <input
               type="text"
-              value={character.ideal || ''}
-              onChange={e => updateCharacter({ ideal: e.target.value })}
+              value={character.ideal || ""}
+              onChange={(e) => updateCharacter({ ideal: e.target.value })}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
               placeholder="Ex: Justice, Courage, Compassion..."
             />
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Travers / Défaut</label>
+            <label className="block text-xs text-stone-400 mb-1">
+              Travers / Défaut
+            </label>
             <input
               type="text"
-              value={character.flaw || ''}
-              onChange={e => updateCharacter({ flaw: e.target.value })}
+              value={character.flaw || ""}
+              onChange={(e) => updateCharacter({ flaw: e.target.value })}
               className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200"
               placeholder="Ex: Impulsif, Cupide, Superstitieux..."
             />
@@ -346,23 +397,33 @@ export const BioTab: React.FC<BioTabProps> = ({
           argotienSlotCost={stats.languagesInfo.argotienSlotCost}
           literacy={stats.languagesInfo.literacy}
           intNote={stats.languagesInfo.intNote}
-          onAddLanguage={lang => {
+          onAddLanguage={(lang) => {
             const current = character.languages || [];
-            if (current.some(l => isSameLanguage(l, lang))) return;
-            if (stats.languagesInfo.automaticLanguages.some(l => isSameLanguage(l, lang))) return;
+            if (current.some((l) => isSameLanguage(l, lang))) return;
+            if (
+              stats.languagesInfo.automaticLanguages.some((l) =>
+                isSameLanguage(l, lang),
+              )
+            )
+              return;
             updateCharacter({ languages: [...current, lang] });
           }}
-          onRemoveLanguage={lang => {
-            updateCharacter({ languages: (character.languages || []).filter(l => l !== lang) });
+          onRemoveLanguage={(lang) => {
+            updateCharacter({
+              languages: (character.languages || []).filter((l) => l !== lang),
+            });
           }}
-          onAddSecondaryTalent={talent => {
+          onAddSecondaryTalent={(talent) => {
             const current = character.secondaryTalents || [];
-            if (current.some(t => t.toLowerCase() === talent.toLowerCase())) return;
+            if (current.some((t) => t.toLowerCase() === talent.toLowerCase()))
+              return;
             updateCharacter({ secondaryTalents: [...current, talent] });
           }}
-          onRemoveSecondaryTalent={talent => {
+          onRemoveSecondaryTalent={(talent) => {
             updateCharacter({
-              secondaryTalents: (character.secondaryTalents || []).filter(t => t !== talent),
+              secondaryTalents: (character.secondaryTalents || []).filter(
+                (t) => t !== talent,
+              ),
             });
           }}
         />
@@ -373,8 +434,8 @@ export const BioTab: React.FC<BioTabProps> = ({
           </label>
           <textarea
             rows={4}
-            value={character.notes || ''}
-            onChange={e => updateCharacter({ notes: e.target.value })}
+            value={character.notes || ""}
+            onChange={(e) => updateCharacter({ notes: e.target.value })}
             placeholder="Origines, famille, serments, aventures marquantes..."
             className="w-full bg-stone-950 border border-stone-700 rounded p-3 text-xs text-stone-200 leading-relaxed focus:border-amber-500 focus:outline-none"
           />

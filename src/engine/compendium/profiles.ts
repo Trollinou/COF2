@@ -18,7 +18,10 @@ export function getRacialPathId(
   if (chosenPathId) return chosenPathId;
   const people = getPeopleById(peopleId);
   if (people?.racialPathId) return people.racialPathId;
-  if (people?.selectableRacialPaths && people.selectableRacialPaths.length > 0) {
+  if (
+    people?.selectableRacialPaths &&
+    people.selectableRacialPaths.length > 0
+  ) {
     return people.selectableRacialPaths[0];
   }
   return peopleId === "humain" ? "voie-de-l-humain" : `voie-du-${peopleId}`;
@@ -223,8 +226,7 @@ export function getMageCreationRank2Ability(char: {
   const eligiblePathIds = new Set(
     (char.selectedPathIds || []).filter(
       (id) =>
-        allProfilePathIds.has(id) ||
-        (id === "voie-du-mage" && allowVoieDuMage),
+        allProfilePathIds.has(id) || (id === "voie-du-mage" && allowVoieDuMage),
     ),
   );
   return (

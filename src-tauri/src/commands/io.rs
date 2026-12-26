@@ -24,10 +24,7 @@ pub fn sanitize_default_filename(raw: &str) -> String {
         return DEFAULT_CHARACTER_FILENAME.to_string();
     }
 
-    let Some(segment) = trimmed
-        .split(['/', '\\'])
-        .rfind(|part| !part.is_empty())
-    else {
+    let Some(segment) = trimmed.split(['/', '\\']).rfind(|part| !part.is_empty()) else {
         return DEFAULT_CHARACTER_FILENAME.to_string();
     };
 

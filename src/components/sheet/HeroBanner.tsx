@@ -1,14 +1,19 @@
-import type React from 'react';
-import type { CharacterSheet, ComputedCharacterStats, PeopleData, ProfileData } from '../../types/cof2';
+import type React from "react";
+import type {
+  CharacterSheet,
+  ComputedCharacterStats,
+  PeopleData,
+  ProfileData,
+} from "../../types/cof2";
 import {
   getEffectivePeopleDisplayName,
   getProfileById,
-} from '../../engine/compendium';
+} from "../../engine/compendium";
 import {
   getAgeCategoryEffectsSummary,
   getAgeCategoryLabel,
-} from '../../utils/ageCategories';
-import { Heart, Dices, Sparkles, Zap } from 'lucide-react';
+} from "../../utils/ageCategories";
+import { Heart, Dices, Sparkles, Zap } from "lucide-react";
 
 interface HeroBannerProps {
   character: CharacterSheet;
@@ -44,7 +49,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <input
               type="text"
               value={character.name}
-              onChange={e => updateCharacter({ name: e.target.value })}
+              onChange={(e) => updateCharacter({ name: e.target.value })}
               className="font-serif font-bold text-2xl text-amber-200 bg-transparent border-b border-dashed border-stone-700 hover:border-amber-500 focus:border-amber-400 focus:outline-none transition w-full"
               placeholder="Nom du Héros"
             />
@@ -55,12 +60,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           <div className="flex flex-wrap items-center gap-2 text-sm text-stone-400">
             <span className="text-amber-300 font-medium">
-              {getEffectivePeopleDisplayName(character, people) || 'Peuple inconnu'}
+              {getEffectivePeopleDisplayName(character, people) ||
+                "Peuple inconnu"}
             </span>
             <span>•</span>
             <span className="text-amber-100 font-medium">
-              {profile?.name || 'Profil inconnu'}
-              {character.secondaryProfileId && ` / ${getProfileById(character.secondaryProfileId)?.name || character.secondaryProfileId}`}
+              {profile?.name || "Profil inconnu"}
+              {character.secondaryProfileId &&
+                ` / ${getProfileById(character.secondaryProfileId)?.name || character.secondaryProfileId}`}
             </span>
             {character.isHybrid ? (
               <span className="bg-indigo-950 text-indigo-200 px-2 py-0.5 rounded text-xs border border-indigo-700 font-semibold">
@@ -68,7 +75,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </span>
             ) : (
               <span className="bg-stone-800 text-stone-300 px-2 py-0.5 rounded text-xs border border-stone-700">
-                {character.profileFamily || profile?.family || '—'}
+                {character.profileFamily || profile?.family || "—"}
               </span>
             )}
             {stats.isHistoricalMode && (
@@ -102,10 +109,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <Heart className="w-3.5 h-3.5 fill-red-500 text-red-500" />
                 <span>VIGUEUR (PV)</span>
               </span>
-              <span className="text-stone-400 text-[10px]">Max {stats.maxHp}</span>
+              <span className="text-stone-400 text-[10px]">
+                Max {stats.maxHp}
+              </span>
             </div>
             <div className="text-2xl font-bold font-mono text-red-100 my-1">
-              {character.currentHp !== undefined ? Math.min(character.currentHp, stats.maxHp) : stats.maxHp}
+              {character.currentHp !== undefined
+                ? Math.min(character.currentHp, stats.maxHp)
+                : stats.maxHp}
             </div>
             <div className="flex justify-center space-x-1">
               <button
@@ -142,10 +153,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <Dices className="w-3.5 h-3.5 text-blue-400" />
                 <span>RÉCUP. (DR)</span>
               </span>
-              <span className="text-stone-400 text-[10px] font-mono">{stats.drDice}</span>
+              <span className="text-stone-400 text-[10px] font-mono">
+                {stats.drDice}
+              </span>
             </div>
             <div className="text-2xl font-bold font-mono text-blue-100 my-1">
-              {character.currentDr !== undefined ? Math.min(character.currentDr, stats.maxDr) : stats.maxDr} / {stats.maxDr}
+              {character.currentDr !== undefined
+                ? Math.min(character.currentDr, stats.maxDr)
+                : stats.maxDr}{" "}
+              / {stats.maxDr}
             </div>
             <div className="flex justify-center space-x-1">
               <button
@@ -170,10 +186,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 <span>CHANCE (PC)</span>
               </span>
-              <span className="text-stone-400 text-[10px]">Max {stats.maxPc}</span>
+              <span className="text-stone-400 text-[10px]">
+                Max {stats.maxPc}
+              </span>
             </div>
             <div className="text-2xl font-bold font-mono text-amber-100 my-1">
-              {character.currentPc !== undefined ? Math.min(character.currentPc, stats.maxPc) : stats.maxPc} / {stats.maxPc}
+              {character.currentPc !== undefined
+                ? Math.min(character.currentPc, stats.maxPc)
+                : stats.maxPc}{" "}
+              / {stats.maxPc}
             </div>
             <div className="flex justify-center space-x-1">
               <button
@@ -196,12 +217,18 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <div className="flex items-center justify-between text-xs font-semibold text-purple-400 mb-1">
               <span className="flex items-center space-x-1">
                 <Zap className="w-3.5 h-3.5 text-purple-400" />
-                <span>{stats.energyType === 'PE' ? 'ÉGO (PE)' : 'MANA (PM)'}</span>
+                <span>
+                  {stats.energyType === "PE" ? "ÉGO (PE)" : "MANA (PM)"}
+                </span>
               </span>
-              <span className="text-stone-400 text-[10px]">Max {stats.maxPm}</span>
+              <span className="text-stone-400 text-[10px]">
+                Max {stats.maxPm}
+              </span>
             </div>
             <div className="text-2xl font-bold font-mono text-purple-100 my-1">
-              {stats.maxPm > 0 ? `${character.currentPm !== undefined ? Math.min(character.currentPm, stats.maxPm) : stats.maxPm} / ${stats.maxPm}` : '—'}
+              {stats.maxPm > 0
+                ? `${character.currentPm !== undefined ? Math.min(character.currentPm, stats.maxPm) : stats.maxPm} / ${stats.maxPm}`
+                : "—"}
             </div>
             <div className="flex justify-center space-x-1">
               <button
@@ -225,4 +252,3 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     </div>
   );
 };
-

@@ -5,7 +5,7 @@ import type {
   RankModifiers,
   StatCode,
   WeaponTag,
-} from './rules';
+} from "./rules";
 
 export interface CompanionFormula {
   base?: number;
@@ -13,7 +13,12 @@ export interface CompanionFormula {
   perRank?: number;
   perProfileRank5?: number;
   stat?: StatCode;
-  heroStatRef?: 'initiative' | 'magicAttack' | 'contactAttack' | 'distanceAttack' | 'defense';
+  heroStatRef?:
+    | "initiative"
+    | "magicAttack"
+    | "contactAttack"
+    | "distanceAttack"
+    | "defense";
   offset?: number;
 }
 
@@ -44,7 +49,7 @@ export interface CompanionStatBlock {
 export interface ActionRank {
   rank: number;
   title: string;
-  actionType: 'Action' | 'Limitée' | 'Attaque' | 'Mouvement' | 'Gratuite';
+  actionType: "Action" | "Limitée" | "Attaque" | "Mouvement" | "Gratuite";
   isSpell: boolean;
   isLimited?: boolean;
   isAttack?: boolean;
@@ -71,8 +76,8 @@ export interface DeityData {
   symbolDesc: string;
   sacredWeapon: string;
   sacredWeaponIds: string[];
-  source: 'base' | 'atlas';
-  alignmentGroup: 'protective' | 'evil';
+  source: "base" | "atlas";
+  alignmentGroup: "protective" | "evil";
   domainPathId: string | null;
   divineAbility: DivineAbilityDef;
 }
@@ -88,7 +93,7 @@ export interface PriestDeity {
 
 export interface PrestigePrerequisites {
   minLevel: number;
-  allowedFamilies?: ProfileFamily[] | 'All';
+  allowedFamilies?: ProfileFamily[] | "All";
   minProfilePathsAtRank?: {
     count: number;
     rank: number;
@@ -100,16 +105,16 @@ export interface PathData {
   name: string;
   ranks: ActionRank[];
   type:
-    | 'profile'
-    | 'racial'
-    | 'generic'
-    | 'prestige'
-    | 'domain'
-    | 'historical_geo'
-    | 'historical_pro';
+    | "profile"
+    | "racial"
+    | "generic"
+    | "prestige"
+    | "domain"
+    | "historical_geo"
+    | "historical_pro";
   source?: PathSource;
   owner?: string;
-  familyRestriction?: ProfileFamily | 'All';
+  familyRestriction?: ProfileFamily | "All";
   prerequisites?: PrestigePrerequisites;
   deity?: string;
   domainTitle?: string;
@@ -118,10 +123,10 @@ export interface PathData {
   sacredWeaponIds?: string[];
 }
 
-export type ShieldPermission = 'none' | 'small' | 'any';
+export type ShieldPermission = "none" | "small" | "any";
 
 export interface ProfileWeaponRules {
-  allowedCategories?: Array<'contact' | 'distance'>;
+  allowedCategories?: Array<"contact" | "distance">;
   maxHands?: number;
   maxHandsMelee?: number;
   allowedDamageTypes?: string[];
@@ -164,7 +169,7 @@ export interface PeopleEquipmentRules {
 
 export interface RacialStatChoice {
   value: number;
-  options: Array<StatCode | 'ANY_LOWEST'>;
+  options: Array<StatCode | "ANY_LOWEST">;
 }
 
 export interface PeopleData {
@@ -226,7 +231,7 @@ export interface ArmorItem {
   def: number;
   maxAgi: number | null;
   price: string;
-  type: 'armor' | 'shield';
+  type: "armor" | "shield";
   equivalentArmorId?: string;
   restrictedToPeopleIds?: string[];
   notes?: string;
@@ -235,7 +240,7 @@ export interface ArmorItem {
 export interface WeaponItem {
   id: string;
   name: string;
-  category: 'contact' | 'distance';
+  category: "contact" | "distance";
   damage: string;
   twoHandedDamage?: string;
   maxDamageDice: number;
@@ -256,6 +261,6 @@ export interface AdventurerGearItem {
   id: string;
   name: string;
   price: string;
-  category: 'materiel' | 'monture';
+  category: "materiel" | "monture";
   notes?: string;
 }

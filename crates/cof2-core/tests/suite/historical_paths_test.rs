@@ -19,8 +19,8 @@ use cof2_core::engine::progression::{
 use cof2_core::engine::wizard::validate_wizard_step;
 use cof2_core::{
     validate_and_migrate_record, AcquiredAbility, CharacterRecord, HumanDiversityChoice,
-    LevelProgressionStep, LiteracyStatus, RulesDatabase, RulesEngine, StatCode,
-    StartingAgeCategory,
+    LevelProgressionStep, LiteracyStatus, RulesDatabase, RulesEngine, StartingAgeCategory,
+    StatCode,
 };
 use std::collections::HashMap;
 
@@ -99,10 +99,18 @@ fn test_historical_creation_rules_and_no_lvl1_hybrid() {
 
     // Toggling a 2nd profile path in historical mode replaces the 1st profile path
     let toggled = toggle_wizard_profile_path(&sanitized, "voie-du-combat", &rules);
-    assert!(toggled.selected_path_ids.contains(&"voie-du-combat".to_string()));
-    assert!(!toggled.selected_path_ids.contains(&"voie-du-bouclier".to_string()));
-    assert!(toggled.selected_path_ids.contains(&PATH_VOIE_DES_MONTAGNES.to_string()));
-    assert!(toggled.selected_path_ids.contains(&PATH_VOIE_DU_NOMADE.to_string()));
+    assert!(toggled
+        .selected_path_ids
+        .contains(&"voie-du-combat".to_string()));
+    assert!(!toggled
+        .selected_path_ids
+        .contains(&"voie-du-bouclier".to_string()));
+    assert!(toggled
+        .selected_path_ids
+        .contains(&PATH_VOIE_DES_MONTAGNES.to_string()));
+    assert!(toggled
+        .selected_path_ids
+        .contains(&PATH_VOIE_DU_NOMADE.to_string()));
 }
 
 #[test]
@@ -118,8 +126,14 @@ fn test_historical_cost_1_pc_and_venerable_rank_5_at_level_1() {
     );
 
     for rank in 1..=5 {
-        assert_eq!(get_path_rank_point_cost(PATH_VOIE_DU_NOMADE, rank, &rules), 1);
-        assert_eq!(get_path_rank_level_requirement(PATH_VOIE_DU_NOMADE, rank, &rules), 1);
+        assert_eq!(
+            get_path_rank_point_cost(PATH_VOIE_DU_NOMADE, rank, &rules),
+            1
+        );
+        assert_eq!(
+            get_path_rank_level_requirement(PATH_VOIE_DU_NOMADE, rank, &rules),
+            1
+        );
     }
 
     // Vénérable (+4 PC à la création) peut monter sa voie pro jusqu'au rang 5 dès le niveau 1
@@ -156,8 +170,10 @@ fn test_historical_level_up_hp_4_and_alternating_average() {
         &rules,
     );
     mage.base_stats.set(StatCode::CON, 1);
-    mage.path_rank_choices
-        .insert(format!("{PATH_VOIE_DE_L_ERUDIT}_1"), "occultisme-magie".to_string());
+    mage.path_rank_choices.insert(
+        format!("{PATH_VOIE_DE_L_ERUDIT}_1"),
+        "occultisme-magie".to_string(),
+    );
     mage.acquired_abilities.push(AcquiredAbility {
         path_id: "voie-de-la-magie-elementaire".to_string(),
         rank: 2,
@@ -361,11 +377,16 @@ fn test_historical_human_and_wood_elf_and_half_elf_adaptations() {
         &rules,
     );
     assert!(is_geo_path_forbidden_for_record(&elf, PATH_VOIE_DES_CITES));
-    assert!(is_geo_path_forbidden_for_record(&elf, PATH_VOIE_DES_CAMPAGNES));
+    assert!(is_geo_path_forbidden_for_record(
+        &elf,
+        PATH_VOIE_DES_CAMPAGNES
+    ));
     assert!(!validate_wizard_step(4, &elf, &rules).valid);
 
     elf = sanitize_wizard_paths(&elf, &rules);
-    assert!(!elf.selected_path_ids.contains(&PATH_VOIE_DES_CITES.to_string()));
+    assert!(!elf
+        .selected_path_ids
+        .contains(&PATH_VOIE_DES_CITES.to_string()));
 
     elf.selected_path_ids.push(PATH_VOIE_DES_FORETS.to_string());
     elf.acquired_abilities.push(AcquiredAbility {
@@ -389,7 +410,9 @@ fn test_historical_human_and_wood_elf_and_half_elf_adaptations() {
         PATH_VOIE_DU_NOMADE,
         &rules,
     );
-    half_elf.selected_path_ids.push("voie-de-l-elfe-sylvain".to_string());
+    half_elf
+        .selected_path_ids
+        .push("voie-de-l-elfe-sylvain".to_string());
     half_elf.acquired_abilities.push(AcquiredAbility {
         path_id: "voie-de-l-elfe-sylvain".to_string(),
         rank: 1,
@@ -471,7 +494,9 @@ fn test_historical_equipment_armor_penalty_and_martial_training() {
     });
 
     let opts = get_equipment_options(&mage, &rules);
-    assert!(opts.allowed_armor_ids.contains(&"chemise-mailles".to_string()));
+    assert!(opts
+        .allowed_armor_ids
+        .contains(&"chemise-mailles".to_string()));
     assert!(opts
         .allowed_weapons
         .iter()
@@ -557,7 +582,10 @@ fn test_historical_erudit_nanti_courtisan_and_misereux_mechanics() {
         "occultisme-magie".to_string(),
     );
     let erudit_sheet = RulesEngine::compute_sheet(&erudit, &rules).unwrap();
-    assert_eq!(erudit_sheet.languages_info.literacy, LiteracyStatus::Literate);
+    assert_eq!(
+        erudit_sheet.languages_info.literacy,
+        LiteracyStatus::Literate
+    );
     assert_eq!(erudit_sheet.languages_info.bonus_language_slots, 4); // 0 INT + 4 rangs Érudit
     assert_eq!(erudit_sheet.companions.len(), 1);
     assert_eq!(erudit_sheet.companions[0].name, "Novice");
@@ -621,10 +649,10 @@ fn test_historical_erudit_nanti_courtisan_and_misereux_mechanics() {
         },
     );
     let sheet_r5 = RulesEngine::apply_level_up(&mut courtisan, step_courtisan_r5, &rules).unwrap();
-    assert!(sheet_r5
-        .external_grants
-        .iter()
-        .any(|g| g.ability.as_ref().is_some_and(|a| a.path_id == "voie-du-roublard" && a.rank == 2)));
+    assert!(sheet_r5.external_grants.iter().any(|g| g
+        .ability
+        .as_ref()
+        .is_some_and(|a| a.path_id == "voie-du-roublard" && a.rank == 2)));
 
     let rolled_back = RulesEngine::rollback_to_level(&mut courtisan, 1, &rules).unwrap();
     assert!(rolled_back.record.external_ability_choices.is_empty());

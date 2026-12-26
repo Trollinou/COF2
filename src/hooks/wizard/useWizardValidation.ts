@@ -1,17 +1,13 @@
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
-import { commands } from '@platform';
-import type { StepValidationResult } from '../../bindings';
-import { ALL_STAT_CODES } from '../../engine/compendium';
-import type {
-  CharacterSheet,
-  PeopleData,
-  ProfileData,
-} from '../../types/cof2';
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { commands } from "@platform";
+import type { StepValidationResult } from "../../bindings";
+import { ALL_STAT_CODES } from "../../engine/compendium";
+import type { CharacterSheet, PeopleData, ProfileData } from "../../types/cof2";
 import {
   buildWizardValidationKey,
   sameAcquiredAbilities,
   sameStringArray,
-} from './wizardHelpers';
+} from "./wizardHelpers";
 
 interface UseWizardValidationParams {
   character: CharacterSheet;
@@ -45,8 +41,8 @@ export function useWizardValidation({
   useEffect(() => {
     if (character.statArrayPreset) {
       setArrayPreset(
-        character.statArrayPreset === 'libre'
-          ? 'achat'
+        character.statArrayPreset === "libre"
+          ? "achat"
           : character.statArrayPreset,
       );
       return;
@@ -56,7 +52,7 @@ export function useWizardValidation({
       (code) => character.baseStats[code] !== 0,
     );
     if (!hasNonZeroStat) {
-      setArrayPreset('');
+      setArrayPreset("");
       return;
     }
 
@@ -68,7 +64,10 @@ export function useWizardValidation({
       })
       .catch((err) => {
         if (import.meta.env.DEV) {
-          console.error('[useWizardValidation] detectStatArrayPreset error:', err);
+          console.error(
+            "[useWizardValidation] detectStatArrayPreset error:",
+            err,
+          );
         }
       });
     return () => {
@@ -111,7 +110,7 @@ export function useWizardValidation({
       .catch((err) => {
         if (import.meta.env.DEV) {
           console.error(
-            '[useWizardValidation] sanitizeWizardPathsCharacter error:',
+            "[useWizardValidation] sanitizeWizardPathsCharacter error:",
             err,
           );
         }
@@ -121,11 +120,11 @@ export function useWizardValidation({
       cancelled = true;
     };
   }, [
-    isHistoricalPathsEnabled, 
-    selectedProfile, 
-    selectedPeople, 
-    latestCharacterRef, 
-    latestOnChangeRef
+    isHistoricalPathsEnabled,
+    selectedProfile,
+    selectedPeople,
+    latestCharacterRef,
+    latestOnChangeRef,
   ]);
 
   const validationKey = useMemo(
@@ -164,7 +163,7 @@ export function useWizardValidation({
           .catch((err) => {
             if (import.meta.env.DEV) {
               console.error(
-                '[useWizardValidation] validateWizardStateCharacter error:',
+                "[useWizardValidation] validateWizardStateCharacter error:",
                 err,
               );
             }

@@ -1,6 +1,6 @@
-import type React from 'react';
-import { useEffect, useState } from 'react';
-import { Plus, Sparkles, Trash2, X } from 'lucide-react';
+import type React from "react";
+import { useEffect, useState } from "react";
+import { Plus, Sparkles, Trash2, X } from "lucide-react";
 import type {
   CharacterWeaponInstance,
   EquipmentTier,
@@ -8,13 +8,13 @@ import type {
   WeaponItem,
   WeaponMagicProperty,
   WeaponQualityTarget,
-} from '../../../types/cof2';
+} from "../../../types/cof2";
 import {
   WEAPON_BANE_TARGETS,
   WEAPON_ELEMENTS,
   formatWeaponPropertyBadge,
   isProjectileWeapon,
-} from './equipmentLabels';
+} from "./equipmentLabels";
 
 interface WeaponEditorModalProps {
   weapon: CharacterWeaponInstance;
@@ -38,42 +38,45 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
   const [draft, setDraft] = useState<CharacterWeaponInstance>(() => ({
     ...weapon,
     isEquipped: weapon.isEquipped ?? true,
-    wieldMode: weapon.wieldMode ?? (weapon.requiresTwoHands ? 'two_hands' : 'one_hand'),
-    tier: weapon.tier ?? 'standard',
-    qualityTarget: weapon.qualityTarget ?? 'attack',
+    wieldMode:
+      weapon.wieldMode ?? (weapon.requiresTwoHands ? "two_hands" : "one_hand"),
+    tier: weapon.tier ?? "standard",
+    qualityTarget: weapon.qualityTarget ?? "attack",
     magicBonus: weapon.magicBonus ?? 0,
     magicProperties: [...(weapon.magicProperties ?? [])],
-    ammo: weapon.ammo ?? { kind: 'standard' },
+    ammo: weapon.ammo ?? { kind: "standard" },
     identified: weapon.identified ?? true,
   }));
 
-  const [elementChoice, setElementChoice] = useState<string>(WEAPON_ELEMENTS[0]);
+  const [elementChoice, setElementChoice] = useState<string>(
+    WEAPON_ELEMENTS[0],
+  );
   const [elementIntensity, setElementIntensity] = useState<number>(1);
   const [baneChoice, setBaneChoice] = useState<string>(WEAPON_BANE_TARGETS[0]);
   const [baneIntensity, setBaneIntensity] = useState<number>(1);
   const [parryDef, setParryDef] = useState<number>(1);
-  const [customLabel, setCustomLabel] = useState('');
-  const [customDesc, setCustomDesc] = useState('');
+  const [customLabel, setCustomLabel] = useState("");
+  const [customDesc, setCustomDesc] = useState("");
   const [customNm, setCustomNm] = useState(1);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const isVersatile = Boolean(baseWeapon?.tags?.includes('polyvalente'));
+  const isVersatile = Boolean(baseWeapon?.tags?.includes("polyvalente"));
   const showAmmo =
-    draft.category === 'distance' && isProjectileWeapon(baseWeapon?.tags);
+    draft.category === "distance" && isProjectileWeapon(baseWeapon?.tags);
 
   const props = draft.magicProperties ?? [];
-  const hasKeen = props.some((p) => p.kind === 'keen');
-  const hasParrying = props.some((p) => p.kind === 'parrying');
+  const hasKeen = props.some((p) => p.kind === "keen");
+  const hasParrying = props.some((p) => p.kind === "parrying");
 
   const setTier = (tier: EquipmentTier) => {
-    if (tier === 'magic') {
+    if (tier === "magic") {
       setDraft((d) => ({
         ...d,
         tier,
@@ -108,7 +111,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
       ...d,
       magicProperties: (d.magicProperties ?? []).map((p, i) => {
         if (i !== idx) return p;
-        if (p.kind === 'keen' || p.kind === 'elemental' || p.kind === 'bane') {
+        if (p.kind === "keen" || p.kind === "elemental" || p.kind === "bane") {
           return { ...p, intensity: (p.intensity ?? 1) === 1 ? 2 : 1 };
         }
         return p;
@@ -120,7 +123,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
     const nextRequires2H =
       isRacialTwoHanded ||
       baseWeapon?.hands === 2 ||
-      (isVersatile && draft.wieldMode === 'two_hands');
+      (isVersatile && draft.wieldMode === "two_hands");
     onSave({
       ...draft,
       name: draft.name.trim() || baseWeapon?.name || weapon.name,
@@ -150,8 +153,8 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
               </h3>
               <p className="text-[11px] text-stone-400">
                 {baseWeapon?.name ?? draft.weaponRefId}
-                {magicLevel > 0 ? ` • NM ${magicLevel}` : ''}
-                {estimatedPrice ? ` • ~${estimatedPrice}` : ''}
+                {magicLevel > 0 ? ` • NM ${magicLevel}` : ""}
+                {estimatedPrice ? ` • ~${estimatedPrice}` : ""}
               </p>
             </div>
           </div>
@@ -168,11 +171,15 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
           {/* Name + toggles */}
           <div className="space-y-2">
-            <label className="block text-[11px] text-stone-400">Nom affiché</label>
+            <label className="block text-[11px] text-stone-400">
+              Nom affiché
+            </label>
             <input
               type="text"
               value={draft.name}
-              onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, name: e.target.value }))
+              }
               className="w-full bg-stone-950 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-100 focus:border-amber-500 focus:outline-none"
             />
             <div className="flex flex-wrap gap-4 pt-1">
@@ -208,10 +215,10 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { id: 'one_hand', label: '1 main' },
+                    { id: "one_hand", label: "1 main" },
                     {
-                      id: 'two_hands',
-                      label: `2 mains (${baseWeapon?.twoHandedDamage ?? 'DM 2M'})`,
+                      id: "two_hands",
+                      label: `2 mains (${baseWeapon?.twoHandedDamage ?? "DM 2M"})`,
                     },
                   ] as const
                 ).map((mode) => (
@@ -223,8 +230,8 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     }
                     className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
                       draft.wieldMode === mode.id
-                        ? 'bg-amber-600/80 border-amber-400 text-stone-950'
-                        : 'bg-stone-950 border-stone-700 text-stone-300'
+                        ? "bg-amber-600/80 border-amber-400 text-stone-950"
+                        : "bg-stone-950 border-stone-700 text-stone-300"
                     }`}
                   >
                     {mode.label}
@@ -242,9 +249,9 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'standard', label: 'Normale' },
-                  { id: 'quality', label: 'De qualité' },
-                  { id: 'magic', label: 'Magique' },
+                  { id: "standard", label: "Normale" },
+                  { id: "quality", label: "De qualité" },
+                  { id: "magic", label: "Magique" },
                 ] as const
               ).map((t) => (
                 <button
@@ -253,12 +260,12 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   onClick={() => setTier(t.id)}
                   className={`px-3 py-2 rounded-lg border text-xs font-semibold transition ${
                     draft.tier === t.id
-                      ? t.id === 'magic'
-                        ? 'bg-purple-700 border-purple-400 text-white'
-                        : t.id === 'quality'
-                          ? 'bg-amber-600 border-amber-400 text-stone-950'
-                          : 'bg-stone-700 border-stone-500 text-white'
-                      : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
+                      ? t.id === "magic"
+                        ? "bg-purple-700 border-purple-400 text-white"
+                        : t.id === "quality"
+                          ? "bg-amber-600 border-amber-400 text-stone-950"
+                          : "bg-stone-700 border-stone-500 text-white"
+                      : "bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700"
                   }`}
                 >
                   {t.label}
@@ -268,7 +275,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
           </div>
 
           {/* Quality choice */}
-          {draft.tier === 'quality' && (
+          {draft.tier === "quality" && (
             <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/50 space-y-2">
               <span className="text-[11px] text-amber-200 font-semibold">
                 Bonus d&apos;artisanat (permanent sur cette arme)
@@ -276,8 +283,8 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { id: 'attack', label: '+1 en Attaque' },
-                    { id: 'damage', label: '+1 aux Dommages' },
+                    { id: "attack", label: "+1 en Attaque" },
+                    { id: "damage", label: "+1 aux Dommages" },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -291,8 +298,8 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     }
                     className={`px-3 py-1.5 rounded border text-xs font-semibold ${
                       draft.qualityTarget === opt.id
-                        ? 'bg-amber-600 border-amber-400 text-stone-950'
-                        : 'bg-stone-950 border-stone-700 text-stone-300'
+                        ? "bg-amber-600 border-amber-400 text-stone-950"
+                        : "bg-stone-950 border-stone-700 text-stone-300"
                     }`}
                   >
                     {opt.label}
@@ -303,7 +310,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
           )}
 
           {/* Magic options */}
-          {draft.tier === 'magic' && (
+          {draft.tier === "magic" && (
             <div className="p-3 rounded-lg bg-purple-950/20 border border-purple-700/50 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-purple-200 font-semibold">
@@ -321,7 +328,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                 >
                   {[0, 1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
-                      +{n} {n === 0 ? '(Parade pure)' : ''}
+                      +{n} {n === 0 ? "(Parade pure)" : ""}
                     </option>
                   ))}
                 </select>
@@ -333,7 +340,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   <button
                     type="button"
                     disabled={hasKeen}
-                    onClick={() => addProp({ kind: 'keen', intensity: 1 })}
+                    onClick={() => addProp({ kind: "keen", intensity: 1 })}
                     className="px-2.5 py-1 rounded bg-stone-900 hover:bg-purple-900/60 border border-purple-700/60 text-purple-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     + Affûtée (+1 crit, +1d4°)
@@ -355,7 +362,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       disabled={hasParrying}
                       onClick={() =>
                         addProp({
-                          kind: 'parrying',
+                          kind: "parrying",
                           defenseBonus: Math.max(1, parryDef),
                         })
                       }
@@ -382,7 +389,9 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   <select
                     value={elementIntensity}
                     onChange={(e) =>
-                      setElementIntensity(Number.parseInt(e.target.value, 10) || 1)
+                      setElementIntensity(
+                        Number.parseInt(e.target.value, 10) || 1,
+                      )
                     }
                     className="bg-stone-950 border border-stone-700 rounded px-2 py-1 text-stone-200"
                   >
@@ -393,7 +402,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     type="button"
                     onClick={() =>
                       addProp({
-                        kind: 'elemental',
+                        kind: "elemental",
                         element: elementChoice,
                         intensity: elementIntensity,
                       })
@@ -432,7 +441,7 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     type="button"
                     onClick={() =>
                       addProp({
-                        kind: 'bane',
+                        kind: "bane",
                         target: baneChoice,
                         intensity: baneIntensity,
                       })
@@ -475,13 +484,13 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                     onClick={() => {
                       if (!customLabel.trim()) return;
                       addProp({
-                        kind: 'custom',
+                        kind: "custom",
                         label: customLabel.trim(),
                         description: customDesc.trim(),
                         magicLevel: Math.max(0, customNm || 0),
                       });
-                      setCustomLabel('');
-                      setCustomDesc('');
+                      setCustomLabel("");
+                      setCustomDesc("");
                       setCustomNm(1);
                     }}
                     className="col-span-2 px-1 py-1 rounded bg-stone-800 hover:bg-stone-700 border border-stone-700 text-purple-200"
@@ -500,9 +509,9 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-purple-950/90 border border-purple-600/70 text-[11px] text-purple-100"
                     >
                       <span>{formatWeaponPropertyBadge(p)}</span>
-                      {(p.kind === 'keen' ||
-                        p.kind === 'elemental' ||
-                        p.kind === 'bane') && (
+                      {(p.kind === "keen" ||
+                        p.kind === "elemental" ||
+                        p.kind === "bane") && (
                         <button
                           type="button"
                           onClick={() => togglePropIntensity(idx)}
@@ -534,19 +543,24 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                 <span className="font-semibold text-emerald-300">
                   Projectiles actifs (flèches / carreaux / billes)
                 </span>
-                <span className="text-[10px] text-stone-400">Consommable • NM 0</span>
+                <span className="text-[10px] text-stone-400">
+                  Consommable • NM 0
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <select
-                  value={draft.ammo?.kind ?? 'standard'}
+                  value={draft.ammo?.kind ?? "standard"}
                   onChange={(e) => {
-                    const kind = e.target.value as WeaponAmmoConfig['kind'];
-                    if (kind === 'magic') {
-                      setDraft((d) => ({ ...d, ammo: { kind: 'magic', bonus: 1 } }));
-                    } else if (kind === 'quality') {
-                      setDraft((d) => ({ ...d, ammo: { kind: 'quality' } }));
+                    const kind = e.target.value as WeaponAmmoConfig["kind"];
+                    if (kind === "magic") {
+                      setDraft((d) => ({
+                        ...d,
+                        ammo: { kind: "magic", bonus: 1 },
+                      }));
+                    } else if (kind === "quality") {
+                      setDraft((d) => ({ ...d, ammo: { kind: "quality" } }));
                     } else {
-                      setDraft((d) => ({ ...d, ammo: { kind: 'standard' } }));
+                      setDraft((d) => ({ ...d, ammo: { kind: "standard" } }));
                     }
                   }}
                   className="bg-stone-900 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200"
@@ -555,14 +569,14 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
                   <option value="quality">De qualité (+1 DM)</option>
                   <option value="magic">Magiques</option>
                 </select>
-                {draft.ammo?.kind === 'magic' && (
+                {draft.ammo?.kind === "magic" && (
                   <select
                     value={draft.ammo.bonus}
                     onChange={(e) =>
                       setDraft((d) => ({
                         ...d,
                         ammo: {
-                          kind: 'magic',
+                          kind: "magic",
                           bonus: Number.parseInt(e.target.value, 10) || 1,
                         },
                       }))
@@ -622,8 +636,10 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
             <label className="block text-[11px] text-stone-400">Notes</label>
             <textarea
               rows={2}
-              value={draft.notes ?? ''}
-              onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
+              value={draft.notes ?? ""}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, notes: e.target.value }))
+              }
               placeholder="Origine, histoire, conditions particulières..."
               className="w-full bg-stone-950 border border-stone-700 rounded px-2.5 py-1.5 text-stone-200 focus:border-amber-500 focus:outline-none"
             />

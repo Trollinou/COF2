@@ -1,11 +1,11 @@
-import tablesData from '../../data/tables.json';
+import tablesData from "../../data/tables.json";
 import type {
   CharacterSheet,
   PeopleData,
   ProfileData,
   ProfileFamily,
   StatCode,
-} from '../../types/cof2';
+} from "../../types/cof2";
 
 export function createZeroStats(): Record<StatCode, number> {
   return {
@@ -46,7 +46,7 @@ export function pickRandomPeopleName(
   sex?: string,
 ): string | null {
   if (!people?.names) return null;
-  const isFem = (sex || '').toLowerCase().includes('f');
+  const isFem = (sex || "").toLowerCase().includes("f");
   const pool =
     isFem && people.names.feminine.length > 0
       ? people.names.feminine
@@ -71,17 +71,17 @@ export function rollStartingPursePa(): number {
   return d1 + d2;
 }
 
-export type PeopleStatFilterMode = 'bonus' | 'malus';
+export type PeopleStatFilterMode = "bonus" | "malus";
 export type PeopleStatFilters = Partial<Record<StatCode, PeopleStatFilterMode>>;
 
 const STAT_CODE_BY_LOWER: Readonly<Record<string, StatCode>> = {
-  for: 'FOR',
-  agi: 'AGI',
-  con: 'CON',
-  per: 'PER',
-  int: 'INT',
-  vol: 'VOL',
-  cha: 'CHA',
+  for: "FOR",
+  agi: "AGI",
+  con: "CON",
+  per: "PER",
+  int: "INT",
+  vol: "VOL",
+  cha: "CHA",
 };
 
 function matchesModifierSign(
@@ -89,7 +89,7 @@ function matchesModifierSign(
   mode?: PeopleStatFilterMode,
 ): boolean {
   if (!mode) return value !== 0;
-  return mode === 'bonus' ? value > 0 : value < 0;
+  return mode === "bonus" ? value > 0 : value < 0;
 }
 
 export function peopleHasStatModifier(
@@ -98,12 +98,15 @@ export function peopleHasStatModifier(
   mode?: PeopleStatFilterMode,
 ): boolean {
   const fixedVal = people.stats?.[stat];
-  if (typeof fixedVal === 'number' && matchesModifierSign(fixedVal, mode)) {
+  if (typeof fixedVal === "number" && matchesModifierSign(fixedVal, mode)) {
     return true;
   }
 
   for (const choice of people.statChoices ?? []) {
-    if (choice.options.includes(stat) && matchesModifierSign(choice.value, mode)) {
+    if (
+      choice.options.includes(stat) &&
+      matchesModifierSign(choice.value, mode)
+    ) {
       return true;
     }
   }
@@ -117,7 +120,7 @@ function peopleHasAnyLowestChoice(
 ): boolean {
   return (people.statChoices ?? []).some(
     (choice) =>
-      choice.options.includes('ANY_LOWEST') &&
+      choice.options.includes("ANY_LOWEST") &&
       matchesModifierSign(choice.value, mode),
   );
 }
@@ -130,7 +133,10 @@ export function filterPeoplesList(
   search: string,
   statFilters: PeopleStatFilters = {},
 ): PeopleData[] {
-  const activeChipFilters: Array<{ stat: StatCode; mode: PeopleStatFilterMode }> = [];
+  const activeChipFilters: Array<{
+    stat: StatCode;
+    mode: PeopleStatFilterMode;
+  }> = [];
   for (const [key, mode] of Object.entries(statFilters)) {
     const stat = STAT_CODE_BY_LOWER[key.toLowerCase()];
     if (stat && mode) {
@@ -138,10 +144,11 @@ export function filterPeoplesList(
     }
   }
 
-  const normalized = search.trim().replace(/\u2212/g, '-');
-  const signedStatPredicates: Array<{ stat: StatCode; mode: PeopleStatFilterMode }> = [
-    ...activeChipFilters,
-  ];
+  const normalized = search.trim().replace(/\u2212/g, "-");
+  const signedStatPredicates: Array<{
+    stat: StatCode;
+    mode: PeopleStatFilterMode;
+  }> = [...activeChipFilters];
   const anyLowestPredicates: PeopleStatFilterMode[] = [];
   const textTokens: string[] = [];
 
@@ -149,7 +156,8 @@ export function filterPeoplesList(
     for (const token of normalized.split(/\s+/)) {
       const statMatch = SIGNED_STAT_TOKEN_RE.exec(token);
       if (statMatch) {
-        const mode: PeopleStatFilterMode = statMatch[1] === '+' ? 'bonus' : 'malus';
+        const mode: PeopleStatFilterMode =
+          statMatch[1] === "+" ? "bonus" : "malus";
         const stat = STAT_CODE_BY_LOWER[statMatch[2].toLowerCase()];
         if (stat) {
           signedStatPredicates.push({ stat, mode });
@@ -158,7 +166,7 @@ export function filterPeoplesList(
       }
       const choixMatch = SIGNED_CHOIX_TOKEN_RE.exec(token);
       if (choixMatch) {
-        anyLowestPredicates.push(choixMatch[1] === '+' ? 'bonus' : 'malus');
+        anyLowestPredicates.push(choixMatch[1] === "+" ? "bonus" : "malus");
         continue;
       }
       textTokens.push(token.toLowerCase());
@@ -173,7 +181,7 @@ export function filterPeoplesList(
     return peoples;
   }
 
-  const remainingText = textTokens.join(' ');
+  const remainingText = textTokens.join(" ");
   const singleStatCode =
     textTokens.length === 1 ? STAT_CODE_BY_LOWER[remainingText] : undefined;
   const allTextTokensAreStats =
@@ -214,7 +222,7 @@ export function filterPeoplesList(
 
 export function filterProfilesList(
   profiles: ProfileData[],
-  familyFilter: ProfileFamily | 'all',
+  familyFilter: ProfileFamily | "all",
   search: string,
   statFilters: readonly StatCode[] = [],
 ): ProfileData[] {
@@ -236,7 +244,7 @@ export function filterProfilesList(
     }
   }
 
-  const remainingText = textTokens.join(' ');
+  const remainingText = textTokens.join(" ");
   const singleStatCode =
     textTokens.length === 1 ? STAT_CODE_BY_LOWER[remainingText] : undefined;
   const allTextTokensAreStats =
@@ -245,13 +253,15 @@ export function filterProfilesList(
 
   return profiles.filter((p) => {
     if (
-      familyFilter !== 'all' &&
+      familyFilter !== "all" &&
       !p.isFamilySelectable &&
       p.family !== familyFilter
     ) {
       return false;
     }
-    if (!signedStatRequirements.every((stat) => p.primaryStats.includes(stat))) {
+    if (
+      !signedStatRequirements.every((stat) => p.primaryStats.includes(stat))
+    ) {
       return false;
     }
     if (!remainingText) {

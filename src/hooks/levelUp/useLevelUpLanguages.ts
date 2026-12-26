@@ -1,6 +1,6 @@
-import { type RefObject, useCallback, useState } from 'react';
-import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
-import { isSameLanguage } from '../../utils/uiConstants';
+import { type RefObject, useCallback, useState } from "react";
+import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
+import { isSameLanguage } from "../../utils/uiConstants";
 
 interface UseLevelUpLanguagesParams {
   character: CharacterSheet;
@@ -45,8 +45,12 @@ export function useLevelUpLanguages({
 
   const handleAddTalent = useCallback(
     (talent: string) => {
-      const existing = [...(character.secondaryTalents || []), ...talentsLearned];
-      if (existing.some((t) => t.toLowerCase() === talent.toLowerCase())) return;
+      const existing = [
+        ...(character.secondaryTalents || []),
+        ...talentsLearned,
+      ];
+      if (existing.some((t) => t.toLowerCase() === talent.toLowerCase()))
+        return;
       setTalentsLearned((prev) => [...prev, talent]);
     },
     [character.secondaryTalents, talentsLearned],

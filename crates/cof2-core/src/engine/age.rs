@@ -1,4 +1,4 @@
-use crate::models::{StatBlock, StatCode, StartingAgeCategory, VeryYoungBonus};
+use crate::models::{StartingAgeCategory, StatBlock, StatCode, VeryYoungBonus};
 
 /// Modificateurs de caractéristiques liés à la catégorie d'âge de départ (Atlas).
 pub fn age_stat_modifiers(category: Option<StartingAgeCategory>) -> StatBlock {

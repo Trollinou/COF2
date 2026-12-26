@@ -1,11 +1,11 @@
-import type React from 'react';
-import { AlertTriangle, Shield, Sparkles } from 'lucide-react';
+import type React from "react";
+import { AlertTriangle, Shield, Sparkles } from "lucide-react";
 import {
   getPathById,
   type SpecialistDivineAbilityInfo,
-} from '../../../engine/compendium';
-import { SourceBadge } from '../../shared/SourceBadge';
-import { ActionBadges } from '../../sheet/ActionBadges';
+} from "../../../engine/compendium";
+import { SourceBadge } from "../../shared/SourceBadge";
+import { ActionBadges } from "../../sheet/ActionBadges";
 
 interface PriestSpecialistPanelProps {
   specialistInfo: SpecialistDivineAbilityInfo;
@@ -24,7 +24,7 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
 }) => {
   const { deity, rank, rankData, sourcePathName, replacedPathId } =
     specialistInfo;
-  const isEvilAtlasDeity = deity.source === 'atlas';
+  const isEvilAtlasDeity = deity.source === "atlas";
   const showAtlasWarning = isEvilAtlasDeity && !isAtlasEvilDeitiesEnabled;
 
   return (
@@ -43,15 +43,15 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
           </div>
           <div className="text-xs text-stone-400 mt-1 space-y-0.5">
             <div>
-              Domaine :{' '}
+              Domaine :{" "}
               <strong className="text-stone-200">{deity.domainTitle}</strong>
-              {' • '}Symbole :{' '}
+              {" • "}Symbole :{" "}
               <span className="italic text-stone-300">{deity.symbolDesc}</span>
             </div>
             <div className="flex items-center gap-1.5 text-amber-300/95">
               <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>
-                Arme sacrée maîtrisée :{' '}
+                Arme sacrée maîtrisée :{" "}
                 <strong className="text-amber-200">{deity.sacredWeapon}</strong>
               </span>
             </div>
@@ -64,7 +64,8 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
           <span className="flex items-center gap-2 text-sky-200">
             <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0" />
             <span>
-              Cette divinité provient de la règle optionnelle Atlas (actuellement désactivée), mais votre sélection est conservée.
+              Cette divinité provient de la règle optionnelle Atlas
+              (actuellement désactivée), mais votre sélection est conservée.
             </span>
           </span>
           {onOpenOptions && (
@@ -103,11 +104,13 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
       {rank === 1 ? (
         <div className="p-3 rounded-lg bg-amber-950/25 border border-amber-800/60 space-y-2">
           <div className="text-xs text-amber-200 font-semibold">
-            Choisissez la voie de profil dont le Rang 1 est remplacé par cette capacité divine :
+            Choisissez la voie de profil dont le Rang 1 est remplacé par cette
+            capacité divine :
           </div>
           {selectedProfilePaths.length === 0 ? (
             <div className="text-xs text-stone-400 italic">
-              Sélectionnez d'abord vos 2 voies de profil ci-dessous pour désigner le rang 1 remplacé.
+              Sélectionnez d'abord vos 2 voies de profil ci-dessous pour
+              désigner le rang 1 remplacé.
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -123,15 +126,15 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
                     onClick={() => onSelectReplacedPath(pid)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition text-left ${
                       isChosen
-                        ? 'bg-amber-600 text-stone-950 border-amber-500 font-bold shadow'
-                        : 'bg-stone-900 hover:bg-stone-800 text-stone-200 border-stone-700'
+                        ? "bg-amber-600 text-stone-950 border-amber-500 font-bold shadow"
+                        : "bg-stone-900 hover:bg-stone-800 text-stone-200 border-stone-700"
                     }`}
                   >
                     <span>{p.name}</span>
                     {r1Title && (
                       <span
                         className={`block text-[10px] ${
-                          isChosen ? 'text-stone-900/90' : 'text-stone-400'
+                          isChosen ? "text-stone-900/90" : "text-stone-400"
                         }`}
                       >
                         Remplace : {r1Title}
@@ -145,16 +148,21 @@ export const PriestSpecialistPanel: React.FC<PriestSpecialistPanelProps> = ({
         </div>
       ) : (
         <div className="text-xs bg-amber-950/35 p-3 rounded-lg border border-amber-900/60 text-amber-200/90 leading-relaxed">
-          <strong>Règle de prêtre spécialiste (Rang {rank}) :</strong>{' '}
+          <strong>Règle de prêtre spécialiste (Rang {rank}) :</strong>{" "}
           {replacedPathId ? (
             <>
-              Votre capacité divine remplace le rang {rank} de{' '}
-              <strong>{getPathById(replacedPathId)?.name ?? replacedPathId}</strong>.
+              Votre capacité divine remplace le rang {rank} de{" "}
+              <strong>
+                {getPathById(replacedPathId)?.name ?? replacedPathId}
+              </strong>
+              .
             </>
           ) : (
             <>
-              Lorsque vous acquerrez pour la première fois une capacité de{' '}
-              <strong>rang {rank}</strong> sur une voie de profil (lors des montées de niveau{rank === 2 ? " ou via les points d'âge" : ''}), elle sera automatiquement remplacée par{' '}
+              Lorsque vous acquerrez pour la première fois une capacité de{" "}
+              <strong>rang {rank}</strong> sur une voie de profil (lors des
+              montées de niveau{rank === 2 ? " ou via les points d'âge" : ""}),
+              elle sera automatiquement remplacée par{" "}
               <strong>{rankData.title}</strong>.
             </>
           )}

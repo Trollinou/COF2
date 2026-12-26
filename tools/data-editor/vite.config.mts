@@ -1,20 +1,26 @@
-import { defineConfig, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import fs from 'node:fs';
-import type { AddressInfo } from 'node:net';
-import path from 'node:path';
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+import fs from "node:fs";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
 
-const DATA_DIR = path.resolve(import.meta.dirname, '../../src/data');
-const BACKUP_DIR = path.resolve(DATA_DIR, 'backups');
-const ALLOWED_FILES = ['paths', 'profiles', 'peoples', 'equipment', 'tables'] as const;
-type DataFile = typeof ALLOWED_FILES[number];
+const DATA_DIR = path.resolve(import.meta.dirname, "../../src/data");
+const BACKUP_DIR = path.resolve(DATA_DIR, "backups");
+const ALLOWED_FILES = [
+  "paths",
+  "profiles",
+  "peoples",
+  "equipment",
+  "tables",
+] as const;
+type DataFile = (typeof ALLOWED_FILES)[number];
 
-const ALLOWED_LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
+const ALLOWED_LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function isAllowedLocalOrigin(origin: string, expectedPort: number): boolean {
   try {
     const parsed = new URL(origin);
-    if (parsed.protocol !== 'http:') return false;
+    if (parsed.protocol !== "http:") return false;
     if (!ALLOWED_LOCAL_HOSTNAMES.has(parsed.hostname)) return false;
     return parsed.port === String(expectedPort);
   } catch {
@@ -24,46 +30,50 @@ function isAllowedLocalOrigin(origin: string, expectedPort: number): boolean {
 
 function dataApiPlugin(): Plugin {
   return {
-    name: 'cof2-data-api',
+    name: "cof2-data-api",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (!req.url?.startsWith('/api/')) {
+        if (!req.url?.startsWith("/api/")) {
           return next();
         }
 
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
 
         // Protection anti-CSRF et vérification stricte de l'origine
-        const origin = req.headers['origin'];
-        const secFetchSite = req.headers['sec-fetch-site'];
+        const origin = req.headers["origin"];
+        const secFetchSite = req.headers["sec-fetch-site"];
         const addr = server.httpServer?.address();
         const boundPort =
-          typeof addr === 'object' && addr !== null && 'port' in addr
+          typeof addr === "object" && addr !== null && "port" in addr
             ? (addr as AddressInfo).port
             : (server.config.server.port ?? 5180);
 
         if (
           secFetchSite &&
-          secFetchSite !== 'same-origin' &&
-          secFetchSite !== 'none'
+          secFetchSite !== "same-origin" &&
+          secFetchSite !== "none"
         ) {
           res.statusCode = 403;
-          res.end(JSON.stringify({ error: 'Accès cross-site refusé (protection CSRF)' }));
+          res.end(
+            JSON.stringify({
+              error: "Accès cross-site refusé (protection CSRF)",
+            }),
+          );
           return;
         }
         if (origin && !isAllowedLocalOrigin(origin, boundPort)) {
           res.statusCode = 403;
-          res.end(JSON.stringify({ error: 'Origine non autorisée' }));
+          res.end(JSON.stringify({ error: "Origine non autorisée" }));
           return;
         }
 
         try {
           // 1. GET /api/data -> renvoie tous les fichiers
-          if (req.method === 'GET' && req.url === '/api/data') {
+          if (req.method === "GET" && req.url === "/api/data") {
             const result: Record<string, unknown> = {};
             for (const file of ALLOWED_FILES) {
               const filePath = path.join(DATA_DIR, `${file}.json`);
-              const content = await fs.promises.readFile(filePath, 'utf-8');
+              const content = await fs.promises.readFile(filePath, "utf-8");
               result[file] = JSON.parse(content);
             }
             res.statusCode = 200;
@@ -72,7 +82,7 @@ function dataApiPlugin(): Plugin {
           }
 
           // 2. GET /api/backups -> liste des sauvegardes disponibles
-          if (req.method === 'GET' && req.url === '/api/backups') {
+          if (req.method === "GET" && req.url === "/api/backups") {
             if (!fs.existsSync(BACKUP_DIR)) {
               res.statusCode = 200;
               res.end(JSON.stringify([]));
@@ -80,10 +90,10 @@ function dataApiPlugin(): Plugin {
             }
             const files = await fs.promises.readdir(BACKUP_DIR);
             const backups = files
-              .filter(f => f.endsWith('.bak'))
+              .filter((f) => f.endsWith(".bak"))
               .sort()
               .reverse()
-              .map(f => {
+              .map((f) => {
                 const stat = fs.statSync(path.join(BACKUP_DIR, f));
                 return {
                   filename: f,
@@ -97,11 +107,15 @@ function dataApiPlugin(): Plugin {
           }
 
           // 3. POST /api/data/:filename -> sauvegarde avec backup
-          if (req.method === 'POST' && req.url.startsWith('/api/data/')) {
-            const fileKey = req.url.replace('/api/data/', '').trim() as DataFile;
+          if (req.method === "POST" && req.url.startsWith("/api/data/")) {
+            const fileKey = req.url
+              .replace("/api/data/", "")
+              .trim() as DataFile;
             if (!ALLOWED_FILES.includes(fileKey)) {
               res.statusCode = 400;
-              res.end(JSON.stringify({ error: `Fichier non autorisé: ${fileKey}` }));
+              res.end(
+                JSON.stringify({ error: `Fichier non autorisé: ${fileKey}` }),
+              );
               return;
             }
 
@@ -113,18 +127,22 @@ function dataApiPlugin(): Plugin {
               totalBytes += buf.length;
               if (totalBytes > MAX_BODY_BYTES) {
                 res.statusCode = 413;
-                res.end(JSON.stringify({ error: 'Payload trop volumineux (limite 10 Mo)' }));
+                res.end(
+                  JSON.stringify({
+                    error: "Payload trop volumineux (limite 10 Mo)",
+                  }),
+                );
                 return;
               }
               chunks.push(buf);
             }
-            const bodyStr = Buffer.concat(chunks).toString('utf-8');
+            const bodyStr = Buffer.concat(chunks).toString("utf-8");
             const parsedData = JSON.parse(bodyStr);
 
             // Validation de base : doit être un tableau ou un objet
-            if (!parsedData || typeof parsedData !== 'object') {
+            if (!parsedData || typeof parsedData !== "object") {
               res.statusCode = 400;
-              res.end(JSON.stringify({ error: 'Contenu JSON invalide' }));
+              res.end(JSON.stringify({ error: "Contenu JSON invalide" }));
               return;
             }
 
@@ -134,7 +152,7 @@ function dataApiPlugin(): Plugin {
             }
 
             const targetPath = path.join(DATA_DIR, `${fileKey}.json`);
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
             const backupFileName = `${fileKey}.${timestamp}.bak`;
             const backupPath = path.join(BACKUP_DIR, backupFileName);
 
@@ -145,20 +163,24 @@ function dataApiPlugin(): Plugin {
 
             // Écriture atomique dans un fichier temporaire puis renommage
             const tempPath = `${targetPath}.tmp`;
-            const formatted = JSON.stringify(parsedData, null, 2) + '\n';
-            await fs.promises.writeFile(tempPath, formatted, 'utf-8');
+            const formatted = JSON.stringify(parsedData, null, 2) + "\n";
+            await fs.promises.writeFile(tempPath, formatted, "utf-8");
             await fs.promises.rename(tempPath, targetPath);
 
             // Rotation des sauvegardes : garder max 15 sauvegardes par fichier
             try {
               const allFiles = await fs.promises.readdir(BACKUP_DIR);
               const fileBackups = allFiles
-                .filter(f => f.startsWith(`${fileKey}.`) && f.endsWith('.bak'))
+                .filter(
+                  (f) => f.startsWith(`${fileKey}.`) && f.endsWith(".bak"),
+                )
                 .sort();
               if (fileBackups.length > 15) {
                 const toDelete = fileBackups.slice(0, fileBackups.length - 15);
                 for (const oldFile of toDelete) {
-                  await fs.promises.unlink(path.join(BACKUP_DIR, oldFile)).catch(() => {});
+                  await fs.promises
+                    .unlink(path.join(BACKUP_DIR, oldFile))
+                    .catch(() => {});
                 }
               }
             } catch {
@@ -166,29 +188,33 @@ function dataApiPlugin(): Plugin {
             }
 
             res.statusCode = 200;
-            res.end(JSON.stringify({
-              success: true,
-              file: fileKey,
-              backup: backupFileName,
-              bytes: Buffer.byteLength(formatted, 'utf-8'),
-            }));
+            res.end(
+              JSON.stringify({
+                success: true,
+                file: fileKey,
+                backup: backupFileName,
+                bytes: Buffer.byteLength(formatted, "utf-8"),
+              }),
+            );
             return;
           }
 
           // 4. POST /api/restore/:backupFilename -> restauration d'une sauvegarde
-          if (req.method === 'POST' && req.url.startsWith('/api/restore/')) {
-            const backupFilename = path.basename(req.url.replace('/api/restore/', '').trim());
+          if (req.method === "POST" && req.url.startsWith("/api/restore/")) {
+            const backupFilename = path.basename(
+              req.url.replace("/api/restore/", "").trim(),
+            );
             const sourceBackup = path.join(BACKUP_DIR, backupFilename);
             if (!fs.existsSync(sourceBackup)) {
               res.statusCode = 404;
-              res.end(JSON.stringify({ error: 'Sauvegarde introuvable' }));
+              res.end(JSON.stringify({ error: "Sauvegarde introuvable" }));
               return;
             }
 
-            const fileKey = backupFilename.split('.')[0] as DataFile;
+            const fileKey = backupFilename.split(".")[0] as DataFile;
             if (!ALLOWED_FILES.includes(fileKey)) {
               res.statusCode = 400;
-              res.end(JSON.stringify({ error: 'Fichier cible invalide' }));
+              res.end(JSON.stringify({ error: "Fichier cible invalide" }));
               return;
             }
 
@@ -196,15 +222,20 @@ function dataApiPlugin(): Plugin {
             await fs.promises.copyFile(sourceBackup, targetPath);
 
             res.statusCode = 200;
-            res.end(JSON.stringify({ success: true, restored: backupFilename }));
+            res.end(
+              JSON.stringify({ success: true, restored: backupFilename }),
+            );
             return;
           }
 
           next();
         } catch (err: unknown) {
-          console.error('[COF2 Data Editor Error]', err);
+          console.error("[COF2 Data Editor Error]", err);
           res.statusCode = 500;
-          const message = err instanceof Error ? err.message : 'Erreur interne du serveur de données';
+          const message =
+            err instanceof Error
+              ? err.message
+              : "Erreur interne du serveur de données";
           res.end(JSON.stringify({ error: message }));
         }
       });
@@ -220,4 +251,3 @@ export default defineConfig({
     open: true,
   },
 });
-

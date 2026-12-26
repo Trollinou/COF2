@@ -1,26 +1,26 @@
 export function formatAgeWithUnit(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) return '';
+  if (!trimmed) return "";
   const match = trimmed.match(/^(\d+)\s*(?:ans?)?$/i);
   if (!match) return trimmed;
   const n = Number.parseInt(match[1], 10);
   if (Number.isNaN(n)) return trimmed;
-  return `${n} ${n === 1 ? 'an' : 'ans'}`;
+  return `${n} ${n === 1 ? "an" : "ans"}`;
 }
 
 export function formatWeightWithUnit(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) return '';
+  if (!trimmed) return "";
   const match = trimmed.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g)?$/i);
   if (!match) return trimmed;
-  const num = match[1].replace('.', ',');
-  const unit = match[2] ? match[2].toLowerCase() : 'kg';
+  const num = match[1].replace(".", ",");
+  const unit = match[2] ? match[2].toLowerCase() : "kg";
   return `${num} ${unit}`;
 }
 
 export function formatHeightWithUnit(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) return '';
+  if (!trimmed) return "";
 
   const compactMatch = trimmed.match(/^(\d+)\s*m\s*(\d{1,2})$/i);
   if (compactMatch) {
@@ -35,13 +35,13 @@ export function formatHeightWithUnit(raw: string): string {
 
   const explicitMatch = trimmed.match(/^(\d+(?:[.,]\d+)?)\s*(cm|m)$/i);
   if (explicitMatch) {
-    return `${explicitMatch[1].replace('.', ',')} ${explicitMatch[2].toLowerCase()}`;
+    return `${explicitMatch[1].replace(".", ",")} ${explicitMatch[2].toLowerCase()}`;
   }
 
   const bareMatch = trimmed.match(/^(\d+(?:[.,]\d+)?)$/);
   if (!bareMatch) return trimmed;
 
-  const val = Number.parseFloat(trimmed.replace(',', '.'));
+  const val = Number.parseFloat(trimmed.replace(",", "."));
   if (!Number.isFinite(val) || val <= 0) return trimmed;
 
   if (val < 1) {
@@ -52,5 +52,5 @@ export function formatHeightWithUnit(raw: string): string {
     return `${Math.round(val)} cm`;
   }
 
-  return `${trimmed.replace('.', ',')} m`;
+  return `${trimmed.replace(".", ",")} m`;
 }

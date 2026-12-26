@@ -74,8 +74,8 @@ pub(crate) fn validate_character_json(raw_json: &str) -> String {
             )));
         }
         let cleaned = strip_utf8_bom(raw_json);
-        let value: serde_json::Value =
-            serde_json::from_str(cleaned).map_err(|e| WasmIpcError::InvalidFormat(e.to_string()))?;
+        let value: serde_json::Value = serde_json::from_str(cleaned)
+            .map_err(|e| WasmIpcError::InvalidFormat(e.to_string()))?;
         Ok(validate_and_migrate_record(&value, rules()?))
     })();
     to_json_result(res)

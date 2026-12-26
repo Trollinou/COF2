@@ -50,7 +50,16 @@ impl<'de> Deserialize<'de> for RacialStatOption {
             "CHA" => Ok(Self::Stat(StatCode::CHA)),
             other => Err(de::Error::unknown_variant(
                 other,
-                &["ANY_LOWEST", "FOR", "AGI", "CON", "PER", "INT", "VOL", "CHA"],
+                &[
+                    "ANY_LOWEST",
+                    "FOR",
+                    "AGI",
+                    "CON",
+                    "PER",
+                    "INT",
+                    "VOL",
+                    "CHA",
+                ],
             )),
         }
     }
@@ -73,9 +82,7 @@ where
     Ok(opt.map(|map| map.into_iter().collect()))
 }
 
-fn deserialize_threshold_table<'de, D>(
-    deserializer: D,
-) -> Result<Option<Vec<(i32, i32)>>, D::Error>
+fn deserialize_threshold_table<'de, D>(deserializer: D) -> Result<Option<Vec<(i32, i32)>>, D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -364,9 +371,7 @@ pub enum DamageStatOverride {
     Stat(StatCode),
 }
 
-fn deserialize_damage_stat_override<'de, D>(
-    deserializer: D,
-) -> Result<DamageStatOverride, D::Error>
+fn deserialize_damage_stat_override<'de, D>(deserializer: D) -> Result<DamageStatOverride, D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -821,7 +826,10 @@ impl RulesDatabase {
     }
 
     /// Résout le rang de la capacité divine d'une divinité (custom ou depuis sa voie source).
-    pub fn resolve_divine_ability_rank<'a>(&'a self, deity: &'a DeityStatic) -> Option<&'a ActionRankStatic> {
+    pub fn resolve_divine_ability_rank<'a>(
+        &'a self,
+        deity: &'a DeityStatic,
+    ) -> Option<&'a ActionRankStatic> {
         if let Some(ref custom) = deity.divine_ability.custom_rank {
             return Some(custom);
         }
@@ -841,18 +849,29 @@ impl RulesDatabase {
 
     /// Charge les données statiques embarquées directement dans le binaire
     pub fn load_embedded() -> Result<Self, RuleError> {
-        let peoples_vec: Vec<PeopleStatic> = serde_json::from_str(include_str!("../../../src/data/peoples.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing peoples.json : {e}")))?;
-        let profiles_vec: Vec<ProfileStatic> = serde_json::from_str(include_str!("../../../src/data/profiles.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing profiles.json : {e}")))?;
-        let equipment: EquipmentStatic = serde_json::from_str(include_str!("../../../src/data/equipment.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing equipment.json : {e}")))?;
-        let paths_vec: Vec<PathStatic> = serde_json::from_str(include_str!("../../../src/data/paths.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing paths.json : {e}")))?;
-        let tables: TablesStatic = serde_json::from_str(include_str!("../../../src/data/tables.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing tables.json : {e}")))?;
-        let deities_vec: Vec<DeityStatic> = serde_json::from_str(include_str!("../../../src/data/deities.json"))
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing deities.json : {e}")))?;
+        let peoples_vec: Vec<PeopleStatic> =
+            serde_json::from_str(include_str!("../../../src/data/peoples.json")).map_err(|e| {
+                RuleError::DatabaseLoad(format!("Erreur parsing peoples.json : {e}"))
+            })?;
+        let profiles_vec: Vec<ProfileStatic> =
+            serde_json::from_str(include_str!("../../../src/data/profiles.json")).map_err(|e| {
+                RuleError::DatabaseLoad(format!("Erreur parsing profiles.json : {e}"))
+            })?;
+        let equipment: EquipmentStatic = serde_json::from_str(include_str!(
+            "../../../src/data/equipment.json"
+        ))
+        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing equipment.json : {e}")))?;
+        let paths_vec: Vec<PathStatic> =
+            serde_json::from_str(include_str!("../../../src/data/paths.json"))
+                .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing paths.json : {e}")))?;
+        let tables: TablesStatic =
+            serde_json::from_str(include_str!("../../../src/data/tables.json")).map_err(|e| {
+                RuleError::DatabaseLoad(format!("Erreur parsing tables.json : {e}"))
+            })?;
+        let deities_vec: Vec<DeityStatic> =
+            serde_json::from_str(include_str!("../../../src/data/deities.json")).map_err(|e| {
+                RuleError::DatabaseLoad(format!("Erreur parsing deities.json : {e}"))
+            })?;
 
         let peoples_order = peoples_vec.iter().map(|p| p.id.clone()).collect();
         let profiles_order = profiles_vec.iter().map(|p| p.id.clone()).collect();
@@ -862,8 +881,13 @@ impl RulesDatabase {
         let deities_order = deities_vec.iter().map(|d| d.id.clone()).collect();
         let armor_hierarchy = if equipment.armor_hierarchy.is_empty() {
             vec![
-                "tissus", "cuir-simple", "cuir-renforce", "chemise-mailles",
-                "cotte-mailles", "plaques", "plaque-complete",
+                "tissus",
+                "cuir-simple",
+                "cuir-renforce",
+                "chemise-mailles",
+                "cotte-mailles",
+                "plaques",
+                "plaque-complete",
             ]
             .into_iter()
             .map(ToString::to_string)
@@ -878,9 +902,20 @@ impl RulesDatabase {
 
         Ok(Self {
             peoples: peoples_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
-            profiles: profiles_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
-            armors: equipment.armors.into_iter().map(|a| (a.id.clone(), a)).collect(),
-            weapons: equipment.weapons.into_iter().map(|w| (w.id.clone(), w)).collect(),
+            profiles: profiles_vec
+                .into_iter()
+                .map(|p| (p.id.clone(), p))
+                .collect(),
+            armors: equipment
+                .armors
+                .into_iter()
+                .map(|a| (a.id.clone(), a))
+                .collect(),
+            weapons: equipment
+                .weapons
+                .into_iter()
+                .map(|w| (w.id.clone(), w))
+                .collect(),
             paths: paths_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
             deities: deities_vec.into_iter().map(|d| (d.id.clone(), d)).collect(),
             peoples_order,
@@ -921,10 +956,16 @@ fn build_compendium_indexes(
 
     let mut deity_aliases = HashMap::with_capacity(deities_vec.len() * 3);
     for d in deities_vec {
-        deity_aliases.entry(d.id.to_lowercase()).or_insert_with(|| d.id.clone());
-        deity_aliases.entry(d.name.to_lowercase()).or_insert_with(|| d.id.clone());
+        deity_aliases
+            .entry(d.id.to_lowercase())
+            .or_insert_with(|| d.id.clone());
+        deity_aliases
+            .entry(d.name.to_lowercase())
+            .or_insert_with(|| d.id.clone());
         if let Some(ref dp) = d.domain_path_id {
-            deity_aliases.entry(dp.to_lowercase()).or_insert_with(|| d.id.clone());
+            deity_aliases
+                .entry(dp.to_lowercase())
+                .or_insert_with(|| d.id.clone());
         }
     }
 
@@ -942,16 +983,25 @@ fn build_compendium_indexes(
     let mut path_owner_profile = HashMap::new();
     for p in profiles_vec {
         for path_id in &p.paths {
-            path_owner_profile.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+            path_owner_profile
+                .entry(path_id.clone())
+                .or_insert_with(|| p.id.clone());
         }
     }
     for p in profiles_vec {
         for path_id in &p.optional_paths {
-            path_owner_profile.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+            path_owner_profile
+                .entry(path_id.clone())
+                .or_insert_with(|| p.id.clone());
         }
     }
 
-    (armor_rank, deity_aliases, deity_domain_paths, path_owner_profile)
+    (
+        armor_rank,
+        deity_aliases,
+        deity_domain_paths,
+        path_owner_profile,
+    )
 }
 
 fn build_family_rules_table(

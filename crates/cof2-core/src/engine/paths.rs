@@ -128,7 +128,10 @@ pub fn get_conflicting_path_id(path_id: &str) -> Option<&'static str> {
 
 fn record_has_path(record: &CharacterRecord, path_id: &str) -> bool {
     record.selected_path_ids.iter().any(|id| id == path_id)
-        || record.acquired_abilities.iter().any(|a| a.path_id == path_id)
+        || record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == path_id)
 }
 
 /// Indique si le personnage possède déjà la voie antagoniste à `candidate_path_id`.
@@ -170,8 +173,7 @@ pub fn can_use_voie_du_mage(record: &CharacterRecord, rules: &RulesDatabase) -> 
     };
 
     profile.is_some_and(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family))
-        || sec_profile
-            .is_some_and(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family))
+        || sec_profile.is_some_and(|p| rules.profile_can_use_voie_du_mage(p, record.profile_family))
 }
 
 pub fn get_profile_all_pool_path_ids(profile: &ProfileStatic) -> Vec<String> {

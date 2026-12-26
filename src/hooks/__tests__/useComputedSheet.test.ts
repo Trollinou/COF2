@@ -1,53 +1,69 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
+import { describe, expect, it, vi } from "vitest";
+import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
 import {
   clearComputedSheetCache,
   fetchComputedSheetDeduplicated,
   getMechanicalFingerprint,
   seedComputedSheetCache,
   selectComputedSheetResult,
-} from '../useComputedSheet';
+} from "../useComputedSheet";
 
 function makeBaseCharacter(): CharacterSheet {
   return {
-    id: 'char_fp_1',
-    version: '1.0.0',
-    updatedAt: '2026-01-01T00:00:00.000Z',
+    id: "char_fp_1",
+    version: "1.0.0",
+    updatedAt: "2026-01-01T00:00:00.000Z",
     creationCompleted: true,
-    name: 'Aeliana',
-    playerName: 'Etienne',
-    sex: 'F',
-    age: '22',
-    startingAgeCategory: 'jeune',
+    name: "Aeliana",
+    playerName: "Etienne",
+    sex: "F",
+    age: "22",
+    startingAgeCategory: "jeune",
     veryYoungBonus: null,
-    height: '1m70',
-    weight: '60kg',
-    physicalTraits: '',
-    languages: ['Commun'],
+    height: "1m70",
+    weight: "60kg",
+    physicalTraits: "",
+    languages: ["Commun"],
     secondaryTalents: [],
-    background: '',
-    ideal: '',
-    flaw: '',
-    notes: '',
+    background: "",
+    ideal: "",
+    flaw: "",
+    notes: "",
     deity: null,
     divineAbilityReplacedPathId: null,
     useHistoricalPaths: false,
     wildElfAlias: false,
     expertProfession: null,
     expertSpecialTalent: null,
-    peopleId: 'elfe-sylvain',
-    profileId: 'rodeur',
+    peopleId: "elfe-sylvain",
+    profileId: "rodeur",
     profileFamily: null,
     isHybrid: false,
     secondaryProfileId: null,
     level: 1,
     baseStats: { FOR: 0, AGI: 2, CON: 1, PER: 2, INT: 0, VOL: 0, CHA: 0 },
-    statArrayPreset: 'polyvalent',
+    statArrayPreset: "polyvalent",
     racialStatChoices: [],
-    racialStatModifiers: { FOR: 0, AGI: 1, CON: 0, PER: 1, INT: 0, VOL: 0, CHA: 0 },
-    manualStatBonuses: { FOR: 0, AGI: 0, CON: 0, PER: 0, INT: 0, VOL: 0, CHA: 0 },
-    selectedPathIds: ['voie-de-l-elfe-sylvain'],
-    acquiredAbilities: [{ pathId: 'voie-de-l-elfe-sylvain', rank: 1 }],
+    racialStatModifiers: {
+      FOR: 0,
+      AGI: 1,
+      CON: 0,
+      PER: 1,
+      INT: 0,
+      VOL: 0,
+      CHA: 0,
+    },
+    manualStatBonuses: {
+      FOR: 0,
+      AGI: 0,
+      CON: 0,
+      PER: 0,
+      INT: 0,
+      VOL: 0,
+      CHA: 0,
+    },
+    selectedPathIds: ["voie-de-l-elfe-sylvain"],
+    acquiredAbilities: [{ pathId: "voie-de-l-elfe-sylvain", rank: 1 }],
     pathRankChoices: {},
     externalAbilityChoices: {},
     humanDiversity: null,
@@ -67,14 +83,14 @@ function makeBaseCharacter(): CharacterSheet {
   };
 }
 
-describe('useComputedSheet helpers', () => {
-  it('ignores narrative and live resource edits in getMechanicalFingerprint', () => {
+describe("useComputedSheet helpers", () => {
+  it("ignores narrative and live resource edits in getMechanicalFingerprint", () => {
     const base = makeBaseCharacter();
     const narrativeEdited: CharacterSheet = {
       ...base,
-      name: 'Autre nom',
-      notes: 'Notes de session',
-      updatedAt: '2026-12-13T18:00:00.000Z',
+      name: "Autre nom",
+      notes: "Notes de session",
+      updatedAt: "2026-12-13T18:00:00.000Z",
       currentHp: 3,
       currentDr: 1,
       currentPc: 0,
@@ -87,14 +103,14 @@ describe('useComputedSheet helpers', () => {
     );
   });
 
-  it('detects changes to newly covered mechanical fields', () => {
+  it("detects changes to newly covered mechanical fields", () => {
     const base = makeBaseCharacter();
     const baseFp = getMechanicalFingerprint(base);
 
     expect(
       getMechanicalFingerprint({
         ...base,
-        divineAbilityReplacedPathId: 'voie-de-la-priere',
+        divineAbilityReplacedPathId: "voie-de-la-priere",
       }),
     ).not.toBe(baseFp);
 
@@ -108,7 +124,7 @@ describe('useComputedSheet helpers', () => {
     expect(
       getMechanicalFingerprint({
         ...base,
-        startingAgeCategory: 'mur',
+        startingAgeCategory: "mur",
       }),
     ).not.toBe(baseFp);
 
@@ -122,14 +138,14 @@ describe('useComputedSheet helpers', () => {
     expect(
       getMechanicalFingerprint({
         ...base,
-        age: '19',
+        age: "19",
       }),
     ).not.toBe(baseFp);
 
     expect(
       getMechanicalFingerprint({
         ...base,
-        veryYoungBonus: 'pc',
+        veryYoungBonus: "pc",
       }),
     ).not.toBe(baseFp);
 
@@ -138,12 +154,12 @@ describe('useComputedSheet helpers', () => {
         ...base,
         magicItems: [
           {
-            id: 'ring_1',
-            name: 'Anneau +1',
-            slot: 'ring',
+            id: "ring_1",
+            name: "Anneau +1",
+            slot: "ring",
             equipped: true,
             identified: true,
-            effect: { category: 'defense', defenseBonus: 1 },
+            effect: { category: "defense", defenseBonus: 1 },
           },
         ],
       }),
@@ -153,7 +169,7 @@ describe('useComputedSheet helpers', () => {
       getMechanicalFingerprint({
         ...base,
         magicRules: {
-          setting: 'high_fantasy',
+          setting: "high_fantasy",
           shieldOverflowCritRd: false,
           brulepeste: false,
         },
@@ -161,7 +177,7 @@ describe('useComputedSheet helpers', () => {
     ).not.toBe(baseFp);
   });
 
-  it('handles null and partial inputs safely in seedComputedSheetCache', () => {
+  it("handles null and partial inputs safely in seedComputedSheetCache", () => {
     expect(() => seedComputedSheetCache(null)).not.toThrow();
     expect(() => seedComputedSheetCache(undefined)).not.toThrow();
     expect(() =>
@@ -175,7 +191,7 @@ describe('useComputedSheet helpers', () => {
     clearComputedSheetCache();
   });
 
-  it('detects isolated changes in progressionHistory', () => {
+  it("detects isolated changes in progressionHistory", () => {
     const base = makeBaseCharacter();
     const withHistory: CharacterSheet = {
       ...base,
@@ -183,12 +199,12 @@ describe('useComputedSheet helpers', () => {
         {
           level: 2,
           hpGain: 8,
-          selectedPathIds: ['voie-du-baroudeur'],
-          abilitiesLearned: [{ pathId: 'voie-du-baroudeur', rank: 1 }],
+          selectedPathIds: ["voie-du-baroudeur"],
+          abilitiesLearned: [{ pathId: "voie-du-baroudeur", rank: 1 }],
           pathRankChoices: {},
           externalAbilityChoices: {},
           manualStatBonuses: {},
-          timestamp: '2026-01-02T00:00:00.000Z',
+          timestamp: "2026-01-02T00:00:00.000Z",
         },
       ],
     };
@@ -198,37 +214,37 @@ describe('useComputedSheet helpers', () => {
     );
   });
 
-  it('includes unknown future fields by default and excludes non-mechanical fields', () => {
+  it("includes unknown future fields by default and excludes non-mechanical fields", () => {
     const base = makeBaseCharacter();
     const baseFp = getMechanicalFingerprint(base);
 
     const nonMechanicalEdited: CharacterSheet = {
       ...base,
-      version: '9.9.9',
-      updatedAt: '2099-01-01T00:00:00.000Z',
+      version: "9.9.9",
+      updatedAt: "2099-01-01T00:00:00.000Z",
       creationCompleted: false,
-      name: 'Héros renommé',
-      playerName: 'Autre joueur',
-      sex: 'M',
-      height: '1m90',
-      weight: '90kg',
-      physicalTraits: 'Cicatrice',
-      background: 'Long historique',
-      ideal: 'Justice',
-      flaw: 'Orgueil',
-      notes: 'Note privée',
+      name: "Héros renommé",
+      playerName: "Autre joueur",
+      sex: "M",
+      height: "1m90",
+      weight: "90kg",
+      physicalTraits: "Cicatrice",
+      background: "Long historique",
+      ideal: "Justice",
+      flaw: "Orgueil",
+      notes: "Note privée",
       currentHp: 1,
       currentDr: 0,
       currentPc: 0,
       currentPm: 0,
-      inventory: [{ id: 'inv_1', name: 'Torche', quantity: 2 }],
+      inventory: [{ id: "inv_1", name: "Torche", quantity: 2 }],
       coins: { pa: 100, pc: 50, po: 20, pp: 5 },
     };
     expect(getMechanicalFingerprint(nonMechanicalEdited)).toBe(baseFp);
 
     const withFutureField = {
       ...base,
-      futureMechanicalTrait: 'alpha',
+      futureMechanicalTrait: "alpha",
     } as CharacterSheet;
     expect(getMechanicalFingerprint(withFutureField)).not.toBe(baseFp);
 
@@ -239,7 +255,7 @@ describe('useComputedSheet helpers', () => {
     expect(getMechanicalFingerprint(optionalOmitted)).toBe(baseFp);
   });
 
-  it('rejects stale rustStats when mechanicalKey does not match even with same id', () => {
+  it("rejects stale rustStats when mechanicalKey does not match even with same id", () => {
     const base = makeBaseCharacter();
     const staleSheet = {
       record: { ...base, weapons: [] },
@@ -249,7 +265,7 @@ describe('useComputedSheet helpers', () => {
     const updated: CharacterSheet = {
       ...base,
       level: 2,
-      name: 'Aeliana la Brave',
+      name: "Aeliana la Brave",
     };
     const newKey = getMechanicalFingerprint(updated);
 
@@ -267,12 +283,12 @@ describe('useComputedSheet helpers', () => {
         ...updated,
         weapons: [
           {
-            id: 'w1',
-            weaponRefId: 'dague',
-            name: 'Dague',
-            damage: '1d4',
-            range: 'Contact',
-            category: 'contact',
+            id: "w1",
+            weaponRefId: "dague",
+            name: "Dague",
+            damage: "1d4",
+            range: "Contact",
+            category: "contact",
           },
         ],
       },
@@ -288,11 +304,11 @@ describe('useComputedSheet helpers', () => {
 
     expect(selected).not.toBeNull();
     expect(selected?.maxHp).toBe(18);
-    expect(selected?.record.name).toBe('Aeliana la Brave');
+    expect(selected?.record.name).toBe("Aeliana la Brave");
     expect(selected?.record.weapons).toHaveLength(1);
   });
 
-  it('deduplicates in-flight computations and cleans up on rejection', async () => {
+  it("deduplicates in-flight computations and cleans up on rejection", async () => {
     clearComputedSheetCache();
     const base = makeBaseCharacter();
     const key = getMechanicalFingerprint(base);
@@ -324,12 +340,12 @@ describe('useComputedSheet helpers', () => {
     const failingKey = `${key}_fail`;
     const failOnce = vi
       .fn<(c: CharacterSheet) => Promise<ComputedCharacterStats>>()
-      .mockRejectedValueOnce(new Error('boom'))
+      .mockRejectedValueOnce(new Error("boom"))
       .mockResolvedValueOnce(resolvedSheet);
 
     await expect(
       fetchComputedSheetDeduplicated(failingKey, base, failOnce),
-    ).rejects.toThrow('boom');
+    ).rejects.toThrow("boom");
     const recovered = await fetchComputedSheetDeduplicated(
       failingKey,
       base,

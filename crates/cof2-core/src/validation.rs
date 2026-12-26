@@ -150,112 +150,102 @@ fn migrate_weapons(
     raw: &Map<String, Value>,
     default_weapons: &[CharacterWeaponInstance],
 ) -> Vec<CharacterWeaponInstance> {
-    raw.get("weapons")
-        .and_then(Value::as_array)
-        .map_or_else(
-            || default_weapons.to_vec(),
-            |arr| {
-                arr.iter()
-                    .enumerate()
-                    .filter_map(|(idx, item)| {
-                        let w = item.as_object()?;
-                        let category =
-                            if w.get("category").and_then(Value::as_str) == Some("distance") {
-                                WeaponCategory::Distance
-                            } else {
-                                WeaponCategory::Contact
-                            };
-                        let attack_stat_used = w
-                            .get("attackStatUsed")
+    raw.get("weapons").and_then(Value::as_array).map_or_else(
+        || default_weapons.to_vec(),
+        |arr| {
+            arr.iter()
+                .enumerate()
+                .filter_map(|(idx, item)| {
+                    let w = item.as_object()?;
+                    let category = if w.get("category").and_then(Value::as_str) == Some("distance")
+                    {
+                        WeaponCategory::Distance
+                    } else {
+                        WeaponCategory::Contact
+                    };
+                    let attack_stat_used = w
+                        .get("attackStatUsed")
+                        .and_then(Value::as_str)
+                        .and_then(|s| parse_stat(s).ok());
+                    Some(CharacterWeaponInstance {
+                        id: as_str_or(w.get("id"), &format!("w_{}", idx + 1)),
+                        weapon_ref_id: as_str_or(w.get("weaponRefId"), "mains-nues"),
+                        name: as_str_or(w.get("name"), "Arme inconnue"),
+                        damage: as_str_or(w.get("damage"), "1d4"),
+                        range: as_str_or(w.get("range"), "Contact"),
+                        category,
+                        bonus_attack: as_finite_i32(w.get("bonusAttack")).unwrap_or(0),
+                        bonus_damage: as_finite_i32(w.get("bonusDamage")).unwrap_or(0),
+                        requires_two_hands: w
+                            .get("requiresTwoHands")
+                            .and_then(Value::as_bool)
+                            .unwrap_or(false),
+                        attack_stat_used,
+                        attack_stat_source: w
+                            .get("attackStatSource")
                             .and_then(Value::as_str)
-                            .and_then(|s| parse_stat(s).ok());
-                        Some(CharacterWeaponInstance {
-                            id: as_str_or(w.get("id"), &format!("w_{}", idx + 1)),
-                            weapon_ref_id: as_str_or(w.get("weaponRefId"), "mains-nues"),
-                            name: as_str_or(w.get("name"), "Arme inconnue"),
-                            damage: as_str_or(w.get("damage"), "1d4"),
-                            range: as_str_or(w.get("range"), "Contact"),
-                            category,
-                            bonus_attack: as_finite_i32(w.get("bonusAttack")).unwrap_or(0),
-                            bonus_damage: as_finite_i32(w.get("bonusDamage")).unwrap_or(0),
-                            requires_two_hands: w
-                                .get("requiresTwoHands")
-                                .and_then(Value::as_bool)
-                                .unwrap_or(false),
-                            attack_stat_used,
-                            attack_stat_source: w
-                                .get("attackStatSource")
-                                .and_then(Value::as_str)
-                                .map(ToString::to_string),
-                            is_equipped: w
-                                .get("isEquipped")
-                                .and_then(Value::as_bool)
-                                .unwrap_or(true),
-                            wield_mode: w
-                                .get("wieldMode")
-                                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                                .unwrap_or_default(),
-                            tier: w
-                                .get("tier")
-                                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                                .unwrap_or_default(),
-                            quality_target: w
-                                .get("qualityTarget")
-                                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                                .unwrap_or_default(),
-                            magic_bonus: as_finite_i32(w.get("magicBonus")).unwrap_or(0),
-                            magic_properties: w
-                                .get("magicProperties")
-                                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                                .unwrap_or_default(),
-                            ammo: w
-                                .get("ammo")
-                                .and_then(|v| serde_json::from_value(v.clone()).ok())
-                                .unwrap_or_default(),
-                            identified: w
-                                .get("identified")
-                                .and_then(Value::as_bool)
-                                .unwrap_or(true),
-                            notes: w
-                                .get("notes")
-                                .and_then(Value::as_str)
-                                .map(ToString::to_string),
-                        })
+                            .map(ToString::to_string),
+                        is_equipped: w.get("isEquipped").and_then(Value::as_bool).unwrap_or(true),
+                        wield_mode: w
+                            .get("wieldMode")
+                            .and_then(|v| serde_json::from_value(v.clone()).ok())
+                            .unwrap_or_default(),
+                        tier: w
+                            .get("tier")
+                            .and_then(|v| serde_json::from_value(v.clone()).ok())
+                            .unwrap_or_default(),
+                        quality_target: w
+                            .get("qualityTarget")
+                            .and_then(|v| serde_json::from_value(v.clone()).ok())
+                            .unwrap_or_default(),
+                        magic_bonus: as_finite_i32(w.get("magicBonus")).unwrap_or(0),
+                        magic_properties: w
+                            .get("magicProperties")
+                            .and_then(|v| serde_json::from_value(v.clone()).ok())
+                            .unwrap_or_default(),
+                        ammo: w
+                            .get("ammo")
+                            .and_then(|v| serde_json::from_value(v.clone()).ok())
+                            .unwrap_or_default(),
+                        identified: w.get("identified").and_then(Value::as_bool).unwrap_or(true),
+                        notes: w
+                            .get("notes")
+                            .and_then(Value::as_str)
+                            .map(ToString::to_string),
                     })
-                    .collect()
-            },
-        )
+                })
+                .collect()
+        },
+    )
 }
 
 fn migrate_inventory(
     raw: &Map<String, Value>,
     default_inventory: &[InventoryItem],
 ) -> Vec<InventoryItem> {
-    raw.get("inventory")
-        .and_then(Value::as_array)
-        .map_or_else(
-            || default_inventory.to_vec(),
-            |arr| {
-                arr.iter()
-                    .enumerate()
-                    .filter_map(|(idx, item)| {
-                        let obj = item.as_object()?;
-                        let qty = as_finite_i32(obj.get("quantity"))
-                            .filter(|&q| q >= 0)
-                            .unwrap_or(1);
-                        Some(InventoryItem {
-                            id: as_str_or(obj.get("id"), &format!("inv_{idx}")),
-                            name: as_str_or(obj.get("name"), "Objet"),
-                            quantity: qty,
-                            notes: obj
-                                .get("notes")
-                                .and_then(Value::as_str)
-                                .map(ToString::to_string),
-                        })
+    raw.get("inventory").and_then(Value::as_array).map_or_else(
+        || default_inventory.to_vec(),
+        |arr| {
+            arr.iter()
+                .enumerate()
+                .filter_map(|(idx, item)| {
+                    let obj = item.as_object()?;
+                    let qty = as_finite_i32(obj.get("quantity"))
+                        .filter(|&q| q >= 0)
+                        .unwrap_or(1);
+                    Some(InventoryItem {
+                        id: as_str_or(obj.get("id"), &format!("inv_{idx}")),
+                        name: as_str_or(obj.get("name"), "Objet"),
+                        quantity: qty,
+                        notes: obj
+                            .get("notes")
+                            .and_then(Value::as_str)
+                            .map(ToString::to_string),
                     })
-                    .collect()
-            },
-        )
+                })
+                .collect()
+        },
+    )
 }
 
 fn migrate_ability_choices(
@@ -297,7 +287,11 @@ fn migrate_ability_choices(
     (path_rank_choices, external_ability_choices)
 }
 
-fn migrate_stat_block_from_field(raw: &Map<String, Value>, field: &str, skip_zero: bool) -> StatBlock {
+fn migrate_stat_block_from_field(
+    raw: &Map<String, Value>,
+    field: &str,
+    skip_zero: bool,
+) -> StatBlock {
     let mut block = StatBlock::default();
     if let Some(obj) = raw.get(field).and_then(Value::as_object) {
         for stat in ALL_STAT_CODES {
@@ -449,10 +443,15 @@ fn migrate_use_historical_paths(
 }
 
 fn opt_str(raw: &Map<String, Value>, key: &str) -> Option<String> {
-    raw.get(key).and_then(Value::as_str).map(ToString::to_string)
+    raw.get(key)
+        .and_then(Value::as_str)
+        .map(ToString::to_string)
 }
 
-fn migrate_armor_custom(raw: &Map<String, Value>, key: &str) -> Option<crate::models::ArmorCustomization> {
+fn migrate_armor_custom(
+    raw: &Map<String, Value>,
+    key: &str,
+) -> Option<crate::models::ArmorCustomization> {
     raw.get(key)
         .and_then(|v| serde_json::from_value(v.clone()).ok())
 }
@@ -471,8 +470,7 @@ fn build_migrated_record(
     let profile_id = as_str_or(raw.get("profileId"), &default_char.profile_id);
     let level = as_int_in_range(raw.get("level"), 1, 20).unwrap_or(1);
 
-    let stats_prog =
-        migrate_stats_and_progression(raw, default_char, &people_id, rules, warnings);
+    let stats_prog = migrate_stats_and_progression(raw, default_char, &people_id, rules, warnings);
     let (selected_path_ids, acquired_abilities) = migrate_paths_and_abilities(raw, default_char);
     let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
     let (_, now_iso) = generate_character_id_and_timestamp();

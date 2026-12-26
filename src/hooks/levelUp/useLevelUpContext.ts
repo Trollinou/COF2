@@ -1,17 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { commands } from '@platform';
-import type {
-  LevelUpContext,
-  LevelUpHpGainResult,
-} from '../../bindings';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { commands } from "@platform";
+import type { LevelUpContext, LevelUpHpGainResult } from "../../bindings";
 import {
   getPathById,
   getPathConflictReason,
   getProfileById,
   getProfileHpPerLevel,
-} from '../../engine/compendium';
-import type { CharacterSheet, ProfileData } from '../../types/cof2';
-import { getAvailableHybridPathsForProfile } from './levelUpHelpers';
+} from "../../engine/compendium";
+import type { CharacterSheet, ProfileData } from "../../types/cof2";
+import { getAvailableHybridPathsForProfile } from "./levelUpHelpers";
 
 interface UseLevelUpContextParams {
   character: CharacterSheet;
@@ -42,10 +39,10 @@ export function useLevelUpContext({
   const [modalPathIds, setModalPathIds] = useState<string[]>(
     () => character.selectedPathIds,
   );
-  const [selectedPrestigeId, setSelectedPrestigeId] = useState<string>('');
+  const [selectedPrestigeId, setSelectedPrestigeId] = useState<string>("");
   const [selectedHybridProfileId, setSelectedHybridProfileId] =
-    useState<string>('');
-  const [selectedHybridPathId, setSelectedHybridPathId] = useState<string>('');
+    useState<string>("");
+  const [selectedHybridPathId, setSelectedHybridPathId] = useState<string>("");
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>(
     {},
   );
@@ -88,7 +85,7 @@ export function useLevelUpContext({
           setFeedbackMessage(
             err instanceof Error && err.message
               ? err.message
-              : 'Impossible de charger le contexte de montée de niveau.',
+              : "Impossible de charger le contexte de montée de niveau.",
           );
         }
       });
@@ -110,7 +107,7 @@ export function useLevelUpContext({
     baseHp: defaultHp,
     conBonus: 0,
     newHalfHpPending: Boolean(character.halfHpPending),
-    details: '',
+    details: "",
   });
 
   useEffect(() => {
@@ -123,14 +120,14 @@ export function useLevelUpContext({
         Boolean(character.halfHpPending),
       )
       .then((res) => {
-        if (!cancelled && res.status === 'ok') {
+        if (!cancelled && res.status === "ok") {
           setLevelUpHpResult(res.data);
         }
       })
       .catch((err) => {
         if (import.meta.env.DEV) {
           console.error(
-            '[useLevelUpContext] calculateLevelUpHpGainCharacter error:',
+            "[useLevelUpContext] calculateLevelUpHpGainCharacter error:",
             err,
           );
         }
@@ -141,7 +138,7 @@ export function useLevelUpContext({
   }, [character, isOpen, newlyAcquired]);
 
   const prestigePathId = useMemo(
-    () => modalPathIds.find((pid) => getPathById(pid)?.type === 'prestige'),
+    () => modalPathIds.find((pid) => getPathById(pid)?.type === "prestige"),
     [modalPathIds],
   );
 
@@ -165,7 +162,7 @@ export function useLevelUpContext({
     setFeedbackMessage(null);
     setModalPathIds((prev) => [...prev, selectedPrestigeId]);
     setExpandedPaths((prev) => ({ ...prev, [selectedPrestigeId]: true }));
-    setSelectedPrestigeId('');
+    setSelectedPrestigeId("");
   }, [modalPathIdSet, selectedPrestigeId, setFeedbackMessage]);
 
   const handleRemovePath = useCallback(
@@ -200,13 +197,13 @@ export function useLevelUpContext({
         selectedHybridPathId,
       );
       if (!check.eligible) {
-        setFeedbackMessage(check.reason ?? 'Hybridation non autorisée.');
+        setFeedbackMessage(check.reason ?? "Hybridation non autorisée.");
         return;
       }
       setFeedbackMessage(null);
       setModalPathIds((prev) => [...prev, selectedHybridPathId]);
       setExpandedPaths((prev) => ({ ...prev, [selectedHybridPathId]: true }));
-      setSelectedHybridPathId('');
+      setSelectedHybridPathId("");
     } catch (err) {
       setFeedbackMessage(
         err instanceof Error && err.message

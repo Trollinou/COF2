@@ -4,14 +4,14 @@ import type {
   PeopleData,
   ArmorItem,
   WeaponItem,
-} from '../../../src/types/cof2.ts';
+} from "../../../src/types/cof2.ts";
 
 export interface AuditIssue {
   id: string;
-  category: 'paths' | 'profiles' | 'peoples' | 'equipment' | 'tables';
+  category: "paths" | "profiles" | "peoples" | "equipment" | "tables";
   targetId: string;
   targetName: string;
-  severity: 'error' | 'warning';
+  severity: "error" | "warning";
   field: string;
   message: string;
 }
@@ -46,25 +46,28 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (seenArmorIds.has(armor.id)) {
         issues.push({
           id: `dup-armor-${armor.id}`,
-          category: 'equipment',
+          category: "equipment",
           targetId: armor.id,
           targetName: armor.name,
-          severity: 'error',
-          field: 'armors.id',
+          severity: "error",
+          field: "armors.id",
           message: `Identifiant d'armure dupliqué : "${armor.id}"`,
         });
       }
       seenArmorIds.add(armor.id);
       armorsMap.set(armor.id, armor);
 
-      if (armor.equivalentArmorId && !armors.some(a => a.id === armor.equivalentArmorId)) {
+      if (
+        armor.equivalentArmorId &&
+        !armors.some((a) => a.id === armor.equivalentArmorId)
+      ) {
         issues.push({
           id: `eq-armor-unknown-${armor.id}`,
-          category: 'equipment',
+          category: "equipment",
           targetId: armor.id,
           targetName: armor.name,
-          severity: 'error',
-          field: 'equivalentArmorId',
+          severity: "error",
+          field: "equivalentArmorId",
           message: `L'armure équivalente "${armor.equivalentArmorId}" n'existe pas dans equipment.armors`,
         });
       }
@@ -75,11 +78,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (seenWeaponIds.has(weapon.id)) {
         issues.push({
           id: `dup-weapon-${weapon.id}`,
-          category: 'equipment',
+          category: "equipment",
           targetId: weapon.id,
           targetName: weapon.name,
-          severity: 'error',
-          field: 'weapons.id',
+          severity: "error",
+          field: "weapons.id",
           message: `Identifiant d'arme dupliqué : "${weapon.id}"`,
         });
       }
@@ -91,11 +94,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (!armorsMap.has(hierId)) {
         issues.push({
           id: `hier-unknown-${hierId}`,
-          category: 'equipment',
+          category: "equipment",
           targetId: hierId,
           targetName: hierId,
-          severity: 'warning',
-          field: 'armorHierarchy',
+          severity: "warning",
+          field: "armorHierarchy",
           message: `L'ID "${hierId}" dans armorHierarchy ne correspond à aucune armure définie.`,
         });
       }
@@ -109,11 +112,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (seenPathIds.has(path.id)) {
         issues.push({
           id: `dup-path-${path.id}`,
-          category: 'paths',
+          category: "paths",
           targetId: path.id,
           targetName: path.name,
-          severity: 'error',
-          field: 'id',
+          severity: "error",
+          field: "id",
           message: `Identifiant de voie dupliqué : "${path.id}"`,
         });
       }
@@ -123,11 +126,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (!path.ranks || path.ranks.length !== 5) {
         issues.push({
           id: `ranks-count-${path.id}`,
-          category: 'paths',
+          category: "paths",
           targetId: path.id,
           targetName: path.name,
-          severity: 'error',
-          field: 'ranks',
+          severity: "error",
+          field: "ranks",
           message: `La voie contient ${path.ranks?.length || 0} rang(s) au lieu des 5 requis.`,
         });
       } else {
@@ -135,10 +138,10 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!rank.title?.trim()) {
             issues.push({
               id: `rank-title-${path.id}-${idx + 1}`,
-              category: 'paths',
+              category: "paths",
               targetId: path.id,
               targetName: path.name,
-              severity: 'error',
+              severity: "error",
               field: `ranks[${idx}].title`,
               message: `Le rang ${idx + 1} n'a pas de titre défini.`,
             });
@@ -146,10 +149,10 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!rank.description?.trim()) {
             issues.push({
               id: `rank-desc-${path.id}-${idx + 1}`,
-              category: 'paths',
+              category: "paths",
               targetId: path.id,
               targetName: path.name,
-              severity: 'warning',
+              severity: "warning",
               field: `ranks[${idx}].description`,
               message: `Le rang ${idx + 1} n'a pas de description.`,
             });
@@ -163,11 +166,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!weaponsMap.has(wId)) {
             issues.push({
               id: `sacred-weapon-unknown-${path.id}-${wId}`,
-              category: 'paths',
+              category: "paths",
               targetId: path.id,
               targetName: path.name,
-              severity: 'warning',
-              field: 'sacredWeaponIds',
+              severity: "warning",
+              field: "sacredWeaponIds",
               message: `Arme sacrée référencée "${wId}" inconnue dans equipment.weapons.`,
             });
           }
@@ -183,11 +186,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (seenProfileIds.has(profile.id)) {
         issues.push({
           id: `dup-profile-${profile.id}`,
-          category: 'profiles',
+          category: "profiles",
           targetId: profile.id,
           targetName: profile.name,
-          severity: 'error',
-          field: 'id',
+          severity: "error",
+          field: "id",
           message: `Identifiant de profil dupliqué : "${profile.id}"`,
         });
       }
@@ -198,11 +201,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (!profile.paths || profile.paths.length !== 5) {
         issues.push({
           id: `profile-paths-count-${profile.id}`,
-          category: 'profiles',
+          category: "profiles",
           targetId: profile.id,
           targetName: profile.name,
-          severity: 'warning',
-          field: 'paths',
+          severity: "warning",
+          field: "paths",
           message: `Le profil associe ${profile.paths?.length || 0} voies (attendu: 5 voies).`,
         });
       }
@@ -212,11 +215,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!pathsMap.has(pathId)) {
             issues.push({
               id: `profile-path-unknown-${profile.id}-${pathId}`,
-              category: 'profiles',
+              category: "profiles",
               targetId: profile.id,
               targetName: profile.name,
-              severity: 'error',
-              field: 'paths',
+              severity: "error",
+              field: "paths",
               message: `Voie inconnue "${pathId}" référencée dans le profil.`,
             });
           }
@@ -228,11 +231,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (defEq?.armorId && !armorsMap.has(defEq.armorId)) {
         issues.push({
           id: `def-armor-unknown-${profile.id}-${defEq.armorId}`,
-          category: 'profiles',
+          category: "profiles",
           targetId: profile.id,
           targetName: profile.name,
-          severity: 'error',
-          field: 'defaultEquipment.armorId',
+          severity: "error",
+          field: "defaultEquipment.armorId",
           message: `Armure de départ "${defEq.armorId}" introuvable dans equipment.armors.`,
         });
       }
@@ -240,11 +243,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (defEq?.shieldId && !armorsMap.has(defEq.shieldId)) {
         issues.push({
           id: `def-shield-unknown-${profile.id}-${defEq.shieldId}`,
-          category: 'profiles',
+          category: "profiles",
           targetId: profile.id,
           targetName: profile.name,
-          severity: 'error',
-          field: 'defaultEquipment.shieldId',
+          severity: "error",
+          field: "defaultEquipment.shieldId",
           message: `Bouclier de départ "${defEq.shieldId}" introuvable dans equipment.armors.`,
         });
       }
@@ -254,11 +257,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!weaponsMap.has(wId)) {
             issues.push({
               id: `def-weapon-unknown-${profile.id}-${wId}`,
-              category: 'profiles',
+              category: "profiles",
               targetId: profile.id,
               targetName: profile.name,
-              severity: 'error',
-              field: 'defaultEquipment.defaultWeaponIds',
+              severity: "error",
+              field: "defaultEquipment.defaultWeaponIds",
               message: `Arme de départ "${wId}" introuvable dans equipment.weapons.`,
             });
           }
@@ -270,11 +273,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (maxArmor && !armorsMap.has(maxArmor)) {
         issues.push({
           id: `max-armor-unknown-${profile.id}-${maxArmor}`,
-          category: 'profiles',
+          category: "profiles",
           targetId: profile.id,
           targetName: profile.name,
-          severity: 'warning',
-          field: 'equipmentRules.maxArmorId',
+          severity: "warning",
+          field: "equipmentRules.maxArmorId",
           message: `Armure max autorisée "${maxArmor}" introuvable dans equipment.armors.`,
         });
       }
@@ -288,11 +291,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (seenPeopleIds.has(people.id)) {
         issues.push({
           id: `dup-people-${people.id}`,
-          category: 'peoples',
+          category: "peoples",
           targetId: people.id,
           targetName: people.name,
-          severity: 'error',
-          field: 'id',
+          severity: "error",
+          field: "id",
           message: `Identifiant de peuple dupliqué : "${people.id}"`,
         });
       }
@@ -303,11 +306,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       if (people.racialPathId && !pathsMap.has(people.racialPathId)) {
         issues.push({
           id: `people-racial-path-${people.id}-${people.racialPathId}`,
-          category: 'peoples',
+          category: "peoples",
           targetId: people.id,
           targetName: people.name,
-          severity: 'error',
-          field: 'racialPathId',
+          severity: "error",
+          field: "racialPathId",
           message: `Voie raciale "${people.racialPathId}" introuvable dans paths.json.`,
         });
       }
@@ -318,11 +321,11 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!pathsMap.has(pathId)) {
             issues.push({
               id: `people-selectable-path-${people.id}-${pathId}`,
-              category: 'peoples',
+              category: "peoples",
               targetId: people.id,
               targetName: people.name,
-              severity: 'error',
-              field: 'selectableRacialPaths',
+              severity: "error",
+              field: "selectableRacialPaths",
               message: `Voie sélectionnable "${pathId}" introuvable dans paths.json.`,
             });
           }
@@ -336,25 +339,28 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
           if (!weaponsMap.has(wId)) {
             issues.push({
               id: `people-forbidden-weapon-${people.id}-${wId}`,
-              category: 'peoples',
+              category: "peoples",
               targetId: people.id,
               targetName: people.name,
-              severity: 'warning',
-              field: 'equipmentRules.forbiddenWeaponIds',
+              severity: "warning",
+              field: "equipmentRules.forbiddenWeaponIds",
               message: `Arme interdite "${wId}" introuvable dans equipment.weapons.`,
             });
           }
         }
       }
 
-      if (eqRules?.preferredArmorId && !armorsMap.has(eqRules.preferredArmorId)) {
+      if (
+        eqRules?.preferredArmorId &&
+        !armorsMap.has(eqRules.preferredArmorId)
+      ) {
         issues.push({
           id: `people-pref-armor-${people.id}-${eqRules.preferredArmorId}`,
-          category: 'peoples',
+          category: "peoples",
           targetId: people.id,
           targetName: people.name,
-          severity: 'warning',
-          field: 'equipmentRules.preferredArmorId',
+          severity: "warning",
+          field: "equipmentRules.preferredArmorId",
           message: `Armure de prédilection "${eqRules.preferredArmorId}" introuvable dans equipment.armors.`,
         });
       }
@@ -362,13 +368,16 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
       // Check statChoices coherence (single non-ANY_LOWEST option should be in fixed stats)
       if (people.statChoices) {
         people.statChoices.forEach((choice, cIdx) => {
-          if (choice.options.length === 1 && choice.options[0] !== 'ANY_LOWEST') {
+          if (
+            choice.options.length === 1 &&
+            choice.options[0] !== "ANY_LOWEST"
+          ) {
             issues.push({
               id: `people-single-choice-${people.id}-${cIdx}`,
-              category: 'peoples',
+              category: "peoples",
               targetId: people.id,
               targetName: people.name,
-              severity: 'warning',
+              severity: "warning",
               field: `statChoices[${cIdx}]`,
               message: `Le choix #${cIdx + 1} ne contient qu'une seule caractéristique (${choice.options[0]}). Utilisez plutôt le bloc fixe "stats".`,
             });
@@ -380,4 +389,3 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
 
   return issues;
 }
-

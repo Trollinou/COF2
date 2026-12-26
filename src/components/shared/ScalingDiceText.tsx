@@ -1,26 +1,34 @@
-import type React from 'react';
-import type { ScalingDieInfo } from '../../types/cof2';
-import { isScalingDieUpgraded, tokenizeScalingDice } from '../../utils/scalingDie';
+import type React from "react";
+import type { ScalingDieInfo } from "../../types/cof2";
+import {
+  isScalingDieUpgraded,
+  tokenizeScalingDice,
+} from "../../utils/scalingDie";
 
 interface ScalingDiceTextProps {
   text: string;
   scalingDie?: ScalingDieInfo | null;
   disabled?: boolean;
-  variant?: 'screen' | 'print';
+  variant?: "screen" | "print";
 }
 
 export const ScalingDiceText: React.FC<ScalingDiceTextProps> = ({
   text,
   scalingDie,
   disabled = false,
-  variant = 'screen',
+  variant = "screen",
 }) => {
-  if (disabled || !text || !isScalingDieUpgraded(scalingDie) || !text.includes('d4°')) {
+  if (
+    disabled ||
+    !text ||
+    !isScalingDieUpgraded(scalingDie) ||
+    !text.includes("d4°")
+  ) {
     return <>{text}</>;
   }
 
   const segments = tokenizeScalingDice(text, scalingDie);
-  if (segments.length === 1 && segments[0].type === 'text') {
+  if (segments.length === 1 && segments[0].type === "text") {
     return <>{text}</>;
   }
 
@@ -29,17 +37,17 @@ export const ScalingDiceText: React.FC<ScalingDiceTextProps> = ({
   return (
     <>
       {segments.map((seg) => {
-        const key = `${offset}-${seg.type === 'text' ? 't' : seg.raw}`;
-        offset += seg.type === 'text' ? seg.value.length : seg.raw.length;
+        const key = `${offset}-${seg.type === "text" ? "t" : seg.raw}`;
+        offset += seg.type === "text" ? seg.value.length : seg.raw.length;
 
-        if (seg.type === 'text') {
+        if (seg.type === "text") {
           return <span key={key}>{seg.value}</span>;
         }
 
-        if (variant === 'print') {
+        if (variant === "print") {
           return (
             <span key={key} className="whitespace-nowrap">
-              {seg.raw}{' '}
+              {seg.raw}{" "}
               <strong className="font-mono font-bold text-stone-900">
                 ({seg.resolved})
               </strong>

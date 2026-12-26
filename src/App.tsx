@@ -1,37 +1,49 @@
-import { Suspense, lazy, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { commands } from '@platform';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { Navbar } from './components/Navbar';
-import { OptionsModal } from './components/modals/OptionsModal';
-import { UnsavedChangesModal } from './components/modals/UnsavedChangesModal';
-import { CharacterSheetView } from './components/sheet/CharacterSheetView';
-import { countActiveOptions, type ExtensionBookId, getExtensionBookLabel } from './config/sourceBooks';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { commands } from "@platform";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { Navbar } from "./components/Navbar";
+import { OptionsModal } from "./components/modals/OptionsModal";
+import { UnsavedChangesModal } from "./components/modals/UnsavedChangesModal";
+import { CharacterSheetView } from "./components/sheet/CharacterSheetView";
+import {
+  countActiveOptions,
+  type ExtensionBookId,
+  getExtensionBookLabel,
+} from "./config/sourceBooks";
 import {
   PLACEHOLDER_CHARACTER,
   useAppLifecycle,
-} from './hooks/useAppLifecycle';
-import { useAppOptions } from './hooks/useAppOptions';
-import { useComputedSheet } from './hooks/useComputedSheet';
-import { useToast } from './hooks/useToast';
+} from "./hooks/useAppLifecycle";
+import { useAppOptions } from "./hooks/useAppOptions";
+import { useComputedSheet } from "./hooks/useComputedSheet";
+import { useToast } from "./hooks/useToast";
 import {
   loadCharacterFile,
   saveCharacterFile,
   triggerPrintOrExportPdf,
-} from './utils/fileBridge';
-import { useCharacterHistory } from './utils/useCharacterHistory';
+} from "./utils/fileBridge";
+import { useCharacterHistory } from "./utils/useCharacterHistory";
 
 const CharacterWizard = lazy(() =>
-  import('./components/wizard/CharacterWizard').then((m) => ({
+  import("./components/wizard/CharacterWizard").then((m) => ({
     default: m.CharacterWizard,
   })),
 );
 const PrintableCharacterSheet = lazy(() =>
-  import('./components/pdf/PrintableCharacterSheet').then((m) => ({
+  import("./components/pdf/PrintableCharacterSheet").then((m) => ({
     default: m.PrintableCharacterSheet,
   })),
 );
 const LevelUpModal = lazy(() =>
-  import('./components/modals/LevelUpModal').then((m) => ({
+  import("./components/modals/LevelUpModal").then((m) => ({
     default: m.LevelUpModal,
   })),
 );
@@ -49,10 +61,10 @@ export function App() {
     isDirty,
   } = useCharacterHistory(PLACEHOLDER_CHARACTER);
 
-  const [activeTab, setActiveTab] = useState<'sheet' | 'wizard' | 'pdf'>(
-    'sheet',
+  const [activeTab, setActiveTab] = useState<"sheet" | "wizard" | "pdf">(
+    "sheet",
   );
-  const [pendingAction, setPendingAction] = useState<'new' | 'load' | null>(
+  const [pendingAction, setPendingAction] = useState<"new" | "load" | null>(
     null,
   );
   const [pendingAutoPrint, setPendingAutoPrint] = useState<boolean>(false);
@@ -63,9 +75,9 @@ export function App() {
   const shouldScrollSheetTopRef = useRef<boolean>(false);
 
   useLayoutEffect(() => {
-    if (activeTab === 'sheet' && shouldScrollSheetTopRef.current) {
+    if (activeTab === "sheet" && shouldScrollSheetTopRef.current) {
       shouldScrollSheetTopRef.current = false;
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, [activeTab]);
 
@@ -94,13 +106,13 @@ export function App() {
     try {
       const fresh = await commands.createBlankWizardCharacter();
       resetCharacter(fresh);
-      setActiveTab('wizard');
+      setActiveTab("wizard");
       showToast("Nouveau personnage initialisé dans l'Assistant !");
     } catch (err) {
       showToast(
         err instanceof Error && err.message
           ? err.message
-          : 'Erreur lors de la création du personnage.',
+          : "Erreur lors de la création du personnage.",
       );
     }
   }, [resetCharacter, showToast]);
@@ -110,22 +122,22 @@ export function App() {
     if (res.character) {
       resetCharacter(res.character);
       if (res.character.creationCompleted === false) {
-        setActiveTab('wizard');
+        setActiveTab("wizard");
         showToast(
-          `Personnage "${res.character.name || 'Sans nom'}" repris dans l'Assistant !`,
+          `Personnage "${res.character.name || "Sans nom"}" repris dans l'Assistant !`,
         );
       } else {
-        setActiveTab('sheet');
+        setActiveTab("sheet");
         showToast(`Personnage "${res.character.name}" chargé avec succès !`);
       }
-    } else if (res.message && res.message !== 'Annulé') {
+    } else if (res.message && res.message !== "Annulé") {
       showToast(res.message);
     }
   }, [resetCharacter, showToast]);
 
   const handleNewCharacter = useCallback(() => {
     if (isDirty) {
-      setPendingAction('new');
+      setPendingAction("new");
       return;
     }
     void executeNewCharacter();
@@ -142,7 +154,7 @@ export function App() {
 
   const handleLoad = useCallback(async () => {
     if (isDirty) {
-      setPendingAction('load');
+      setPendingAction("load");
       return;
     }
     await executeLoad();
@@ -156,7 +168,7 @@ export function App() {
       return;
     }
     setPendingAutoPrint(true);
-    setActiveTab('pdf');
+    setActiveTab("pdf");
   }, [isCreationCompleted, showToast]);
 
   const activeOptionsCount = useMemo(
@@ -204,10 +216,8 @@ export function App() {
       return;
     }
     if (isCharacterLocked) {
-      const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
-      showToast(
-        `Déverrouillez ${labels} pour faire progresser ce personnage.`,
-      );
+      const labels = missingBooks.map(getExtensionBookLabel).join(" et ");
+      showToast(`Déverrouillez ${labels} pour faire progresser ce personnage.`);
       handleOpenOptions(missingBooks[0]);
       return;
     }
@@ -231,7 +241,9 @@ export function App() {
   if (hydrationError) {
     return (
       <div className="min-h-screen bg-stone-950 text-rose-300 flex flex-col items-center justify-center font-sans gap-2 px-6 text-center">
-        <p className="font-semibold">Erreur de démarrage du Grimoire d&apos;Osgild</p>
+        <p className="font-semibold">
+          Erreur de démarrage du Grimoire d&apos;Osgild
+        </p>
         <p className="text-sm text-stone-400">{hydrationError}</p>
       </div>
     );
@@ -250,14 +262,16 @@ export function App() {
           character={character}
           activeTab={activeTab}
           setActiveTab={(tab) => {
-            if (!isCreationCompleted && tab !== 'wizard') {
+            if (!isCreationCompleted && tab !== "wizard") {
               showToast(
                 "Validez l'étape 7 (Bilan) de l'Assistant pour accéder à la fiche.",
               );
               return;
             }
-            if (isCreationCompleted && isCharacterLocked && tab === 'wizard') {
-              const labels = missingBooks.map(getExtensionBookLabel).join(' et ');
+            if (isCreationCompleted && isCharacterLocked && tab === "wizard") {
+              const labels = missingBooks
+                .map(getExtensionBookLabel)
+                .join(" et ");
               showToast(
                 `Déverrouillez ${labels} pour modifier ce personnage dans l'Assistant.`,
               );
@@ -290,7 +304,7 @@ export function App() {
               </div>
             }
           >
-            {activeTab === 'sheet' && (
+            {activeTab === "sheet" && (
               <CharacterSheetView
                 key={character.id}
                 character={character}
@@ -303,7 +317,7 @@ export function App() {
               />
             )}
 
-            {activeTab === 'wizard' && (
+            {activeTab === "wizard" && (
               <CharacterWizard
                 key={character.id}
                 character={character}
@@ -315,13 +329,15 @@ export function App() {
                 onUnlockBook={(book) => handleOpenOptions(book)}
                 onFinish={() => {
                   shouldScrollSheetTopRef.current = true;
-                  setActiveTab('sheet');
-                  showToast('Personnage créé avec succès ! Fiche de jeu prête.');
+                  setActiveTab("sheet");
+                  showToast(
+                    "Personnage créé avec succès ! Fiche de jeu prête.",
+                  );
                 }}
               />
             )}
 
-            {activeTab === 'pdf' && (
+            {activeTab === "pdf" && (
               <PrintableCharacterSheet
                 character={character}
                 appOptions={appOptions}
@@ -388,16 +404,16 @@ export function App() {
             onDiscardAndContinue={async () => {
               const action = pendingAction;
               setPendingAction(null);
-              if (action === 'new') void executeNewCharacter();
-              if (action === 'load') await executeLoad();
+              if (action === "new") void executeNewCharacter();
+              if (action === "load") await executeLoad();
             }}
             onSaveAndContinue={async () => {
               const action = pendingAction;
               const saved = await handleSave();
               if (!saved) return;
               setPendingAction(null);
-              if (action === 'new') void executeNewCharacter();
-              if (action === 'load') await executeLoad();
+              if (action === "new") void executeNewCharacter();
+              if (action === "load") await executeLoad();
             }}
           />
         )}

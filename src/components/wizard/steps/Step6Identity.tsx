@@ -1,18 +1,22 @@
-import type React from 'react';
-import type { CharacterSheet, PeopleData, ComputedCharacterStats } from '../../../types/cof2';
-import { User, Sparkles, Dices } from 'lucide-react';
-import { LanguageSelectorPanel } from '../../shared/LanguageSelectorPanel';
-import { SourceBadge } from '../../shared/SourceBadge';
+import type React from "react";
+import type {
+  CharacterSheet,
+  PeopleData,
+  ComputedCharacterStats,
+} from "../../../types/cof2";
+import { User, Sparkles, Dices } from "lucide-react";
+import { LanguageSelectorPanel } from "../../shared/LanguageSelectorPanel";
+import { SourceBadge } from "../../shared/SourceBadge";
 import {
   getAgeCategoryLabel,
   validateCharacterAge,
-} from '../../../utils/ageCategories';
+} from "../../../utils/ageCategories";
 import {
   formatAgeWithUnit,
   formatHeightWithUnit,
   formatWeightWithUnit,
-} from '../../../utils/measurements';
-import { isSameLanguage } from '../../../utils/uiConstants';
+} from "../../../utils/measurements";
+import { isSameLanguage } from "../../../utils/uiConstants";
 
 interface Step6IdentityProps {
   character: CharacterSheet;
@@ -36,36 +40,42 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
   rollFlaw,
 }) => {
   const ageCheck = validateCharacterAge(
-    character.age || '',
+    character.age || "",
     selectedPeople,
     character.startingAgeCategory,
   );
-  const isFarfadet = character.peopleId === 'farfadet';
-  const isFee = character.peopleId === 'fee';
+  const isFarfadet = character.peopleId === "farfadet";
+  const isFee = character.peopleId === "fee";
   const isSexLocked = isFarfadet || isFee;
-  const effectiveSex = isFarfadet ? 'Masculin' : isFee ? 'Féminin' : character.sex || '';
+  const effectiveSex = isFarfadet
+    ? "Masculin"
+    : isFee
+      ? "Féminin"
+      : character.sex || "";
 
   const { languagesInfo } = computed;
   const currentLanguages = character.languages || [];
   const currentTalents = character.secondaryTalents || [];
 
   const handleAddLanguage = (lang: string) => {
-    if (currentLanguages.some(l => isSameLanguage(l, lang))) return;
-    if (languagesInfo.automaticLanguages.some(l => isSameLanguage(l, lang))) return;
+    if (currentLanguages.some((l) => isSameLanguage(l, lang))) return;
+    if (languagesInfo.automaticLanguages.some((l) => isSameLanguage(l, lang)))
+      return;
     update({ languages: [...currentLanguages, lang] });
   };
 
   const handleRemoveLanguage = (lang: string) => {
-    update({ languages: currentLanguages.filter(l => l !== lang) });
+    update({ languages: currentLanguages.filter((l) => l !== lang) });
   };
 
   const handleAddTalent = (talent: string) => {
-    if (currentTalents.some(t => t.toLowerCase() === talent.toLowerCase())) return;
+    if (currentTalents.some((t) => t.toLowerCase() === talent.toLowerCase()))
+      return;
     update({ secondaryTalents: [...currentTalents, talent] });
   };
 
   const handleRemoveTalent = (talent: string) => {
-    update({ secondaryTalents: currentTalents.filter(t => t !== talent) });
+    update({ secondaryTalents: currentTalents.filter((t) => t !== talent) });
   };
 
   return (
@@ -77,7 +87,8 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             Étape 6 : Identité, Apparence & Langues ({selectedPeople.name})
           </h3>
           <p className="text-xs text-stone-400">
-            Nommez votre héros, définissez ses mensurations en accord avec son peuple ({selectedPeople.name}) et choisissez ses langues bonus.
+            Nommez votre héros, définissez ses mensurations en accord avec son
+            peuple ({selectedPeople.name}) et choisissez ses langues bonus.
           </p>
         </div>
       </div>
@@ -101,13 +112,14 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
         <input
           type="text"
           value={character.name}
-          onChange={e => update({ name: e.target.value })}
+          onChange={(e) => update({ name: e.target.value })}
           className="w-full bg-stone-900 border border-stone-700 rounded-md px-3 py-2 text-sm text-stone-100 focus:border-amber-500 focus:outline-none font-semibold"
-          placeholder={`Ex: ${selectedPeople.names?.masculine?.[0] || 'Nom du héros'}`}
+          placeholder={`Ex: ${selectedPeople.names?.masculine?.[0] || "Nom du héros"}`}
         />
         {selectedPeople.names?.namingTip && (
           <div className="text-[11px] text-stone-400 italic">
-            Conseil pour les noms de {selectedPeople.name} : {selectedPeople.names.namingTip}
+            Conseil pour les noms de {selectedPeople.name} :{" "}
+            {selectedPeople.names.namingTip}
           </div>
         )}
         {selectedPeople.names && (
@@ -116,7 +128,10 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
               Suggestions de noms typiques pour {selectedPeople.name} :
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {[...(selectedPeople.names.masculine || []).slice(0, 5), ...(selectedPeople.names.feminine || []).slice(0, 5)].map((sampleName) => (
+              {[
+                ...(selectedPeople.names.masculine || []).slice(0, 5),
+                ...(selectedPeople.names.feminine || []).slice(0, 5),
+              ].map((sampleName) => (
                 <button
                   key={sampleName}
                   type="button"
@@ -148,7 +163,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
           <input
             type="text"
             value={character.playerName}
-            onChange={e => update({ playerName: e.target.value })}
+            onChange={(e) => update({ playerName: e.target.value })}
             className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
             placeholder="Votre nom"
           />
@@ -156,15 +171,19 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">Sexe / Genre *</label>
+            <label className="text-xs font-semibold text-stone-300">
+              Sexe / Genre *
+            </label>
             {isSexLocked && (
-              <span className="text-[10px] text-amber-400 font-mono">Imposé ({selectedPeople.name})</span>
+              <span className="text-[10px] text-amber-400 font-mono">
+                Imposé ({selectedPeople.name})
+              </span>
             )}
           </div>
           <select
             value={effectiveSex}
             disabled={isSexLocked}
-            onChange={e => update({ sex: e.target.value })}
+            onChange={(e) => update({ sex: e.target.value })}
             className="w-full bg-stone-950 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {!isSexLocked && <option value="">— Choisir —</option>}
@@ -176,7 +195,9 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
         <div>
           <div className="flex justify-between items-center mb-1 gap-1">
             <div className="flex items-center gap-1.5">
-              <label className="text-xs font-semibold text-stone-300">Âge *</label>
+              <label className="text-xs font-semibold text-stone-300">
+                Âge *
+              </label>
               {(isVariableAgeEnabled || character.startingAgeCategory) && (
                 <SourceBadge source="atlas" />
               )}
@@ -189,19 +210,19 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
           </div>
           <input
             type="text"
-            value={character.age || ''}
-            onChange={e => update({ age: e.target.value })}
-            onBlur={e => {
+            value={character.age || ""}
+            onChange={(e) => update({ age: e.target.value })}
+            onBlur={(e) => {
               const formatted = formatAgeWithUnit(e.target.value);
-              if (formatted !== (character.age || '')) {
+              if (formatted !== (character.age || "")) {
                 update({ age: formatted });
               }
             }}
             placeholder={ageCheck.suggestedAge}
             className={`w-full bg-stone-950 border rounded px-3 py-1.5 text-xs text-stone-100 focus:outline-none ${
               ageCheck.valid
-                ? 'border-stone-700 focus:border-amber-500'
-                : 'border-red-600 focus:border-red-500'
+                ? "border-stone-700 focus:border-amber-500"
+                : "border-red-600 focus:border-red-500"
             }`}
           />
           {!ageCheck.valid && ageCheck.error && (
@@ -214,16 +235,20 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">Taille *</label>
-            <span className="text-[10px] text-amber-400 font-mono">Défaut: {selectedPeople.heightRange}</span>
+            <label className="text-xs font-semibold text-stone-300">
+              Taille *
+            </label>
+            <span className="text-[10px] text-amber-400 font-mono">
+              Défaut: {selectedPeople.heightRange}
+            </span>
           </div>
           <input
             type="text"
-            value={character.height || ''}
-            onChange={e => update({ height: e.target.value })}
-            onBlur={e => {
+            value={character.height || ""}
+            onChange={(e) => update({ height: e.target.value })}
+            onBlur={(e) => {
               const formatted = formatHeightWithUnit(e.target.value);
-              if (formatted !== (character.height || '')) {
+              if (formatted !== (character.height || "")) {
                 update({ height: formatted });
               }
             }}
@@ -234,16 +259,20 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
         <div>
           <div className="flex justify-between items-center mb-1">
-            <label className="text-xs font-semibold text-stone-300">Poids *</label>
-            <span className="text-[10px] text-amber-400 font-mono">Défaut: {selectedPeople.weightRange}</span>
+            <label className="text-xs font-semibold text-stone-300">
+              Poids *
+            </label>
+            <span className="text-[10px] text-amber-400 font-mono">
+              Défaut: {selectedPeople.weightRange}
+            </span>
           </div>
           <input
             type="text"
-            value={character.weight || ''}
-            onChange={e => update({ weight: e.target.value })}
-            onBlur={e => {
+            value={character.weight || ""}
+            onChange={(e) => update({ weight: e.target.value })}
+            onBlur={(e) => {
               const formatted = formatWeightWithUnit(e.target.value);
-              if (formatted !== (character.weight || '')) {
+              if (formatted !== (character.weight || "")) {
                 update({ weight: formatted });
               }
             }}
@@ -261,7 +290,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
         <textarea
           rows={2}
           value={character.physicalTraits || selectedPeople.physicalTraits}
-          onChange={e => update({ physicalTraits: e.target.value })}
+          onChange={(e) => update({ physicalTraits: e.target.value })}
           className="w-full bg-stone-950 border border-stone-700 rounded p-2.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none"
           placeholder="Cicatrice, couleur des cheveux, des yeux, allure..."
         />
@@ -275,12 +304,14 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Idéal héroïque</label>
+            <label className="block text-xs text-stone-400 mb-1">
+              Idéal héroïque
+            </label>
             <div className="flex gap-2">
               <input
                 type="text"
-                value={character.ideal || ''}
-                onChange={e => update({ ideal: e.target.value })}
+                value={character.ideal || ""}
+                onChange={(e) => update({ ideal: e.target.value })}
                 placeholder="Ex: Justice, Courage, Compassion, Clémence..."
                 className="flex-1 bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               />
@@ -296,12 +327,14 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             </div>
           </div>
           <div>
-            <label className="block text-xs text-stone-400 mb-1">Travers / Défaut</label>
+            <label className="block text-xs text-stone-400 mb-1">
+              Travers / Défaut
+            </label>
             <div className="flex gap-2">
               <input
                 type="text"
-                value={character.flaw || ''}
-                onChange={e => update({ flaw: e.target.value })}
+                value={character.flaw || ""}
+                onChange={(e) => update({ flaw: e.target.value })}
                 placeholder="Ex: Impulsif, Cupide, Distrait, Superstitieux..."
                 className="flex-1 bg-stone-900 border border-stone-700 rounded px-3 py-1.5 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               />

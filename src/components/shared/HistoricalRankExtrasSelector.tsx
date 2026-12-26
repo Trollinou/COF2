@@ -1,11 +1,11 @@
-import type React from 'react';
-import { Briefcase, Shield, Sparkles } from 'lucide-react';
+import type React from "react";
+import { Briefcase, Shield, Sparkles } from "lucide-react";
 import {
   EXPERT_PROFESSION_PRESETS,
   getArmorById,
   getEligibleSecondePeauArmors,
-} from '../../engine/compendium';
-import type { CharacterSheet } from '../../types/cof2';
+} from "../../engine/compendium";
+import type { CharacterSheet } from "../../types/cof2";
 
 interface HistoricalRankExtrasSelectorProps {
   character: CharacterSheet;
@@ -34,8 +34,8 @@ export const HistoricalRankExtrasSelector: React.FC<
   onChangeSpecialTalent,
   onChangeChoice,
 }) => {
-  if (pathId === 'voie-de-l-expert' && rankNumber === 1) {
-    const profession = character.expertProfession || '';
+  if (pathId === "voie-de-l-expert" && rankNumber === 1) {
+    const profession = character.expertProfession || "";
     if (readOnly) {
       if (!profession.trim()) return null;
       return (
@@ -66,8 +66,8 @@ export const HistoricalRankExtrasSelector: React.FC<
                 onClick={() => onChangeProfession?.(preset.label)}
                 className={`px-2 py-0.5 rounded text-[10px] border transition ${
                   active
-                    ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
-                    : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-indigo-700'
+                    ? "bg-indigo-600 text-white border-indigo-500 font-bold"
+                    : "bg-stone-950 text-stone-300 border-stone-800 hover:border-indigo-700"
                 }`}
               >
                 {preset.label}
@@ -86,15 +86,15 @@ export const HistoricalRankExtrasSelector: React.FC<
     );
   }
 
-  if (pathId === 'voie-de-l-expert' && rankNumber === 3) {
+  if (pathId === "voie-de-l-expert" && rankNumber === 3) {
     const talent =
       character.expertSpecialTalent ||
-      character.pathRankChoices?.['voie-de-l-expert_3'] ||
-      '';
+      character.pathRankChoices?.["voie-de-l-expert_3"] ||
+      "";
     const matchingPreset = EXPERT_PROFESSION_PRESETS.find(
       (p) =>
         p.label.toLowerCase() ===
-        (character.expertProfession || '').trim().toLowerCase(),
+        (character.expertProfession || "").trim().toLowerCase(),
     );
 
     if (readOnly) {
@@ -119,7 +119,9 @@ export const HistoricalRankExtrasSelector: React.FC<
           {matchingPreset && (
             <button
               type="button"
-              onClick={() => onChangeSpecialTalent?.(matchingPreset.talentSummary)}
+              onClick={() =>
+                onChangeSpecialTalent?.(matchingPreset.talentSummary)
+              }
               className="px-2 py-0.5 rounded text-[10px] border bg-indigo-950/80 text-indigo-200 border-indigo-700 hover:bg-indigo-800 transition"
             >
               Appliquer l&apos;exemple ({matchingPreset.label})
@@ -148,9 +150,9 @@ export const HistoricalRankExtrasSelector: React.FC<
     );
   }
 
-  if (pathId === 'voie-de-l-homme-d-armes' && rankNumber === 2) {
-    const choiceKey = 'voie-de-l-homme-d-armes_2';
-    const chosenId = character.pathRankChoices?.[choiceKey] || '';
+  if (pathId === "voie-de-l-homme-d-armes" && rankNumber === 2) {
+    const choiceKey = "voie-de-l-homme-d-armes_2";
+    const chosenId = character.pathRankChoices?.[choiceKey] || "";
     const chosenArmor = chosenId ? getArmorById(chosenId) : undefined;
     const eligibleArmors = getEligibleSecondePeauArmors(character.peopleId);
 
@@ -171,7 +173,9 @@ export const HistoricalRankExtrasSelector: React.FC<
       <div className="mt-2.5 ml-7 p-2.5 bg-stone-900 border border-indigo-800/60 rounded-lg space-y-1.5">
         <div className="text-[11px] font-semibold text-indigo-300 flex items-center gap-1.5">
           <Shield className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Armure de prédilection (Seconde peau — maîtrise + -1 malus) :</span>
+          <span>
+            Armure de prédilection (Seconde peau — maîtrise + -1 malus) :
+          </span>
         </div>
         <select
           value={chosenId}
@@ -181,12 +185,13 @@ export const HistoricalRankExtrasSelector: React.FC<
           <option value="">— Choisir une armure de prédilection —</option>
           {eligibleArmors.map((armor) => (
             <option key={armor.id} value={armor.id}>
-              {armor.name} (DEF +{armor.def} • AGI max +{armor.maxAgi ?? '—'})
+              {armor.name} (DEF +{armor.def} • AGI max +{armor.maxAgi ?? "—"})
             </option>
           ))}
         </select>
         <p className="text-[10px] text-stone-400">
-          La Plaque complète reste réservée au Chevalier (Voie de la noblesse R3).
+          La Plaque complète reste réservée au Chevalier (Voie de la noblesse
+          R3).
         </p>
       </div>
     );

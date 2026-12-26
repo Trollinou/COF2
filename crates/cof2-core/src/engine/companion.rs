@@ -125,11 +125,7 @@ pub fn resolve_companion_block(
         .map(|p| {
             p.paths
                 .iter()
-                .chain(
-                    p.optional_paths
-                        .iter()
-                        .filter(|pid| !p.paths.contains(pid)),
-                )
+                .chain(p.optional_paths.iter().filter(|pid| !p.paths.contains(pid)))
                 .filter(|pid| {
                     record
                         .acquired_abilities
@@ -312,10 +308,7 @@ mod tests {
         let Ok(sheet) = RulesEngine::compute_sheet(&record, rules) else {
             panic!("RulesEngine::compute_sheet devrait réussir");
         };
-        let mount = sheet
-            .companions
-            .iter()
-            .find(|c| c.name == "Monture géante");
+        let mount = sheet.companions.iter().find(|c| c.name == "Monture géante");
         let Some(mount) = mount else {
             panic!("La monture géante doit être résolue pour le rang 5 de voie-du-marchand");
         };

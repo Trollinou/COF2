@@ -127,7 +127,10 @@ export function getPathRankPointCost(pathId: string, rank: number): number {
   return isHistoricalPath(pathId) ? 1 : getRankPointCost(rank);
 }
 
-export function getPathRankLevelRequirement(pathId: string, rank: number): number {
+export function getPathRankLevelRequirement(
+  pathId: string,
+  rank: number,
+): number {
   if (isHistoricalPath(pathId)) {
     return 1;
   }

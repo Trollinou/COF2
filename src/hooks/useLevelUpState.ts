@@ -1,23 +1,23 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   getProfileById,
   getSpecialistDivineAbilityInfo,
   PROFILES,
-} from '../engine/compendium';
-import { applyLevelUpAsync, rollbackLevelAsync } from '../engine/rustBridge';
+} from "../engine/compendium";
+import { applyLevelUpAsync, rollbackLevelAsync } from "../engine/rustBridge";
 import type {
   AbilityRef,
   CharacterSheet,
   ComputedCharacterStats,
   ProfileFamily,
-} from '../types/cof2';
+} from "../types/cof2";
 import {
   buildLevelUpConfirmPayload,
   computeAbilityToggle,
-} from './levelUp/levelUpHelpers';
-import { useLevelUpContext } from './levelUp/useLevelUpContext';
-import { useLevelUpLanguages } from './levelUp/useLevelUpLanguages';
-import { useComputedSheet } from './useComputedSheet';
+} from "./levelUp/levelUpHelpers";
+import { useLevelUpContext } from "./levelUp/useLevelUpContext";
+import { useLevelUpLanguages } from "./levelUp/useLevelUpLanguages";
+import { useComputedSheet } from "./useComputedSheet";
 
 interface UseLevelUpStateParams {
   character: CharacterSheet;
@@ -63,9 +63,7 @@ export function useLevelUpState({
 
   const priorAbilityKeys = useMemo(
     () =>
-      new Set(
-        character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`),
-      ),
+      new Set(character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`)),
     [character.acquiredAbilities],
   );
   const specialistInfo = useMemo(
@@ -155,7 +153,7 @@ export function useLevelUpState({
   const effectiveFamily: ProfileFamily =
     (profile.isFamilySelectable ? character.profileFamily : profile.family) ??
     character.profileFamily ??
-    'Mystiques';
+    "Mystiques";
 
   const toggleAbility = (pathId: string, rank: number) => {
     const result = computeAbilityToggle({
@@ -209,7 +207,7 @@ export function useLevelUpState({
       setFeedbackMessage(
         err instanceof Error && err.message
           ? err.message
-          : 'Erreur lors de la validation de la montée de niveau.',
+          : "Erreur lors de la validation de la montée de niveau.",
       );
     } finally {
       setIsSubmitting(false);
@@ -237,7 +235,7 @@ export function useLevelUpState({
       setFeedbackMessage(
         err instanceof Error && err.message
           ? err.message
-          : 'Erreur lors de la rétrogradation du personnage.',
+          : "Erreur lors de la rétrogradation du personnage.",
       );
     } finally {
       setIsSubmitting(false);
@@ -283,10 +281,10 @@ export function useLevelUpState({
     handleToggleExpandAll: ctx.handleToggleExpandAll,
     handleAddPrestigePath: ctx.handleAddPrestigePath,
     handleRemovePrestigePath: (pid: string) =>
-      ctx.handleRemovePath(pid, 'de prestige'),
+      ctx.handleRemovePath(pid, "de prestige"),
     handleAddHybridPath: ctx.handleAddHybridPath,
     handleRemoveHybridPath: (pid: string) =>
-      ctx.handleRemovePath(pid, 'hybride'),
+      ctx.handleRemovePath(pid, "hybride"),
     toggleAbility,
     handleConfirm,
     requestRollback,

@@ -286,9 +286,6 @@ pub fn format_human_diversity_note_for_mode(
     }
 }
 
-pub fn is_human_diversity_historical_mode(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> bool {
+pub fn is_human_diversity_historical_mode(record: &CharacterRecord, rules: &RulesDatabase) -> bool {
     is_historical_mode(record, rules)
 }

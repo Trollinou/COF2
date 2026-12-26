@@ -1,8 +1,8 @@
-import type React from 'react';
-import { X } from 'lucide-react';
-import { ALL_STAT_CODES } from '../../../engine/compendium';
-import type { PeopleStatFilters } from '../../../hooks/wizard/wizardHelpers';
-import type { StatCode } from '../../../types/cof2';
+import type React from "react";
+import { X } from "lucide-react";
+import { ALL_STAT_CODES } from "../../../engine/compendium";
+import type { PeopleStatFilters } from "../../../hooks/wizard/wizardHelpers";
+import type { StatCode } from "../../../types/cof2";
 
 interface PeopleStatFilterBarProps {
   statFilters: PeopleStatFilters;
@@ -40,20 +40,24 @@ export const PeopleStatFilterBar: React.FC<PeopleStatFilterBarProps> = ({
         {ALL_STAT_CODES.map((code) => {
           const mode = statFilters[code];
           const label =
-            mode === 'bonus' ? `+${code}` : mode === 'malus' ? `-${code}` : code;
+            mode === "bonus"
+              ? `+${code}`
+              : mode === "malus"
+                ? `-${code}`
+                : code;
           const title =
-            mode === 'bonus'
+            mode === "bonus"
               ? `Bonus en ${code} actif — cliquer pour passer en malus (-${code})`
-              : mode === 'malus'
+              : mode === "malus"
                 ? `Malus en ${code} actif — cliquer pour désactiver`
                 : `Filtrer par bonus en ${code} (+${code})`;
 
           const chipClasses =
-            mode === 'bonus'
-              ? 'bg-emerald-950/70 text-emerald-300 border-emerald-600/80 font-bold'
-              : mode === 'malus'
-                ? 'bg-red-950/70 text-red-300 border-red-600/80 font-bold'
-                : 'bg-stone-900/60 text-stone-400 border-transparent hover:text-stone-200 hover:bg-stone-900';
+            mode === "bonus"
+              ? "bg-emerald-950/70 text-emerald-300 border-emerald-600/80 font-bold"
+              : mode === "malus"
+                ? "bg-red-950/70 text-red-300 border-red-600/80 font-bold"
+                : "bg-stone-900/60 text-stone-400 border-transparent hover:text-stone-200 hover:bg-stone-900";
 
           return (
             <button
@@ -110,8 +114,8 @@ export const ProfileStatFilterBar: React.FC<ProfileStatFilterBarProps> = ({
             : `Filtrer par caractéristique clé ${code}`;
 
           const chipClasses = isActive
-            ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 font-bold'
-            : 'bg-stone-900/60 text-stone-400 border-transparent hover:text-stone-200 hover:bg-stone-900';
+            ? "bg-amber-500/20 text-amber-300 border-amber-500/60 font-bold"
+            : "bg-stone-900/60 text-stone-400 border-transparent hover:text-stone-200 hover:bg-stone-900";
 
           return (
             <button

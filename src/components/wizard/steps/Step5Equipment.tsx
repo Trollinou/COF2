@@ -1,7 +1,7 @@
-import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { commands } from '@platform';
-import type { EquipmentOptionsResult } from '../../../bindings';
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { commands } from "@platform";
+import type { EquipmentOptionsResult } from "../../../bindings";
 import type {
   ArmorItem,
   CharacterSheet,
@@ -9,9 +9,16 @@ import type {
   ProfileData,
   PeopleData,
   WeaponItem,
-} from '../../../types/cof2';
-import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from '../../../engine/compendium';
-import { Shield, Swords, Crosshair, AlertTriangle, Trash2, Dices } from 'lucide-react';
+} from "../../../types/cof2";
+import { ARMORS_MAP, WEAPONS, WEAPONS_MAP } from "../../../engine/compendium";
+import {
+  Shield,
+  Swords,
+  Crosshair,
+  AlertTriangle,
+  Trash2,
+  Dices,
+} from "lucide-react";
 
 interface Step5EquipmentProps {
   character: CharacterSheet;
@@ -34,16 +41,15 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
   handleRemoveWeapon,
   rollPurse,
 }) => {
-  const [fallbackOptions, setFallbackOptions] = useState<EquipmentOptionsResult | null>(null);
+  const [fallbackOptions, setFallbackOptions] =
+    useState<EquipmentOptionsResult | null>(null);
 
   useEffect(() => {
     if (computed?.equipmentOptions) return;
     let cancelled = false;
-    commands
-      .getEquipmentOptionsCharacter(character)
-      .then((res) => {
-        if (!cancelled) setFallbackOptions(res);
-      });
+    commands.getEquipmentOptionsCharacter(character).then((res) => {
+      if (!cancelled) setFallbackOptions(res);
+    });
     return () => {
       cancelled = true;
     };
@@ -52,40 +58,42 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
   const equipmentOptions = computed?.equipmentOptions ?? fallbackOptions;
 
   const profileRule = selectedProfile.equipmentRules || {
-    maxArmorId: 'chemise-mailles',
-    shieldPermission: 'any',
-    summaryArmor: 'Armure standard',
-    summaryShield: 'Boucliers autorisés',
-    summaryWeapons: 'Armes courantes',
+    maxArmorId: "chemise-mailles",
+    shieldPermission: "any",
+    summaryArmor: "Armure standard",
+    summaryShield: "Boucliers autorisés",
+    summaryWeapons: "Armes courantes",
   };
   const allowedArmors = useMemo(
     () =>
       (equipmentOptions?.allowedArmorIds ?? [])
-        .map(id => ARMORS_MAP.get(id))
+        .map((id) => ARMORS_MAP.get(id))
         .filter((a): a is ArmorItem => Boolean(a)),
     [equipmentOptions],
   );
   const equippedArmor = allowedArmors.find(
-    a => a.id === character.equippedArmorId,
+    (a) => a.id === character.equippedArmorId,
   );
   const allowedShields = useMemo(
     () =>
       (equipmentOptions?.allowedShieldIds ?? [])
-        .map(id => ARMORS_MAP.get(id))
+        .map((id) => ARMORS_MAP.get(id))
         .filter((s): s is ArmorItem => Boolean(s)),
     [equipmentOptions],
   );
   const allowedWeapons = useMemo(
     () =>
       (equipmentOptions?.allowedWeapons ?? [])
-        .map(opt => {
+        .map((opt) => {
           const w = WEAPONS_MAP.get(opt.weaponId);
           return w ? { ...w, requiresTwoHands: opt.requiresTwoHands } : null;
         })
-        .filter((w): w is WeaponItem & { requiresTwoHands: boolean } => Boolean(w)),
+        .filter((w): w is WeaponItem & { requiresTwoHands: boolean } =>
+          Boolean(w),
+        ),
     [equipmentOptions],
   );
-  const hasTwoHandedWeapon = character.weapons.some(w => w.requiresTwoHands);
+  const hasTwoHandedWeapon = character.weapons.some((w) => w.requiresTwoHands);
   const hasShield = !!character.equippedShieldId;
 
   return (
@@ -95,7 +103,8 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           Étape 5 : Équipement & Armes de Départ
         </h3>
         <p className="text-xs text-stone-400">
-          Sélectionnez vos armes et armures selon les limitations strictes de votre profil et de votre peuple.
+          Sélectionnez vos armes et armures selon les limitations strictes de
+          votre profil et de votre peuple.
         </p>
       </div>
 
@@ -105,19 +114,31 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           <Shield className="w-4 h-4 text-amber-400" />
           <span>Règles d'équipement du profil ({selectedProfile.name}) :</span>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
-            <span className="text-stone-400 block text-[10px] uppercase font-semibold">Armure autorisée</span>
-            <span className="text-amber-200 font-medium">{profileRule.summaryArmor}</span>
+            <span className="text-stone-400 block text-[10px] uppercase font-semibold">
+              Armure autorisée
+            </span>
+            <span className="text-amber-200 font-medium">
+              {profileRule.summaryArmor}
+            </span>
           </div>
           <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
-            <span className="text-stone-400 block text-[10px] uppercase font-semibold">Bouclier autorisé</span>
-            <span className="text-amber-200 font-medium">{profileRule.summaryShield}</span>
+            <span className="text-stone-400 block text-[10px] uppercase font-semibold">
+              Bouclier autorisé
+            </span>
+            <span className="text-amber-200 font-medium">
+              {profileRule.summaryShield}
+            </span>
           </div>
           <div className="p-2.5 rounded bg-stone-900/80 border border-stone-800">
-            <span className="text-stone-400 block text-[10px] uppercase font-semibold">Maîtrise d'armes</span>
-            <span className="text-stone-300 font-medium">{profileRule.summaryWeapons}</span>
+            <span className="text-stone-400 block text-[10px] uppercase font-semibold">
+              Maîtrise d'armes
+            </span>
+            <span className="text-stone-300 font-medium">
+              {profileRule.summaryWeapons}
+            </span>
           </div>
         </div>
 
@@ -126,7 +147,9 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           <div className="mt-3 p-3 rounded-lg bg-amber-950/30 border border-amber-800/60 flex items-start space-x-2 text-xs">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <strong className="text-amber-300 block">Limitations morphologiques ({selectedPeople.name}) :</strong>
+              <strong className="text-amber-300 block">
+                Limitations morphologiques ({selectedPeople.name}) :
+              </strong>
               <p className="text-stone-300 text-[11px] leading-relaxed">
                 {selectedPeople.equipmentRules.summary}
               </p>
@@ -144,24 +167,30 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           </label>
           {allowedArmors.length === 0 ? (
             <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
-              Aucune armure permise pour le profil <strong>{selectedProfile.name}</strong> (interdit par les voies).
+              Aucune armure permise pour le profil{" "}
+              <strong>{selectedProfile.name}</strong> (interdit par les voies).
             </div>
           ) : (
             <>
               <select
-                value={character.equippedArmorId || ''}
-                onChange={e => update({ equippedArmorId: e.target.value || undefined })}
+                value={character.equippedArmorId || ""}
+                onChange={(e) =>
+                  update({ equippedArmorId: e.target.value || undefined })
+                }
                 className="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               >
                 <option value="">Aucune armure (DEF +0)</option>
-                {allowedArmors.map(a => (
+                {allowedArmors.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name} (DEF +{a.def}, AGI max {a.maxAgi ?? '—'})
+                    {a.name} (DEF +{a.def}, AGI max {a.maxAgi ?? "—"})
                   </option>
                 ))}
               </select>
               <div className="text-[11px] text-stone-400">
-                Limite profil : <span className="text-amber-300">{profileRule.summaryArmor}</span>
+                Limite profil :{" "}
+                <span className="text-amber-300">
+                  {profileRule.summaryArmor}
+                </span>
               </div>
               {equippedArmor?.notes && (
                 <p className="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded px-2.5 py-1.5 mt-1">
@@ -179,24 +208,30 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           </label>
           {allowedShields.length === 0 ? (
             <div className="p-2.5 rounded bg-red-950/20 border border-red-900/40 text-xs text-red-300">
-              Aucun bouclier permis pour le profil <strong>{selectedProfile.name}</strong> (interdit par les voies).
+              Aucun bouclier permis pour le profil{" "}
+              <strong>{selectedProfile.name}</strong> (interdit par les voies).
             </div>
           ) : (
             <>
               <select
-                value={character.equippedShieldId || ''}
-                onChange={e => update({ equippedShieldId: e.target.value || undefined })}
+                value={character.equippedShieldId || ""}
+                onChange={(e) =>
+                  update({ equippedShieldId: e.target.value || undefined })
+                }
                 className="w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-xs text-stone-200 focus:border-amber-500 focus:outline-none"
               >
                 <option value="">Aucun bouclier (DEF +0)</option>
-                {allowedShields.map(s => (
+                {allowedShields.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} (DEF +{s.def})
                   </option>
                 ))}
               </select>
               <div className="text-[11px] text-stone-400">
-                Limite profil : <span className="text-amber-300">{profileRule.summaryShield}</span>
+                Limite profil :{" "}
+                <span className="text-amber-300">
+                  {profileRule.summaryShield}
+                </span>
               </div>
             </>
           )}
@@ -211,36 +246,51 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
               Armes de départ maîtrisées
             </h4>
             <p className="text-xs text-stone-400">
-              Uniquement les armes conformes aux règles de votre profil et de votre peuple.
+              Uniquement les armes conformes aux règles de votre profil et de
+              votre peuple.
             </p>
           </div>
 
           {/* Add Weapon Select */}
           <div className="flex items-center space-x-2">
             <select
-              onChange={e => {
+              onChange={(e) => {
                 if (e.target.value) {
                   handleAddWeapon(e.target.value);
-                  e.target.value = '';
+                  e.target.value = "";
                 }
               }}
               className="bg-stone-900 border border-stone-700 text-xs text-stone-200 rounded px-2.5 py-1.5 focus:border-amber-500 focus:outline-none"
               defaultValue=""
             >
-              <option value="" disabled>+ Ajouter une arme maîtrisée...</option>
+              <option value="" disabled>
+                + Ajouter une arme maîtrisée...
+              </option>
               <optgroup label="Armes de contact autorisées">
-                {allowedWeapons.filter(w => w.category === 'contact').map(w => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({w.damage}) {w.requiresTwoHands && selectedPeople.equipmentRules?.twoHandedMinDamageDice ? ` [2 mains ${selectedPeople.name}]` : ''}
-                  </option>
-                ))}
+                {allowedWeapons
+                  .filter((w) => w.category === "contact")
+                  .map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.damage}){" "}
+                      {w.requiresTwoHands &&
+                      selectedPeople.equipmentRules?.twoHandedMinDamageDice
+                        ? ` [2 mains ${selectedPeople.name}]`
+                        : ""}
+                    </option>
+                  ))}
               </optgroup>
               <optgroup label="Armes à distance autorisées">
-                {allowedWeapons.filter(w => w.category === 'distance').map(w => (
-                  <option key={w.id} value={w.id}>
-                    {w.name} ({w.damage}) {w.requiresTwoHands && selectedPeople.equipmentRules?.twoHandedMinDamageDice ? ` [2 mains ${selectedPeople.name}]` : ''}
-                  </option>
-                ))}
+                {allowedWeapons
+                  .filter((w) => w.category === "distance")
+                  .map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.damage}){" "}
+                      {w.requiresTwoHands &&
+                      selectedPeople.equipmentRules?.twoHandedMinDamageDice
+                        ? ` [2 mains ${selectedPeople.name}]`
+                        : ""}
+                    </option>
+                  ))}
               </optgroup>
             </select>
           </div>
@@ -250,13 +300,17 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
         <div className="space-y-2">
           {character.weapons.length === 0 ? (
             <div className="text-center py-4 text-xs text-stone-500 italic">
-              Aucune arme sélectionnée. Choisissez-en une dans le menu ci-dessus.
+              Aucune arme sélectionnée. Choisissez-en une dans le menu
+              ci-dessus.
             </div>
           ) : (
-            character.weapons.map(w => {
-              const isContact = w.category === 'contact';
-              const baseW = WEAPONS.find(item => item.id === w.weaponRefId);
-              const isRacial2H = !!selectedPeople.equipmentRules?.twoHandedMinDamageDice && w.requiresTwoHands && baseW?.hands === 1;
+            character.weapons.map((w) => {
+              const isContact = w.category === "contact";
+              const baseW = WEAPONS.find((item) => item.id === w.weaponRefId);
+              const isRacial2H =
+                !!selectedPeople.equipmentRules?.twoHandedMinDamageDice &&
+                w.requiresTwoHands &&
+                baseW?.hands === 1;
 
               return (
                 <div
@@ -265,11 +319,17 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                 >
                   <div className="flex items-center space-x-3">
                     <div className="p-2 rounded bg-stone-950 border border-stone-700 text-amber-400">
-                      {isContact ? <Swords className="w-4 h-4" /> : <Crosshair className="w-4 h-4" />}
+                      {isContact ? (
+                        <Swords className="w-4 h-4" />
+                      ) : (
+                        <Crosshair className="w-4 h-4" />
+                      )}
                     </div>
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="font-semibold text-stone-200 text-xs">{w.name}</span>
+                        <span className="font-semibold text-stone-200 text-xs">
+                          {w.name}
+                        </span>
                         {isRacial2H ? (
                           <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-800/80 px-1.5 py-0.5 rounded font-medium">
                             2 mains ({selectedPeople.name})
@@ -281,7 +341,9 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                         ) : null}
                       </div>
                       <div className="text-[11px] text-stone-400">
-                        DM : <strong className="text-amber-300">{w.damage}</strong> • Portée : {w.range || 'Contact'}
+                        DM :{" "}
+                        <strong className="text-amber-300">{w.damage}</strong> •
+                        Portée : {w.range || "Contact"}
                       </div>
                     </div>
                   </div>
@@ -304,7 +366,10 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           <div className="p-3 rounded-lg bg-amber-950/30 border border-amber-800/50 flex items-center space-x-2 text-xs text-amber-300">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              <strong>Attention tactique :</strong> Vous avez équipé un bouclier et au moins une arme à deux mains. En combat, vous ne pouvez pas bénéficier du bonus de bouclier pendant que vous maniez une arme à deux mains.
+              <strong>Attention tactique :</strong> Vous avez équipé un bouclier
+              et au moins une arme à deux mains. En combat, vous ne pouvez pas
+              bénéficier du bonus de bouclier pendant que vous maniez une arme à
+              deux mains.
             </span>
           </div>
         )}
@@ -313,9 +378,12 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
       {/* Starting Purse */}
       <div className="bg-stone-950 p-4 rounded-xl border border-stone-800 flex items-center justify-between">
         <div>
-          <span className="font-semibold text-sm text-amber-200">Bourse de départ (2d6 pa)</span>
+          <span className="font-semibold text-sm text-amber-200">
+            Bourse de départ (2d6 pa)
+          </span>
           <div className="text-xs text-stone-400">
-            Pièces d'argent initiales : <strong className="text-amber-300">{character.coins.pa} pa</strong>
+            Pièces d'argent initiales :{" "}
+            <strong className="text-amber-300">{character.coins.pa} pa</strong>
           </div>
         </div>
         <button

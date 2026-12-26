@@ -1,4 +1,4 @@
-import type React from 'react';
+import type React from "react";
 import {
   AlertTriangle,
   Check,
@@ -9,20 +9,20 @@ import {
   Sparkles,
   TrendingUp,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   getPathById,
   getPathConflictReason,
   getReplacedRacialPath,
   isPathInProfilePool,
   isRacialReplacementPath,
-} from '../../engine/compendium';
-import { useLevelUpState } from '../../hooks/useLevelUpState';
-import type { CharacterSheet } from '../../types/cof2';
-import { LanguageSelectorPanel } from '../shared/LanguageSelectorPanel';
-import { LevelUpHybridSection } from './LevelUpHybridSection';
-import { LevelUpPathCard } from './LevelUpPathCard';
-import { PrestigePathSelector } from './PrestigePathSelector';
+} from "../../engine/compendium";
+import { useLevelUpState } from "../../hooks/useLevelUpState";
+import type { CharacterSheet } from "../../types/cof2";
+import { LanguageSelectorPanel } from "../shared/LanguageSelectorPanel";
+import { LevelUpHybridSection } from "./LevelUpHybridSection";
+import { LevelUpPathCard } from "./LevelUpPathCard";
+import { PrestigePathSelector } from "./PrestigePathSelector";
 
 interface LevelUpModalProps {
   character: CharacterSheet;
@@ -125,7 +125,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
     ...addedScalingSources.map((src) => src.label),
   ]
     .filter(Boolean)
-    .join(' • ');
+    .join(" • ");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -183,7 +183,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           {/* Gains Summary */}
           <div
             className={`grid grid-cols-1 gap-4 ${
-              scalingDieChanged ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+              scalingDieChanged ? "sm:grid-cols-3" : "sm:grid-cols-2"
             }`}
           >
             <div className="bg-stone-950 p-4 rounded-xl border border-red-900/40 flex items-center space-x-3">
@@ -266,7 +266,8 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                   Voies & Capacités accessibles :
                 </h4>
                 <p className="text-xs text-stone-400">
-                  Vous pouvez investir vos points dans vos voies habituelles ou nouvelles voies hybrides ouvertes.
+                  Vous pouvez investir vos points dans vos voies habituelles ou
+                  nouvelles voies hybrides ouvertes.
                 </p>
               </div>
 
@@ -290,21 +291,23 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              {modalPathIds.map(pathId => {
+              {modalPathIds.map((pathId) => {
                 const pathData = getPathById(pathId);
                 if (!pathData) return null;
 
-                const isPrestige = pathData.type === 'prestige';
+                const isPrestige = pathData.type === "prestige";
                 const canRemovePrestige =
                   isPrestige &&
                   !character.selectedPathIds.includes(pathId) &&
-                  !acquired.some(a => a.pathId === pathId);
+                  !acquired.some((a) => a.pathId === pathId);
 
-                const isHybrid = pathData.type === 'profile' && !isPathInProfilePool(profile, pathId);
+                const isHybrid =
+                  pathData.type === "profile" &&
+                  !isPathInProfilePool(profile, pathId);
                 const canRemoveHybrid =
                   isHybrid &&
                   !character.selectedPathIds.includes(pathId) &&
-                  !acquired.some(a => a.pathId === pathId);
+                  !acquired.some((a) => a.pathId === pathId);
 
                 const replacedRacial = isRacialReplacementPath(pathId)
                   ? getReplacedRacialPath(character)
@@ -329,9 +332,12 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                     specialistInfo={specialistInfo}
                     onToggleAbility={toggleAbility}
                     onChangeRankChoice={(choiceKey, optionId) =>
-                      setDraftPathRankChoices(prev => ({ ...prev, [choiceKey]: optionId }))
+                      setDraftPathRankChoices((prev) => ({
+                        ...prev,
+                        [choiceKey]: optionId,
+                      }))
                     }
-                    onUpdateExternalChoices={partial => {
+                    onUpdateExternalChoices={(partial) => {
                       if (partial.externalAbilityChoices !== undefined) {
                         setDraftExternalChoices(partial.externalAbilityChoices);
                       }
@@ -355,10 +361,20 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           {showLanguageSection && projectedStats && (
             <LanguageSelectorPanel
               compact
-              automaticLanguages={projectedStats.languagesInfo.automaticLanguages}
-              selectedLanguages={[...(character.languages || []), ...languagesLearned]}
-              secondaryTalents={[...(character.secondaryTalents || []), ...talentsLearned]}
-              bonusLanguageSlots={projectedStats.languagesInfo.bonusLanguageSlots}
+              automaticLanguages={
+                projectedStats.languagesInfo.automaticLanguages
+              }
+              selectedLanguages={[
+                ...(character.languages || []),
+                ...languagesLearned,
+              ]}
+              secondaryTalents={[
+                ...(character.secondaryTalents || []),
+                ...talentsLearned,
+              ]}
+              bonusLanguageSlots={
+                projectedStats.languagesInfo.bonusLanguageSlots
+              }
               usedBonusSlots={projectedStats.languagesInfo.usedBonusSlots}
               argotienSlotCost={projectedStats.languagesInfo.argotienSlotCost}
               literacy={projectedStats.languagesInfo.literacy}
@@ -376,7 +392,8 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
           <div className="text-xs text-stone-400">
             {isConfirmingRollback ? (
               <span className="text-rose-300 font-medium">
-                Confirmer la rétrogradation au niveau {character.level - 1} ? Les gains du niveau {character.level} seront révoqués.
+                Confirmer la rétrogradation au niveau {character.level - 1} ?
+                Les gains du niveau {character.level} seront révoqués.
               </span>
             ) : pointsToSpend > 0 ? (
               <span className="text-amber-400">
@@ -417,7 +434,9 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                   onClick={confirmRollback}
                   className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-bold shadow transition"
                 >
-                  {isSubmitting ? 'Rétrogradation...' : `Confirmer Niv. ${character.level - 1}`}
+                  {isSubmitting
+                    ? "Rétrogradation..."
+                    : `Confirmer Niv. ${character.level - 1}`}
                 </button>
               </>
             ) : (
@@ -437,7 +456,11 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                   className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow transition flex items-center space-x-1.5"
                 >
                   <Check className="w-4 h-4" />
-                  <span>{isSubmitting ? 'Validation...' : `Valider le Niveau ${newLevel}`}</span>
+                  <span>
+                    {isSubmitting
+                      ? "Validation..."
+                      : `Valider le Niveau ${newLevel}`}
+                  </span>
                 </button>
               </>
             )}

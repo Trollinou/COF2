@@ -1,5 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Component, type ErrorInfo, type ReactNode } from "react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -20,12 +20,12 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an unhandled error:', error, errorInfo);
+    console.error("ErrorBoundary caught an unhandled error:", error, errorInfo);
   }
 
   private handleReset = () => {
     try {
-      localStorage.removeItem('cof2_active_character');
+      localStorage.removeItem("cof2_active_character");
     } catch {
       // ignore
     }
@@ -50,7 +50,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 Une anomalie critique est survenue
               </h2>
               <p className="text-xs text-stone-400 leading-relaxed">
-                Une erreur inattendue a interrompu l'affichage de la fiche. Vos données sauvegardées sur disque restent intactes.
+                Une erreur inattendue a interrompu l'affichage de la fiche. Vos
+                données sauvegardées sur disque restent intactes.
               </p>
             </div>
 
@@ -83,4 +84,3 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
-

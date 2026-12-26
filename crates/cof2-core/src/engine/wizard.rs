@@ -12,8 +12,7 @@ use crate::engine::paths::{
     get_specialist_divine_ability_deity, has_mage_creation_bonus, has_mutually_exclusive_paths,
     is_domain_path, is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
     is_historical_path, is_historical_pro_path, KEY_ERUDIT_R1, KEY_ERUDIT_R3, KEY_EXPERT_R3,
-    KEY_SECONDE_PEAU, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT,
-    PATH_VOIE_DE_L_HOMME_D_ARMES,
+    KEY_SECONDE_PEAU, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_D_ARMES,
 };
 use crate::engine::progression::{
     calculate_creation_free_capability_points, get_path_rank_point_cost,
@@ -53,10 +52,7 @@ fn err_step(reason: impl Into<String>) -> StepValidationResult {
     }
 }
 
-fn validate_step_1_people(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> StepValidationResult {
+fn validate_step_1_people(record: &CharacterRecord, rules: &RulesDatabase) -> StepValidationResult {
     let Some(people) = rules.peoples.get(&record.people_id) else {
         return err_step("Veuillez sélectionner un peuple pour continuer.");
     };
@@ -137,10 +133,7 @@ fn validate_step_2_profile(
     ok_step()
 }
 
-fn validate_step_3_stats(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> StepValidationResult {
+fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> StepValidationResult {
     let raw_preset = match record.stat_array_preset.as_deref() {
         Some("libre") => Some("achat"),
         other => other,
@@ -211,7 +204,9 @@ fn validate_step_4_historical(
     rules: &RulesDatabase,
 ) -> Option<StepValidationResult> {
     if selected_profile_count < 1 {
-        return Some(err_step("Veuillez choisir 1 voie de profil pour continuer."));
+        return Some(err_step(
+            "Veuillez choisir 1 voie de profil pour continuer.",
+        ));
     }
     if selected_profile_count > 1 {
         return Some(err_step(
@@ -330,7 +325,12 @@ fn validate_special_historical_choices(
         && record
             .expert_special_talent
             .as_deref()
-            .or_else(|| record.path_rank_choices.get(KEY_EXPERT_R3).map(String::as_str))
+            .or_else(|| {
+                record
+                    .path_rank_choices
+                    .get(KEY_EXPERT_R3)
+                    .map(String::as_str)
+            })
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .is_none()
@@ -476,10 +476,7 @@ fn validate_step_4_age_budget(
     None
 }
 
-fn validate_step_4_paths(
-    record: &CharacterRecord,
-    rules: &RulesDatabase,
-) -> StepValidationResult {
+fn validate_step_4_paths(record: &CharacterRecord, rules: &RulesDatabase) -> StepValidationResult {
     let Some(profile) = rules.profiles.get(&record.profile_id) else {
         return err_step("Veuillez sélectionner un profil avant de choisir vos voies.");
     };
@@ -545,9 +542,7 @@ fn validate_step_4_paths(
     if has_mage_creation_bonus(record, rules)
         && get_mage_creation_rank2_ability(record, rules).is_none()
     {
-        return err_step(
-            "Veuillez choisir votre capacité de rang 2 bonus (Famille des Mages).",
-        );
+        return err_step("Veuillez choisir votre capacité de rang 2 bonus (Famille des Mages).");
     }
 
     let max_creation_rank = age_creation_max_rank(record.starting_age_category).max(
@@ -629,7 +624,8 @@ fn validate_step_6_identity(
         {
             let effective_abilities = resolve_effective_abilities(record, rules);
             let no_magic = crate::models::StatBlock::default();
-            let stat_decomp = stats::compute_stats(record, people, &effective_abilities, &no_magic, rules);
+            let stat_decomp =
+                stats::compute_stats(record, people, &effective_abilities, &no_magic, rules);
             let stat_int = stat_decomp.final_stats.get(StatCode::INT);
             let languages_info = languages::compute_languages_info(record, people, stat_int);
             let remaining = languages_info.bonus_language_slots - languages_info.used_bonus_slots;

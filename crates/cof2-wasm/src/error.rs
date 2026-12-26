@@ -40,7 +40,8 @@ pub fn strip_utf8_bom(raw: &str) -> &str {
 
 /// Désérialise un argument JSON en retournant une erreur typée `InvalidFormat` sans jamais paniquer.
 pub fn parse_json<T: DeserializeOwned>(raw: &str) -> Result<T, WasmIpcError> {
-    serde_json::from_str(strip_utf8_bom(raw)).map_err(|e| WasmIpcError::InvalidFormat(e.to_string()))
+    serde_json::from_str(strip_utf8_bom(raw))
+        .map_err(|e| WasmIpcError::InvalidFormat(e.to_string()))
 }
 
 /// Sérialise un `Result<T, WasmIpcError>` en JSON strictement compatible avec `Result<T, IpcError>`.

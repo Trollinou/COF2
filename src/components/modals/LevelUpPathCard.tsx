@@ -1,21 +1,21 @@
-import type React from 'react';
-import type { ResolvedExternalGrant } from '../../bindings';
+import type React from "react";
+import type { ResolvedExternalGrant } from "../../bindings";
 import {
   getEffectivePathRank,
   isHistoricalGeoPath,
   isHistoricalProPath,
   type SpecialistDivineAbilityInfo,
-} from '../../engine/compendium';
+} from "../../engine/compendium";
 import type {
   ActionRank,
   CharacterSheet,
   PathData,
   ScalingDieInfo,
-} from '../../types/cof2';
+} from "../../types/cof2";
 import {
   getPathRankLevelRequirement,
   getPathRankPointCost,
-} from '../../utils/uiConstants';
+} from "../../utils/uiConstants";
 import {
   ChevronDown,
   ChevronUp,
@@ -23,13 +23,13 @@ import {
   Lock,
   Trash2,
   Sparkles,
-} from 'lucide-react';
-import { ActionBadges } from '../sheet/ActionBadges';
-import { CompanionCard } from '../sheet/CompanionCard';
-import { ExternalAbilitySelector } from '../shared/ExternalAbilitySelector';
-import { HistoricalRankExtrasSelector } from '../shared/HistoricalRankExtrasSelector';
-import { RankChoiceSelector } from '../shared/RankChoiceSelector';
-import { ScalingDiceText } from '../shared/ScalingDiceText';
+} from "lucide-react";
+import { ActionBadges } from "../sheet/ActionBadges";
+import { CompanionCard } from "../sheet/CompanionCard";
+import { ExternalAbilitySelector } from "../shared/ExternalAbilitySelector";
+import { HistoricalRankExtrasSelector } from "../shared/HistoricalRankExtrasSelector";
+import { RankChoiceSelector } from "../shared/RankChoiceSelector";
+import { ScalingDiceText } from "../shared/ScalingDiceText";
 
 interface LevelUpPathCardProps {
   pathData: PathData;
@@ -85,8 +85,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
   onToggleExpand,
 }) => {
   const minRank = pathData.ranks[0]?.rank || 1;
-  const acquiredCount = pathData.ranks.filter(r =>
-    acquired.some(a => a.pathId === pathData.id && a.rank === r.rank)
+  const acquiredCount = pathData.ranks.filter((r) =>
+    acquired.some((a) => a.pathId === pathData.id && a.rank === r.rank),
   ).length;
   const isLocked = Boolean(lockedReason) && acquiredCount === 0;
 
@@ -94,12 +94,12 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
     <div
       className={`rounded-xl border transition overflow-hidden shadow-sm ${
         isPrestige
-          ? 'bg-purple-950/20 border-purple-800/60'
+          ? "bg-purple-950/20 border-purple-800/60"
           : isLocked
-          ? 'bg-stone-950/35 border-stone-800/60 opacity-65'
-          : acquiredCount > 0
-          ? 'bg-stone-950/80 border-amber-900/40'
-          : 'bg-stone-950/40 border-stone-800 hover:border-stone-700'
+            ? "bg-stone-950/35 border-stone-800/60 opacity-65"
+            : acquiredCount > 0
+              ? "bg-stone-950/80 border-amber-900/40"
+              : "bg-stone-950/40 border-stone-800 hover:border-stone-700"
       }`}
     >
       {/* Path Header */}
@@ -116,7 +116,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
 
           <span
             className={`font-serif font-bold text-sm ${
-              isPrestige ? 'text-purple-200' : 'text-amber-200'
+              isPrestige ? "text-purple-200" : "text-amber-200"
             }`}
           >
             {pathData.name}
@@ -125,51 +125,51 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
           <span
             className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-medium ${
               isPrestige
-                ? 'bg-purple-900/70 text-purple-200 border border-purple-700/60'
+                ? "bg-purple-900/70 text-purple-200 border border-purple-700/60"
                 : isHybrid
-                ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
-                : pathData.id === 'voie-du-mage'
-                ? 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                : isHistoricalGeoPath(pathData)
-                ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                : isHistoricalProPath(pathData)
-                ? 'bg-indigo-950 text-indigo-300 border border-indigo-800'
-                : pathData.type === 'domain'
-                ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                : pathData.type === 'racial'
-                ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                : 'bg-stone-800 text-stone-400'
+                  ? "bg-indigo-950 text-indigo-300 border border-indigo-800"
+                  : pathData.id === "voie-du-mage"
+                    ? "bg-cyan-950 text-cyan-300 border border-cyan-800"
+                    : isHistoricalGeoPath(pathData)
+                      ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                      : isHistoricalProPath(pathData)
+                        ? "bg-indigo-950 text-indigo-300 border border-indigo-800"
+                        : pathData.type === "domain"
+                          ? "bg-amber-950 text-amber-300 border border-amber-800"
+                          : pathData.type === "racial"
+                            ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                            : "bg-stone-800 text-stone-400"
             }`}
           >
             {isPrestige
-              ? 'Voie de Prestige'
+              ? "Voie de Prestige"
               : isHybrid
-              ? 'Voie Hybride'
-              : pathData.id === 'voie-du-mage'
-              ? 'Voie du Mage'
-              : isHistoricalGeoPath(pathData)
-              ? 'Origine Géographique'
-              : isHistoricalProPath(pathData)
-              ? 'Voie Professionnelle'
-              : pathData.type === 'domain'
-              ? 'Voie de Domaine'
-              : pathData.type === 'racial'
-              ? 'Voie de Peuple'
-              : 'Voie de Profil'}
+                ? "Voie Hybride"
+                : pathData.id === "voie-du-mage"
+                  ? "Voie du Mage"
+                  : isHistoricalGeoPath(pathData)
+                    ? "Origine Géographique"
+                    : isHistoricalProPath(pathData)
+                      ? "Voie Professionnelle"
+                      : pathData.type === "domain"
+                        ? "Voie de Domaine"
+                        : pathData.type === "racial"
+                          ? "Voie de Peuple"
+                          : "Voie de Profil"}
           </span>
 
           <span
             className={`text-[10px] px-2 py-0.5 rounded ${
               acquiredCount > 0
                 ? isPrestige
-                  ? 'bg-purple-950 text-purple-300 border border-purple-800'
-                  : 'bg-amber-950 text-amber-300 border border-amber-800'
-                : 'bg-stone-900 text-stone-500 border border-stone-800'
+                  ? "bg-purple-950 text-purple-300 border border-purple-800"
+                  : "bg-amber-950 text-amber-300 border border-amber-800"
+                : "bg-stone-900 text-stone-500 border border-stone-800"
             }`}
           >
             {acquiredCount > 0
               ? `${acquiredCount} rang(s) acquis`
-              : 'Non ouverte (0 rang)'}
+              : "Non ouverte (0 rang)"}
           </span>
 
           {isLocked && (
@@ -187,16 +187,25 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
               onClick={onToggleExpand}
               className="text-xs text-stone-400 hover:text-amber-300 px-2.5 py-1 rounded bg-stone-900 hover:bg-stone-800 border border-stone-700 transition"
             >
-              {expanded ? 'Masquer détails' : 'Détails des rangs'}
+              {expanded ? "Masquer détails" : "Détails des rangs"}
             </button>
           )}
 
-          {((canRemovePrestige && onRemovePrestige) || (canRemoveHybrid && onRemoveHybrid)) && (
+          {((canRemovePrestige && onRemovePrestige) ||
+            (canRemoveHybrid && onRemoveHybrid)) && (
             <button
               type="button"
-              onClick={() => (canRemovePrestige ? onRemovePrestige : onRemoveHybrid)?.(pathData.id)}
+              onClick={() =>
+                (canRemovePrestige ? onRemovePrestige : onRemoveHybrid)?.(
+                  pathData.id,
+                )
+              }
               className="text-stone-400 hover:text-rose-400 p-1.5 rounded hover:bg-stone-800 transition"
-              title={canRemovePrestige ? 'Retirer cette voie de prestige' : 'Retirer cette voie hybride'}
+              title={
+                canRemovePrestige
+                  ? "Retirer cette voie de prestige"
+                  : "Retirer cette voie hybride"
+              }
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -210,7 +219,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
           <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="flex items-center space-x-1.5 flex-wrap">
             <span>
-              Rappel : <strong>{replacedRacial.path.name}</strong> • <em>« {replacedRacial.rank1.title} »</em>
+              Rappel : <strong>{replacedRacial.path.name}</strong> •{" "}
+              <em>« {replacedRacial.rank1.title} »</em>
             </span>
             <ActionBadges rank={replacedRacial.rank1} compact />
           </span>
@@ -227,22 +237,28 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
       {/* Quick Rank Selector Buttons */}
       <div className="p-3">
         <div className="grid grid-cols-5 gap-2">
-          {pathData.ranks.map(r => {
+          {pathData.ranks.map((r) => {
             const isPrior = character.acquiredAbilities.some(
-              a => a.pathId === pathData.id && a.rank === r.rank
+              (a) => a.pathId === pathData.id && a.rank === r.rank,
             );
             const isSelectedNow = acquired.some(
-              a => a.pathId === pathData.id && a.rank === r.rank
+              (a) => a.pathId === pathData.id && a.rank === r.rank,
             );
             const cost = getPathRankPointCost(pathData.id, r.rank);
             const reqLevel = getPathRankLevelRequirement(pathData.id, r.rank);
             const levelBlocked = newLevel < reqLevel;
-            const prevMissing = r.rank > minRank && !acquired.some(
-              a => a.pathId === pathData.id && a.rank === r.rank - 1
-            );
+            const prevMissing =
+              r.rank > minRank &&
+              !acquired.some(
+                (a) => a.pathId === pathData.id && a.rank === r.rank - 1,
+              );
             const notEnoughPoints = !isSelectedNow && pointsToSpend < cost;
             const activeChar = draftCharacter || character;
-            const effective = getEffectivePathRank(activeChar, pathData.id, r.rank);
+            const effective = getEffectivePathRank(
+              activeChar,
+              pathData.id,
+              r.rank,
+            );
             const effRank = effective.rankData ?? r;
             const willAutoDivine =
               !isPrior &&
@@ -250,7 +266,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
               Boolean(
                 specialistInfo &&
                   !draftDivineReplacedPathId &&
-                  pathData.type === 'profile' &&
+                  pathData.type === "profile" &&
                   r.rank === specialistInfo.rank,
               );
             const displayTitle =
@@ -261,48 +277,56 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
             return (
               <button
                 key={r.rank}
-                disabled={isLocked || isPrior || levelBlocked || prevMissing || notEnoughPoints}
+                disabled={
+                  isLocked ||
+                  isPrior ||
+                  levelBlocked ||
+                  prevMissing ||
+                  notEnoughPoints
+                }
                 onClick={() => onToggleAbility(pathData.id, r.rank)}
                 className={`p-2 rounded-lg border text-center transition flex flex-col items-center justify-between min-h-[64px] ${
                   isPrior
-                    ? 'bg-stone-900/60 border-stone-800 text-stone-500 cursor-not-allowed'
+                    ? "bg-stone-900/60 border-stone-800 text-stone-500 cursor-not-allowed"
                     : isLocked
-                    ? 'bg-stone-950/40 border-stone-800/60 text-stone-600 cursor-not-allowed opacity-60'
-                    : isSelectedNow
-                    ? isPrestige
-                      ? 'bg-purple-600 border-purple-500 text-white font-bold shadow-md ring-1 ring-purple-400'
-                      : 'bg-amber-600 border-amber-500 text-stone-950 font-bold shadow-md ring-1 ring-amber-400'
-                    : levelBlocked
-                    ? 'bg-stone-950/40 border-stone-800/60 text-stone-600 cursor-not-allowed opacity-60'
-                    : prevMissing
-                    ? 'bg-stone-950/50 border-stone-800 text-stone-600 cursor-not-allowed opacity-75'
-                    : notEnoughPoints
-                    ? 'bg-stone-900/80 border-stone-800 text-stone-500 cursor-not-allowed opacity-75'
-                    : isPrestige
-                    ? 'bg-stone-900 border-purple-800/60 text-purple-200 hover:border-purple-500 hover:bg-stone-800'
-                    : 'bg-stone-900 border-stone-800 text-stone-300 hover:border-amber-600 hover:bg-stone-800'
+                      ? "bg-stone-950/40 border-stone-800/60 text-stone-600 cursor-not-allowed opacity-60"
+                      : isSelectedNow
+                        ? isPrestige
+                          ? "bg-purple-600 border-purple-500 text-white font-bold shadow-md ring-1 ring-purple-400"
+                          : "bg-amber-600 border-amber-500 text-stone-950 font-bold shadow-md ring-1 ring-amber-400"
+                        : levelBlocked
+                          ? "bg-stone-950/40 border-stone-800/60 text-stone-600 cursor-not-allowed opacity-60"
+                          : prevMissing
+                            ? "bg-stone-950/50 border-stone-800 text-stone-600 cursor-not-allowed opacity-75"
+                            : notEnoughPoints
+                              ? "bg-stone-900/80 border-stone-800 text-stone-500 cursor-not-allowed opacity-75"
+                              : isPrestige
+                                ? "bg-stone-900 border-purple-800/60 text-purple-200 hover:border-purple-500 hover:bg-stone-800"
+                                : "bg-stone-900 border-stone-800 text-stone-300 hover:border-amber-600 hover:bg-stone-800"
                 }`}
                 title={
                   isPrior
-                    ? 'Déjà acquis'
+                    ? "Déjà acquis"
                     : isLocked && lockedReason
-                    ? lockedReason
-                    : isSelectedNow
-                    ? 'Cliquer pour désapprendre et récupérer les points'
-                    : levelBlocked
-                    ? `Niveau ${reqLevel} requis`
-                    : prevMissing
-                    ? `Nécessite le rang ${r.rank - 1}`
-                    : notEnoughPoints
-                    ? `Coûte ${cost} pt (${pointsToSpend} disponible)`
-                    : willAutoDivine && specialistInfo
-                    ? `Capacité divine (${specialistInfo.deity.name}) : remplacera « ${r.title} »`
-                    : `Cliquer pour acquérir le rang ${r.rank} (${cost} pt)`
+                      ? lockedReason
+                      : isSelectedNow
+                        ? "Cliquer pour désapprendre et récupérer les points"
+                        : levelBlocked
+                          ? `Niveau ${reqLevel} requis`
+                          : prevMissing
+                            ? `Nécessite le rang ${r.rank - 1}`
+                            : notEnoughPoints
+                              ? `Coûte ${cost} pt (${pointsToSpend} disponible)`
+                              : willAutoDivine && specialistInfo
+                                ? `Capacité divine (${specialistInfo.deity.name}) : remplacera « ${r.title} »`
+                                : `Cliquer pour acquérir le rang ${r.rank} (${cost} pt)`
                 }
               >
                 <span className="font-mono text-xs font-bold flex items-center space-x-1">
                   <span>Rang {r.rank}</span>
-                  {(isPrior || isSelectedNow) && <Check className="w-3 h-3 stroke-[3]" />}
+                  {(isPrior || isSelectedNow) && (
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  )}
                 </span>
                 <span className="text-[10px] font-medium line-clamp-1 px-1">
                   {displayTitle}
@@ -310,21 +334,21 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                 <span className="text-[9px] opacity-80 font-mono">
                   {isPrior
                     ? effective.isDivineAbility
-                      ? 'Divin ✓'
-                      : 'Acquis'
+                      ? "Divin ✓"
+                      : "Acquis"
                     : isLocked
-                    ? 'Verrouillée'
-                    : isSelectedNow
-                    ? effective.isDivineAbility
-                      ? 'Divin ✓'
-                      : 'Choisi ✓'
-                    : willAutoDivine
-                    ? `Divin • ${cost} pt`
-                    : levelBlocked
-                    ? `Niv. ${reqLevel}`
-                    : prevMissing
-                    ? `R.${r.rank - 1} req.`
-                    : `${cost} pt`}
+                      ? "Verrouillée"
+                      : isSelectedNow
+                        ? effective.isDivineAbility
+                          ? "Divin ✓"
+                          : "Choisi ✓"
+                        : willAutoDivine
+                          ? `Divin • ${cost} pt`
+                          : levelBlocked
+                            ? `Niv. ${reqLevel}`
+                            : prevMissing
+                              ? `R.${r.rank - 1} req.`
+                              : `${cost} pt`}
                 </span>
               </button>
             );
@@ -335,47 +359,53 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
       {/* Expanded Detailed Ranks List (Matches Wizard Step 5) */}
       {expanded && (
         <div className="px-3 pb-3 pt-1 border-t border-stone-800/80 space-y-2 bg-stone-900/40">
-          {pathData.ranks.map(r => {
+          {pathData.ranks.map((r) => {
             const isPrior = character.acquiredAbilities.some(
-              a => a.pathId === pathData.id && a.rank === r.rank
+              (a) => a.pathId === pathData.id && a.rank === r.rank,
             );
             const isSelectedNow = acquired.some(
-              a => a.pathId === pathData.id && a.rank === r.rank
+              (a) => a.pathId === pathData.id && a.rank === r.rank,
             );
             const cost = getPathRankPointCost(pathData.id, r.rank);
             const reqLevel = getPathRankLevelRequirement(pathData.id, r.rank);
             const levelBlocked = newLevel < reqLevel;
-            const prevMissing = r.rank > minRank && !acquired.some(
-              a => a.pathId === pathData.id && a.rank === r.rank - 1
-            );
+            const prevMissing =
+              r.rank > minRank &&
+              !acquired.some(
+                (a) => a.pathId === pathData.id && a.rank === r.rank - 1,
+              );
             const notEnoughPoints = !isSelectedNow && pointsToSpend < cost;
             const activeChar = draftCharacter || character;
-            const effective = getEffectivePathRank(activeChar, pathData.id, r.rank);
+            const effective = getEffectivePathRank(
+              activeChar,
+              pathData.id,
+              r.rank,
+            );
             const willAutoDivine =
               !isPrior &&
               !isSelectedNow &&
               Boolean(
                 specialistInfo &&
                   !draftDivineReplacedPathId &&
-                  pathData.type === 'profile' &&
+                  pathData.type === "profile" &&
                   r.rank === specialistInfo.rank,
               );
             const displayRank =
               willAutoDivine && specialistInfo
                 ? specialistInfo.rankData
-                : effective.rankData ?? r;
+                : (effective.rankData ?? r);
 
             return (
               <div
                 key={r.rank}
                 className={`p-3 rounded-lg border text-xs space-y-1.5 transition ${
                   isPrior
-                    ? 'bg-stone-900/40 border-stone-800/60 opacity-80'
+                    ? "bg-stone-900/40 border-stone-800/60 opacity-80"
                     : isSelectedNow
-                    ? isPrestige
-                      ? 'bg-purple-950/40 border-purple-700/80 shadow'
-                      : 'bg-amber-950/40 border-amber-700/80 shadow'
-                    : 'bg-stone-900/60 border-stone-800/80'
+                      ? isPrestige
+                        ? "bg-purple-950/40 border-purple-700/80 shadow"
+                        : "bg-amber-950/40 border-amber-700/80 shadow"
+                      : "bg-stone-900/60 border-stone-800/80"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -383,12 +413,12 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                     <span
                       className={`w-5 h-5 rounded-full text-xs font-mono font-bold flex items-center justify-center ${
                         isPrior
-                          ? 'bg-stone-800 text-stone-400'
+                          ? "bg-stone-800 text-stone-400"
                           : isSelectedNow
-                          ? isPrestige
-                            ? 'bg-purple-500 text-stone-950'
-                            : 'bg-amber-500 text-stone-950'
-                          : 'bg-stone-800 text-stone-300'
+                            ? isPrestige
+                              ? "bg-purple-500 text-stone-950"
+                              : "bg-amber-500 text-stone-950"
+                            : "bg-stone-800 text-stone-300"
                       }`}
                     >
                       {r.rank}
@@ -396,13 +426,14 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                     <span className="font-semibold text-stone-100 text-sm">
                       {displayRank.title}
                     </span>
-                    {(effective.isDivineAbility || willAutoDivine) && specialistInfo && (
-                      <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold">
-                        {effective.isDivineAbility
-                          ? `Capacité divine (${specialistInfo.deity.name})`
-                          : `Sera remplacé par Capacité divine (${specialistInfo.deity.name})`}
-                      </span>
-                    )}
+                    {(effective.isDivineAbility || willAutoDivine) &&
+                      specialistInfo && (
+                        <span className="text-[10px] bg-amber-950 text-amber-300 border border-amber-700/70 px-1.5 py-0.5 rounded font-semibold">
+                          {effective.isDivineAbility
+                            ? `Capacité divine (${specialistInfo.deity.name})`
+                            : `Sera remplacé par Capacité divine (${specialistInfo.deity.name})`}
+                        </span>
+                      )}
                     <ActionBadges rank={displayRank} />
                   </div>
 
@@ -449,8 +480,8 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                         onClick={() => onToggleAbility(pathData.id, r.rank)}
                         className={`px-3 py-1 rounded text-[11px] font-bold transition shadow ${
                           isPrestige
-                            ? 'bg-purple-600 hover:bg-purple-500 text-white'
-                            : 'bg-amber-600 hover:bg-amber-500 text-stone-950'
+                            ? "bg-purple-600 hover:bg-purple-500 text-white"
+                            : "bg-amber-600 hover:bg-amber-500 text-stone-950"
                         }`}
                       >
                         Apprendre ({cost} pt)
@@ -473,55 +504,61 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                   />
                 </p>
 
-                {displayRank.companions && displayRank.companions.length > 0 && (
-                  <div className="pl-7 space-y-2 mt-2">
-                    {displayRank.companions.length > 1 && (isPrior || isSelectedNow) ? (
-                      (() => {
-                        const choiceKey = `${pathData.id}_${r.rank}`;
-                        const chosenName = activeChar.pathRankChoices?.[choiceKey];
-                        const selectedComp =
-                          displayRank.companions.find(c => c.name === chosenName) ||
-                          displayRank.companions[0];
-                        return (
-                          <>
-                            <div className="p-2.5 bg-stone-900 border border-amber-800/50 rounded-lg space-y-1.5">
-                              <div className="text-[11px] font-semibold text-amber-300 flex items-center space-x-1">
-                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                                <span>Familier acquis :</span>
-                              </div>
-                              <div className="flex flex-wrap gap-1.5">
-                                {displayRank.companions.map(comp => {
-                                  const isChosen = selectedComp.name === comp.name;
-                                  return (
-                                    <button
-                                      key={comp.name}
-                                      type="button"
-                                      onClick={() =>
-                                        onChangeRankChoice?.(choiceKey, comp.name)
-                                      }
-                                      className={`px-2.5 py-1 rounded text-xs transition border ${
-                                        isChosen
-                                          ? 'bg-amber-600 text-stone-950 font-bold border-amber-500 shadow'
-                                          : 'bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700'
-                                      }`}
-                                    >
-                                      {comp.name}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                            <CompanionCard companion={selectedComp} />
-                          </>
-                        );
-                      })()
-                    ) : (
-                      displayRank.companions.map((comp, cIdx) => (
-                        <CompanionCard key={cIdx} companion={comp} />
-                      ))
-                    )}
-                  </div>
-                )}
+                {displayRank.companions &&
+                  displayRank.companions.length > 0 && (
+                    <div className="pl-7 space-y-2 mt-2">
+                      {displayRank.companions.length > 1 &&
+                      (isPrior || isSelectedNow)
+                        ? (() => {
+                            const choiceKey = `${pathData.id}_${r.rank}`;
+                            const chosenName =
+                              activeChar.pathRankChoices?.[choiceKey];
+                            const selectedComp =
+                              displayRank.companions.find(
+                                (c) => c.name === chosenName,
+                              ) || displayRank.companions[0];
+                            return (
+                              <>
+                                <div className="p-2.5 bg-stone-900 border border-amber-800/50 rounded-lg space-y-1.5">
+                                  <div className="text-[11px] font-semibold text-amber-300 flex items-center space-x-1">
+                                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>Familier acquis :</span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {displayRank.companions.map((comp) => {
+                                      const isChosen =
+                                        selectedComp.name === comp.name;
+                                      return (
+                                        <button
+                                          key={comp.name}
+                                          type="button"
+                                          onClick={() =>
+                                            onChangeRankChoice?.(
+                                              choiceKey,
+                                              comp.name,
+                                            )
+                                          }
+                                          className={`px-2.5 py-1 rounded text-xs transition border ${
+                                            isChosen
+                                              ? "bg-amber-600 text-stone-950 font-bold border-amber-500 shadow"
+                                              : "bg-stone-950 text-stone-300 border-stone-800 hover:border-amber-700"
+                                          }`}
+                                        >
+                                          {comp.name}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                                <CompanionCard companion={selectedComp} />
+                              </>
+                            );
+                          })()
+                        : displayRank.companions.map((comp, cIdx) => (
+                            <CompanionCard key={cIdx} companion={comp} />
+                          ))}
+                    </div>
+                  )}
 
                 {(isPrior || isSelectedNow) && (
                   <>
@@ -540,10 +577,12 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                       onChangeChoice={onChangeRankChoice}
                       readOnly={isPrior}
                       disabledOptionIds={
-                        pathData.id === 'voie-de-l-erudit' && r.rank === 3
-                          ? [activeChar.pathRankChoices?.['voie-de-l-erudit_1']].filter(
-                              (x): x is string => Boolean(x),
-                            )
+                        pathData.id === "voie-de-l-erudit" && r.rank === 3
+                          ? [
+                              activeChar.pathRankChoices?.[
+                                "voie-de-l-erudit_1"
+                              ],
+                            ].filter((x): x is string => Boolean(x))
                           : []
                       }
                     />
@@ -553,7 +592,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                       rankNumber={r.rank}
                       readOnly={isPrior}
                       onChangeSpecialTalent={(val) =>
-                        onChangeRankChoice?.('voie-de-l-expert_3', val)
+                        onChangeRankChoice?.("voie-de-l-expert_3", val)
                       }
                       onChangeChoice={onChangeRankChoice}
                     />
@@ -567,4 +606,3 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
     </div>
   );
 };
-

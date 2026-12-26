@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   BookOpen,
   User,
@@ -8,9 +8,15 @@ import {
   Database,
   Plus,
   Search,
-} from 'lucide-react';
+} from "lucide-react";
 
-export type Category = 'paths' | 'profiles' | 'peoples' | 'armors' | 'weapons' | 'tables';
+export type Category =
+  | "paths"
+  | "profiles"
+  | "peoples"
+  | "armors"
+  | "weapons"
+  | "tables";
 
 interface SidebarProps {
   currentCategory: Category;
@@ -35,20 +41,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSearchChange,
   counts,
 }) => {
-  const categories: Array<{ id: Category; label: string; icon: React.ReactNode }> = [
-    { id: 'paths', label: 'Voies', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'profiles', label: 'Profils', icon: <User className="w-4 h-4" /> },
-    { id: 'peoples', label: 'Peuples', icon: <Users className="w-4 h-4" /> },
-    { id: 'armors', label: 'Armures', icon: <Shield className="w-4 h-4" /> },
-    { id: 'weapons', label: 'Armes', icon: <Sword className="w-4 h-4" /> },
-    { id: 'tables', label: 'Tables', icon: <Database className="w-4 h-4" /> },
+  const categories: Array<{
+    id: Category;
+    label: string;
+    icon: React.ReactNode;
+  }> = [
+    { id: "paths", label: "Voies", icon: <BookOpen className="w-4 h-4" /> },
+    { id: "profiles", label: "Profils", icon: <User className="w-4 h-4" /> },
+    { id: "peoples", label: "Peuples", icon: <Users className="w-4 h-4" /> },
+    { id: "armors", label: "Armures", icon: <Shield className="w-4 h-4" /> },
+    { id: "weapons", label: "Armes", icon: <Sword className="w-4 h-4" /> },
+    { id: "tables", label: "Tables", icon: <Database className="w-4 h-4" /> },
   ];
 
   return (
     <aside className="w-80 border-r border-stone-800 bg-stone-950 flex flex-col h-full shrink-0">
       {/* Category Tabs */}
       <div className="p-3 border-b border-stone-800 grid grid-cols-3 gap-1 bg-stone-900/40">
-        {categories.map(c => {
+        {categories.map((c) => {
           const active = currentCategory === c.id;
           return (
             <button
@@ -56,8 +66,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onSelectCategory(c.id)}
               className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-semibold transition-all ${
                 active
-                  ? 'bg-amber-600/90 text-stone-950 shadow'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
+                  ? "bg-amber-600/90 text-stone-950 shadow"
+                  : "text-stone-400 hover:text-stone-200 hover:bg-stone-800/60"
               }`}
             >
               <div className="flex items-center gap-1.5">
@@ -77,13 +87,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <input
             type="text"
             value={search}
-            onChange={e => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange(e.target.value)}
             placeholder={`Rechercher ${currentCategory}...`}
             className="w-full bg-stone-900 border border-stone-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
           />
         </div>
 
-        {currentCategory !== 'tables' && (
+        {currentCategory !== "tables" && (
           <button
             onClick={onAddNew}
             className="w-full py-1.5 px-3 bg-amber-950/40 border border-amber-800/60 hover:bg-amber-900/60 text-amber-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
@@ -100,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             Aucun élément trouvé.
           </div>
         ) : (
-          items.map(item => {
+          items.map((item) => {
             const active = selectedId === item.id;
             return (
               <button
@@ -108,8 +118,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onSelectItem(item.id)}
                 className={`w-full text-left p-3 text-xs transition-colors block ${
                   active
-                    ? 'bg-amber-950/40 border-l-4 border-amber-500 text-stone-100 font-semibold'
-                    : 'text-stone-300 hover:bg-stone-900/60'
+                    ? "bg-amber-950/40 border-l-4 border-amber-500 text-stone-100 font-semibold"
+                    : "text-stone-300 hover:bg-stone-900/60"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -133,4 +143,3 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </aside>
   );
 };
-

@@ -1,5 +1,5 @@
-import type React from 'react';
-import type { CharacterSheet, ComputedCharacterStats } from '../../types/cof2';
+import type React from "react";
+import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
 
 interface PrintableVitalsColumnProps {
   character: CharacterSheet;
@@ -59,8 +59,8 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
                 key={i}
                 className={`w-2 h-2 mx-auto border rotate-45 ${
                   i < (character.currentPc ?? stats.maxPc)
-                    ? 'border-amber-800 bg-amber-50'
-                    : 'border-stone-300 bg-stone-100'
+                    ? "border-amber-800 bg-amber-50"
+                    : "border-stone-300 bg-stone-100"
                 }`}
               />
             ))}
@@ -83,7 +83,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
             </span>
           </div>
           <div className="text-[6.5px] text-stone-600 font-medium mb-1 leading-tight">
-            Restauration = ({stats.drDice}{' '}
+            Restauration = ({stats.drDice}{" "}
             {stats.finalStats.CON >= 0
               ? `+ ${stats.finalStats.CON}`
               : stats.finalStats.CON}
@@ -95,8 +95,8 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
                 key={i}
                 className={`w-2 h-2 mx-auto border rotate-45 ${
                   i < stats.maxDr
-                    ? 'border-blue-800 bg-blue-50'
-                    : 'border-stone-300 bg-stone-100'
+                    ? "border-blue-800 bg-blue-50"
+                    : "border-stone-300 bg-stone-100"
                 }`}
               />
             ))}
@@ -107,7 +107,7 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
       {/* PM / PE: Max + blank current box */}
       <div className="border border-stone-700 rounded overflow-hidden bg-white text-center flex-shrink-0">
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
-          {stats.energyType === 'PE' ? "POINTS D'ÉGO" : 'POINTS DE MANA'}
+          {stats.energyType === "PE" ? "POINTS D'ÉGO" : "POINTS DE MANA"}
         </div>
         {stats.maxPm > 0 ? (
           <div className="p-1 grid grid-cols-2 gap-1 items-stretch">
@@ -146,15 +146,15 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
         <div className="p-1">
           <div className="flex justify-around items-center text-[8.5px] font-mono font-bold text-stone-900">
             <div>
-              <span className="text-amber-800">{character.coins.po}</span>{' '}
+              <span className="text-amber-800">{character.coins.po}</span>{" "}
               <span className="font-sans text-[7px] text-stone-600">PO</span>
             </div>
             <div>
-              <span className="text-stone-700">{character.coins.pa}</span>{' '}
+              <span className="text-stone-700">{character.coins.pa}</span>{" "}
               <span className="font-sans text-[7px] text-stone-600">PA</span>
             </div>
             <div>
-              <span className="text-amber-900">{character.coins.pc}</span>{' '}
+              <span className="text-amber-900">{character.coins.pc}</span>{" "}
               <span className="font-sans text-[7px] text-stone-600">PC</span>
             </div>
           </div>

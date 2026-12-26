@@ -1,4 +1,4 @@
-import type React from 'react';
+import type React from "react";
 import type {
   ActionRank,
   ArmorItem,
@@ -8,9 +8,9 @@ import type {
   PathData,
   PeopleData,
   ProfileData,
-} from '../../types/cof2';
-import { PrintableCenterColumn } from './PrintableCenterColumn';
-import { PrintableLeftColumn } from './PrintableLeftColumn';
+} from "../../types/cof2";
+import { PrintableCenterColumn } from "./PrintableCenterColumn";
+import { PrintableLeftColumn } from "./PrintableLeftColumn";
 
 interface PrintablePage1Props {
   character: CharacterSheet;
@@ -71,7 +71,8 @@ export const PrintablePage1: React.FC<PrintablePage1Props> = ({
               Chroniques Oubliées Fantasy 2 • Fiche de Héros Officielle
             </span>
             <span>
-              Photocopie autorisée pour usage personnel uniquement - © Black Book Éditions
+              Photocopie autorisée pour usage personnel uniquement - © Black
+              Book Éditions
             </span>
           </div>
         </div>
