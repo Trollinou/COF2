@@ -16,4 +16,7 @@ serde_json.workspace = true
 wasm-bindgen.workspace = true
 
 [package.metadata.wasm-pack.profile.release]
+# Conservé à false : binaryen/wasm-opt n'est pas installé dans l'image Docker multi-arch
+# ni garanti hors-ligne, tandis que [profile.release] active déjà lto, codegen-units=1,
+# strip, panic="abort" et opt-level="s" (~490 kB gzip).
 wasm-opt = false

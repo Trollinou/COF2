@@ -218,6 +218,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         >
           {tablesData.characteristicArrays.map((arr) => (
             <button
+              type="button"
               key={arr.id}
               onClick={() => {
                 if (arrayPreset !== arr.id) {

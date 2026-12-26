@@ -120,24 +120,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
             <div className="flex justify-center space-x-1">
               <button
+                type="button"
                 onClick={() => adjustHp(-5)}
                 className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded text-xs font-mono"
               >
                 -5
               </button>
               <button
+                type="button"
                 onClick={() => adjustHp(-1)}
                 className="bg-stone-800 hover:bg-stone-700 text-red-400 px-1.5 py-0.5 rounded text-xs font-mono"
               >
                 -1
               </button>
               <button
+                type="button"
                 onClick={() => adjustHp(+1)}
                 className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded text-xs font-mono"
               >
                 +1
               </button>
               <button
+                type="button"
                 onClick={() => adjustHp(+5)}
                 className="bg-stone-800 hover:bg-stone-700 text-emerald-400 px-1.5 py-0.5 rounded text-xs font-mono"
               >
@@ -165,12 +169,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
             <div className="flex justify-center space-x-1">
               <button
+                type="button"
                 onClick={() => adjustDr(-1)}
                 className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded text-xs font-mono"
               >
                 -1
               </button>
               <button
+                type="button"
                 onClick={() => adjustDr(+1)}
                 className="bg-stone-800 hover:bg-stone-700 text-blue-300 px-2 py-0.5 rounded text-xs font-mono"
               >
@@ -198,12 +204,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
             <div className="flex justify-center space-x-1">
               <button
+                type="button"
                 onClick={() => adjustPc(-1)}
                 className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded text-xs font-mono"
               >
                 -1
               </button>
               <button
+                type="button"
                 onClick={() => adjustPc(+1)}
                 className="bg-stone-800 hover:bg-stone-700 text-amber-300 px-2 py-0.5 rounded text-xs font-mono"
               >
@@ -232,6 +240,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
             <div className="flex justify-center space-x-1">
               <button
+                type="button"
                 disabled={stats.maxPm === 0}
                 onClick={() => adjustPm(-1)}
                 className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded text-xs font-mono"
@@ -239,6 +248,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 -1
               </button>
               <button
+                type="button"
                 disabled={stats.maxPm === 0}
                 onClick={() => adjustPm(+1)}
                 className="bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-purple-300 px-2 py-0.5 rounded text-xs font-mono"

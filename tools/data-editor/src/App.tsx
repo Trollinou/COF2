@@ -460,6 +460,7 @@ export const App: React.FC = () => {
         <h2 className="text-xl font-bold">Erreur de chargement</h2>
         <p className="text-red-400 text-sm">{errorMessage}</p>
         <button
+          type="button"
           onClick={loadData}
           className="px-4 py-2 bg-amber-600 rounded text-stone-950 font-bold"
         >
@@ -502,6 +503,7 @@ export const App: React.FC = () => {
         {/* Actions buttons */}
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() =>
               setActiveView(activeView === "audit" ? "editor" : "audit")
             }
@@ -516,6 +518,7 @@ export const App: React.FC = () => {
           </button>
 
           <button
+            type="button"
             onClick={openBackups}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-800 text-stone-300 hover:bg-stone-700 text-xs font-semibold transition-colors"
           >
@@ -525,6 +528,7 @@ export const App: React.FC = () => {
 
           {dirtyFiles.size > 0 && (
             <button
+              type="button"
               onClick={handleSaveAll}
               disabled={savingFile !== null}
               className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold shadow-md transition-colors disabled:opacity-50"
@@ -606,6 +610,7 @@ export const App: React.FC = () => {
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveView("editor")}
                   className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded text-xs"
                 >
@@ -638,6 +643,7 @@ export const App: React.FC = () => {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() => restoreBackup(b.filename)}
                         className="flex items-center gap-1.5 px-3 py-1 bg-amber-950/60 border border-amber-800 text-amber-300 hover:bg-amber-900/60 rounded text-xs transition-colors"
                       >
@@ -664,6 +670,7 @@ export const App: React.FC = () => {
                 <div className="flex items-center gap-2">
                   {currentCategory !== "tables" && (
                     <button
+                      type="button"
                       onClick={handleDeleteCurrent}
                       className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded transition-colors"
                       title="Supprimer cet élément"
@@ -672,6 +679,7 @@ export const App: React.FC = () => {
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={() => {
                       const fileKey: DataFileKey =
                         currentCategory === "armors" ||

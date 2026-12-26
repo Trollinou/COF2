@@ -62,6 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           const active = currentCategory === c.id;
           return (
             <button
+              type="button"
               key={c.id}
               onClick={() => onSelectCategory(c.id)}
               className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-semibold transition-all ${
@@ -95,6 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {currentCategory !== "tables" && (
           <button
+            type="button"
             onClick={onAddNew}
             className="w-full py-1.5 px-3 bg-amber-950/40 border border-amber-800/60 hover:bg-amber-900/60 text-amber-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
@@ -114,6 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const active = selectedId === item.id;
             return (
               <button
+                type="button"
                 key={item.id}
                 onClick={() => onSelectItem(item.id)}
                 className={`w-full text-left p-3 text-xs transition-colors block ${

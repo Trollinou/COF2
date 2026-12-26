@@ -103,6 +103,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
       {/* Sub Navigation */}
       <div className="flex items-center gap-3 border-b border-stone-800 pb-3">
         <button
+          type="button"
           onClick={() => setTab("armors")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "armors"
@@ -114,6 +115,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           {equipment.armors?.length || 0})
         </button>
         <button
+          type="button"
           onClick={() => setTab("weapons")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "weapons"
@@ -124,6 +126,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
           <Sword className="w-4 h-4" /> Armes ({equipment.weapons?.length || 0})
         </button>
         <button
+          type="button"
           onClick={() => setTab("hierarchy")}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             tab === "hierarchy"
@@ -415,6 +418,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                   </div>
                   <div className="flex items-center gap-1">
                     <button
+                      type="button"
                       disabled={idx === 0}
                       onClick={() => moveHierarchy(idx, "up")}
                       className="p-1 text-stone-400 hover:text-stone-100 disabled:opacity-30"
@@ -422,6 +426,7 @@ export const EquipmentForm: React.FC<EquipmentFormProps> = ({
                       <ArrowUp className="w-4 h-4" />
                     </button>
                     <button
+                      type="button"
                       disabled={idx === equipment.armorHierarchy.length - 1}
                       onClick={() => moveHierarchy(idx, "down")}
                       className="p-1 text-stone-400 hover:text-stone-100 disabled:opacity-30"

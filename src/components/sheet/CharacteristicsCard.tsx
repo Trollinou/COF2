@@ -150,6 +150,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                 {/* Manual adjustment buttons (stacked vertically to save horizontal space) */}
                 <div className="flex flex-col gap-1 shrink-0">
                   <button
+                    type="button"
                     title="Ajustement manuel (+1)"
                     onClick={() => {
                       const curr = character.manualStatBonuses?.[code] || 0;
@@ -165,6 +166,7 @@ export const CharacteristicsCard: React.FC<CharacteristicsCardProps> = ({
                     +
                   </button>
                   <button
+                    type="button"
                     title="Ajustement manuel (-1)"
                     onClick={() => {
                       const curr = character.manualStatBonuses?.[code] || 0;

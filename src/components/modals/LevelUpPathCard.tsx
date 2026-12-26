@@ -104,9 +104,11 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
     >
       {/* Path Header */}
       <div className="p-3 bg-stone-900/60 border-b border-stone-800/80 flex items-center justify-between gap-2">
-        <div
+        <button
+          type="button"
           onClick={onToggleExpand}
-          className="flex items-center space-x-2 flex-wrap gap-y-1 cursor-pointer flex-1"
+          aria-expanded={expanded}
+          className="flex items-center space-x-2 flex-wrap gap-y-1 cursor-pointer flex-1 text-left"
         >
           {expanded ? (
             <ChevronUp className="w-4 h-4 text-amber-400 shrink-0" />
@@ -178,7 +180,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
               Incompatible
             </span>
           )}
-        </div>
+        </button>
 
         <div className="flex items-center space-x-2">
           {onToggleExpand && (
@@ -276,6 +278,7 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
 
             return (
               <button
+                type="button"
                 key={r.rank}
                 disabled={
                   isLocked ||

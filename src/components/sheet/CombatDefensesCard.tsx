@@ -125,14 +125,11 @@ export const CombatDefensesCard: React.FC<CombatDefensesCardProps> = ({
         </div>
 
         {/* Scaling Die (25%) */}
-        <div
-          ref={dieCardRef}
-          className="col-span-3 relative"
-          onMouseEnter={() => setIsDieHovered(true)}
-          onMouseLeave={() => setIsDieHovered(false)}
-        >
+        <div ref={dieCardRef} className="col-span-3 relative">
           <button
             type="button"
+            onMouseEnter={() => setIsDieHovered(true)}
+            onMouseLeave={() => setIsDieHovered(false)}
             onClick={() => setIsDiePopoverOpen((prev) => !prev)}
             onBlur={() => setIsDiePopoverOpen(false)}
             aria-expanded={showDiePopover}

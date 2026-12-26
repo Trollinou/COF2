@@ -356,6 +356,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
         {/* Stepper Navigation Buttons */}
         <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
           <button
+            type="button"
             disabled={currentStep === 1}
             onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
             className="flex items-center space-x-1 bg-stone-800 hover:bg-stone-700 disabled:opacity-30 text-stone-300 px-4 py-2 rounded-lg text-sm font-medium transition"
@@ -375,6 +376,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
 
             {currentStep < totalSteps ? (
               <button
+                type="button"
                 disabled={!currentStepValidation.valid}
                 onClick={() =>
                   setCurrentStep((prev) => Math.min(totalSteps, prev + 1))
@@ -387,6 +389,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleFinishWizard}
                 className="flex items-center space-x-1 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold transition shadow"
               >

@@ -91,6 +91,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       <p className="text-sm text-red-200">{issue.message}</p>
                     </div>
                     <button
+                      type="button"
                       onClick={() =>
                         onSelectTarget(issue.category, issue.targetId)
                       }
@@ -135,6 +136,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       <p className="text-sm text-amber-200">{issue.message}</p>
                     </div>
                     <button
+                      type="button"
                       onClick={() =>
                         onSelectTarget(issue.category, issue.targetId)
                       }

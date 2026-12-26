@@ -135,20 +135,27 @@ export const WeaponEditorModal: React.FC<WeaponEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="weapon-editor-modal-title"
     >
-      <div
-        className="bg-stone-900 border border-amber-700/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="Fermer la fenêtre"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default"
+      />
+      <div className="relative z-10 bg-stone-900 border border-amber-700/60 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="px-5 py-3.5 bg-gradient-to-r from-amber-950/90 via-stone-900 to-amber-950/90 border-b border-amber-900/50 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <div>
-              <h3 className="font-serif font-bold text-base text-amber-200">
+              <h3
+                id="weapon-editor-modal-title"
+                className="font-serif font-bold text-base text-amber-200"
+              >
                 Personnaliser l&apos;arme
               </h3>
               <p className="text-[11px] text-stone-400">

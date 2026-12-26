@@ -21,7 +21,7 @@
     "rules": {
       "preset": "recommended",
       "a11y": {
-        "preset": "none"
+        "noLabelWithoutControl": "off"
       },
       "correctness": {
         "useHookAtTopLevel": "error",

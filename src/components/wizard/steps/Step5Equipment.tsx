@@ -349,6 +349,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => handleRemoveWeapon(w.id)}
                     className="text-stone-500 hover:text-red-400 p-1.5 rounded transition"
                     title="Supprimer cette arme"
@@ -387,6 +388,7 @@ export const Step5Equipment: React.FC<Step5EquipmentProps> = ({
           </div>
         </div>
         <button
+          type="button"
           onClick={rollPurse}
           className="flex items-center space-x-1.5 bg-amber-700 hover:bg-amber-600 text-stone-100 px-3 py-1.5 rounded text-xs font-medium transition"
         >

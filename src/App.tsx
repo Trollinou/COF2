@@ -10,7 +10,6 @@ import {
 import { commands } from "@platform";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Navbar } from "./components/Navbar";
-import { OptionsModal } from "./components/modals/OptionsModal";
 import { UnsavedChangesModal } from "./components/modals/UnsavedChangesModal";
 import { CharacterSheetView } from "./components/sheet/CharacterSheetView";
 import {
@@ -45,6 +44,11 @@ const PrintableCharacterSheet = lazy(() =>
 const LevelUpModal = lazy(() =>
   import("./components/modals/LevelUpModal").then((m) => ({
     default: m.LevelUpModal,
+  })),
+);
+const OptionsModal = lazy(() =>
+  import("./components/modals/OptionsModal").then((m) => ({
+    default: m.OptionsModal,
   })),
 );
 
@@ -375,24 +379,26 @@ export function App() {
         )}
 
         {isOptionsOpen && (
-          <OptionsModal
-            isOpen={isOptionsOpen}
-            onClose={() => {
-              setIsOptionsOpen(false);
-              setOptionsInitialBook(null);
-            }}
-            options={appOptions}
-            unlockedBooks={unlockedBooks}
-            initialUnlockBook={optionsInitialBook}
-            onUnlockBook={unlockBook}
-            onUpdateBaseRules={updateBaseRules}
-            onSetMagicSetting={setMagicSetting}
-            onToggleAtlasRule={toggleAtlasRule}
-            onToggleCompagnonRule={toggleCompagnonRule}
-            onSetAllAtlasRules={setAllAtlasRules}
-            onSetAllCompagnonRules={setAllCompagnonRules}
-            onReset={resetOptions}
-          />
+          <Suspense fallback={null}>
+            <OptionsModal
+              isOpen={isOptionsOpen}
+              onClose={() => {
+                setIsOptionsOpen(false);
+                setOptionsInitialBook(null);
+              }}
+              options={appOptions}
+              unlockedBooks={unlockedBooks}
+              initialUnlockBook={optionsInitialBook}
+              onUnlockBook={unlockBook}
+              onUpdateBaseRules={updateBaseRules}
+              onSetMagicSetting={setMagicSetting}
+              onToggleAtlasRule={toggleAtlasRule}
+              onToggleCompagnonRule={toggleCompagnonRule}
+              onSetAllAtlasRules={setAllAtlasRules}
+              onSetAllCompagnonRules={setAllCompagnonRules}
+              onReset={resetOptions}
+            />
+          </Suspense>
         )}
 
         {pendingAction !== null && (

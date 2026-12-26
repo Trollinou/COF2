@@ -1,5 +1,13 @@
 import type React from "react";
-import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import {
+  Suspense,
+  lazy,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from "react";
 import { KeyRound, Lock } from "lucide-react";
 import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
 import {
@@ -20,8 +28,13 @@ import { CharacteristicsCard } from "./CharacteristicsCard";
 import { CombatDefensesCard } from "./CombatDefensesCard";
 import { CombatTab } from "./tabs/CombatTab";
 import { AbilitiesTab } from "./tabs/AbilitiesTab";
-import { InventoryTab } from "./tabs/InventoryTab";
-import { BioTab } from "./tabs/BioTab";
+
+const InventoryTab = lazy(() =>
+  import("./tabs/InventoryTab").then((m) => ({ default: m.InventoryTab })),
+);
+const BioTab = lazy(() =>
+  import("./tabs/BioTab").then((m) => ({ default: m.BioTab })),
+);
 
 interface CharacterSheetViewProps {
   character: CharacterSheet;
@@ -356,6 +369,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
           {/* Tab selector */}
           <div className="flex border-b border-stone-800 space-x-2">
             <button
+              type="button"
               onClick={() => handleSelectTab("combat")}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("combat")}`}
             >
@@ -365,6 +379,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             {/* Voies & Capacités tab button is only shown on screens < 2xl because on 2xl it is permanently in Column 3 */}
             {!is2xl && (
               <button
+                type="button"
                 onClick={() => handleSelectTab("abilities")}
                 className={`px-4 py-2 text-sm font-medium border-b-2 transition flex items-center space-x-2 ${
                   activeTab === "abilities"
@@ -380,6 +395,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             )}
 
             <button
+              type="button"
               onClick={() => handleSelectTab("inventory")}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("inventory")}`}
             >
@@ -387,6 +403,7 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => handleSelectTab("bio")}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition ${getTabClass("bio")}`}
             >
@@ -430,11 +447,19 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
               disabled={isReadOnly}
               className="min-w-0 border-0 p-0 m-0"
             >
-              <InventoryTab
-                character={character}
-                stats={stats}
-                updateCharacter={updateCharacter}
-              />
+              <Suspense
+                fallback={
+                  <div className="p-6 text-center text-stone-400 text-sm">
+                    Chargement...
+                  </div>
+                }
+              >
+                <InventoryTab
+                  character={character}
+                  stats={stats}
+                  updateCharacter={updateCharacter}
+                />
+              </Suspense>
             </fieldset>
           )}
 
@@ -444,12 +469,20 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
               disabled={isReadOnly}
               className="min-w-0 border-0 p-0 m-0"
             >
-              <BioTab
-                character={character}
-                stats={stats}
-                people={people}
-                updateCharacter={updateCharacter}
-              />
+              <Suspense
+                fallback={
+                  <div className="p-6 text-center text-stone-400 text-sm">
+                    Chargement...
+                  </div>
+                }
+              >
+                <BioTab
+                  character={character}
+                  stats={stats}
+                  people={people}
+                  updateCharacter={updateCharacter}
+                />
+              </Suspense>
             </fieldset>
           )}
         </div>

@@ -93,16 +93,19 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="options-modal-title"
     >
-      <div
-        className="bg-stone-900 border border-amber-800/70 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="Fermer la fenêtre"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-default"
+      />
+      <div className="relative z-10 bg-stone-900 border border-amber-800/70 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="bg-gradient-to-r from-amber-950/90 via-stone-900 to-amber-950/90 px-5 py-4 border-b border-amber-900/50 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">

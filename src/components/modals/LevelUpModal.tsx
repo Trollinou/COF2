@@ -151,6 +151,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="text-stone-400 hover:text-stone-200 p-1.5 rounded-lg hover:bg-stone-800 transition"
           >

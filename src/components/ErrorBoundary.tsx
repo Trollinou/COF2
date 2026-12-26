@@ -63,6 +63,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
+                type="button"
                 onClick={this.handleReload}
                 className="flex-1 flex items-center justify-center space-x-2 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold py-2.5 px-4 rounded-lg transition"
               >
@@ -70,6 +71,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <span>Recharger l'application</span>
               </button>
               <button
+                type="button"
                 onClick={this.handleReset}
                 className="flex-1 flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold py-2.5 px-4 rounded-lg transition"
               >

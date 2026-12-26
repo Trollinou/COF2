@@ -38,6 +38,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             </h3>
           </div>
           <button
+            type="button"
             onClick={onCancel}
             className="text-stone-400 hover:text-stone-200 p-1 rounded-md hover:bg-stone-800 transition"
             title="Annuler"
@@ -61,12 +62,14 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
         {/* Footer Actions */}
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 py-3.5 bg-stone-950/60 border-t border-stone-800">
           <button
+            type="button"
             onClick={onCancel}
             className="px-3.5 py-2 rounded-lg text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-300 transition"
           >
             Annuler
           </button>
           <button
+            type="button"
             onClick={onDiscardAndContinue}
             className="flex items-center justify-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-red-950/70 hover:bg-red-900/90 text-red-200 border border-red-800/60 transition"
           >
@@ -74,6 +77,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             <span>Ne pas sauvegarder</span>
           </button>
           <button
+            type="button"
             onClick={onSaveAndContinue}
             className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-stone-950 shadow transition"
           >

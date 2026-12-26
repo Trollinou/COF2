@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type {
   CharacterSheet,
   ComputedCharacterStats,
@@ -7,8 +7,11 @@ import type {
 } from "../../../types/cof2";
 import { ADVENTURER_GEAR } from "../../../engine/compendium";
 import { Edit2, Plus, Sparkles, Trash2 } from "lucide-react";
-import { MagicItemModal } from "./MagicItemModal";
 import { MagicSummaryBanner } from "./MagicSummaryBanner";
+
+const MagicItemModal = lazy(() =>
+  import("./MagicItemModal").then((m) => ({ default: m.MagicItemModal })),
+);
 import { ScalingDiceText } from "../../shared/ScalingDiceText";
 import {
   EQUIPMENT_SLOT_LABELS,
@@ -504,14 +507,16 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
       </div>
 
       {isModalOpen && (
-        <MagicItemModal
-          initialItem={editingItem}
-          onSave={saveMagicItem}
-          onClose={() => {
-            setIsModalOpen(false);
-            setEditingItem(null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <MagicItemModal
+            initialItem={editingItem}
+            onSave={saveMagicItem}
+            onClose={() => {
+              setIsModalOpen(false);
+              setEditingItem(null);
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

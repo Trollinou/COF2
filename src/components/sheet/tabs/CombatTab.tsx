@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import type {
   ArmorCustomization,
   ArmorItem,
@@ -21,13 +21,22 @@ import {
   Swords,
   Trash2,
 } from "lucide-react";
-import { ArmorCustomizerPanel } from "./ArmorCustomizerPanel";
-import { WeaponEditorModal } from "./WeaponEditorModal";
 import {
   formatDefensePropertyBadge,
   formatWeaponElementalSuffix,
   formatWeaponPropertyBadge,
 } from "./equipmentLabels";
+
+const ArmorCustomizerPanel = lazy(() =>
+  import("./ArmorCustomizerPanel").then((m) => ({
+    default: m.ArmorCustomizerPanel,
+  })),
+);
+const WeaponEditorModal = lazy(() =>
+  import("./WeaponEditorModal").then((m) => ({
+    default: m.WeaponEditorModal,
+  })),
+);
 
 interface CombatTabProps {
   character: CharacterSheet;
@@ -313,21 +322,23 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   </p>
                 )}
                 {editingArmor && equippedArmor && (
-                  <ArmorCustomizerPanel
-                    key={equippedArmor.id}
-                    kind="armor"
-                    baseName={equippedArmor.name}
-                    baseArmorId={equippedArmor.id}
-                    custom={armorCustom}
-                    magicLevel={armorMagicLevel}
-                    estimatedPrice={
-                      stats.magicSummary?.armorEstimatedPrice ?? null
-                    }
-                    onChange={(next) =>
-                      setArmorCustomForId(equippedArmor.id, next, false)
-                    }
-                    onClose={() => setEditingArmor(false)}
-                  />
+                  <Suspense fallback={null}>
+                    <ArmorCustomizerPanel
+                      key={equippedArmor.id}
+                      kind="armor"
+                      baseName={equippedArmor.name}
+                      baseArmorId={equippedArmor.id}
+                      custom={armorCustom}
+                      magicLevel={armorMagicLevel}
+                      estimatedPrice={
+                        stats.magicSummary?.armorEstimatedPrice ?? null
+                      }
+                      onChange={(next) =>
+                        setArmorCustomForId(equippedArmor.id, next, false)
+                      }
+                      onClose={() => setEditingArmor(false)}
+                    />
+                  </Suspense>
                 )}
               </>
             )}
@@ -392,21 +403,23 @@ export const CombatTab: React.FC<CombatTabProps> = ({
                   </div>
                 )}
                 {editingShield && equippedShield && (
-                  <ArmorCustomizerPanel
-                    key={equippedShield.id}
-                    kind="shield"
-                    baseName={equippedShield.name}
-                    baseArmorId={equippedShield.id}
-                    custom={shieldCustom}
-                    magicLevel={shieldMagicLevel}
-                    estimatedPrice={
-                      stats.magicSummary?.shieldEstimatedPrice ?? null
-                    }
-                    onChange={(next) =>
-                      setArmorCustomForId(equippedShield.id, next, true)
-                    }
-                    onClose={() => setEditingShield(false)}
-                  />
+                  <Suspense fallback={null}>
+                    <ArmorCustomizerPanel
+                      key={equippedShield.id}
+                      kind="shield"
+                      baseName={equippedShield.name}
+                      baseArmorId={equippedShield.id}
+                      custom={shieldCustom}
+                      magicLevel={shieldMagicLevel}
+                      estimatedPrice={
+                        stats.magicSummary?.shieldEstimatedPrice ?? null
+                      }
+                      onChange={(next) =>
+                        setArmorCustomForId(equippedShield.id, next, true)
+                      }
+                      onClose={() => setEditingShield(false)}
+                    />
+                  </Suspense>
                 )}
               </>
             )}
@@ -677,19 +690,21 @@ export const CombatTab: React.FC<CombatTabProps> = ({
       </div>
 
       {editingWeapon && (
-        <WeaponEditorModal
-          weapon={editingWeapon}
-          baseWeapon={editingWeaponBase}
-          magicLevel={editingWeaponInfo?.magicLevel ?? 0}
-          estimatedPrice={editingWeaponInfo?.estimatedPrice ?? ""}
-          isRacialTwoHanded={Boolean(
-            people?.equipmentRules?.twoHandedMinDamageDice &&
-              editingWeaponBase?.hands === 1 &&
-              editingWeapon.requiresTwoHands,
-          )}
-          onSave={handleSaveWeapon}
-          onClose={() => setEditingWeaponId(null)}
-        />
+        <Suspense fallback={null}>
+          <WeaponEditorModal
+            weapon={editingWeapon}
+            baseWeapon={editingWeaponBase}
+            magicLevel={editingWeaponInfo?.magicLevel ?? 0}
+            estimatedPrice={editingWeaponInfo?.estimatedPrice ?? ""}
+            isRacialTwoHanded={Boolean(
+              people?.equipmentRules?.twoHandedMinDamageDice &&
+                editingWeaponBase?.hands === 1 &&
+                editingWeapon.requiresTwoHands,
+            )}
+            onSave={handleSaveWeapon}
+            onClose={() => setEditingWeaponId(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

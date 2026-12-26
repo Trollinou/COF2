@@ -203,6 +203,7 @@ export const PrintableCharacterSheet: React.FC<
           </p>
         </div>
         <button
+          type="button"
           onClick={onPrint}
           className="flex items-center space-x-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-5 py-2.5 rounded-lg shadow-md transition text-sm cursor-pointer"
         >

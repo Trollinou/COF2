@@ -78,6 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Creation & Level-Up Group */}
             <div className="flex items-center space-x-1.5 shrink-0">
               <button
+                type="button"
                 onClick={() => setActiveTab("wizard")}
                 disabled={isCreationCompleted && isCharacterLocked}
                 title={
@@ -98,6 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={onOpenLevelUp}
                 disabled={!isCreationCompleted || isCharacterLocked}
                 title={
@@ -122,6 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Undo / Redo Group */}
             <div className="flex items-center space-x-1 shrink-0">
               <button
+                type="button"
                 onClick={onUndo}
                 disabled={!canUndo}
                 title="Annuler (Ctrl+Z / Cmd+Z)"
@@ -130,6 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Undo2 className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={onRedo}
                 disabled={!canRedo}
                 title="Rétablir (Ctrl+Y / Cmd+Shift+Z)"
@@ -144,6 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Sheet & Printable View Switcher */}
             <nav className="inline-flex items-center bg-stone-900/90 p-1 rounded-lg border border-stone-800/80 shadow-inner whitespace-nowrap shrink-0">
               <button
+                type="button"
                 onClick={() => isCreationCompleted && setActiveTab("sheet")}
                 disabled={!isCreationCompleted}
                 title={
@@ -162,6 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => isCreationCompleted && setActiveTab("pdf")}
                 disabled={!isCreationCompleted}
                 title={
@@ -184,6 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* 5. File Operations */}
           <div className="flex items-center space-x-1.5 lg:space-x-2 shrink-0">
             <button
+              type="button"
               onClick={onNewCharacter}
               title="Créer un nouveau personnage (Cmd/Ctrl+N)"
               className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-medium whitespace-nowrap bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 hover:border-stone-700 transition"
@@ -193,6 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={onLoad}
               title="Ouvrir un fichier .cof2 existant (Cmd/Ctrl+O)"
               className="flex items-center justify-center space-x-1.5 h-8 w-[100px] xl:w-28 px-2 rounded-md text-xs font-medium whitespace-nowrap bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-800 hover:border-stone-700 transition"
@@ -202,6 +210,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={onSave}
               title={
                 isDirty
@@ -221,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {isDirty && (
                 <span
                   className="w-1.5 h-1.5 rounded-full bg-amber-100 ring-2 ring-amber-900/60"
-                  aria-label="Modifications non sauvegardées"
+                  aria-hidden="true"
                 />
               )}
             </button>
@@ -231,14 +240,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={onOpenOptions}
                 title="Options & Extensions (Cmd/Ctrl+,)"
-                aria-label="Options & Extensions"
+                aria-label={
+                  activeOptionsCount > 0
+                    ? `Options & Extensions (${activeOptionsCount} option(s) active(s))`
+                    : "Options & Extensions"
+                }
                 className="relative flex items-center justify-center w-8 h-8 rounded-md bg-stone-900 hover:bg-stone-800 text-stone-300 hover:text-amber-300 border border-stone-800 hover:border-stone-700 transition"
               >
                 <Settings className="w-4 h-4" />
                 {activeOptionsCount > 0 && (
                   <span
                     className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400"
-                    aria-label={`${activeOptionsCount} option(s) active(s)`}
+                    aria-hidden="true"
                   />
                 )}
               </button>

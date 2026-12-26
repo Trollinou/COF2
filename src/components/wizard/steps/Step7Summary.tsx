@@ -337,6 +337,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
 
       <div className="flex justify-center pt-4">
         <button
+          type="button"
           onClick={handleFinishWizard}
           className="flex items-center space-x-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold px-6 py-3 rounded-xl shadow-lg transition text-base"
         >
