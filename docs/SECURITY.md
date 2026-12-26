@@ -60,8 +60,8 @@ La fonction `validate_and_migrate_record()` garantit l'intégrité et la résili
 Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le port 5180) applique les défenses suivantes :
 
 1. **Protection Anti-CSRF (Cross-Site Request Forgery)** :
-   - Rejet automatique (`HTTP 403`) des requêtes portant l'en-tête `Sec-Fetch-Site: cross-site`.
-   - Validation de l'en-tête `Origin` pour s'assurer que seules les requêtes provenant de l'hôte local (`localhost:5180`) peuvent interagir avec l'API.
+   - Rejet automatique (`HTTP 403`) des requêtes portant un en-tête `Sec-Fetch-Site` différent de `same-origin` et `none`.
+   - Validation exacte de l'URL `Origin` via `isAllowedLocalOrigin` : protocole `http:`, hôte dans la liste blanche (`localhost`, `127.0.0.1`, `[::1]`) et port strictement égal au port effectif du serveur Vite (5180 par défaut).
 
 2. **Limitation de Taille de Requête (Anti-DoS / Memory Exhaustion)** :
    - Le corps des requêtes `POST /api/data/:filename` est plafonné à **10 Mo max**. Au-delà, la requête est rejetée avec un code `HTTP 413 Payload Too Large`.
