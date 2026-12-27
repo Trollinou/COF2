@@ -8,6 +8,9 @@
 ### Modifié
 - **Mise à jour des GitHub Actions vers les versions majeures natives Node.js 24 (`.github/workflows/{ci,docker-web,release-desktop}.yml`)** : montée de `actions/checkout` (`v4 → v7`), `actions/setup-node` (`v4 → v7`), `actions/upload-artifact` (`v4 → v7`), `actions/download-artifact` (`v4 → v8`), `softprops/action-gh-release` (`v2 → v3`), `docker/setup-buildx-action` (`v3 → v4`), `docker/login-action` (`v3 → v4`), `docker/metadata-action` (`v5 → v6`) et `docker/build-push-action` (`v6 → v7`) pour éliminer les avertissements de dépréciation Node.js 20.
 
+### Corrigé
+- **Aplatissement des paquets Linux dans la GitHub Release Desktop (`.github/workflows/release-desktop.yml`)** : déplacement de tous les artefacts téléchargés (dont les sous-dossiers `deb/`, `rpm/` et `appimage/`) vers `release-flat/` avant le calcul de `SHA256SUMS.txt` et le téléversement via `softprops/action-gh-release@v3`.
+
 ## 0.9.18
 
 ### Corrigé
