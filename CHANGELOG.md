@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Ajouté
+- **Workflow GitHub Actions de build & release Desktop multi-plateformes (`.github/workflows/release-desktop.yml`, `README.md`)** : compilation en matrice des installateurs natifs pour Windows x64 (`.exe` NSIS avec fusion automatique de `src-tauri/tauri.windows.conf.json`), macOS Apple Silicon (`.dmg`) et Linux x64 (`.deb`, `.rpm`, `.AppImage` avec `NO_STRIP=true` et `APPIMAGE_EXTRACT_AND_RUN=1`), publication en *Artifacts* téléchargeables (14 jours) sur déclenchement manuel (`workflow_dispatch`) et création atomique d'un brouillon de GitHub Release accompagné de `SHA256SUMS.txt` sur tag `v*`.
+
 ## 0.9.18
 
 ### Corrigé

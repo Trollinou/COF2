@@ -76,16 +76,21 @@ Un exemple de configuration reverse proxy HTTPS est fourni dans `deploy/Caddyfil
 
 ---
 
-## 📦 Génération des Exécutables Autonomes (Windows & macOS)
+## 📦 Génération des Exécutables Autonomes (Windows, macOS & Linux)
 
-Pour distribuer l'application sous forme d'installateurs natifs :
+Pour distribuer l'application sous forme d'installateurs natifs en local :
 
 ```bash
 npm run tauri:build
 ```
 Les installateurs natifs seront générés automatiquement :
 - **macOS** : fichier `.dmg` dans `target/release/bundle/dmg/`.
-- **Windows** : fichier installateur `.exe` (NSIS) ou `.msi` (WiX) dans `target/release/bundle/nsis/`.
+- **Windows** : fichier installateur `.exe` (NSIS) dans `target/release/bundle/nsis/`.
+- **Linux** : paquets `.deb`, `.rpm` et `.AppImage` dans `target/release/bundle/`.
+
+Un workflow GitHub Actions dédié (`.github/workflows/release-desktop.yml`) permet également de compiler automatiquement les trois plateformes (**Windows x64**, **macOS Apple Silicon**, **Linux x64**) sans disposer de chaque OS en local :
+- **Déclenchement manuel** (*Actions → Release Desktop → Run workflow*) : met à disposition les installateurs en *Artifacts* (conservés 14 jours).
+- **Publication sur tag `v*`** (ex. `git tag v0.9.18 && git push origin v0.9.18`) : publie un brouillon de **GitHub Release** contenant tous les installateurs ainsi que leurs empreintes `SHA256SUMS.txt`.
 
 ---
 
