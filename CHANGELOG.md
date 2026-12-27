@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## 0.9.18
+
+### Corrigé
+- **Affichage des pièces de platine (`pp`) sur l'aperçu PDF, l'impression A4 et le bilan de création (`src/components/pdf/PrintableVitalsColumn.tsx`, `src/components/wizard/steps/Step7Summary.tsx`)** : ajout conditionnel des pièces de platine (`PP` en bleu platine `text-sky-800`) en tête de ligne (`PP PO PA PC`) dans l'encart *PIÈCES & BOURSE* lorsque `pp > 0` sur une seule ligne compacte (`text-[7.5px]` / unités `text-[6.5px]`, hauteur inchangée ; rendu `PO PA PC` inchangé quand `pp <= 0`), et harmonisation de la bourse dans `Step7Summary` par ordre décroissant `pp • po • pa • pc` (`pa` toujours affiché, `pp`/`po`/`pc` si `> 0`).
+
+### Modifié
+- **Montée de version `0.9.18` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`)** : passage du workspace Rust et du package frontend en `0.9.18`.
+
 ## 0.9.17
 
 ### Ajouté

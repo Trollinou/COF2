@@ -353,7 +353,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cof2-core"
-version = "0.9.17"
+version = "0.9.18"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-desktop"
-version = "0.9.17"
+version = "0.9.18"
 dependencies = [
  "cof2-core",
  "cof2-storage",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-storage"
-version = "0.9.17"
+version = "0.9.18"
 dependencies = [
  "cof2-core",
  "serde_json",
@@ -392,7 +392,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-wasm"
-version = "0.9.17"
+version = "0.9.18"
 dependencies = [
  "cof2-core",
  "serde",

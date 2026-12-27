@@ -80,6 +80,13 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
     ]),
   );
 
+  const pp = character.coins.pp ?? 0;
+  const purseParts: string[] = [];
+  if (pp > 0) purseParts.push(`${pp} pp`);
+  if (character.coins.po > 0) purseParts.push(`${character.coins.po} po`);
+  purseParts.push(`${character.coins.pa} pa`);
+  if (character.coins.pc > 0) purseParts.push(`${character.coins.pc} pc`);
+
   return (
     <div className="bg-stone-900 border border-stone-800 rounded-xl p-6 shadow-sm space-y-6">
       <div className="border-b border-stone-800 pb-4">
@@ -283,9 +290,7 @@ export const Step7Summary: React.FC<Step7SummaryProps> = ({
           <div className="text-xs text-stone-200">
             Bourse de départ :{" "}
             <strong className="text-amber-300 font-mono">
-              {character.coins.pa} pa
-              {character.coins.po > 0 ? ` • ${character.coins.po} po` : ""}
-              {character.coins.pc > 0 ? ` • ${character.coins.pc} pc` : ""}
+              {purseParts.join(" • ")}
             </strong>
           </div>
           <div className="text-xs text-stone-300 space-y-1 pt-1 border-t border-stone-800/80">

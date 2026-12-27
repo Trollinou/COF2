@@ -10,6 +10,12 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
   character,
   stats,
 }) => {
+  const pp = character.coins.pp ?? 0;
+  const hasPp = pp > 0;
+  const unitClass = hasPp
+    ? "font-sans text-[6.5px] text-stone-600"
+    : "font-sans text-[7px] text-stone-600";
+
   return (
     <div className="col-span-1 flex flex-col justify-between gap-1 overflow-hidden">
       {/* PV: Max + blank current box */}
@@ -143,19 +149,27 @@ export const PrintableVitalsColumn: React.FC<PrintableVitalsColumnProps> = ({
         <div className="bg-amber-800 text-white font-serif font-bold text-[8.5px] tracking-wider py-0.5 uppercase">
           PIÈCES & BOURSE
         </div>
-        <div className="p-1">
-          <div className="flex justify-around items-center text-[8.5px] font-mono font-bold text-stone-900">
-            <div>
+        <div className={hasPp ? "py-1 px-0.5" : "p-1"}>
+          <div
+            className={`flex justify-around items-center font-mono font-bold text-stone-900 ${hasPp ? "gap-0.5 text-[7.5px]" : "text-[8.5px]"}`}
+          >
+            {hasPp && (
+              <div className="whitespace-nowrap">
+                <span className="text-sky-800">{pp}</span>{" "}
+                <span className={unitClass}>PP</span>
+              </div>
+            )}
+            <div className="whitespace-nowrap">
               <span className="text-amber-800">{character.coins.po}</span>{" "}
-              <span className="font-sans text-[7px] text-stone-600">PO</span>
+              <span className={unitClass}>PO</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap">
               <span className="text-stone-700">{character.coins.pa}</span>{" "}
-              <span className="font-sans text-[7px] text-stone-600">PA</span>
+              <span className={unitClass}>PA</span>
             </div>
-            <div>
+            <div className="whitespace-nowrap">
               <span className="text-amber-900">{character.coins.pc}</span>{" "}
-              <span className="font-sans text-[7px] text-stone-600">PC</span>
+              <span className={unitClass}>PC</span>
             </div>
           </div>
         </div>
