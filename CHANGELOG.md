@@ -5,6 +5,9 @@
 ### Ajouté
 - **Workflow GitHub Actions de build & release Desktop multi-plateformes (`.github/workflows/release-desktop.yml`, `README.md`)** : compilation en matrice des installateurs natifs pour Windows x64 (`.exe` NSIS avec fusion automatique de `src-tauri/tauri.windows.conf.json`), macOS Apple Silicon (`.dmg`) et Linux x64 (`.deb`, `.rpm`, `.AppImage` avec `NO_STRIP=true` et `APPIMAGE_EXTRACT_AND_RUN=1`), publication en *Artifacts* téléchargeables (14 jours) sur déclenchement manuel (`workflow_dispatch`) et création atomique d'un brouillon de GitHub Release accompagné de `SHA256SUMS.txt` sur tag `v*`.
 
+### Modifié
+- **Mise à jour des GitHub Actions vers les versions majeures natives Node.js 24 (`.github/workflows/{ci,docker-web,release-desktop}.yml`)** : montée de `actions/checkout` (`v4 → v7`), `actions/setup-node` (`v4 → v7`), `actions/upload-artifact` (`v4 → v7`), `actions/download-artifact` (`v4 → v8`), `softprops/action-gh-release` (`v2 → v3`), `docker/setup-buildx-action` (`v3 → v4`), `docker/login-action` (`v3 → v4`), `docker/metadata-action` (`v5 → v6`) et `docker/build-push-action` (`v6 → v7`) pour éliminer les avertissements de dépréciation Node.js 20.
+
 ## 0.9.18
 
 ### Corrigé
