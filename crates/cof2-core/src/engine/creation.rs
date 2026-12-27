@@ -219,6 +219,7 @@ pub fn default_character_record(rules: &RulesDatabase) -> CharacterRecord {
 
     let mut record = CharacterRecord {
         id,
+        editor: crate::APP_EDITOR.to_string(),
         version: crate::APP_VERSION.to_string(),
         updated_at,
         creation_completed: Some(true),
@@ -304,6 +305,7 @@ pub fn blank_wizard_character_record(rules: &RulesDatabase) -> CharacterRecord {
     let (id, updated_at) = generate_character_id_and_timestamp();
     CharacterRecord {
         id,
+        editor: crate::APP_EDITOR.to_string(),
         version: crate::APP_VERSION.to_string(),
         updated_at,
         creation_completed: Some(false),

@@ -2,6 +2,7 @@ import {
   Suspense,
   lazy,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -25,6 +26,7 @@ import { useAppOptions } from "./hooks/useAppOptions";
 import { useComputedSheet } from "./hooks/useComputedSheet";
 import { useToast } from "./hooks/useToast";
 import {
+  copyCharacterJsonToClipboard,
   loadCharacterFile,
   saveCharacterFile,
   triggerPrintOrExportPdf,
@@ -74,9 +76,21 @@ export function App() {
   const [pendingAutoPrint, setPendingAutoPrint] = useState<boolean>(false);
   const [isLevelUpOpen, setIsLevelUpOpen] = useState<boolean>(false);
   const [isOptionsOpen, setIsOptionsOpen] = useState<boolean>(false);
+  const [isJsonCopied, setIsJsonCopied] = useState<boolean>(false);
   const [optionsInitialBook, setOptionsInitialBook] =
     useState<ExtensionBookId | null>(null);
   const shouldScrollSheetTopRef = useRef<boolean>(false);
+  const copyFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    return () => {
+      if (copyFeedbackTimerRef.current !== null) {
+        clearTimeout(copyFeedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (activeTab === "sheet" && shouldScrollSheetTopRef.current) {
@@ -156,6 +170,27 @@ export function App() {
     return res.success;
   }, [character, markSaved, showToast]);
 
+  const handleCopyJson = useCallback(async () => {
+    if (!isCreationCompleted) {
+      showToast(
+        "Validez l'étape 7 (Bilan) de l'Assistant pour copier le JSON du personnage.",
+      );
+      return;
+    }
+    const res = await copyCharacterJsonToClipboard(character);
+    if (res.success) {
+      setIsJsonCopied(true);
+      if (copyFeedbackTimerRef.current !== null) {
+        clearTimeout(copyFeedbackTimerRef.current);
+      }
+      copyFeedbackTimerRef.current = setTimeout(() => {
+        setIsJsonCopied(false);
+        copyFeedbackTimerRef.current = null;
+      }, 2000);
+    }
+    if (res.message) showToast(res.message);
+  }, [character, isCreationCompleted, showToast]);
+
   const handleLoad = useCallback(async () => {
     if (isDirty) {
       setPendingAction("load");
@@ -188,6 +223,7 @@ export function App() {
       new: handleNewCharacter,
       load: handleLoad,
       save: handleSave,
+      "copy-json": handleCopyJson,
       print: handleExportPdf,
       options: handleOpenOptions,
     },
@@ -286,6 +322,8 @@ export function App() {
           }}
           onNewCharacter={handleNewCharacter}
           onSave={handleSave}
+          onCopyJson={handleCopyJson}
+          isJsonCopied={isJsonCopied}
           onLoad={handleLoad}
           onExportPdf={handleExportPdf}
           onOpenLevelUp={handleOpenLevelUp}

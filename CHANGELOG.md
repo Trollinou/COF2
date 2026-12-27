@@ -1,14 +1,23 @@
 # Changelog
 
-## [Unreleased]
+## 0.9.19
 
 ### Ajouté
+- **Règle projet de mises à jour, Tailwind v4 & rendu PDF A4 (`.agents/rules/cof2-upgrades-and-pdf.md`)** : consignation des contraintes d'épinglage Specta, de parité Tauri/Node.js 26 LTS, de configuration Tailwind CSS v4 CSS-first et des invariants d'impression PDF A4 sous Safari/`WKWebView`.
+- **Identifiant d'éditeur `"editor"` dans `.cof2` & copie JSON sans portrait pour VTT / Roll20 (`crates/cof2-core`, `crates/cof2-storage`, `crates/cof2-wasm`, `src-tauri`, `src/`)** :
+  - Ajout de la constante `APP_EDITOR = "Le Grimoire d'Osgild"` et du champ racine `CharacterRecord.editor` (rétrocompatible via `#[serde(default = "default_editor")]`, ajouté à `NON_MECHANICAL_KEYS`), systématiquement tamponné à la création, à la migration, à la sauvegarde disque (Desktop & Web) et à la copie presse-papiers ; le champ `version` est également actualisé sur `APP_VERSION` (`__APP_VERSION__`) à chaque sauvegarde `.cof2` et copie presse-papiers (`stamp_export_metadata` / `with_export_metadata`).
+  - Ajout de `serialize_character_for_clipboard` (JSON compact sur une ligne, `editor` tamponné, clé `portrait` omise) exposé en Desktop via `copy_character_json_to_clipboard` (`tauri-plugin-clipboard-manager` en écriture seule côté Rust, aucune permission JS dans `capabilities/default.json`) et en Web via `cof2-wasm` + `copyTextToClipboardWeb` (`navigator.clipboard.writeText` avec repli DOM).
+  - Ajout du bouton icône compact dans `Navbar` (à côté de « Sauver », coche verte temporaire + toast `JSON du personnage copié (sans portrait)`, actif uniquement une fois la création validée y compris sur fiche verrouillée, sans modifier `isDirty`) et de l'entrée `Édition > Copier le JSON (sans portrait)` (`Cmd/Ctrl+Shift+C`).
 - **Workflow GitHub Actions de build & release Desktop multi-plateformes (`.github/workflows/release-desktop.yml`, `README.md`)** : compilation en matrice des installateurs natifs pour Windows x64 (`.exe` NSIS avec fusion automatique de `src-tauri/tauri.windows.conf.json`), macOS Apple Silicon (`.dmg`) et Linux x64 (`.deb`, `.rpm`, `.AppImage` avec `NO_STRIP=true` et `APPIMAGE_EXTRACT_AND_RUN=1`), publication en *Artifacts* téléchargeables (14 jours) sur déclenchement manuel (`workflow_dispatch`) et création atomique d'un brouillon de GitHub Release accompagné de `SHA256SUMS.txt` sur tag `v*`.
 
 ### Modifié
+- **Déclenchement du workflow Docker Web uniquement sur les tags `v*` et `workflow_dispatch` (`.github/workflows/docker-web.yml`, `README.md`)** : suppression du déclencheur `push` sur `main` pour éviter les doubles builds parallèles lors d'un `push` combiné `main` + tag, et ajout de `flavor: latest=auto` dans `docker/metadata-action@v6` afin de publier `:latest` sur chaque tag semver stable (et lors d'un `workflow_dispatch` sur `main`).
+- **Montée de version `0.9.19` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `README.md`, `AGENTS.md`, `docs/DATA_MODELS.md`, `docs/SECURITY.md`)** : passage du workspace Rust et du package frontend en `0.9.19` et mise à jour de la traçabilité documentaire.
 - **Mise à jour des GitHub Actions vers les versions majeures natives Node.js 24 (`.github/workflows/{ci,docker-web,release-desktop}.yml`)** : montée de `actions/checkout` (`v4 → v7`), `actions/setup-node` (`v4 → v7`), `actions/upload-artifact` (`v4 → v7`), `actions/download-artifact` (`v4 → v8`), `softprops/action-gh-release` (`v2 → v3`), `docker/setup-buildx-action` (`v3 → v4`), `docker/login-action` (`v3 → v4`), `docker/metadata-action` (`v5 → v6`) et `docker/build-push-action` (`v6 → v7`) pour éliminer les avertissements de dépréciation Node.js 20.
 
 ### Corrigé
+- **Validation de montée de niveau bloquée tant que des points restent à dépenser (`src/components/modals/LevelUpModal.tsx`, `src/hooks/useLevelUpState.ts`)** : désactivation du bouton *Valider le Niveau* (avec info-bulle explicative) et garde dans `handleConfirm` lorsque `pointsToSpend > 0`.
+- **Barre de navigation adaptative (`src/components/Navbar.tsx`, `src/components/NavbarMobileMenu.tsx`)** : suppression des largeurs fixes (`w-[100px] xl:w-28`) qui débordaient de la fenêtre Desktop par défaut (`1300×900`, min `1024×700`) et des tablettes en paysage ; affichage complet en largeurs automatiques dès `1 180 px`, bascule de `Nouveau`/`Ouvrir`/`Sauver` en icônes `w-8 h-8` avec info-bulles sur `1 024–1 179 px`, logo seul et libellé court `PDF` sur tablette portrait (`768–1 023 px`), et menu déroulant accessible (`NavbarMobileMenu`) sous `768 px` (fermeture au clic extérieur et `Échap`).
 - **Aplatissement des paquets Linux dans la GitHub Release Desktop (`.github/workflows/release-desktop.yml`)** : déplacement de tous les artefacts téléchargés (dont les sous-dossiers `deb/`, `rpm/` et `appimage/`) vers `release-flat/` avant le calcul de `SHA256SUMS.txt` et le téléversement via `softprops/action-gh-release@v3`.
 
 ## 0.9.18

@@ -34,6 +34,7 @@ import type {
   PlatformCommands,
 } from "./types";
 import {
+  copyTextToClipboardWeb,
   loadCharacterFileWeb,
   pickPortraitImageFileWeb,
   printCharacterSheetWeb,
@@ -383,6 +384,19 @@ export const commands: PlatformCommands = {
 
   printCharacterSheet(): Promise<Result<null, IpcError>> {
     return printCharacterSheetWeb();
+  },
+
+  async copyCharacterJsonToClipboard(
+    record: CharacterRecord,
+  ): Promise<Result<null, IpcError>> {
+    const wasm = await ensureWasmReady();
+    const serialized = parseResult<string>(
+      wasm.serialize_character_for_clipboard(JSON.stringify(record)),
+    );
+    if (serialized.status === "error") {
+      return serialized;
+    }
+    return copyTextToClipboardWeb(serialized.data);
   },
 
   async encodePortraitWebp(

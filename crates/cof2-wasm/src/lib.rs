@@ -1,5 +1,6 @@
 mod books;
 mod error;
+mod export;
 mod portrait;
 mod progression;
 mod wizard;
@@ -22,6 +23,7 @@ pub fn sync_clock(now_ms: f64) {
 }
 
 pub use books::{get_book_challenge_questions, verify_book_challenge};
+pub use export::serialize_character_for_clipboard;
 pub use portrait::encode_portrait_webp;
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
@@ -42,6 +44,7 @@ pub use wizard::{
 mod tests {
     use super::books::{get_book_challenge_questions_json, verify_book_challenge_json};
     use super::error::MAX_CHARACTER_FILE_BYTES;
+    use super::export::serialize_character_for_clipboard_json;
     use super::portrait::encode_portrait_webp_json;
     use super::progression::{
         apply_level_up_character_json, compute_character_json, get_level_up_context_character_json,
@@ -204,6 +207,26 @@ mod tests {
         let bad_dims = parse_envelope(&encode_portrait_webp_json(&b64, 0, 6));
         assert_eq!(bad_dims["status"], "error");
         assert_eq!(bad_dims["error"]["kind"], "InvalidFormat");
+    }
+
+    #[test]
+    fn serialize_character_for_clipboard_omits_portrait_and_stamps_editor() {
+        let created = parse_envelope(&create_default_character_json());
+        let mut record = created["data"].clone();
+        record["editor"] = serde_json::json!("Autre");
+        record["version"] = serde_json::json!("0.9.16");
+        record["portrait"] = serde_json::json!("data:image/webp;base64,AAA");
+        let record_json = serde_json::to_string(&record).expect("serialize input");
+
+        let res = parse_envelope(&serialize_character_for_clipboard_json(&record_json));
+        assert_eq!(res["status"], "ok");
+        let compact = res["data"].as_str().expect("compact JSON string");
+        assert!(!compact.contains('\n'));
+
+        let parsed: Value = serde_json::from_str(compact).expect("valid compact JSON");
+        assert_eq!(parsed["editor"], cof2_core::APP_EDITOR);
+        assert_eq!(parsed["version"], cof2_core::APP_VERSION);
+        assert!(parsed.get("portrait").is_none());
     }
 
     fn encode_base64(input: &[u8]) -> String {

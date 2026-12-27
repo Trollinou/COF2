@@ -24,6 +24,7 @@ fn create_test_record(profile_id: &str, people_id: &str, level: u8) -> Character
 
     CharacterRecord {
         id: "char-test-1".into(),
+        editor: cof2_core::APP_EDITOR.into(),
         version: "0.8.5".into(),
         updated_at: "2026-11-11T12:00:00Z".into(),
         creation_completed: Some(true),
@@ -1385,4 +1386,58 @@ fn test_scaling_die_demi_elfe_progression() {
     assert_eq!(sheet_l15_r3.scaling_die.effective_step, 5);
     assert_eq!(sheet_l15_r3.scaling_die.next_tier_level, None);
     assert_eq!(sheet_l15_r3.scaling_die.next_tier_label, None);
+}
+
+#[test]
+fn creation_and_migration_stamp_app_editor() {
+    let rules = RulesDatabase::global().expect("rules should load");
+
+    let created = cof2_core::engine::creation::default_character_record(rules);
+    assert_eq!(created.editor, cof2_core::APP_EDITOR);
+
+    let blank = cof2_core::engine::creation::blank_wizard_character_record(rules);
+    assert_eq!(blank.editor, cof2_core::APP_EDITOR);
+
+    let mut legacy = serde_json::to_value(&created).expect("serialize");
+    legacy.as_object_mut().expect("object").remove("editor");
+    let legacy_res = cof2_core::validate_and_migrate_record(&legacy, rules);
+    assert_eq!(legacy_res.character.editor, cof2_core::APP_EDITOR);
+    assert!(
+        legacy_res
+            .warnings
+            .iter()
+            .all(|w| !w.to_lowercase().contains("editor")),
+        "unexpected editor warning: {:?}",
+        legacy_res.warnings
+    );
+
+    let mut third_party = serde_json::to_value(&created).expect("serialize");
+    third_party["editor"] = serde_json::json!("Autre Outil");
+    let third_party_res = cof2_core::validate_and_migrate_record(&third_party, rules);
+    assert_eq!(third_party_res.character.editor, cof2_core::APP_EDITOR);
+    assert!(
+        third_party_res
+            .warnings
+            .iter()
+            .all(|w| !w.to_lowercase().contains("editor")),
+        "unexpected editor warning: {:?}",
+        third_party_res.warnings
+    );
+}
+
+#[test]
+fn serialize_character_for_clipboard_is_compact_stamped_and_omits_portrait() {
+    let mut rec = create_test_record("guerrier", "humain", 1);
+    rec.editor = "Autre Outil".into();
+    rec.portrait = Some("data:image/webp;base64,UklGRh4AAABXRUJQ".into());
+
+    let compact =
+        cof2_core::serialize_character_for_clipboard(&rec).expect("serialize for clipboard");
+    assert!(!compact.contains('\n'));
+    assert!(!compact.contains('\r'));
+
+    let parsed: serde_json::Value = serde_json::from_str(&compact).expect("valid JSON");
+    assert_eq!(parsed["editor"], cof2_core::APP_EDITOR);
+    assert_eq!(parsed["version"], cof2_core::APP_VERSION);
+    assert!(parsed.get("portrait").is_none());
 }

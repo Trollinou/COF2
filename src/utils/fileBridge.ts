@@ -84,6 +84,35 @@ export async function loadCharacterFile(): Promise<{
   }
 }
 
+export async function copyCharacterJsonToClipboard(
+  char: CharacterSheet,
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await commands.copyCharacterJsonToClipboard(char);
+    if (res.status === "error") {
+      return {
+        success: false,
+        message: formatIpcError(
+          res.error,
+          "Erreur lors de la copie dans le presse-papiers",
+        ),
+      };
+    }
+    return {
+      success: true,
+      message: "JSON du personnage copié (sans portrait)",
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message: getErrorMessage(
+        err,
+        "Erreur lors de la copie dans le presse-papiers",
+      ),
+    };
+  }
+}
+
 export async function triggerPrintOrExportPdf(
   _char?: CharacterSheet,
 ): Promise<{ success: boolean; message?: string }> {

@@ -8,6 +8,9 @@ pub mod validation;
 /// Version applicative unique alignée sur `[workspace.package].version` (`Cargo.toml`).
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Identifiant officiel de l'application inscrit dans les fichiers `.cof2`.
+pub const APP_EDITOR: &str = "Le Grimoire d'Osgild";
+
 pub use books::{
     detect_required_books, get_book_challenge_questions, verify_book_challenge,
     BookChallengeAnswer, BookChallengeQuestion, BookChallengeVerification, BookQuestionCheckResult,

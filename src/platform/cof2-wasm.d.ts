@@ -78,4 +78,5 @@ declare module "@cof2-wasm" {
     width: number,
     height: number,
   ): string;
+  export function serialize_character_for_clipboard(recordJson: string): string;
 }

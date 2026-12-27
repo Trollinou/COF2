@@ -21,6 +21,7 @@ specta.workspace = true
 tauri-specta.workspace = true
 specta-typescript.workspace = true
 tauri = { version = "2.13", features = [] }
+tauri-plugin-clipboard-manager = "2"
 tauri-plugin-dialog = "2"
 
 [build-dependencies]

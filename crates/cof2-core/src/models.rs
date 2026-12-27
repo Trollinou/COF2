@@ -651,6 +651,8 @@ pub struct LevelProgressionStep {
 #[serde(default, rename_all = "camelCase")]
 pub struct CharacterRecord {
     pub id: String,
+    #[serde(default = "default_editor")]
+    pub editor: String,
     #[serde(default = "default_version")]
     pub version: String,
     pub updated_at: String,
@@ -745,8 +747,36 @@ pub struct CharacterRecord {
     pub coins: Coins,
 }
 
+fn default_editor() -> String {
+    crate::APP_EDITOR.to_string()
+}
+
 fn default_version() -> String {
     crate::APP_VERSION.to_string()
+}
+
+impl CharacterRecord {
+    /// Met à jour sur place les métadonnées productrices (`editor` et `version`) pour la sauvegarde ou l'export.
+    pub fn stamp_export_metadata(&mut self) {
+        self.editor = crate::APP_EDITOR.to_string();
+        self.version = crate::APP_VERSION.to_string();
+    }
+
+    /// Retourne une copie de la fiche avec `editor` et `version` tamponnés sur l'application courante.
+    pub fn with_export_metadata(&self) -> Self {
+        let mut cloned = self.clone();
+        cloned.stamp_export_metadata();
+        cloned
+    }
+}
+
+/// Sérialise une fiche COF2 en JSON compact (une ligne) avec `editor` et `version` tamponnés et sans la clé `portrait`.
+pub fn serialize_character_for_clipboard(
+    record: &CharacterRecord,
+) -> Result<String, serde_json::Error> {
+    let mut sanitized = record.with_export_metadata();
+    sanitized.portrait = None;
+    serde_json::to_string(&sanitized)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]

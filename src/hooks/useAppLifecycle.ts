@@ -9,6 +9,7 @@ import type { MenuActionType } from "../platform/types";
 
 export const PLACEHOLDER_CHARACTER: CharacterSheet = {
   id: "init",
+  editor: "Le Grimoire d'Osgild",
   version: "1.0.0",
   updatedAt: "",
   creationCompleted: true,

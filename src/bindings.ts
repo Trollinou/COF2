@@ -133,6 +133,17 @@ async loadCharacterFile() : Promise<Result<ComputedCharacterSheet, IpcError>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Sérialise la fiche en JSON compact sans portrait et l'écrit dans le presse-papiers système.
+ */
+async copyCharacterJsonToClipboard(record: CharacterRecord) : Promise<Result<null, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("copy_character_json_to_clipboard", { record }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async printCharacterSheet() : Promise<Result<null, IpcError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("print_character_sheet") };
@@ -187,7 +198,7 @@ export type CapabilityPointsSummary = { totalEarned: number; spent: number; avai
 /**
  * Modèle persistant officiel d'un personnage COF2 (compatible avec les fichiers .cof2)
  */
-export type CharacterRecord = { id: string; version?: string; updatedAt: string; creationCompleted?: boolean | null; name: string; playerName: string; portrait?: string | null; sex: string; age: string; startingAgeCategory?: StartingAgeCategory | null; veryYoungBonus?: VeryYoungBonus | null; height: string; weight: string; physicalTraits: string; languages: string[]; secondaryTalents: string[]; background: string; ideal: string; flaw: string; notes: string; deity?: string | null; divineAbilityReplacedPathId?: string | null; useHistoricalPaths?: boolean | null; wildElfAlias?: boolean | null; expertProfession?: string | null; expertSpecialTalent?: string | null; peopleId: string; profileId: string; profileFamily?: ProfileFamily | null; isHybrid?: boolean | null; secondaryProfileId?: string | null; level: number; baseStats: StatBlock; statArrayPreset?: string | null; racialStatChoices: StatCode[]; racialStatModifiers: StatBlock; manualStatBonuses: StatBlock; selectedPathIds: string[]; acquiredAbilities: AcquiredAbility[]; pathRankChoices: Partial<{ [key in string]: string }>; externalAbilityChoices: Partial<{ [key in string]: AcquiredAbility }>; humanDiversity?: HumanDiversityChoice | null; 
+export type CharacterRecord = { id: string; editor?: string; version?: string; updatedAt: string; creationCompleted?: boolean | null; name: string; playerName: string; portrait?: string | null; sex: string; age: string; startingAgeCategory?: StartingAgeCategory | null; veryYoungBonus?: VeryYoungBonus | null; height: string; weight: string; physicalTraits: string; languages: string[]; secondaryTalents: string[]; background: string; ideal: string; flaw: string; notes: string; deity?: string | null; divineAbilityReplacedPathId?: string | null; useHistoricalPaths?: boolean | null; wildElfAlias?: boolean | null; expertProfession?: string | null; expertSpecialTalent?: string | null; peopleId: string; profileId: string; profileFamily?: ProfileFamily | null; isHybrid?: boolean | null; secondaryProfileId?: string | null; level: number; baseStats: StatBlock; statArrayPreset?: string | null; racialStatChoices: StatCode[]; racialStatModifiers: StatBlock; manualStatBonuses: StatBlock; selectedPathIds: string[]; acquiredAbilities: AcquiredAbility[]; pathRankChoices: Partial<{ [key in string]: string }>; externalAbilityChoices: Partial<{ [key in string]: AcquiredAbility }>; humanDiversity?: HumanDiversityChoice | null; 
 /**
  * Historique des apprentissages niveau par niveau (permet de tracer et de revenir en arrière)
  */

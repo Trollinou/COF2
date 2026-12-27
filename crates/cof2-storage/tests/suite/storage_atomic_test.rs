@@ -22,6 +22,7 @@ fn sample_character(id: &str, name: &str, level: u8) -> CharacterRecord {
 
     CharacterRecord {
         id: id.into(),
+        editor: cof2_core::APP_EDITOR.into(),
         version: "0.8.6".into(),
         updated_at: "2026-11-15T12:00:00Z".into(),
         creation_completed: Some(true),
@@ -436,4 +437,28 @@ fn test_unlocked_books_storage_round_trip_and_monotone_merge() {
         UnlockedBooksStorage::load(&file_path).expect("Rechargement final"),
         merged
     );
+}
+
+#[test]
+fn save_atomic_always_stamps_export_metadata() {
+    let dir = tempdir().expect("tempdir");
+    for incoming_editor in ["", "Roll20"] {
+        let file_path = dir.path().join(format!(
+            "hero_{}.cof2",
+            if incoming_editor.is_empty() {
+                "empty"
+            } else {
+                incoming_editor
+            }
+        ));
+        let mut record = sample_character("hero-editor", "Aldric", 2);
+        record.editor = incoming_editor.into();
+        record.version = "0.9.16".into();
+
+        CharacterStorage::save_atomic(&file_path, &record).expect("save_atomic");
+        let raw = fs::read_to_string(&file_path).expect("read saved file");
+        let parsed: serde_json::Value = serde_json::from_str(&raw).expect("parse saved JSON");
+        assert_eq!(parsed["editor"], cof2_core::APP_EDITOR);
+        assert_eq!(parsed["version"], cof2_core::APP_VERSION);
+    }
 }

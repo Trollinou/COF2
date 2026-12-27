@@ -2,23 +2,6 @@ name: Build & Push Web Docker Image
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - Cargo.toml
-      - Cargo.lock
-      - crates/**
-      - src/**
-      - public/**
-      - index.html
-      - package.json
-      - package-lock.json
-      - vite.config.mts
-      - tsconfig.json
-      - deploy/nginx.conf
-      - .github/workflows/docker-web.yml
     tags:
       - "v*"
   workflow_dispatch:
@@ -53,6 +36,8 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository_owner }}/cof2-web
+          flavor: |
+            latest=auto
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}

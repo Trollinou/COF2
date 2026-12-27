@@ -698,6 +698,20 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
   - Les images sources importées (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, SVG interdit) sont plafonnées à **`10 Mio`** (`MAX_PORTRAIT_SOURCE_BYTES`).
 - **Côté frontend** : `"portrait"` est déclaré dans `NON_MECHANICAL_KEYS` (`src/hooks/useComputedSheet.ts`) afin de ne déclencher aucun recalcul du moteur de règles lors du changement de portrait.
 
+---
+
+## 15. 🏷️ Identifiant d'Éditeur (`CharacterRecord.editor`) & Export Presse-Papiers VTT
+
+- **Champ racine `editor?: string`** (`#[serde(default = "default_editor")]`, valeur officielle `APP_EDITOR = "Le Grimoire d'Osgild"` avec apostrophe ASCII `'`) :
+  - Tamponné systématiquement à la création (`default_character_record`, `blank_wizard_character_record`), à la migration (`validate_and_migrate_record`, sans avertissement sur les fiches `.cof2` antérieures ou tierces), à la sauvegarde disque (`CharacterStorage::save_atomic`, `save_character_file`, `serializeCharacterForExport`) et à la copie presse-papiers.
+  - Le champ `version` est également mis à jour automatiquement sur la version applicative courante (`APP_VERSION` / `__APP_VERSION__`) à chaque sauvegarde `.cof2` et copie presse-papiers via `stamp_export_metadata()` / `with_export_metadata()`, afin d'identifier la version productrice du fichier ou de l'export.
+  - Permet aux outils tiers (ex. fiche COF2 sur Roll20) d'identifier l'application à l'origine du fichier `.cof2`.
+  - Déclaré dans `NON_MECHANICAL_KEYS` (`src/hooks/useComputedSheet.ts`) pour ne déclencher aucun recalcul mécanique.
+- **Export presse-papiers compact sans portrait (`serialize_character_for_clipboard`)** :
+  - Sérialisation centralisée dans `cof2-core` (réutilisée en Desktop par `copy_character_json_to_clipboard` et en Web par `cof2-wasm::serialize_character_for_clipboard`).
+  - Produit un JSON compact sur une seule ligne (`serde_json::to_string`), avec `editor` tamponné à `"Le Grimoire d'Osgild"` et **la clé `"portrait"` totalement omise** (`portrait = None` + `skip_serializing_if = "Option::is_none"`).
+  - Accessible depuis le bouton icône dédié à côté de « Sauver » dans `Navbar` et le menu natif `Édition > Copier le JSON (sans portrait)` (`CmdOrCtrl+Shift+C`), uniquement une fois la création validée (`creationCompleted !== false`), y compris sur une fiche verrouillée en lecture seule.
+
 
 
 

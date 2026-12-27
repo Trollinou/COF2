@@ -498,6 +498,7 @@ fn build_migrated_record(
 
     CharacterRecord {
         id,
+        editor: crate::APP_EDITOR.to_string(),
         version,
         updated_at: opt_str(raw, "updatedAt").unwrap_or(now_iso),
         creation_completed: Some(

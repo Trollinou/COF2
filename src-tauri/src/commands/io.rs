@@ -7,6 +7,7 @@ use cof2_storage::CharacterStorage;
 use std::io::Read;
 use std::path::Path;
 use tauri::State;
+use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 
 const DEFAULT_CHARACTER_FILENAME: &str = "personnage.cof2";
@@ -64,10 +65,11 @@ pub fn sanitize_default_filename(raw: &str) -> String {
 #[specta::specta]
 pub async fn save_character_file(
     app: tauri::AppHandle,
-    record: CharacterRecord,
+    mut record: CharacterRecord,
     default_filename: String,
 ) -> Result<String, IpcError> {
     tauri::async_runtime::spawn_blocking(move || {
+        record.stamp_export_metadata();
         let safe_name = sanitize_default_filename(&default_filename);
         let selected = app
             .dialog()
@@ -88,6 +90,20 @@ pub async fn save_character_file(
     })
     .await
     .map_err(|e| IpcError::Io(e.to_string()))?
+}
+
+/// Sérialise la fiche en JSON compact sans portrait et l'écrit dans le presse-papiers système.
+#[tauri::command]
+#[specta::specta]
+pub fn copy_character_json_to_clipboard(
+    app: tauri::AppHandle,
+    record: CharacterRecord,
+) -> Result<(), IpcError> {
+    let compact_json = cof2_core::serialize_character_for_clipboard(&record)
+        .map_err(|e| IpcError::InvalidFormat(e.to_string()))?;
+    app.clipboard()
+        .write_text(compact_json)
+        .map_err(|e| IpcError::Io(e.to_string()))
 }
 
 #[tauri::command]

@@ -39,7 +39,7 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
 
 6. **Persistance Atomique, Menu Natif & Sécurité Sans Faille** :
    - Sauvegardes atomiques (`.tmp` $\to$ `rename`) garantissant zéro corruption en cas de coupure de courant.
-   - Barre de menu native Tauri v2 (**Fichier** : *Nouveau* `Cmd/Ctrl+N`, *Charger...* `Cmd/Ctrl+O`, *Sauvegarder...* `Cmd/Ctrl+S`, *Imprimer / PDF...* `Cmd/Ctrl+P`, *Options* `Cmd/Ctrl+,`) et détection des modifications non sauvegardées avant tout nouveau personnage ou chargement.
+   - Barre de menu native Tauri v2 (**Fichier** : *Nouveau* `Cmd/Ctrl+N`, *Charger...* `Cmd/Ctrl+O`, *Sauvegarder...* `Cmd/Ctrl+S`, *Imprimer / PDF...* `Cmd/Ctrl+P`, *Options* `Cmd/Ctrl+,` ; **Édition** : *Copier le JSON (sans portrait)* `Cmd/Ctrl+Shift+C`), bouton de copie VTT/Roll20 (avec estampillage automatique de `"editor": "Le Grimoire d'Osgild"` et de `"version"` à chaque sauvegarde ou export), barre de navigation adaptative et détection des modifications non sauvegardées avant tout nouveau personnage ou chargement.
    - 100% hors-ligne (Air-Gapped, `connect-src 'none'`), aucune ressource externe requise.
 
 ---
@@ -70,7 +70,7 @@ Le mode Web est **100 % statique** : le moteur `cof2-core` tourne en WebAssembly
 # Construire et démarrer localement le conteneur Nginx non-root durci
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
-Une image multi-arch (`linux/amd64`, `linux/arm64`) est publiée automatiquement sur `ghcr.io/trollinou/cof2-web:latest` via GitHub Actions (`.github/workflows/docker-web.yml`) à chaque `push` sur `main` ou tag `v*` : sur le serveur, il suffit de retirer/commenter le bloc `build:` dans `deploy/docker-compose.yml` puis d'exécuter `docker compose -f deploy/docker-compose.yml pull && docker compose -f deploy/docker-compose.yml up -d` (sans recompiler). Grâce à `--platform=$BUILDPLATFORM` dans `Dockerfile`, un cross-build manuel `docker buildx build --platform linux/amd64` depuis un Mac Apple Silicon compile aussi en natif.
+Une image multi-arch (`linux/amd64`, `linux/arm64`) est publiée automatiquement sur `ghcr.io/trollinou/cof2-web:latest` via GitHub Actions (`.github/workflows/docker-web.yml`) à chaque tag `v*` (ou déclenchement manuel `workflow_dispatch`) : sur le serveur, il suffit de retirer/commenter le bloc `build:` dans `deploy/docker-compose.yml` puis d'exécuter `docker compose -f deploy/docker-compose.yml pull && docker compose -f deploy/docker-compose.yml up -d` (sans recompiler). Grâce à `--platform=$BUILDPLATFORM` dans `Dockerfile`, un cross-build manuel `docker buildx build --platform linux/amd64` depuis un Mac Apple Silicon compile aussi en natif.
 
 Un exemple de configuration reverse proxy HTTPS est fourni dans `deploy/Caddyfile.example` (et la configuration Nginx/CSP dans `deploy/nginx.conf`).
 

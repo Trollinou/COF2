@@ -452,9 +452,14 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || pointsToSpend > 0}
                   onClick={handleConfirm}
-                  className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition flex items-center space-x-1.5"
+                  title={
+                    pointsToSpend > 0
+                      ? `Dépensez les ${pointsToSpend} point(s) de capacité restant(s) pour valider`
+                      : undefined
+                  }
+                  className="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition flex items-center space-x-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>

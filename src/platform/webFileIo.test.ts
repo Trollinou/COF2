@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CharacterRecord } from "../bindings";
 import {
+  APP_EDITOR,
   MAX_CHARACTER_FILE_BYTES,
+  copyTextToClipboardWeb,
   serializeCharacterForExport,
   stripUtf8Bom,
   validateCharacterFileSize,
@@ -83,6 +85,63 @@ describe("webFileIo helpers", () => {
     const record = makeMinimalRecord();
     const serialized = serializeCharacterForExport(record);
     expect(serialized).toContain('\n  "name": "Éléonore"');
-    expect(JSON.parse(serialized)).toEqual(record);
+    expect(serialized).toContain(
+      `"id": "test-1",\n  "editor": "${APP_EDITOR}",\n  "version": "${__APP_VERSION__}"`,
+    );
+    expect(JSON.parse(serialized)).toEqual({
+      ...record,
+      editor: APP_EDITOR,
+      version: __APP_VERSION__,
+    });
+  });
+
+  it("overrides a third-party editor and outdated version right after id on export", () => {
+    const record = {
+      ...makeMinimalRecord(),
+      editor: "Roll20",
+      version: "0.9.16",
+    };
+    const serialized = serializeCharacterForExport(record);
+    expect(serialized).toContain(
+      `"id": "test-1",\n  "editor": "${APP_EDITOR}",\n  "version": "${__APP_VERSION__}"`,
+    );
+    const parsed = JSON.parse(serialized) as CharacterRecord;
+    expect(parsed.editor).toBe(APP_EDITOR);
+    expect(parsed.version).toBe(__APP_VERSION__);
+    expect(Object.keys(parsed).slice(0, 3)).toEqual([
+      "id",
+      "editor",
+      "version",
+    ]);
+  });
+
+  describe("copyTextToClipboardWeb", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("uses navigator.clipboard.writeText when available", async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", { clipboard: { writeText } });
+
+      const result = await copyTextToClipboardWeb('{"id":"test-1"}');
+      expect(result).toEqual({ status: "ok", data: null });
+      expect(writeText).toHaveBeenCalledWith('{"id":"test-1"}');
+    });
+
+    it("returns an Io error when clipboard API fails and no DOM fallback is available", async () => {
+      const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+      vi.stubGlobal("navigator", { clipboard: { writeText } });
+      vi.stubGlobal("document", undefined);
+
+      const result = await copyTextToClipboardWeb('{"id":"test-1"}');
+      expect(result).toEqual({
+        status: "error",
+        error: {
+          kind: "Io",
+          message: "Impossible de copier dans le presse-papiers.",
+        },
+      });
+    });
   });
 });

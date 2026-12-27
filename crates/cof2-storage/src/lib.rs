@@ -38,10 +38,18 @@ impl CharacterStorage {
         path: P,
         record: &CharacterRecord,
     ) -> Result<(), StorageError> {
-        write_atomic_with(path, |writer| {
-            serde_json::to_writer_pretty(writer, record)?;
-            Ok(())
-        })
+        if record.editor == cof2_core::APP_EDITOR && record.version == cof2_core::APP_VERSION {
+            write_atomic_with(path, |writer| {
+                serde_json::to_writer_pretty(writer, record)?;
+                Ok(())
+            })
+        } else {
+            let stamped = record.with_export_metadata();
+            write_atomic_with(path, |writer| {
+                serde_json::to_writer_pretty(writer, &stamped)?;
+                Ok(())
+            })
+        }
     }
 
     /// Sauvegarde atomique avec création d'une copie de secours `.bak` atomique si le fichier cible existe déjà.

@@ -12,6 +12,7 @@ const computedSheetCache = new Map<string, ComputedCharacterStats>();
 const inFlightComputations = new Map<string, Promise<ComputedCharacterStats>>();
 
 type NonMechanicalKey =
+  | "editor"
   | "version"
   | "updatedAt"
   | "creationCompleted"
@@ -34,6 +35,7 @@ type NonMechanicalKey =
   | "coins";
 
 const NON_MECHANICAL_KEYS: ReadonlySet<string> = new Set<NonMechanicalKey>([
+  "editor",
   "version",
   "updatedAt",
   "creationCompleted",

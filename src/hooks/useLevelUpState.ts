@@ -182,6 +182,12 @@ export function useLevelUpState({
 
   const handleConfirm = async () => {
     if (isSubmitting) return;
+    if (pointsToSpend > 0) {
+      setFeedbackMessage(
+        `Vous devez dépenser vos ${pointsToSpend} point(s) de capacité restant(s) avant de valider le niveau ${newLevel}.`,
+      );
+      return;
+    }
     setIsSubmitting(true);
     setFeedbackMessage(null);
     try {

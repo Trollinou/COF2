@@ -31,9 +31,22 @@ export function validateCharacterFileSize(size: number): IpcError | null {
   return null;
 }
 
+/** Identifiant officiel de l'application inscrit dans les fichiers `.cof2`. */
+export const APP_EDITOR = "Le Grimoire d'Osgild";
+
 /** Sérialise une fiche COF2 au format JSON indenté identique à l'export Desktop. */
 export function serializeCharacterForExport(record: CharacterRecord): string {
-  return JSON.stringify(record, null, 2);
+  const {
+    id,
+    editor: _ignoredEditor,
+    version: _ignoredVersion,
+    ...rest
+  } = record;
+  return JSON.stringify(
+    { id, editor: APP_EDITOR, version: __APP_VERSION__, ...rest },
+    null,
+    2,
+  );
 }
 
 /**
@@ -283,4 +296,56 @@ export async function printCharacterSheetWeb(): Promise<
       },
     };
   }
+}
+
+/**
+ * Copie une chaîne texte dans le presse-papiers du navigateur avec repli `textarea` + `execCommand`.
+ */
+export async function copyTextToClipboardWeb(
+  text: string,
+): Promise<Result<null, IpcError>> {
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function"
+  ) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return { status: "ok", data: null };
+    } catch {
+      // Repli DOM ci-dessous si l'API Clipboard asynchrone est bloquée ou rejetée.
+    }
+  }
+
+  if (typeof document !== "undefined" && document.body) {
+    const textarea = document.createElement("textarea");
+    try {
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied =
+        typeof document.execCommand === "function" &&
+        document.execCommand("copy");
+      if (copied) {
+        return { status: "ok", data: null };
+      }
+    } catch {
+      // Converti en erreur IpcError::Io ci-dessous.
+    } finally {
+      textarea.remove();
+    }
+  }
+
+  return {
+    status: "error",
+    error: {
+      kind: "Io",
+      message: "Impossible de copier dans le presse-papiers.",
+    },
+  };
 }

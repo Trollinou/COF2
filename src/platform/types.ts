@@ -1,6 +1,12 @@
 export type PlatformCommands = typeof import("../bindings").commands;
 
-export type MenuActionType = "new" | "load" | "save" | "print" | "options";
+export type MenuActionType =
+  | "new"
+  | "load"
+  | "save"
+  | "copy-json"
+  | "print"
+  | "options";
 
 export interface PlatformAdapter {
   readonly isDesktop: boolean;

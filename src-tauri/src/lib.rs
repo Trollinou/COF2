@@ -37,6 +37,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::books::sync_unlocked_books,
         commands::io::save_character_file,
         commands::io::load_character_file,
+        commands::io::copy_character_json_to_clipboard,
         commands::io::print_character_sheet,
         commands::io::encode_portrait_webp,
         commands::io::pick_portrait_image_file
@@ -135,6 +136,11 @@ fn build_app_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tau
 
     let file_menu = file_menu_builder.build()?;
 
+    let edit_copy_json =
+        MenuItemBuilder::with_id("edit-copy-json", "Copier le JSON (sans portrait)")
+            .accelerator("CmdOrCtrl+Shift+C")
+            .build(app)?;
+
     let edit_menu = SubmenuBuilder::new(app, "Édition")
         .item(&PredefinedMenuItem::undo(app, Some("Annuler"))?)
         .item(&PredefinedMenuItem::redo(app, Some("Rétablir"))?)
@@ -146,6 +152,8 @@ fn build_app_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tau
             app,
             Some("Tout sélectionner"),
         )?)
+        .separator()
+        .item(&edit_copy_json)
         .build()?;
 
     let window_menu = SubmenuBuilder::new(app, "Fenêtre")
@@ -185,6 +193,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(app_state)
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
@@ -198,6 +207,7 @@ pub fn run() {
                     "file-new" => Some("new"),
                     "file-load" => Some("load"),
                     "file-save" => Some("save"),
+                    "edit-copy-json" => Some("copy-json"),
                     "file-print" => Some("print"),
                     "file-options" => Some("options"),
                     _ => None,
