@@ -1,12 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## 0.9.20
 
 ### Ajouté
 - **Support `grantsMana?: boolean` (défaut `true`) sur les capacités et emprunts externes (`crates/cof2-core/src/{rules.rs,engine/{grants.rs,stats.rs,mod.rs,progression.rs,wizard.rs}}`, `src/types/{compendium.ts,rules.ts}`, `crates/cof2-core/tests/suite/audit_errata_test.rs`)** : distinction entre sorts accordant +1 PM et sorts raciaux/empruntés sans gain de mana (suppression du double-comptage `+2 PM` sur `grantExternalAbility` + `isSpell`), et 3 nouveaux tests d'intégration Rust (unicité des IDs, migration `voie-de-l-expert`, calcul PM `grantsMana`).
 - **7 armes officielles et compléments peuples/compagnons (`src/data/{equipment.json,peoples.json,paths.json}`)** : ajout de `Épieu`, `Lance de cavalerie`, `Pique`, `Trident`, `Couteaux de lancer`, `Javelot` et `Lance-pierre` (**45 armes au total**), ajout de `equipmentRules` / `sizeNotes` pour `demi-ogre`, `minotaure` et `ame-forgee`, et ajout/complétion des blocs `companions[]` sur `voie-du-cavalier` R1, `voie-de-l-ophidien` R5, `voie-du-wolfer` R4 et `voie-du-farfadet` R4.
 
 ### Modifié
+- **Montée de version `0.9.20` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `CHANGELOG.md`)** : passage du workspace Rust et du package frontend en `0.9.20`.
 - **Synchronisation des données JSON avec les éditions révisées COF2 (`src/data/{tables.json,equipment.json,profiles.json,deities.json,paths.json}`, `src/engine/__tests__/compendium.test.ts`, `docs/DATA_MODELS.md`)** : mise à jour des jets 5–20 de `idealsAndFlaws` (`LDB - L1C1`), stats/portées/prix LDB des armes (`arbalete-poing`, `arbalete-legere`, `lance`, `vivelame`, `mousquet`, `dague`, `hachette`, `epee-batarde` et prix manquants ; `marteau-guerre`/`hache-armes`/`masse-armes` conservés à l'identique), nettoyages `druide`/`arquebusier` et compléments `parangon`/`psionique`, symboles `denora` (`Une main`)/`guardal` (`Un bouclier`) et alignement `hellion` (`evil` → 30 protectrices / 22 maléfiques), 6 fiches compagnons (`Familier`, `Petit compagnon`, `Démon`, `Zombie`, `Loup` lycanthrope, `Garde personnel`) + stats du `Worg`, 14 précisions textuelles et suppression des 20 renvois de pages dans `paths.json` ; mise à jour de `docs/DATA_MODELS.md` (`+5 discrétion`, `grantsMana`, compteurs divinités).
 
 ### Corrigé
