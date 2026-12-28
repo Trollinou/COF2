@@ -13,7 +13,7 @@ pub const PATH_VOIE_DES_PLAINES: &str = "voie-des-plaines";
 pub const PATH_VOIE_DE_L_ELFE_SYLVAIN: &str = "voie-de-l-elfe-sylvain";
 pub const PATH_VOIE_DU_COURTISAN: &str = "voie-du-courtisan";
 pub const PATH_VOIE_DE_L_ERUDIT: &str = "voie-de-l-erudit";
-pub const PATH_VOIE_DE_L_EXPERT: &str = "voie-de-l-expert";
+pub const PATH_VOIE_DE_L_EXPERT: &str = "voie-de-l-expert-professionnel";
 pub const PATH_VOIE_DE_L_HOMME_DU_PEUPLE: &str = "voie-de-l-homme-du-peuple";
 pub const PATH_VOIE_DE_L_HOMME_D_ARMES: &str = "voie-de-l-homme-d-armes";
 pub const PATH_VOIE_DU_MISEREUX: &str = "voie-du-misereux";
@@ -23,7 +23,7 @@ pub const PATH_VOIE_DU_NOMADE: &str = "voie-du-nomade";
 pub(crate) const KEY_SECONDE_PEAU: &str = "voie-de-l-homme-d-armes_2";
 pub(crate) const KEY_ERUDIT_R1: &str = "voie-de-l-erudit_1";
 pub(crate) const KEY_ERUDIT_R3: &str = "voie-de-l-erudit_3";
-pub(crate) const KEY_EXPERT_R3: &str = "voie-de-l-expert_3";
+pub(crate) const KEY_EXPERT_R3: &str = "voie-de-l-expert-professionnel_3";
 
 pub fn is_historical_geo_path(path_id: &str, rules: &RulesDatabase) -> bool {
     rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::HistoricalGeo)

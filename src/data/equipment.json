@@ -33,7 +33,9 @@
       "price": "4 pa",
       "type": "armor",
       "equivalentArmorId": "cuir-simple",
-      "restrictedToPeopleIds": ["satyre"],
+      "restrictedToPeopleIds": [
+        "satyre"
+      ],
       "notes": "Pas de malus en natation, mais doit être réparée après chaque combat ou perd 1 en DEF."
     },
     {
@@ -104,8 +106,12 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["mains-nues", "legere"],
-      "notes": "DM temporaires"
+      "tags": [
+        "mains-nues",
+        "legere"
+      ],
+      "notes": "DM temporaires",
+      "price": "-"
     },
     {
       "id": "baton",
@@ -117,8 +123,13 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["baton", "deux-mains", "outil"],
-      "notes": "Arme à deux mains"
+      "tags": [
+        "baton",
+        "deux-mains",
+        "outil"
+      ],
+      "notes": "Arme à deux mains",
+      "price": "-"
     },
     {
       "id": "baton-ferre",
@@ -130,8 +141,13 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["baton", "deux-mains", "outil"],
-      "notes": "Arme à deux mains"
+      "tags": [
+        "baton",
+        "deux-mains",
+        "outil"
+      ],
+      "notes": "Arme à deux mains",
+      "price": "2 pa"
     },
     {
       "id": "dague",
@@ -141,11 +157,18 @@
       "maxDamageDice": 4,
       "critMin": 20,
       "damageType": "Perforants",
-      "range": "Contact (ou lancer 10 m)",
-      "throwRange": "10 m",
+      "range": "Contact (ou lancer 5 m)",
+      "throwRange": "5 m",
       "hands": 1,
-      "tags": ["legere", "lancer", "escrime", "duelliste", "danseur"],
-      "notes": "Arme légère, peut être lancée"
+      "tags": [
+        "legere",
+        "lancer",
+        "escrime",
+        "duelliste",
+        "danseur"
+      ],
+      "notes": "Arme légère, peut être lancée",
+      "price": "3 pa"
     },
     {
       "id": "epee-courte",
@@ -157,8 +180,15 @@
       "damageType": "Perforants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["legere", "epee", "escrime", "duelliste", "danseur"],
-      "notes": "Arme légère"
+      "tags": [
+        "legere",
+        "epee",
+        "escrime",
+        "duelliste",
+        "danseur"
+      ],
+      "notes": "Arme légère",
+      "price": "5 pa"
     },
     {
       "id": "epee-longue",
@@ -170,22 +200,32 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["epee", "duelliste", "danseur"],
-      "notes": "Arme standard"
+      "tags": [
+        "epee",
+        "duelliste",
+        "danseur"
+      ],
+      "notes": "Arme standard",
+      "price": "6 pa"
     },
     {
       "id": "epee-batarde",
       "name": "Épée bâtarde",
       "category": "contact",
-      "damage": "1d8 / 1d12",
+      "damage": "1d8",
       "twoHandedDamage": "1d12",
       "maxDamageDice": 8,
       "critMin": 20,
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["epee", "polyvalente", "danseur"],
-      "notes": "1d8 à 1 main, 1d12 à 2 mains"
+      "tags": [
+        "epee",
+        "polyvalente",
+        "danseur"
+      ],
+      "notes": "1d8 à 1 main, 1d12 à 2 mains",
+      "price": "9 pa"
     },
     {
       "id": "epee-deux-mains",
@@ -197,9 +237,14 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["epee", "deux-mains", "danseur"],
+      "tags": [
+        "epee",
+        "deux-mains",
+        "danseur"
+      ],
       "smallRaceReplacementId": "epee-longue",
-      "notes": "Arme à deux mains"
+      "notes": "Arme à deux mains",
+      "price": "10 pa"
     },
     {
       "id": "hachette",
@@ -209,11 +254,17 @@
       "maxDamageDice": 6,
       "critMin": 20,
       "damageType": "Tranchants",
-      "range": "Contact (ou lancer 10 m)",
-      "throwRange": "10 m",
+      "range": "Contact (ou lancer 5 m)",
+      "throwRange": "5 m",
       "hands": 1,
-      "tags": ["legere", "lancer", "hache", "outil"],
-      "notes": "Arme légère"
+      "tags": [
+        "legere",
+        "lancer",
+        "hache",
+        "outil"
+      ],
+      "notes": "Arme légère",
+      "price": "2 pa"
     },
     {
       "id": "hache-armes",
@@ -225,7 +276,9 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["hache"],
+      "tags": [
+        "hache"
+      ],
       "notes": ""
     },
     {
@@ -238,9 +291,13 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["hache", "deux-mains"],
+      "tags": [
+        "hache",
+        "deux-mains"
+      ],
       "smallRaceReplacementId": "hache-armes",
-      "notes": "Arme à deux mains"
+      "notes": "Arme à deux mains",
+      "price": "10 pa"
     },
     {
       "id": "masse-armes",
@@ -252,7 +309,9 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["masse"],
+      "tags": [
+        "masse"
+      ],
       "notes": ""
     },
     {
@@ -265,7 +324,10 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["marteau", "outil"],
+      "tags": [
+        "marteau",
+        "outil"
+      ],
       "notes": ""
     },
     {
@@ -278,22 +340,37 @@
       "damageType": "Perforants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["legere", "epee", "escrime", "duelliste"],
+      "tags": [
+        "legere",
+        "epee",
+        "escrime",
+        "duelliste"
+      ],
       "smallRaceReplacementId": "epee-courte",
-      "notes": "Arme légère, critique 19-20"
+      "notes": "Arme légère, critique 19-20",
+      "price": "6 pa"
     },
     {
       "id": "lance",
       "name": "Lance",
       "category": "contact",
-      "damage": "1d8",
-      "maxDamageDice": 8,
+      "damage": "1d6",
+      "maxDamageDice": 10,
       "critMin": 20,
       "damageType": "Perforants",
-      "range": "Contact / Allonge",
-      "hands": 2,
-      "tags": ["lance", "allonge", "deux-mains", "danseur"],
-      "notes": "Allonge"
+      "range": "Contact (ou lancer 10 m)",
+      "hands": 1,
+      "tags": [
+        "lance",
+        "allonge",
+        "polyvalente",
+        "lancer",
+        "danseur"
+      ],
+      "notes": "Arme à une ou deux mains (1d6 à 1 main, 1d10 à 2 mains ; portée de lancer 10 m)",
+      "price": "4 pa",
+      "twoHandedDamage": "1d10",
+      "throwRange": "10 m"
     },
     {
       "id": "arc-court",
@@ -305,8 +382,12 @@
       "damageType": "Perforants",
       "range": "30 m",
       "hands": 2,
-      "tags": ["arc", "deux-mains"],
-      "notes": "Arme à deux mains"
+      "tags": [
+        "arc",
+        "deux-mains"
+      ],
+      "notes": "Arme à deux mains",
+      "price": "4 pa"
     },
     {
       "id": "arc-long",
@@ -318,22 +399,30 @@
       "damageType": "Perforants",
       "range": "50 m",
       "hands": 2,
-      "tags": ["arc", "deux-mains"],
+      "tags": [
+        "arc",
+        "deux-mains"
+      ],
       "smallRaceReplacementId": "arc-court",
-      "notes": "Arme à deux mains"
+      "notes": "Arme à deux mains",
+      "price": "8 pa"
     },
     {
       "id": "arbalete-legere",
       "name": "Arbalète légère",
       "category": "distance",
-      "damage": "1d8",
-      "maxDamageDice": 8,
+      "damage": "2d4",
+      "maxDamageDice": 4,
       "critMin": 20,
       "damageType": "Perforants",
-      "range": "40 m",
+      "range": "30 m",
       "hands": 2,
-      "tags": ["arbalete", "deux-mains"],
-      "notes": "Rechargement 1 action de mouvement"
+      "tags": [
+        "arbalete",
+        "deux-mains"
+      ],
+      "notes": "Nécessite une action de mouvement pour être rechargée, arme tenue à deux mains",
+      "price": "10 pa"
     },
     {
       "id": "arbalete-lourde",
@@ -345,22 +434,30 @@
       "damageType": "Perforants",
       "range": "60 m",
       "hands": 2,
-      "tags": ["arbalete", "deux-mains"],
+      "tags": [
+        "arbalete",
+        "deux-mains"
+      ],
       "smallRaceReplacementId": "arbalete-legere",
-      "notes": "Rechargement 1 action limitée"
+      "notes": "Rechargement 1 action limitée",
+      "price": "15 pa"
     },
     {
       "id": "arbalete-poing",
       "name": "Arbalète de poing",
       "category": "distance",
-      "damage": "1d4",
-      "maxDamageDice": 4,
+      "damage": "1d6",
+      "maxDamageDice": 6,
       "critMin": 20,
       "damageType": "Perforants",
-      "range": "15 m",
+      "range": "10 m",
       "hands": 1,
-      "tags": ["arbalete", "legere"],
-      "notes": "Arme légère"
+      "tags": [
+        "arbalete",
+        "legere"
+      ],
+      "notes": "Action de mouvement pour être rechargée",
+      "price": "8 pa"
     },
     {
       "id": "fronde",
@@ -372,8 +469,12 @@
       "damageType": "Contondants",
       "range": "20 m",
       "hands": 1,
-      "tags": ["fronde", "legere"],
-      "notes": "Munitions faciles à trouver"
+      "tags": [
+        "fronde",
+        "legere"
+      ],
+      "notes": "Munitions faciles à trouver",
+      "price": "-"
     },
     {
       "id": "petoire",
@@ -385,22 +486,29 @@
       "damageType": "Perforants",
       "range": "20 m",
       "hands": 1,
-      "tags": ["poudre"],
-      "notes": "Arme à poudre, bruit et fumée"
+      "tags": [
+        "poudre"
+      ],
+      "notes": "Arme à poudre, bruit et fumée",
+      "price": "50 pa"
     },
     {
       "id": "mousquet",
       "name": "Mousquet",
       "category": "distance",
-      "damage": "2d8",
-      "maxDamageDice": 16,
+      "damage": "2d6",
+      "maxDamageDice": 12,
       "critMin": 20,
       "damageType": "Perforants",
-      "range": "40 m",
+      "range": "50 m",
       "hands": 2,
-      "tags": ["poudre", "deux-mains"],
+      "tags": [
+        "poudre",
+        "deux-mains"
+      ],
       "smallRaceReplacementId": "petoire",
-      "notes": "Arme à poudre, arme à deux mains"
+      "notes": "Arme à poudre, nécessite une action limitée pour être rechargée, arme tenue à deux mains",
+      "price": "100 pa"
     },
     {
       "id": "sabre-court",
@@ -412,7 +520,12 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["legere", "sabre", "escrime", "danseur"],
+      "tags": [
+        "legere",
+        "sabre",
+        "escrime",
+        "danseur"
+      ],
       "price": "10 pa",
       "notes": "Dé explosif, critique 19-20, arme légère (main secondaire), difficulté de forge +3"
     },
@@ -420,14 +533,18 @@
       "id": "sabre-droit",
       "name": "Sabre droit",
       "category": "contact",
-      "damage": "1d6° / 1d8°",
+      "damage": "1d6°",
       "twoHandedDamage": "1d8°",
       "maxDamageDice": 6,
       "critMin": 19,
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["sabre", "polyvalente", "danseur"],
+      "tags": [
+        "sabre",
+        "polyvalente",
+        "danseur"
+      ],
       "price": "15 pa",
       "notes": "1d6° à 1 main, 1d8° à 2 mains, dé explosif, critique 19-20, difficulté de forge +3"
     },
@@ -435,14 +552,20 @@
       "id": "vivelame",
       "name": "Vivelame",
       "category": "contact",
-      "damage": "1d8",
-      "maxDamageDice": 8,
+      "damage": "1d10",
+      "maxDamageDice": 10,
       "critMin": 19,
       "damageType": "Tranchants",
       "range": "Contact",
-      "hands": 1,
-      "tags": ["sabre", "duelliste", "danseur"],
-      "notes": "Arme de maître parangon, critique 19-20"
+      "hands": 2,
+      "tags": [
+        "sabre",
+        "deux-mains",
+        "duelliste",
+        "danseur"
+      ],
+      "notes": "Arme à deux mains, critique sur 19-20",
+      "price": "15 pa"
     },
     {
       "id": "bola",
@@ -454,7 +577,9 @@
       "damageType": "-",
       "range": "10 m",
       "hands": 1,
-      "tags": ["lancer"],
+      "tags": [
+        "lancer"
+      ],
       "price": "2 pa",
       "notes": "Portée 10 m, immobilisation (AGI diff. 10, sinon 1 action L avec mains ou 1d6 rounds)"
     },
@@ -468,7 +593,9 @@
       "damageType": "Contondants",
       "range": "Contact (3 m)",
       "hands": 1,
-      "tags": ["allonge"],
+      "tags": [
+        "allonge"
+      ],
       "attackStat": "AGI",
       "damageStat": null,
       "price": "2 pa",
@@ -484,7 +611,9 @@
       "damageType": "Tranchants",
       "range": "Contact (3 m)",
       "hands": 1,
-      "tags": ["allonge"],
+      "tags": [
+        "allonge"
+      ],
       "attackStat": "AGI",
       "damageStat": null,
       "price": "4 pa",
@@ -500,7 +629,10 @@
       "damageType": "Perforants et Tranchants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["deux-mains", "outil"],
+      "tags": [
+        "deux-mains",
+        "outil"
+      ],
       "price": "7 pa",
       "notes": "Arme à 2 mains, FOR mini +1 (sinon dé malus), critique 18-20 vs plaque et cuirasses, DM × 2 contre structures en pierre"
     },
@@ -528,7 +660,10 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["baton", "deux-mains"],
+      "tags": [
+        "baton",
+        "deux-mains"
+      ],
       "damageStat": "AGI",
       "price": "4 pa",
       "notes": "Arme à 2 mains, échec critique 1-2 (1 DM à l'utilisateur), bonus AGI aux DM"
@@ -571,7 +706,9 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["deux-mains"],
+      "tags": [
+        "deux-mains"
+      ],
       "price": "8 pa",
       "notes": "Arme à 2 mains ; 1/combat, relance le dé d'une attaque ratée contre un adversaire avec bouclier ou arme"
     },
@@ -585,7 +722,9 @@
       "damageType": "Tranchants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["deux-mains"],
+      "tags": [
+        "deux-mains"
+      ],
       "price": "4 pa",
       "notes": "Arme à 2 mains"
     },
@@ -599,7 +738,9 @@
       "damageType": "Contondants",
       "range": "Contact",
       "hands": 2,
-      "tags": ["deux-mains"],
+      "tags": [
+        "deux-mains"
+      ],
       "price": "6 pa",
       "notes": "Arme à 2 mains"
     },
@@ -613,10 +754,137 @@
       "damageType": "Perforants",
       "range": "Contact",
       "hands": 1,
-      "tags": ["legere", "escrime", "duelliste", "danseur"],
+      "tags": [
+        "legere",
+        "escrime",
+        "duelliste",
+        "danseur"
+      ],
       "damageStat": null,
       "price": "1 pa",
       "notes": "Arme légère ; pas de FOR aux DM, mais (1d6 + AGI) DM si adversaire surpris (taille P ou M)"
+    },
+    {
+      "id": "epieu",
+      "name": "Épieu",
+      "category": "contact",
+      "damage": "1d6",
+      "twoHandedDamage": "1d10",
+      "maxDamageDice": 10,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "Contact",
+      "hands": 1,
+      "tags": [
+        "lance",
+        "polyvalente"
+      ],
+      "price": "4 pa",
+      "notes": "Arme à une ou deux mains (1d6 à 1 main, 1d10 à 2 mains)"
+    },
+    {
+      "id": "lance-de-cavalerie",
+      "name": "Lance de cavalerie",
+      "category": "contact",
+      "damage": "2d6",
+      "maxDamageDice": 12,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "Contact",
+      "hands": 1,
+      "tags": [
+        "lance",
+        "allonge"
+      ],
+      "price": "8 pa",
+      "notes": "Dé malus au contact"
+    },
+    {
+      "id": "pique",
+      "name": "Pique",
+      "category": "contact",
+      "damage": "1d10",
+      "maxDamageDice": 10,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "Contact (allonge)",
+      "hands": 2,
+      "tags": [
+        "lance",
+        "deux-mains",
+        "allonge"
+      ],
+      "price": "5 pa",
+      "notes": "Arme à deux mains, DM doublés contre une créature de grande taille qui charge"
+    },
+    {
+      "id": "trident",
+      "name": "Trident",
+      "category": "contact",
+      "damage": "1d6",
+      "twoHandedDamage": "1d10",
+      "maxDamageDice": 10,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "Contact",
+      "hands": 1,
+      "tags": [
+        "lance",
+        "polyvalente"
+      ],
+      "price": "4 pa",
+      "notes": "À 2 mains : +2 aux tests de manœuvres (bloquer, désarmer, repousser, renverser) et +1 DEF au contact"
+    },
+    {
+      "id": "couteaux-de-lancer",
+      "name": "Couteaux de lancer",
+      "category": "distance",
+      "damage": "1d4",
+      "maxDamageDice": 4,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "10 m",
+      "hands": 1,
+      "tags": [
+        "legere",
+        "lancer"
+      ],
+      "price": "3 pa",
+      "notes": ""
+    },
+    {
+      "id": "javelot",
+      "name": "Javelot",
+      "category": "distance",
+      "damage": "1d6",
+      "maxDamageDice": 6,
+      "critMin": 20,
+      "damageType": "Perforants",
+      "range": "20 m",
+      "hands": 1,
+      "tags": [
+        "lance",
+        "lancer"
+      ],
+      "price": "1 pa",
+      "notes": ""
+    },
+    {
+      "id": "lance-pierre",
+      "name": "Lance-pierre",
+      "category": "distance",
+      "damage": "1d3",
+      "maxDamageDice": 3,
+      "critMin": 20,
+      "damageType": "Contondants",
+      "range": "10 m",
+      "hands": 1,
+      "tags": [
+        "fronde",
+        "legere"
+      ],
+      "price": "1 pc",
+      "notes": ""
     }
   ],
   "startingAdventurerKit": [
@@ -629,24 +897,126 @@
     "Bourse de 2d6 pa"
   ],
   "adventurerGear": [
-    { "id": "briquet-silex", "name": "Briquet à silex", "price": "1 pa", "category": "materiel" },
-    { "id": "carquois-fleches", "name": "Carquois de 20 flèches", "price": "3 pa", "category": "materiel" },
-    { "id": "corde-15m", "name": "Corde 15 m", "price": "2 pa", "category": "materiel" },
-    { "id": "couverture", "name": "Couverture", "price": "1 pa", "category": "materiel" },
-    { "id": "grappin", "name": "Grappin", "price": "2 pa", "category": "materiel" },
-    { "id": "lanterne-huile", "name": "Lanterne à huile", "price": "3 pa", "category": "materiel", "notes": "Rayon 10 m pendant 6 h (1 dose d'huile)" },
-    { "id": "materiel-ecriture", "name": "Matériel d'écriture", "price": "5 pa", "category": "materiel" },
-    { "id": "huile-lanterne", "name": "Huile pour lanterne", "price": "1 pa", "category": "materiel", "notes": "1 dose = 6 h d'éclairage" },
-    { "id": "torches-x3", "name": "Torches (x3)", "price": "1 pa", "category": "materiel", "notes": "Rayon 10 m pendant 1 h par torche" },
-    { "id": "outils-crochetage", "name": "Outils de crochetage", "price": "5 pa", "category": "materiel", "notes": "Sans ces outils, pénalité -10 aux tests d'AGI (Crocheter)" },
-    { "id": "potion-soins", "name": "Potion de Soins (1d4° PV)", "price": "10 pa", "category": "materiel", "notes": "Max 1 potion par récupération rapide (30 min)" },
-    { "id": "ration-semaine", "name": "Ration (1 semaine)", "price": "4 pa", "category": "materiel" },
-    { "id": "sac-a-dos", "name": "Sac à dos", "price": "1 pa", "category": "materiel" },
-    { "id": "mule-ane", "name": "Mule ou âne", "price": "25 pa", "category": "monture" },
-    { "id": "poney", "name": "Poney", "price": "50 pa", "category": "monture" },
-    { "id": "cheval-selle", "name": "Cheval de selle", "price": "100 pa", "category": "monture", "notes": "Dé malus aux actions en combat en selle" },
-    { "id": "cheval-guerre", "name": "Cheval de guerre", "price": "300 pa", "category": "monture", "notes": "Apte au combat, attaque +4" },
-    { "id": "carriole", "name": "Carriole", "price": "50 pa", "category": "monture" },
-    { "id": "chariot", "name": "Chariot", "price": "90 pa", "category": "monture" }
+    {
+      "id": "briquet-silex",
+      "name": "Briquet à silex",
+      "price": "1 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "carquois-fleches",
+      "name": "Carquois de 20 flèches",
+      "price": "3 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "corde-15m",
+      "name": "Corde 15 m",
+      "price": "2 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "couverture",
+      "name": "Couverture",
+      "price": "1 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "grappin",
+      "name": "Grappin",
+      "price": "2 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "lanterne-huile",
+      "name": "Lanterne à huile",
+      "price": "3 pa",
+      "category": "materiel",
+      "notes": "Rayon 10 m pendant 6 h (1 dose d'huile)"
+    },
+    {
+      "id": "materiel-ecriture",
+      "name": "Matériel d'écriture",
+      "price": "5 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "huile-lanterne",
+      "name": "Huile pour lanterne",
+      "price": "1 pa",
+      "category": "materiel",
+      "notes": "1 dose = 6 h d'éclairage"
+    },
+    {
+      "id": "torches-x3",
+      "name": "Torches (x3)",
+      "price": "1 pa",
+      "category": "materiel",
+      "notes": "Rayon 10 m pendant 1 h par torche"
+    },
+    {
+      "id": "outils-crochetage",
+      "name": "Outils de crochetage",
+      "price": "5 pa",
+      "category": "materiel",
+      "notes": "Sans ces outils, pénalité -10 aux tests d'AGI (Crocheter)"
+    },
+    {
+      "id": "potion-soins",
+      "name": "Potion de Soins (1d4° PV)",
+      "price": "10 pa",
+      "category": "materiel",
+      "notes": "Max 1 potion par récupération rapide (30 min)"
+    },
+    {
+      "id": "ration-semaine",
+      "name": "Ration (1 semaine)",
+      "price": "4 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "sac-a-dos",
+      "name": "Sac à dos",
+      "price": "1 pa",
+      "category": "materiel"
+    },
+    {
+      "id": "mule-ane",
+      "name": "Mule ou âne",
+      "price": "25 pa",
+      "category": "monture"
+    },
+    {
+      "id": "poney",
+      "name": "Poney",
+      "price": "50 pa",
+      "category": "monture"
+    },
+    {
+      "id": "cheval-selle",
+      "name": "Cheval de selle",
+      "price": "100 pa",
+      "category": "monture",
+      "notes": "Dé malus aux actions en combat en selle"
+    },
+    {
+      "id": "cheval-guerre",
+      "name": "Cheval de guerre",
+      "price": "300 pa",
+      "category": "monture",
+      "notes": "Apte au combat, attaque +4"
+    },
+    {
+      "id": "carriole",
+      "name": "Carriole",
+      "price": "50 pa",
+      "category": "monture"
+    },
+    {
+      "id": "chariot",
+      "name": "Chariot",
+      "price": "90 pa",
+      "category": "monture"
+    }
   ]
 }

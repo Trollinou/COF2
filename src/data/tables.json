@@ -110,83 +110,83 @@
     },
     {
       "roll": 5,
-      "ideal": "Curiosité",
-      "flaw": "Distrait"
+      "ideal": "Égalité",
+      "flaw": "Colérique"
     },
     {
       "roll": 6,
-      "ideal": "Devoir",
-      "flaw": "Dogmatique"
+      "ideal": "Éducation",
+      "flaw": "Distrait"
     },
     {
       "roll": 7,
-      "ideal": "Fidélité",
-      "flaw": "Égoïste"
+      "ideal": "Fraternité",
+      "flaw": "Dragueur"
     },
     {
       "roll": 8,
-      "ideal": "Franchise",
-      "flaw": "Grossier"
+      "ideal": "Frugalité",
+      "flaw": "Fanfaron"
     },
     {
       "roll": 9,
       "ideal": "Générosité",
-      "flaw": "Hâbleur"
+      "flaw": "Gourmand"
     },
     {
       "roll": 10,
-      "ideal": "Honneur",
-      "flaw": "Impulsif"
+      "ideal": "Honnêteté",
+      "flaw": "Grossier"
     },
     {
       "roll": 11,
-      "ideal": "Humble",
-      "flaw": "Intolérant"
+      "ideal": "Honneur",
+      "flaw": "Impatient"
     },
     {
       "roll": 12,
-      "ideal": "Indépendance",
-      "flaw": "Jaloux"
+      "ideal": "Humilité",
+      "flaw": "Indécis"
     },
     {
       "roll": 13,
       "ideal": "Justice",
-      "flaw": "Manipulateur"
-    },
-    {
-      "roll": 14,
-      "ideal": "Loyauté",
       "flaw": "Menteur"
     },
     {
+      "roll": 14,
+      "ideal": "Liberté",
+      "flaw": "Orgueilleux"
+    },
+    {
       "roll": 15,
-      "ideal": "Patience",
-      "flaw": "Moqueur"
+      "ideal": "Loyauté",
+      "flaw": "Paranoïaque"
     },
     {
       "roll": 16,
-      "ideal": "Pitié",
-      "flaw": "Naïf"
-    },
-    {
-      "roll": 17,
-      "ideal": "Prudence",
+      "ideal": "Pacifisme",
       "flaw": "Paresseux"
     },
     {
+      "roll": 17,
+      "ideal": "Protection",
+      "flaw": "Phobie (au choix)"
+    },
+    {
       "roll": 18,
-      "ideal": "Respect",
-      "flaw": "Rancunier"
+      "ideal": "Sens du sacrifice",
+      "flaw": "Timide"
     },
     {
       "roll": 19,
-      "ideal": "Sincérité",
-      "flaw": "Superstitieux"
+      "ideal": "Solidarité",
+      "flaw": "Violent"
     },
     {
       "roll": 20,
-      "ideal": "Tempérance",
-      "flaw": "Vantard"
+      "ideal": "Vérité",
+      "flaw": "Voleur"
     }
   ],
   "profileFamilies": {

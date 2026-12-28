@@ -623,9 +623,16 @@ fn validate_step_6_identity(
             && rules.profiles.contains_key(&record.profile_id)
         {
             let effective_abilities = resolve_effective_abilities(record, rules);
+            let no_mana_granted = std::collections::HashSet::new();
             let no_magic = crate::models::StatBlock::default();
-            let stat_decomp =
-                stats::compute_stats(record, people, &effective_abilities, &no_magic, rules);
+            let stat_decomp = stats::compute_stats(
+                record,
+                people,
+                &effective_abilities,
+                &no_mana_granted,
+                &no_magic,
+                rules,
+            );
             let stat_int = stat_decomp.final_stats.get(StatCode::INT);
             let languages_info = languages::compute_languages_info(record, people, stat_int);
             let remaining = languages_info.bonus_language_slots - languages_info.used_bonus_slots;

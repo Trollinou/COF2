@@ -1,4 +1,6 @@
 use crate::engine::bonuses::CollectedBonus;
+use std::collections::HashSet;
+
 use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord, StatBlock, StatCode, WeaponModifierRule};
 use crate::rules::{
@@ -207,6 +209,7 @@ pub(crate) fn compute_stats<'a>(
     record: &CharacterRecord,
     people: &PeopleStatic,
     effective_abilities: &[AcquiredAbility],
+    no_mana_granted: &HashSet<(String, u8)>,
     magic_bonus_stats: &StatBlock,
     rules: &'a RulesDatabase,
 ) -> StatDecomposition<'a> {
@@ -224,7 +227,12 @@ pub(crate) fn compute_stats<'a>(
     for acq in effective_abilities {
         if let Some(path) = rules.paths.get(&acq.path_id) {
             if let Some(rank_data) = get_effective_rank(record, &acq.path_id, acq.rank, rules) {
-                if rank_data.is_spell {
+                if rank_data.is_spell
+                    && rank_data.grants_mana
+                    && !no_mana_granted
+                        .iter()
+                        .any(|(pid, r)| pid == &acq.path_id && *r == acq.rank)
+                {
                     spell_count += 1;
                 }
                 if let Some(ref mods) = rank_data.modifiers {

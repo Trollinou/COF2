@@ -536,7 +536,13 @@
     "defaultLanguages": "Commun",
     "interpretationTip": "Curieux et avide de découvertes, vous cherchez à comprendre le monde et avez développé un talent artistique particulier (calligraphie, dessin, conte...).",
     "racialPathId": "voie-de-l-ame-forgee",
-    "equipmentRules": null,
+    "equipmentRules": {
+      "sizeNotes": [
+        "Créature non vivante : n'a pas besoin de boire, manger ni respirer ; doit rêver 4 h/jour (sinon -1 cumulatif aux tests). Immunisée aux poisons et maladies. Incapable de nager (marche au fond de l'eau, terrain difficile).",
+        "Soins magiques (sorts, potions, etc.) divisés par deux ; réparable par un forgesort capable de réparer un golem (2 fois plus lentement)."
+      ],
+      "summary": "Créature non vivante : immunisée poisons/maladies, rêve 4 h/jour, ne nage pas. Soins magiques divisés par 2 ; réparable par un forgesort."
+    },
     "names": {
       "masculine": [
         "Abattoir",
@@ -666,7 +672,13 @@
     "defaultLanguages": "Commun, Noir parlé",
     "interpretationTip": "Vous luttez farouchement pour rester courtois, raffiné et poli afin de ne pas céder à vos pulsions sanguinaires. Vous adorez les plaisirs gargantuesques de la table.",
     "racialPathId": "voie-du-demi-ogre",
-    "equipmentRules": null,
+    "equipmentRules": {
+      "sizeNotes": [
+        "Taille grande (résistance à la saisie, etc.). Peut manier à 1 main les épées bâtardes et épées à 2 mains (1d12 DM) et utiliser des armes à 2 mains de grande taille (2d8 DM).",
+        "Espaces à taille humaine : -1 aux tests de FOR, d'AGI et d'attaque. Espaces exigus : malus égal à la FOR et armes à 2 mains interdites."
+      ],
+      "summary": "Taille grande : épées bâtardes / à 2 mains maniables à 1 main (1d12 DM), armes 2 mains grande taille (2d8 DM). -1 FOR/AGI/ATQ en bâtiment humain ; malus = FOR et pas d'arme à 2 mains en espace exigu."
+    },
     "names": {
       "masculine": [
         "Ambroise",
@@ -1235,7 +1247,13 @@
     "defaultLanguages": "Commun",
     "interpretationTip": "Taciturne, borné et susceptible face aux provocations, mais d'une orientation sans faille et loyal envers ceux qui respectent votre force.",
     "racialPathId": "voie-du-minotaure",
-    "equipmentRules": null,
+    "equipmentRules": {
+      "sizeNotes": [
+        "Taille presque grande : considéré comme de taille grande pour résister aux capacités des créatures (saisie, etc.).",
+        "Espaces à taille humaine : -1 aux tests de FOR, d'AGI et en attaque."
+      ],
+      "summary": "Taille presque grande : résiste comme une créature grande. -1 aux tests de FOR, d'AGI et en attaque dans la plupart des bâtiments humains."
+    },
     "names": {
       "masculine": [
         "Agamenès",

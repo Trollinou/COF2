@@ -34,7 +34,7 @@ export const HistoricalRankExtrasSelector: React.FC<
   onChangeSpecialTalent,
   onChangeChoice,
 }) => {
-  if (pathId === "voie-de-l-expert" && rankNumber === 1) {
+  if (pathId === "voie-de-l-expert-professionnel" && rankNumber === 1) {
     const profession = character.expertProfession || "";
     if (readOnly) {
       if (!profession.trim()) return null;
@@ -86,10 +86,10 @@ export const HistoricalRankExtrasSelector: React.FC<
     );
   }
 
-  if (pathId === "voie-de-l-expert" && rankNumber === 3) {
+  if (pathId === "voie-de-l-expert-professionnel" && rankNumber === 3) {
     const talent =
       character.expertSpecialTalent ||
-      character.pathRankChoices?.["voie-de-l-expert_3"] ||
+      character.pathRankChoices?.["voie-de-l-expert-professionnel_3"] ||
       "";
     const matchingPreset = EXPERT_PROFESSION_PRESETS.find(
       (p) =>

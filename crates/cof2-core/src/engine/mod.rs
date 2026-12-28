@@ -64,12 +64,13 @@ impl RulesEngine {
 
         let magic_eval = magic_items::evaluate_magic_equipment(record, armor, shield);
 
-        let (effective_abilities, external_grants) =
+        let (effective_abilities, external_grants, no_mana_granted) =
             grants::resolve_abilities_and_grants(record, rules);
         let stat_decomp = stats::compute_stats(
             record,
             people,
             &effective_abilities,
+            &no_mana_granted,
             &magic_eval.magic_bonus_stats,
             rules,
         );

@@ -523,6 +523,10 @@ pub struct AbilityRefStatic {
     pub rank: u8,
 }
 
+const fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalAbilityGrantRuleStatic {
@@ -533,6 +537,8 @@ pub struct ExternalAbilityGrantRuleStatic {
     pub max_rank: u8,
     pub default_ability: Option<AbilityRefStatic>,
     pub replacement_abilities: Option<Vec<AbilityRefStatic>>,
+    #[serde(default = "default_true")]
+    pub grants_mana: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -600,6 +606,8 @@ pub struct ActionRankStatic {
     pub title: String,
     #[serde(default)]
     pub is_spell: bool,
+    #[serde(default = "default_true")]
+    pub grants_mana: bool,
     #[serde(default)]
     pub scaling_die_target_indexed: bool,
     pub modifiers: Option<RankModifiersStatic>,

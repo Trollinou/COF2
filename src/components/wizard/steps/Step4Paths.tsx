@@ -369,11 +369,11 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
       acquiredAbilities: nextAcquired,
       pathRankChoices: nextChoices,
       expertProfession:
-        kind === "pro" && pathId !== "voie-de-l-expert"
+        kind === "pro" && pathId !== "voie-de-l-expert-professionnel"
           ? undefined
           : character.expertProfession,
       expertSpecialTalent:
-        kind === "pro" && pathId !== "voie-de-l-expert"
+        kind === "pro" && pathId !== "voie-de-l-expert-professionnel"
           ? undefined
           : character.expertSpecialTalent,
       updatedAt: new Date().toISOString(),

@@ -112,6 +112,8 @@ export interface ExternalAbilityGrantRule {
   label?: string;
   defaultAbility?: AbilityRef;
   replacementAbilities?: AbilityRef[];
+  /** False when a granted spell adds no PM (default: true). */
+  grantsMana?: boolean;
 }
 
 export interface RankChoiceOption {

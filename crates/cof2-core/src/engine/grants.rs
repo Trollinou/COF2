@@ -91,17 +91,23 @@ fn list_replacement_options(
         .collect()
 }
 
-/// Résout en une passe les capacités effectives et les dons externes détaillés.
+/// Résout en une passe les capacités effectives, les dons externes et les capacités accordées sans gain de PM.
 pub(crate) fn resolve_abilities_and_grants(
     record: &CharacterRecord,
     rules: &RulesDatabase,
-) -> (Vec<AcquiredAbility>, Vec<ResolvedExternalGrant>) {
+) -> (
+    Vec<AcquiredAbility>,
+    Vec<ResolvedExternalGrant>,
+    HashSet<(String, u8)>,
+) {
     let mut effective = record.acquired_abilities.clone();
-    let mut owned: HashSet<(String, u8)> = record
+    let directly_owned: HashSet<(String, u8)> = record
         .acquired_abilities
         .iter()
         .map(|a| ability_key(&a.path_id, a.rank))
         .collect();
+    let mut owned = directly_owned.clone();
+    let mut no_mana_granted: HashSet<(String, u8)> = HashSet::new();
     let mut grants = Vec::new();
 
     for acq in &record.acquired_abilities {
@@ -119,6 +125,9 @@ pub(crate) fn resolve_abilities_and_grants(
         if let Some(ref def) = rule.default_ability {
             let def_key = ability_key(&def.path_id, def.rank);
             if !owned.contains(&def_key) {
+                if !rule.grants_mana && !directly_owned.contains(&def_key) {
+                    no_mana_granted.insert(def_key.clone());
+                }
                 owned.insert(def_key);
                 let granted = AcquiredAbility {
                     path_id: def.path_id.clone(),
@@ -147,13 +156,20 @@ pub(crate) fn resolve_abilities_and_grants(
                 .cloned()
         });
         if let Some(ref sel) = selected {
-            owned.insert(ability_key(&sel.path_id, sel.rank));
+            let sel_key = ability_key(&sel.path_id, sel.rank);
+            if !rule.grants_mana && !directly_owned.contains(&sel_key) {
+                no_mana_granted.insert(sel_key.clone());
+            }
+            owned.insert(sel_key);
             effective.push(sel.clone());
         } else if rule.default_ability.is_none() {
             if let Some(chosen) = choice {
                 if !chosen.path_id.is_empty() && chosen.rank > 0 {
                     let chosen_key = ability_key(&chosen.path_id, chosen.rank);
-                    if owned.insert(chosen_key) {
+                    if owned.insert(chosen_key.clone()) {
+                        if !rule.grants_mana && !directly_owned.contains(&chosen_key) {
+                            no_mana_granted.insert(chosen_key);
+                        }
                         effective.push(chosen.clone());
                     }
                 }
@@ -168,7 +184,7 @@ pub(crate) fn resolve_abilities_and_grants(
         });
     }
 
-    (effective, grants)
+    (effective, grants, no_mana_granted)
 }
 
 /// Résout les capacités effectives (acquises + empruntées via `grantExternalAbility`).

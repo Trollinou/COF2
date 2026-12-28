@@ -1,3 +1,4 @@
+mod audit_errata_test;
 mod books_test;
 mod historical_paths_test;
 mod magic_equipment;

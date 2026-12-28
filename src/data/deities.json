@@ -5,7 +5,10 @@
     "domainTitle": "Déesse de la magie blanche",
     "symbolDesc": "Une étoile",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-arcanna",
@@ -20,7 +23,9 @@
     "domainTitle": "Dieu du feu et des forgerons",
     "symbolDesc": "Une enclume",
     "sacredWeapon": "marteau",
-    "sacredWeaponIds": ["marteau-guerre"],
+    "sacredWeaponIds": [
+      "marteau-guerre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-arshran",
@@ -35,7 +40,10 @@
     "domainTitle": "Déesse de la chasse et des archers",
     "symbolDesc": "Une flèche",
     "sacredWeapon": "arcs courts et longs",
-    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-arwendee",
@@ -50,7 +58,9 @@
     "domainTitle": "Déesse de la chance et des aventuriers",
     "symbolDesc": "Un dé",
     "sacredWeapon": "épée courte",
-    "sacredWeaponIds": ["epee-courte"],
+    "sacredWeaponIds": [
+      "epee-courte"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-aurilla",
@@ -65,7 +75,9 @@
     "domainTitle": "Dieu du devoir et de l'honneur",
     "symbolDesc": "Un heaume",
     "sacredWeapon": "épée longue",
-    "sacredWeaponIds": ["epee-longue"],
+    "sacredWeaponIds": [
+      "epee-longue"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-axender",
@@ -80,7 +92,9 @@
     "domainTitle": "Dieu de la gourmandise et de la cuisine",
     "symbolDesc": "Un chou",
     "sacredWeapon": "gourdin (en réalité un rouleau à pâtisserie)",
-    "sacredWeaponIds": ["gourdin"],
+    "sacredWeaponIds": [
+      "gourdin"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-basile-le-gourmand",
@@ -95,7 +109,10 @@
     "domainTitle": "Dieu de l'agriculture et du travail",
     "symbolDesc": "Un épi de blé",
     "sacredWeapon": "faux et fléau",
-    "sacredWeaponIds": ["faux", "fleau"],
+    "sacredWeaponIds": [
+      "faux",
+      "fleau"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-ceres",
@@ -108,9 +125,12 @@
     "id": "denora",
     "name": "Dénora",
     "domainTitle": "Déesse de la compassion et de la guérison",
-    "symbolDesc": "Une main qui soigne",
+    "symbolDesc": "Une main",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-denora",
@@ -125,7 +145,9 @@
     "domainTitle": "Déesse de la perception et de la vérité",
     "symbolDesc": "Un œil",
     "sacredWeapon": "arc court",
-    "sacredWeaponIds": ["arc-court"],
+    "sacredWeaponIds": [
+      "arc-court"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-ellona",
@@ -140,7 +162,9 @@
     "domainTitle": "Dieu du courage et des exploits",
     "symbolDesc": "Un poing",
     "sacredWeapon": "épée à deux mains",
-    "sacredWeaponIds": ["epee-deux-mains"],
+    "sacredWeaponIds": [
+      "epee-deux-mains"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-forthur",
@@ -155,7 +179,9 @@
     "domainTitle": "Dieu des arts et des artistes",
     "symbolDesc": "Une lyre",
     "sacredWeapon": "rapière",
-    "sacredWeaponIds": ["rapiere"],
+    "sacredWeaponIds": [
+      "rapiere"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-gaelm",
@@ -170,7 +196,9 @@
     "domainTitle": "Dieu de la pierre et des architectes",
     "symbolDesc": "Un marteau",
     "sacredWeapon": "marteau",
-    "sacredWeaponIds": ["marteau-guerre"],
+    "sacredWeaponIds": [
+      "marteau-guerre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-gorom",
@@ -183,9 +211,11 @@
     "id": "guardal",
     "name": "Guardal",
     "domainTitle": "Dieu de la loyauté et des gardiens",
-    "symbolDesc": "Un écu",
+    "symbolDesc": "Un bouclier",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-guardal",
@@ -200,9 +230,11 @@
     "domainTitle": "Dieu des voleurs et du pillage",
     "symbolDesc": "Une cape",
     "sacredWeapon": "épée courte",
-    "sacredWeaponIds": ["epee-courte"],
+    "sacredWeaponIds": [
+      "epee-courte"
+    ],
     "source": "base",
-    "alignmentGroup": "protective",
+    "alignmentGroup": "evil",
     "domainPathId": "voie-du-domaine-hellion",
     "divineAbility": {
       "sourcePathId": "voie-du-roublard",
@@ -215,7 +247,9 @@
     "domainTitle": "Dieu de l'ordre et de la noblesse",
     "symbolDesc": "Une épée",
     "sacredWeapon": "épée longue",
-    "sacredWeaponIds": ["epee-longue"],
+    "sacredWeaponIds": [
+      "epee-longue"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-irrion",
@@ -230,7 +264,9 @@
     "domainTitle": "Dieu des souterrains et des mineurs",
     "symbolDesc": "Une pioche",
     "sacredWeapon": "pioche de guerre",
-    "sacredWeaponIds": ["pioche-de-guerre"],
+    "sacredWeaponIds": [
+      "pioche-de-guerre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-jeweln",
@@ -245,7 +281,9 @@
     "domainTitle": "Déesse de la mer et des marins",
     "symbolDesc": "Un coquillage",
     "sacredWeapon": "trident (équivalent épieu/lance)",
-    "sacredWeaponIds": ["lance"],
+    "sacredWeaponIds": [
+      "lance"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-linnarre",
@@ -260,7 +298,10 @@
     "domainTitle": "Déesse de la forêt et des animaux",
     "symbolDesc": "Un arbre",
     "sacredWeapon": "arc court ou long",
-    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-melenna",
@@ -275,7 +316,10 @@
     "domainTitle": "Déesse du sommeil et des rêves",
     "symbolDesc": "Une demi-lune",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-mirandia",
@@ -290,7 +334,10 @@
     "domainTitle": "Dieu des nomades et du voyage",
     "symbolDesc": "Une botte",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-mondovael",
@@ -305,7 +352,9 @@
     "domainTitle": "Dieu de la mort et du passage dans l'au-delà",
     "symbolDesc": "Une faux",
     "sacredWeapon": "faux",
-    "sacredWeaponIds": ["faux"],
+    "sacredWeaponIds": [
+      "faux"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-morn",
@@ -320,7 +369,9 @@
     "domainTitle": "Dieu du commerce et des marchands",
     "symbolDesc": "Une pièce d'or",
     "sacredWeapon": "arbalète légère",
-    "sacredWeaponIds": ["arbalete-legere"],
+    "sacredWeaponIds": [
+      "arbalete-legere"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-orbis",
@@ -335,7 +386,10 @@
     "domainTitle": "Dieu de l'air et des cieux",
     "symbolDesc": "Un nuage",
     "sacredWeapon": "arc court ou long",
-    "sacredWeaponIds": ["arc-court", "arc-long"],
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-oumaros",
@@ -350,7 +404,10 @@
     "domainTitle": "Déesse de la fertilité et des mères",
     "symbolDesc": "Une femme enceinte",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-perinde",
@@ -365,7 +422,9 @@
     "domainTitle": "Déesse de la paix et de la liberté",
     "symbolDesc": "Un oiseau blanc",
     "sacredWeapon": "mains nues",
-    "sacredWeaponIds": ["mains-nues"],
+    "sacredWeaponIds": [
+      "mains-nues"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-selenne",
@@ -380,7 +439,9 @@
     "domainTitle": "Dieu de la lumière et du savoir",
     "symbolDesc": "Le soleil",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-solar",
@@ -395,7 +456,10 @@
     "domainTitle": "Déesse de la beauté et de l'amour",
     "symbolDesc": "Un cœur",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-suelle",
@@ -410,7 +474,10 @@
     "domainTitle": "Dieu du temps et des ancêtres",
     "symbolDesc": "Un sablier",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-trenner",
@@ -425,7 +492,9 @@
     "domainTitle": "Dieu de la jungle et des reptiles",
     "symbolDesc": "Un serpent qui se mord la queue",
     "sacredWeapon": "arc court",
-    "sacredWeaponIds": ["arc-court"],
+    "sacredWeaponIds": [
+      "arc-court"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-tulsadum",
@@ -440,7 +509,9 @@
     "domainTitle": "Dieu du combat contre le chaos et du feu purificateur",
     "symbolDesc": "Une flamme",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-tyriolith",
@@ -455,7 +526,9 @@
     "domainTitle": "Déesse de la justice et de la loi",
     "symbolDesc": "Une balance",
     "sacredWeapon": "épée longue",
-    "sacredWeaponIds": ["epee-longue"],
+    "sacredWeaponIds": [
+      "epee-longue"
+    ],
     "source": "base",
     "alignmentGroup": "protective",
     "domainPathId": "voie-du-domaine-vorona",
@@ -470,7 +543,9 @@
     "domainTitle": "Dieu des complots et de la vengeance",
     "symbolDesc": "Une dague",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -485,7 +560,9 @@
     "domainTitle": "Dieu du chaos primordial et des mutations",
     "symbolDesc": "Un arc-en-ciel",
     "sacredWeapon": "gourdin",
-    "sacredWeaponIds": ["gourdin"],
+    "sacredWeaponIds": [
+      "gourdin"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -512,7 +589,9 @@
     "domainTitle": "Dieu de la douleur et de la cruauté",
     "symbolDesc": "Un fouet",
     "sacredWeapon": "fléau",
-    "sacredWeaponIds": ["fleau"],
+    "sacredWeaponIds": [
+      "fleau"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -527,7 +606,9 @@
     "domainTitle": "Dieu des tombeaux et des morts-vivants",
     "symbolDesc": "Un crâne",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -542,7 +623,9 @@
     "domainTitle": "Déesse des illusions et des mensonges",
     "symbolDesc": "Une bouche",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -557,7 +640,9 @@
     "domainTitle": "Déesse de la passion et de la jalousie",
     "symbolDesc": "Des anneaux imbriqués",
     "sacredWeapon": "arc court",
-    "sacredWeaponIds": ["arc-court"],
+    "sacredWeaponIds": [
+      "arc-court"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -572,7 +657,9 @@
     "domainTitle": "Déesse de l'esclavage et de la servitude",
     "symbolDesc": "Une chaîne",
     "sacredWeapon": "fouet",
-    "sacredWeaponIds": ["fouet"],
+    "sacredWeaponIds": [
+      "fouet"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -587,7 +674,9 @@
     "domainTitle": "Déesse de la peur et des cauchemars",
     "symbolDesc": "Un masque grimaçant",
     "sacredWeapon": "hache",
-    "sacredWeaponIds": ["hache-armes"],
+    "sacredWeaponIds": [
+      "hache-armes"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -602,7 +691,9 @@
     "domainTitle": "Déesse des cataclysmes et des fléaux",
     "symbolDesc": "Un éclair",
     "sacredWeapon": "fléau à deux mains",
-    "sacredWeaponIds": ["fleau-deux-mains"],
+    "sacredWeaponIds": [
+      "fleau-deux-mains"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -617,7 +708,9 @@
     "domainTitle": "Déesse de l'indifférence et du froid",
     "symbolDesc": "Un cristal de glace",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -632,7 +725,9 @@
     "domainTitle": "Déesse du meurtre et des assassins",
     "symbolDesc": "Une fiole de poison",
     "sacredWeapon": "stylet",
-    "sacredWeaponIds": ["stylet"],
+    "sacredWeaponIds": [
+      "stylet"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -647,7 +742,9 @@
     "domainTitle": "Déesse de la noyade et de la rancune",
     "symbolDesc": "Un calice",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -662,7 +759,9 @@
     "domainTitle": "Dieu de la corruption et de la folie",
     "symbolDesc": "Une corde",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -677,7 +776,9 @@
     "domainTitle": "Dieu des montagnes et des géants",
     "symbolDesc": "Un menhir",
     "sacredWeapon": "masse à deux mains",
-    "sacredWeaponIds": ["masse-deux-mains"],
+    "sacredWeaponIds": [
+      "masse-deux-mains"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -692,7 +793,9 @@
     "domainTitle": "Déesse de l'obéissance et des insectes",
     "symbolDesc": "Une araignée",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -707,7 +810,9 @@
     "domainTitle": "Dieu de la maladie et des épidémies",
     "symbolDesc": "Un rat",
     "sacredWeapon": "masse",
-    "sacredWeaponIds": ["masse-armes"],
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -722,7 +827,9 @@
     "domainTitle": "Dieu de l'ombre et des secrets",
     "symbolDesc": "Un masque",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": "voie-du-domaine-mephistere",
@@ -737,7 +844,9 @@
     "domainTitle": "Déesse de la magie noire",
     "symbolDesc": "La Lune noire",
     "sacredWeapon": "dague",
-    "sacredWeaponIds": ["dague"],
+    "sacredWeaponIds": [
+      "dague"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -752,7 +861,9 @@
     "domainTitle": "Dieu de la destruction et de la guerre",
     "symbolDesc": "Une hache ensanglantée",
     "sacredWeapon": "hache à deux mains",
-    "sacredWeaponIds": ["hache-deux-mains"],
+    "sacredWeaponIds": [
+      "hache-deux-mains"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -767,7 +878,10 @@
     "domainTitle": "Dieu de la luxure et des prostituées",
     "symbolDesc": "Un phallus",
     "sacredWeapon": "bâton",
-    "sacredWeaponIds": ["baton", "baton-ferre"],
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,
@@ -782,7 +896,9 @@
     "domainTitle": "Dieu des mutilations et des mendiants",
     "symbolDesc": "Une main tranchée",
     "sacredWeapon": "épée courte",
-    "sacredWeaponIds": ["epee-courte"],
+    "sacredWeaponIds": [
+      "epee-courte"
+    ],
     "source": "atlas",
     "alignmentGroup": "evil",
     "domainPathId": null,

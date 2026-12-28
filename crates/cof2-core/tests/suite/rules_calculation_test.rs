@@ -695,7 +695,7 @@ fn test_external_ability_grants_and_stats() {
     assert_eq!(sheet_orc.path_bonus_stats.get(StatCode::FOR), 1);
     assert_eq!(sheet_orc.path_bonus_stats.get(StatCode::CON), 1);
 
-    // 2. Mode défaut + remplacement (voie-du-farfadet R3 accorde Invisibilité R3 -> +1 sort)
+    // 2. Mode défaut + remplacement (voie-du-farfadet R3 accorde Invisibilité R3 sans gain de PM)
     let mut farfadet = create_test_record("voleur", "farfadet", 1);
     farfadet.base_stats.set(StatCode::VOL, 2);
     farfadet.acquired_abilities = vec![AcquiredAbility {
@@ -703,8 +703,14 @@ fn test_external_ability_grants_and_stats() {
         rank: 3,
     }];
     let sheet_def = RulesEngine::compute_sheet(&farfadet, &rules).unwrap();
-    // Farfadet a +1 VOL racial (2 base + 1 = 3) + voie-de-la-magie-universelle R3 (1 sort) -> max_pm = 4
-    assert_eq!(sheet_def.max_pm, 4);
+    // Invisibilité (voie-de-la-magie-universelle R3) est bien accordée par défaut mais ne rapporte aucun PM.
+    assert_eq!(sheet_def.max_pm, 0);
+    assert!(sheet_def.external_grants.iter().any(|g| {
+        g.source_key == "voie-du-farfadet_3"
+            && g.ability.as_ref().is_some_and(|a| {
+                a.path_id == "voie-de-la-magie-universelle" && a.rank == 3
+            })
+    }));
 }
 
 #[test]

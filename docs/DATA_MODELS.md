@@ -172,7 +172,7 @@ Le fichier [`src/data/peoples.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2
 | `twoHandedMinDamageDice` | `number` | Seuil de dé à partir duquel une arme à 1 main doit être maniée à 2 mains (ex: `8` : les armes à `1d8` ou `1d10` requièrent 2 mains). |
 | `twoHandedWeaponIds` | `string[]` | Liste explicite d'armes devant être maniées à 2 mains par ce peuple (ex: Nain : `["epee-batarde"]`). |
 | `sizeDefenseBonus` | `number` | Bonus passif inné à la Défense lié à la très petite taille (ex: `2` pour Farfadet et Fée). |
-| `sizeNotes` | `string[]` | Rappels tactiques de taille ajoutés aux notes situationnelles du personnage (ex: `["Très petite taille : +2 DEF inné, +6 discrétion, -4 aux tests de FOR"]`). |
+| `sizeNotes` | `string[]` | Rappels tactiques de taille ajoutés aux notes situationnelles du personnage (ex: `["Très petite taille : +2 DEF inné, +5 discrétion"]`). |
 | `preferredArmorId` | `string` | Armure culturelle équipée par défaut à la place de l'armure standard du profil si ce dernier autorise ce palier d'armure (ex: `"cotte-ecorce"` pour le Satyre). |
 | `summary` | `string` | Texte explicatif affiché en alerte dans l'onglet Combat. |
 
@@ -275,7 +275,8 @@ Le fichier [`src/data/paths.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2/s
 | `rank` | `number` | ✅ | Numéro du rang (`1` à `5` pour les voies classiques ; `4` à `8` ou `3` à `7` pour les voies de prestige). |
 | `title` | `string` | ✅ | Titre propre de la capacité (sans les sigles `(L)`, `(A)`, `*` qui sont portés par les booléens ci-dessous). |
 | `actionType` | `"Action" \| "Limitée" \| "Attaque" \| "Mouvement" \| "Gratuite"` | ✅ | Type d'action principal affiché sur le badge. |
-| `isSpell` | `boolean` | ✅ | `true` si la capacité est un **sort** (`*` dans les règles). Chaque sort acquis augmente le total de PM/PE de +1 et consomme des PM/PE. |
+| `isSpell` | `boolean` | ✅ | `true` si la capacité est un **sort** (`*` dans les règles). Chaque sort acquis augmente le total de PM/PE de +1 et consomme des PM/PE (sauf si `grantsMana: false`). |
+| `grantsMana` | `boolean` | ❌ | `false` si le sort ne confère aucun point de mana (défaut : `true`). |
 | `isLimited` | `boolean` | ✅ | `true` si la capacité nécessite une action **Limitée (L)**. |
 | `isAttack` | `boolean` | ✅ | `true` si la capacité est une action d'**Attaque (A)**. |
 | `isMovement` | `boolean` | ✅ | `true` si la capacité est une action de **Mouvement (M)**. |
@@ -381,6 +382,7 @@ Encode les capacités permettant au joueur de choisir une capacité issue d'un a
 - `maxRank` : rang maximal autorisé pour la capacité empruntée (`1`, `2`, `3`, etc.).
 - `alternativeMaxRankNoArmor` *(optionnel)* : rang maximal autorisé si le personnage ne porte aucune armure (ex: `2` pour *Art mystique* du Moine).
 - `ignoreArmorPenalty` *(optionnel)* : `true` si le sort emprunté ignore le malus d'armure aux PM (ex: *Touche-à-tout* R6 et R7).
+- `grantsMana` *(optionnel)* : `false` si le sort emprunté ne rapporte aucun point de mana (ex: *Poudre de fée*, *Magie sauvage*, *Invisibilité* du Farfadet). Défaut : `true`.
 - `maxFreeSpellArmorId` *(optionnel)* : identifiant de l'armure maximale permettant de lancer le sort emprunté sans pénalité d'armure (ex: `"cuir-renforce"`).
 - `count` *(optionnel)* : nombre de capacités pouvant être empruntées (par défaut `1`).
 - `label` *(optionnel)* : intitulé affiché au-dessus du sélecteur dans l'onglet Capacités.
@@ -623,7 +625,7 @@ Le moteur Rust (`crates/cof2-core`) calcule automatiquement les langues de dépa
 
 ## 10. ⛪ `src/data/deities.json` (Divinités, Voies de Domaine & Capacités Divines)
 
-Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles (31 protectrices/neutres du Livre de Base et 21 maléfiques/discrètes de l'Atlas) utilisées par les **Prêtres spécialistes** (`DeityData[]`) :
+Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles (30 protectrices/neutres et 22 maléfiques/discrètes dont *Hellion* issu du Livre de Base) utilisées par les **Prêtres spécialistes** (`DeityData[]`) :
 
 | Champ | Type | Requis | Description & Règles de remplissage |
 | :--- | :--- | :---: | :--- |

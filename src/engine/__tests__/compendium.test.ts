@@ -70,14 +70,17 @@ describe("compendium deities & specialist divine abilities", () => {
       isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
     });
-    expect(baseOnly.protective).toHaveLength(31);
+    expect(baseOnly.protective).toHaveLength(30);
     expect(baseOnly.evil).toHaveLength(0);
 
     const compagnonOnly = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: false,
     });
-    expect(compagnonOnly.evil.map((d) => d.name)).toEqual(["Méphistère"]);
+    expect(compagnonOnly.evil.map((d) => d.name)).toEqual([
+      "Hellion",
+      "Méphistère",
+    ]);
 
     const withCurrentAtlas = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: false,
@@ -90,7 +93,7 @@ describe("compendium deities & specialist divine abilities", () => {
       isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: true,
     });
-    expect(allEnabled.evil).toHaveLength(21);
+    expect(allEnabled.evil).toHaveLength(22);
   });
 
   it("resolves effective replaced rank for specialist priests without domain path", () => {

@@ -595,7 +595,10 @@ export const LevelUpPathCard: React.FC<LevelUpPathCardProps> = ({
                       rankNumber={r.rank}
                       readOnly={isPrior}
                       onChangeSpecialTalent={(val) =>
-                        onChangeRankChoice?.("voie-de-l-expert_3", val)
+                        onChangeRankChoice?.(
+                          "voie-de-l-expert-professionnel_3",
+                          val,
+                        )
                       }
                       onChangeChoice={onChangeRankChoice}
                     />

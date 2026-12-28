@@ -11,7 +11,7 @@
       "CON"
     ],
     "description": "L'arquebusier est un dur à cuire, un mercenaire qui vient généralement d'un pays lointain et maîtrise un style de combat exotique : les armes à feu et les explosifs.",
-    "weaponsAndArmor": "L'arquebusier sait manier toutes les armes de contact à une main, les armes à distance, armes à poudre incluses. Un arquebusier sait fabriquer sa propre poudre et elle ne risque pas d'exploser malgré lui (voir la section Équipement).\n\nCe personnage utilise des armes à feu et peut être joué dans un cadre équivalent à la Renaissance, mais si votre contexte de jeu ne le permet pas, vous pouvez remplacer la pétoire par une arbalète de poing, le mousquet par une arbalète lourde et la couleuvrine par une baliste… Supprimez la voie des explosifs et remplacez‑la par la voie du maître d'armes du profil de guerrier, en la limitant aux arbalètes. Le nom du profil devient alors «Arbalétrier».\n\nLes voies d'arquebusier limitent l'armure à la chemise de mailles et interdisent l'utilisation du bouclier.",
+    "weaponsAndArmor": "L'arquebusier sait manier toutes les armes de contact à une main, les armes à distance, armes à poudre incluses. Un arquebusier sait fabriquer sa propre poudre et elle ne risque pas d'exploser malgré lui (voir la section Équipement).\n\nLes voies d'arquebusier limitent l'armure à la chemise de mailles et interdisent l'utilisation du bouclier.",
     "startingEquipment": "Pétoire (DM 1d10, portée 20 m), épée longue (DM 1d8), dague (DM 1d4), cuir renforcé (DEF +3).",
     "paths": [
       "voie-de-l-artilleur",
@@ -501,7 +501,7 @@
     ],
     "description": "Le druide est un prêtre de la nature qui défend sa pureté originelle et tire ses pouvoirs de la vie, des animaux et des plantes.",
     "weaponsAndArmor": "Le druide sait manier la dague, le bâton noueux (équivalent au bâton ferré), l'épieu, le javelot et l'arc court.\n\nLes voies de druide limitent l'armure au cuir simple. Il peut utiliser le petit bouclier en bois (DEF +1).",
-    "startingEquipment": "Bâton noueux (DM 1d6) ou épieu (DM 1d6 ou 1d10), dague (DM 1d4), arc court (DM 1d6, portée 30 m), armure de cuir (DEF +2).\n\n> [!TIPS] LA GENÈSE VUE PAR LES DRUIDES\n> Les six Puissances Vent, Terre, Feu, Eau, Esprit et Mort existent depuis toujours. Il n'y a ni commencement, ni fin, mais un cycle éternel, et nul ne sait ce qui fut avant et ce qui sera après. Les dieux eux‑mêmes ne sont arrivés qu'après; ils font partie du grand cycle, ni plus ni moins. De même qu'ils sont apparus, ils disparaîtront un jour. Aussi puissants soient‑ils, ils ne sont pas immortels, tandis que le monde et l'écoulement du temps sont infinis.",
+    "startingEquipment": "Bâton noueux (DM 1d6) ou épieu (DM 1d6 ou 1d10), dague (DM 1d4), arc court (DM 1d6, portée 30 m), armure de cuir (DEF +2).",
     "paths": [
       "voie-des-animaux",
       "voie-du-fauve",
@@ -741,7 +741,7 @@
     ],
     "description": "Le parangon, parfois aussi appelé champion (ou samouraï dans le Protectorat de fer), est l'essence même du combattant vif et rapide, une véritable machine de guerre vouée au sabre et à l'arc. Il s'entraîne sans cesse comme un athlète d'élite, basant son escrime sur la vitesse et la précision plutôt que la force brute.",
     "weaponsAndArmor": "Le parangon sait manier toutes les armes de contact et toutes les armes à distance. Il préfère généralement la vivelame ou les sabres (courts et droits). Il dédaigne les armes qui sont aussi des outils de travail du peuple (haches, bâtons, marteaux, fléaux, etc.).\n\nLes voies de parangon limitent l'armure à la chemise de mailles et n'autorisent pas le port du bouclier.",
-    "startingEquipment": "Sabre droit (DM 1d6/1d8, crit. 19-20), sabre court d'entraînement (DM 1d4, crit. 19-20), dague (DM 1d4), arc court (DM 1d6), chemise de mailles (DEF +4).",
+    "startingEquipment": "Sabre droit (DM 1d6/1d8, crit. 19-20), sabre d'entraînement en bois (DM 1d4 temporaires, crit. 19-20), dague (DM 1d4), arc court (DM 1d6, portée 30 m), chemise de mailles (DEF +4).",
     "paths": [
       "voie-de-l-arc-et-du-cheval",
       "voie-de-l-honneur",
@@ -842,7 +842,7 @@
     "hpPerLevel": 4,
     "canUseVoieDuMage": false,
     "description": "Le psionique est un être d'exception né doté de pouvoirs psychiques extraordinaires qu'il développe par la force de son ego et de son intuition. Ce profil particulier ne correspond à aucune famille par défaut : le joueur lui attribue la famille de son choix (aventurier, combattant, mage ou mystique), ce qui détermine notamment son dé de récupération et ses voies de prestige accessibles. Ses pouvoirs consomment des Points d'Ego (PE) et ne sont gênés par aucune armure.",
-    "weaponsAndArmor": "Le psionique sait manier toutes les armes au contact et toutes les armes à distance qui n'infligent pas plus de 1d6 DM et n'ont pas une plage de critique améliorée.\n\nArmures jusqu'à la chemise de mailles, pas de bouclier. Pour éviter les interférences avec ses ondes mentales, le psionique ne doit pas porter de casque. Ses capacités ne subissent aucune restriction d'armure.",
+    "weaponsAndArmor": "Le psionique sait manier toutes les armes au contact et toutes les armes à distance qui n'infligent pas plus de 1d6 DM et n'ont pas une plage de critique améliorée.\n\nLe psionique sait utiliser les armures jusqu'à la chemise de mailles et il ne sait pas manier le bouclier. Toutefois, les capacités de psionique ne sont limitées par aucun type d'armure. Tous les autres profils peuvent choisir une voie de psionique et en utiliser les capacités, peu importe l'armure portée. Si un psionique choisit une voie d'un autre profil, il apprend à utiliser les armures correspondantes et peut utiliser ses propres capacités avec cette nouvelle armure.\n\nCasques : pour pouvoir profiter pleinement de ses pouvoirs, un psionique ne doit pas porter de casque (interférence). Avec la règle optionnelle sur les casques, le port d'un casque léger augmente le coût de chaque pouvoir de 1 PE, et le heaume de 2 PE.",
     "startingEquipment": "Armure de cuir renforcé (DEF +3), épée courte (DM 1d6), dague (DM 1d4).",
     "paths": [
       "voie-de-l-attaque-mentale",

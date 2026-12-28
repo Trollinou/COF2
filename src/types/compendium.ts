@@ -51,6 +51,8 @@ export interface ActionRank {
   title: string;
   actionType: "Action" | "Limitée" | "Attaque" | "Mouvement" | "Gratuite";
   isSpell: boolean;
+  /** False when the spell grants no PM bonus (default: true). */
+  grantsMana?: boolean;
   isLimited?: boolean;
   isAttack?: boolean;
   isMovement?: boolean;
