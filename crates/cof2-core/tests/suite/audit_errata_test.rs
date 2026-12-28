@@ -52,14 +52,20 @@ fn test_no_duplicate_ids_and_both_expert_paths_present() {
         .get("voie-de-l-expert")
         .expect("prestige expert path must exist");
     assert_eq!(prestige.path_type, Some(PathType::Prestige));
-    assert_eq!(prestige.ranks.iter().map(|r| r.rank).collect::<Vec<_>>(), vec![4, 5, 6, 7, 8]);
+    assert_eq!(
+        prestige.ranks.iter().map(|r| r.rank).collect::<Vec<_>>(),
+        vec![4, 5, 6, 7, 8]
+    );
 
     let pro = rules
         .paths
         .get("voie-de-l-expert-professionnel")
         .expect("historical pro expert path must exist");
     assert_eq!(pro.path_type, Some(PathType::HistoricalPro));
-    assert_eq!(pro.ranks.iter().map(|r| r.rank).collect::<Vec<_>>(), vec![1, 2, 3, 4, 5]);
+    assert_eq!(
+        pro.ranks.iter().map(|r| r.rank).collect::<Vec<_>>(),
+        vec![1, 2, 3, 4, 5]
+    );
 }
 
 #[test]
@@ -83,8 +89,14 @@ fn test_legacy_expert_pro_migration_and_prestige_preservation() {
         }
     });
     let res = validate_and_migrate_record(&legacy_hist, rules);
-    assert!(res.character.selected_path_ids.contains(&"voie-de-l-expert-professionnel".to_string()));
-    assert!(!res.character.selected_path_ids.contains(&"voie-de-l-expert".to_string()));
+    assert!(res
+        .character
+        .selected_path_ids
+        .contains(&"voie-de-l-expert-professionnel".to_string()));
+    assert!(!res
+        .character
+        .selected_path_ids
+        .contains(&"voie-de-l-expert".to_string()));
     assert_eq!(
         res.character
             .path_rank_choices
@@ -106,8 +118,14 @@ fn test_legacy_expert_pro_migration_and_prestige_preservation() {
         ]
     });
     let res_p = validate_and_migrate_record(&prestige_sheet, rules);
-    assert!(res_p.character.selected_path_ids.contains(&"voie-de-l-expert".to_string()));
-    assert_eq!(res_p.character.acquired_abilities[0].path_id, "voie-de-l-expert");
+    assert!(res_p
+        .character
+        .selected_path_ids
+        .contains(&"voie-de-l-expert".to_string()));
+    assert_eq!(
+        res_p.character.acquired_abilities[0].path_id,
+        "voie-de-l-expert"
+    );
 }
 
 #[test]
@@ -159,7 +177,12 @@ fn test_grants_mana_rules_for_racial_abilities() {
             rank: 1,
         },
     )]);
-    assert_eq!(RulesEngine::compute_sheet(&fee, rules).expect("compute").max_pm, 0);
+    assert_eq!(
+        RulesEngine::compute_sheet(&fee, rules)
+            .expect("compute")
+            .max_pm,
+        0
+    );
 
     let mut satyre = base_char("satyre", "guerrier", vec![("voie-du-satyre", 4)]);
     satyre.external_ability_choices = HashMap::from([(
@@ -169,10 +192,20 @@ fn test_grants_mana_rules_for_racial_abilities() {
             rank: 1,
         },
     )]);
-    assert_eq!(RulesEngine::compute_sheet(&satyre, rules).expect("compute").max_pm, 0);
+    assert_eq!(
+        RulesEngine::compute_sheet(&satyre, rules)
+            .expect("compute")
+            .max_pm,
+        0
+    );
 
     let farfadet = base_char("farfadet", "guerrier", vec![("voie-du-farfadet", 3)]);
-    assert_eq!(RulesEngine::compute_sheet(&farfadet, rules).expect("compute").max_pm, 0);
+    assert_eq!(
+        RulesEngine::compute_sheet(&farfadet, rules)
+            .expect("compute")
+            .max_pm,
+        0
+    );
 
     // Elfe des profondeurs R2: 0 PM for warrior capacity, +1 PM (not +2) for sorcier spell
     let mut edp_war = base_char(
@@ -187,7 +220,12 @@ fn test_grants_mana_rules_for_racial_abilities() {
             rank: 1,
         },
     )]);
-    assert_eq!(RulesEngine::compute_sheet(&edp_war, rules).expect("compute").max_pm, 0);
+    assert_eq!(
+        RulesEngine::compute_sheet(&edp_war, rules)
+            .expect("compute")
+            .max_pm,
+        0
+    );
 
     let mut edp_spell = base_char(
         "elfe-des-profondeurs",

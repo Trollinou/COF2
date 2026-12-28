@@ -707,9 +707,9 @@ fn test_external_ability_grants_and_stats() {
     assert_eq!(sheet_def.max_pm, 0);
     assert!(sheet_def.external_grants.iter().any(|g| {
         g.source_key == "voie-du-farfadet_3"
-            && g.ability.as_ref().is_some_and(|a| {
-                a.path_id == "voie-de-la-magie-universelle" && a.rank == 3
-            })
+            && g.ability
+                .as_ref()
+                .is_some_and(|a| a.path_id == "voie-de-la-magie-universelle" && a.rank == 3)
     }));
 }
 

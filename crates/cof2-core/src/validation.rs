@@ -496,39 +496,36 @@ fn migrate_creation_completed(
     completed
 }
 
-fn migrate_legacy_expert_pro_path(
-    use_historical_paths: Option<bool>,
-    selected_path_ids: &mut [String],
-    acquired_abilities: &mut [AcquiredAbility],
-    path_rank_choices: &mut HashMap<String, String>,
-    progression_history: &mut [LevelProgressionStep],
-) {
+fn migrate_legacy_expert_pro_path(record: &mut CharacterRecord) {
     const OLD_ID: &str = "voie-de-l-expert";
     const NEW_ID: &str = "voie-de-l-expert-professionnel";
-    let has_low_rank = acquired_abilities
+    let has_low_rank = record
+        .acquired_abilities
         .iter()
         .any(|a| a.path_id == OLD_ID && a.rank <= 3);
-    if use_historical_paths != Some(true) && !has_low_rank {
+    if record.use_historical_paths != Some(true) && !has_low_rank {
         return;
     }
 
-    for pid in selected_path_ids.iter_mut() {
+    for pid in &mut record.selected_path_ids {
         if pid == OLD_ID {
             *pid = NEW_ID.to_string();
         }
     }
-    for acq in acquired_abilities.iter_mut() {
+    for acq in &mut record.acquired_abilities {
         if acq.path_id == OLD_ID && acq.rank <= 5 {
             acq.path_id = NEW_ID.to_string();
         }
     }
     for rank in 1..=5 {
         let old_key = format!("{OLD_ID}_{rank}");
-        if let Some(val) = path_rank_choices.remove(&old_key) {
-            path_rank_choices.insert(format!("{NEW_ID}_{rank}"), val);
+        if let Some(val) = record.path_rank_choices.remove(&old_key) {
+            record
+                .path_rank_choices
+                .insert(format!("{NEW_ID}_{rank}"), val);
         }
     }
-    for step in progression_history.iter_mut() {
+    for step in &mut record.progression_history {
         for pid in &mut step.selected_path_ids {
             if pid == OLD_ID {
                 *pid = NEW_ID.to_string();
@@ -563,14 +560,11 @@ fn build_migrated_record(
     let profile_id = as_str_or(raw.get("profileId"), &default_char.profile_id);
     let level = as_int_in_range(raw.get("level"), 1, 20).unwrap_or(1);
 
-    let mut stats_prog =
-        migrate_stats_and_progression(raw, default_char, &people_id, rules, warnings);
-    let (mut selected_path_ids, mut acquired_abilities) =
-        migrate_paths_and_abilities(raw, default_char);
-    let (mut path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
+    let stats_prog = migrate_stats_and_progression(raw, default_char, &people_id, rules, warnings);
+    let (selected_path_ids, acquired_abilities) = migrate_paths_and_abilities(raw, default_char);
+    let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
     let use_historical_paths =
         migrate_use_historical_paths(raw, &selected_path_ids, &acquired_abilities, rules);
-    migrate_legacy_expert_pro_path(use_historical_paths, &mut selected_path_ids, &mut acquired_abilities, &mut path_rank_choices, &mut stats_prog.progression_history);
     let (_, now_iso) = generate_character_id_and_timestamp();
     let creation_completed = migrate_creation_completed(raw, level, warnings);
 
@@ -670,7 +664,8 @@ pub fn validate_and_migrate_record(data: &Value, rules: &RulesDatabase) -> Valid
         };
     };
 
-    let migrated = build_migrated_record(raw, &default_char, rules, &mut warnings);
+    let mut migrated = build_migrated_record(raw, &default_char, rules, &mut warnings);
+    migrate_legacy_expert_pro_path(&mut migrated);
     ValidationResult {
         is_valid: warnings.is_empty(),
         character: migrated,
