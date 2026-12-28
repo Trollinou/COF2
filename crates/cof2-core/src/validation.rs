@@ -477,6 +477,25 @@ fn migrate_portrait(raw: &Map<String, Value>, warnings: &mut Vec<String>) -> Opt
     }
 }
 
+fn migrate_creation_completed(
+    raw: &Map<String, Value>,
+    level: u8,
+    warnings: &mut Vec<String>,
+) -> bool {
+    let completed = raw
+        .get("creationCompleted")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    if level > 1 && !completed {
+        warnings.push(
+            "Personnage de niveau supérieur à 1 marqué en création incomplète : statut de création normalisé à terminé."
+                .to_string(),
+        );
+        return true;
+    }
+    completed
+}
+
 fn build_migrated_record(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
@@ -495,17 +514,14 @@ fn build_migrated_record(
     let (selected_path_ids, acquired_abilities) = migrate_paths_and_abilities(raw, default_char);
     let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
     let (_, now_iso) = generate_character_id_and_timestamp();
+    let creation_completed = migrate_creation_completed(raw, level, warnings);
 
     CharacterRecord {
         id,
         editor: crate::APP_EDITOR.to_string(),
         version,
         updated_at: opt_str(raw, "updatedAt").unwrap_or(now_iso),
-        creation_completed: Some(
-            raw.get("creationCompleted")
-                .and_then(Value::as_bool)
-                .unwrap_or(true),
-        ),
+        creation_completed: Some(creation_completed),
         name,
         player_name,
         portrait: migrate_portrait(raw, warnings),

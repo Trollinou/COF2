@@ -59,6 +59,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   isCharacterLocked = false,
   isDirty = false,
 }) => {
+  const isWizardLockedByLevel = character.level > 1;
+  const isWizardDisabled =
+    isWizardLockedByLevel || (isCreationCompleted && isCharacterLocked);
+
   return (
     <header className="no-print bg-stone-950/95 backdrop-blur border-b border-stone-800/80 sticky top-0 z-50 select-none">
       <div className="max-w-[1800px] mx-auto px-2.5 sm:px-4 xl:px-6">
@@ -87,12 +91,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab("wizard")}
-                disabled={isCreationCompleted && isCharacterLocked}
+                disabled={isWizardDisabled}
                 aria-label="Assistant de Création"
                 title={
-                  isCreationCompleted && isCharacterLocked
-                    ? "Ouvrage requis non déverrouillé — impossible de modifier ce personnage"
-                    : "Assistant de Création"
+                  isWizardLockedByLevel
+                    ? "L'Assistant de création est réservé au niveau 1 — rétrogradez au niveau 1 via Niveau + pour modifier la création"
+                    : isCreationCompleted && isCharacterLocked
+                      ? "Ouvrage requis non déverrouillé — impossible de modifier ce personnage"
+                      : "Assistant de Création"
                 }
                 className={`flex items-center justify-center gap-1.5 h-8 px-2 md:px-2.5 rounded-md text-xs whitespace-nowrap transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
                   activeTab === "wizard"
@@ -109,14 +115,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenLevelUp}
-                disabled={!isCreationCompleted || isCharacterLocked}
+                disabled={
+                  !isCreationCompleted ||
+                  isCharacterLocked ||
+                  activeTab === "wizard"
+                }
                 aria-label={`Faire progresser le personnage (niveau ${character.level})`}
                 title={
                   !isCreationCompleted
                     ? "Validez l'étape 7 (Bilan) de l'Assistant pour débloquer la montée de niveau"
-                    : isCharacterLocked
-                      ? "Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage"
-                      : "Faire progresser le personnage au niveau supérieur"
+                    : activeTab === "wizard"
+                      ? "Revenez sur la Fiche pour accéder à la montée de niveau"
+                      : isCharacterLocked
+                        ? "Ouvrage requis non déverrouillé — impossible de faire progresser ce personnage"
+                        : "Faire progresser le personnage au niveau supérieur"
                 }
                 className="flex items-center justify-center gap-1.5 h-8 px-2 md:px-2.5 rounded-md text-xs font-semibold whitespace-nowrap bg-emerald-950/70 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-700/60 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-950/70 transition"
               >

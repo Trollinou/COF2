@@ -113,7 +113,15 @@ export function App() {
     resetOptions,
   } = useAppOptions();
 
-  const isCreationCompleted = character.creationCompleted !== false;
+  const isWizardLockedByLevel = character.level > 1;
+  const isCreationCompleted =
+    character.creationCompleted !== false || isWizardLockedByLevel;
+
+  useEffect(() => {
+    if (activeTab === "wizard" && isWizardLockedByLevel) {
+      setActiveTab("sheet");
+    }
+  }, [activeTab, isWizardLockedByLevel]);
 
   const handleOpenOptions = useCallback((book?: ExtensionBookId) => {
     setOptionsInitialBook(book ?? null);
@@ -139,7 +147,10 @@ export function App() {
     const res = await loadCharacterFile();
     if (res.character) {
       resetCharacter(res.character);
-      if (res.character.creationCompleted === false) {
+      if (
+        res.character.creationCompleted === false &&
+        res.character.level <= 1
+      ) {
         setActiveTab("wizard");
         showToast(
           `Personnage "${res.character.name || "Sans nom"}" repris dans l'Assistant !`,
@@ -255,6 +266,12 @@ export function App() {
       );
       return;
     }
+    if (activeTab === "wizard") {
+      showToast(
+        "Revenez sur la Fiche de personnage pour accéder à la montée de niveau.",
+      );
+      return;
+    }
     if (isCharacterLocked) {
       const labels = missingBooks.map(getExtensionBookLabel).join(" et ");
       showToast(`Déverrouillez ${labels} pour faire progresser ce personnage.`);
@@ -264,6 +281,7 @@ export function App() {
     setIsLevelUpOpen(true);
   }, [
     isCreationCompleted,
+    activeTab,
     isCharacterLocked,
     missingBooks,
     showToast,
@@ -308,6 +326,12 @@ export function App() {
               );
               return;
             }
+            if (tab === "wizard" && isWizardLockedByLevel) {
+              showToast(
+                "L'Assistant de création est réservé au niveau 1. Rétrogradez au niveau 1 via Niveau + pour modifier la création.",
+              );
+              return;
+            }
             if (isCreationCompleted && isCharacterLocked && tab === "wizard") {
               const labels = missingBooks
                 .map(getExtensionBookLabel)
@@ -346,7 +370,8 @@ export function App() {
               </div>
             }
           >
-            {activeTab === "sheet" && (
+            {(activeTab === "sheet" ||
+              (activeTab === "wizard" && isWizardLockedByLevel)) && (
               <CharacterSheetView
                 key={character.id}
                 character={character}
@@ -359,7 +384,7 @@ export function App() {
               />
             )}
 
-            {activeTab === "wizard" && (
+            {activeTab === "wizard" && !isWizardLockedByLevel && (
               <CharacterWizard
                 key={character.id}
                 character={character}

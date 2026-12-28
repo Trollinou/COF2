@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Corrigé
+- **Verrouillage de l'Assistant de création dès le niveau 2+ et protection des voies acquises (`crates/cof2-core/src/engine/creation.rs`, `crates/cof2-core/src/validation.rs`, `crates/cof2-core/tests/suite/migrated_rules_test.rs`, `src/App.tsx`, `src/components/Navbar.tsx`, `src/hooks/useAppLifecycle.ts`, `src/hooks/wizard/useWizardValidation.ts`)** : désactivation du bouton *Assistant* dès `level > 1` (avec info-bulle renvoyant vers la rétrogradation au niveau 1 via *Niveau +*, re-déblocage automatique après rétrogradation), désactivation de *Niveau +* depuis l'onglet *Assistant*, redirection automatique vers la *Fiche* en cas de *Rétablir* (Redo) ou de chargement d'un personnage niveau 2+, garde no-op dans `sanitize_wizard_paths` et `useWizardValidation` pour ne jamais tronquer les voies/capacités de niveau 2+, normalisation de `creationCompleted: false` vers `true` avec avertissement dans `migrate_creation_completed` (`validation.rs`), et 2 tests de non-régression Rust.
+- **Bonus d'attaque et statistiques résolues des compagnons et familiers sur la fiche PDF / imprimable (`src/components/pdf/PrintableCharacterSheet.tsx`, `src/components/pdf/PrintablePage2.tsx`, `src/components/pdf/PrintableCenterColumn.tsx`)** : transmission de `stats.companions` à `PrintablePage2`, résolution par `(pathId, rank, name)` des `PV`, `DEF`, `Init` et du bonus d'attaque (valeur calculée + formule d'origine, ou formule brute avant acquisition, ex. `Morsure [+4 (Attaque magique du rôdeur) • DM 1d4+2]`) pour l'ensemble des compagnons, familiers, montures, invocations et formes animales (Page 1 voie raciale et Page 2 voies de profil/prestige/historiques).
+
 ## 0.9.19
 
 ### Ajouté

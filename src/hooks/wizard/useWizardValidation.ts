@@ -79,6 +79,7 @@ export function useWizardValidation({
   useEffect(() => {
     if (!selectedProfile || !selectedPeople) return;
     const cur = latestCharacterRef.current;
+    if (cur.level > 1) return;
     const nextChar: CharacterSheet =
       Boolean(cur.useHistoricalPaths) !== isHistoricalPathsEnabled
         ? {
@@ -94,6 +95,7 @@ export function useWizardValidation({
       .then((sanitized) => {
         if (cancelled) return;
         const latest = latestCharacterRef.current;
+        if (latest.level > 1) return;
         const changed =
           Boolean(sanitized.useHistoricalPaths) !==
             Boolean(latest.useHistoricalPaths) ||

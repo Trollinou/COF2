@@ -59,6 +59,9 @@ La fonction `validate_and_migrate_record()` garantit l'intégrité et la résili
 4. **Validation Stricte du Portrait WebP (`migrate_portrait` / `validate_portrait_data_uri`)** :
    - Le champ optionnel `portrait` n'accepte que le préfixe exact `data:image/webp;base64,` (rejet strict de SVG, PNG, JPEG ou de tout autre format), une taille totale `<= 512 Kio`, un décodage base64 valide et la signature binaire `RIFF....WEBP` ; toute entrée non conforme est ignorée avec avertissement.
 
+5. **Cohérence du Statut de Création (`migrate_creation_completed`)** :
+   - Tout fichier importé présentant `level > 1` et `creationCompleted: false` est normalisé à `creationCompleted: true` avec avertissement afin d'empêcher la réouverture de l'Assistant de création sur un personnage déjà monté de niveau.
+
 ---
 
 ## 4. 🛠️ Sécurité de l'Éditeur de Données Local (`tools/data-editor/`)

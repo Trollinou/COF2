@@ -858,6 +858,9 @@ fn prune_invalid_wizard_paths(
 
 /// Maintient la cohérence des voies et des rangs 2 gratuits lors de la création.
 pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) -> CharacterRecord {
+    if record.level > 1 {
+        return record.clone();
+    }
     if !rules.profiles.contains_key(&record.profile_id) {
         return record.clone();
     }

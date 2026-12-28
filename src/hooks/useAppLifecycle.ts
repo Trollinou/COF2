@@ -129,7 +129,9 @@ export function useAppLifecycle({
       if (!cancelled && initial) {
         resetCharacter(initial);
         onInitialTabRef.current(
-          initial.creationCompleted === false ? "wizard" : "sheet",
+          initial.creationCompleted === false && initial.level <= 1
+            ? "wizard"
+            : "sheet",
         );
         setIsHydrated(true);
       }

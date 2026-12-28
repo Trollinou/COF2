@@ -860,3 +860,85 @@ fn test_portrait_migration_and_validation() {
         .iter()
         .any(|w| w.contains("Portrait ignoré")));
 }
+
+#[test]
+fn test_sanitize_wizard_paths_preserves_level_2_plus_character() {
+    let rules = RulesDatabase::global().unwrap();
+    let mut hero = default_character_record(rules);
+    hero.people_id = "humain".to_string();
+    hero.profile_id = "guerrier".to_string();
+    hero.level = 3;
+    hero.selected_path_ids = vec![
+        "voie-du-bouclier".to_string(),
+        "voie-du-combat".to_string(),
+        "voie-de-la-resistance".to_string(),
+        "voie-de-l-humain".to_string(),
+        "voie-du-mage".to_string(),
+    ];
+    hero.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-du-bouclier".to_string(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-bouclier".to_string(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-combat".to_string(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-resistance".to_string(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-mage".to_string(),
+            rank: 2,
+        },
+    ];
+    hero.deity = Some("Axënder".to_string());
+
+    let sanitized = sanitize_wizard_paths(&hero, rules);
+    assert_eq!(sanitized.selected_path_ids, hero.selected_path_ids);
+    assert_eq!(sanitized.acquired_abilities, hero.acquired_abilities);
+    assert_eq!(sanitized.deity, hero.deity);
+}
+
+#[test]
+fn test_validate_normalizes_creation_completed_for_level_2_plus() {
+    let rules = RulesDatabase::global().unwrap();
+    let base = default_character_record(rules);
+
+    let mut raw_lvl3 = serde_json::to_value(&base).unwrap();
+    raw_lvl3
+        .as_object_mut()
+        .unwrap()
+        .insert("level".to_string(), serde_json::json!(3));
+    raw_lvl3
+        .as_object_mut()
+        .unwrap()
+        .insert("creationCompleted".to_string(), serde_json::json!(false));
+    let res_lvl3 = validate_and_migrate_record(&raw_lvl3, rules);
+    assert_eq!(res_lvl3.character.creation_completed, Some(true));
+    assert!(res_lvl3
+        .warnings
+        .iter()
+        .any(|w| w.contains("statut de création normalisé")));
+
+    let mut raw_lvl1 = serde_json::to_value(&base).unwrap();
+    raw_lvl1
+        .as_object_mut()
+        .unwrap()
+        .insert("level".to_string(), serde_json::json!(1));
+    raw_lvl1
+        .as_object_mut()
+        .unwrap()
+        .insert("creationCompleted".to_string(), serde_json::json!(false));
+    let res_lvl1 = validate_and_migrate_record(&raw_lvl1, rules);
+    assert_eq!(res_lvl1.character.creation_completed, Some(false));
+    assert!(!res_lvl1
+        .warnings
+        .iter()
+        .any(|w| w.contains("statut de création normalisé")));
+}

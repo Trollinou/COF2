@@ -326,29 +326,56 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                         <div
                           className={`mt-0.5 text-amber-950 font-mono bg-amber-50/70 p-0.5 rounded-sm border border-amber-200 ${racialTypography.companionClass}`}
                         >
-                          {displayedCompanions.map((comp, cIdx) => (
-                            <div key={cIdx}>
-                              <strong>🐾 {comp.name}</strong>{" "}
-                              {comp.category ? `(${comp.category}) ` : ""}
-                              {comp.hp ? `• PV: ${comp.hp} ` : ""}
-                              {comp.defense ? `• DEF: ${comp.defense} ` : ""}
-                              {comp.initiative
-                                ? `• Init: ${comp.initiative} `
-                                : ""}
-                              {comp.attacks && comp.attacks.length > 0 && (
-                                <>
-                                  {"• Atk: "}
-                                  <ScalingDiceText
-                                    text={comp.attacks
-                                      .map((a) => `${a.name} [DM ${a.damage}]`)
-                                      .join(", ")}
-                                    scalingDie={stats.scalingDie}
-                                    variant="print"
-                                  />
-                                </>
-                              )}
-                            </div>
-                          ))}
+                          {displayedCompanions.map((comp, cIdx) => {
+                            const resolvedComp =
+                              stats.companions?.find(
+                                (c) =>
+                                  c.pathId === racialPath?.id &&
+                                  c.rank === r.rank &&
+                                  c.name === comp.name,
+                              ) ?? null;
+                            const displayHp = resolvedComp?.hp ?? comp.hp;
+                            const displayDef =
+                              resolvedComp?.defense ?? comp.defense;
+                            const displayInit =
+                              resolvedComp?.initiative ?? comp.initiative;
+
+                            return (
+                              <div key={cIdx}>
+                                <strong>🐾 {comp.name}</strong>{" "}
+                                {comp.category ? `(${comp.category}) ` : ""}
+                                {displayHp ? `• PV: ${displayHp} ` : ""}
+                                {displayDef ? `• DEF: ${displayDef} ` : ""}
+                                {displayInit ? `• Init: ${displayInit} ` : ""}
+                                {comp.attacks && comp.attacks.length > 0 && (
+                                  <>
+                                    {"• Atk: "}
+                                    <ScalingDiceText
+                                      text={comp.attacks
+                                        .map((a, aIdx) => {
+                                          const resolvedAtk =
+                                            resolvedComp?.attacks[aIdx];
+                                          const atkBonusLabel =
+                                            resolvedAtk?.attackBonus
+                                              ? a.attackBonus &&
+                                                resolvedAtk.attackBonus !==
+                                                  a.attackBonus
+                                                ? `${resolvedAtk.attackBonus} (${a.attackBonus})`
+                                                : resolvedAtk.attackBonus
+                                              : a.attackBonus;
+                                          return atkBonusLabel
+                                            ? `${a.name} [${atkBonusLabel} • DM ${a.damage}]`
+                                            : `${a.name} [DM ${a.damage}]`;
+                                        })
+                                        .join(", ")}
+                                      scalingDie={stats.scalingDie}
+                                      variant="print"
+                                    />
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                       {r.rank === 1 && replacedRacial && (

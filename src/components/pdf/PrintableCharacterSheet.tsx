@@ -277,6 +277,7 @@ export const PrintableCharacterSheet: React.FC<
         emptySlotsCount={emptySlotsCount}
         getPathCategoryLabel={getPathCategoryLabel}
         scalingDie={stats.scalingDie}
+        companions={stats.companions}
       />
     </div>
   );
