@@ -199,7 +199,7 @@ export const PrintableCharacterSheet: React.FC<
       <span
         ref={fontProbeRef}
         aria-hidden="true"
-        className="no-print fixed -left-[9999px] top-0 pointer-events-none text-[6.5px] leading-none"
+        className="no-print fixed left-[-9999px] top-0 pointer-events-none text-[6.5px] leading-none"
       >
         A
       </span>

@@ -161,7 +161,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                           className={`flex items-start gap-1 ${pathTypography.rowClass}`}
                         >
                           <span
-                            className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-[2px] text-[6.5px] font-bold ${
+                            className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-xs text-[6.5px] font-bold ${
                               isAcquired
                                 ? "bg-amber-700 text-white"
                                 : "bg-white text-transparent"
@@ -180,7 +180,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                                 {resolvedEffects.map((effect, eIdx) => (
                                   <span
                                     key={`eff_${eIdx}`}
-                                    className="inline-block px-1 py-0 rounded-[2px] bg-amber-100 text-amber-950 border border-amber-400 font-mono font-bold text-[6.5px] leading-tight"
+                                    className="inline-block px-1 py-0 rounded-xs bg-amber-100 text-amber-950 border border-amber-400 font-mono font-bold text-[6.5px] leading-tight"
                                   >
                                     <ScalingDiceText
                                       text={effect}
@@ -295,7 +295,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                   <div className="p-1.5 flex-1 flex flex-col justify-around text-[8px] text-stone-500">
                     {[1, 2, 3, 4, 5].map((rank) => (
                       <div key={rank} className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 border border-stone-400 rounded-[2px]" />
+                        <span className="w-2.5 h-2.5 border border-stone-400 rounded-xs" />
                         <span className="font-semibold text-stone-700">
                           Rang {rank} :
                         </span>
