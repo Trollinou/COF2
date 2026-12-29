@@ -42,6 +42,7 @@ fn condition_met(
         Some(BonusCondition::NoArmor) => !armor.is_some_and(|a| a.def > 0),
         Some(BonusCondition::NoShield) => shield.is_none(),
         Some(BonusCondition::LightArmor) => !armor.is_some_and(|a| a.def > 3),
+        Some(BonusCondition::HeavyArmor) => armor.is_some_and(|a| a.def >= 6),
         None => true,
     }
 }
@@ -54,7 +55,14 @@ fn lookup_threshold(table: &[(i32, i32)], key: i32) -> Option<i32> {
         .map(|(_, val)| *val)
 }
 
-fn resolve_path_rank_metrics(
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct ProfileRankCounts {
+    pub rank3: i32,
+    pub rank4: i32,
+    pub rank5: i32,
+}
+
+pub(crate) fn resolve_path_rank_metrics(
     path_id: &str,
     fallback_rank: u8,
     effective_abilities: &[AcquiredAbility],
@@ -79,11 +87,58 @@ fn resolve_path_rank_metrics(
     (max_rank_in_path, effective_rank_count)
 }
 
-fn compute_bonus_value(
+pub(crate) fn count_profile_paths_at_rank_ext(
+    path_id: &str,
+    min_rank: u8,
+    exclude_self: bool,
+    extra_paths: &[String],
+    effective_abilities: &[AcquiredAbility],
+    rules: &RulesDatabase,
+) -> i32 {
+    let mut seen: Vec<&str> = Vec::new();
+    let mut count = 0i32;
+
+    let owner_profile = rules
+        .path_owner_profile
+        .get(path_id)
+        .and_then(|owner_id| rules.profiles.get(owner_id));
+    let profile_iter = owner_profile.into_iter().flat_map(|p| {
+        p.paths
+            .iter()
+            .chain(p.optional_paths.iter())
+            .map(String::as_str)
+    });
+    for pid in profile_iter.chain(extra_paths.iter().map(String::as_str)) {
+        if (exclude_self && pid == path_id) || seen.contains(&pid) {
+            continue;
+        }
+        seen.push(pid);
+        if effective_abilities
+            .iter()
+            .any(|a| a.path_id == pid && a.rank >= min_rank)
+        {
+            count += 1;
+        }
+    }
+
+    count
+}
+
+pub(crate) fn count_owner_profile_paths_at_rank(
+    path_id: &str,
+    min_rank: u8,
+    effective_abilities: &[AcquiredAbility],
+    rules: &RulesDatabase,
+) -> i32 {
+    count_profile_paths_at_rank_ext(path_id, min_rank, false, &[], effective_abilities, rules)
+}
+
+pub(crate) fn compute_bonus_value(
     b: &ScalingBonusRuleStatic,
     max_rank_in_path: i32,
     effective_rank_count: i32,
     level: i32,
+    profile_ranks: ProfileRankCounts,
     final_stats: &StatBlock,
 ) -> i32 {
     let mut val = b.flat.unwrap_or(0);
@@ -103,6 +158,15 @@ fn compute_bonus_value(
     }
     if let Some(per_level) = b.per_level {
         val += per_level * level;
+    }
+    if let Some(per_r3) = b.per_profile_rank3 {
+        val += per_r3 * profile_ranks.rank3;
+    }
+    if let Some(per_r4) = b.per_profile_rank4 {
+        val += per_r4 * profile_ranks.rank4;
+    }
+    if let Some(per_r5) = b.per_profile_rank5 {
+        val += per_r5 * profile_ranks.rank5;
     }
     if let Some(stat) = b.stat {
         let stat_val = final_stats.get(stat);
@@ -205,11 +269,29 @@ pub(crate) fn evaluate_single_bonus<'a>(
 
     let (max_rank_in_path, effective_rank_count) =
         resolve_path_rank_metrics(path_id, rank, effective_abilities, rules);
+    let profile_ranks = ProfileRankCounts {
+        rank3: if b.per_profile_rank3.is_some() {
+            count_owner_profile_paths_at_rank(path_id, 3, effective_abilities, rules)
+        } else {
+            0
+        },
+        rank4: if b.per_profile_rank4.is_some() {
+            count_owner_profile_paths_at_rank(path_id, 4, effective_abilities, rules)
+        } else {
+            0
+        },
+        rank5: if b.per_profile_rank5.is_some() {
+            count_owner_profile_paths_at_rank(path_id, 5, effective_abilities, rules)
+        } else {
+            0
+        },
+    };
     let mut val = compute_bonus_value(
         b,
         max_rank_in_path,
         effective_rank_count,
         level,
+        profile_ranks,
         final_stats,
     );
 

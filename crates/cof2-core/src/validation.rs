@@ -648,6 +648,69 @@ fn build_migrated_record(
     }
 }
 
+fn repair_corrupted_hp_gains(record: &mut CharacterRecord, rules: &RulesDatabase) {
+    if record.level_up_hp_gains.is_empty() {
+        return;
+    }
+    let Some(profile) = rules.profiles.get(&record.profile_id) else {
+        return;
+    };
+    let expected_lvl1_base =
+        crate::engine::resources::compute_level1_base_hp(record, profile, rules);
+    if record.level <= 1 && record.progression_history.is_empty() {
+        if record.level_up_hp_gains.as_slice() != [expected_lvl1_base] {
+            record.level_up_hp_gains.clear();
+        }
+        return;
+    }
+
+    let expected_len = usize::from(record.level);
+    let is_corrupted = record.level_up_hp_gains.len() != expected_len
+        || (!record.progression_history.is_empty()
+            && record.level_up_hp_gains.first().copied() != Some(expected_lvl1_base));
+    if !is_corrupted {
+        return;
+    }
+
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
+    let mut rebuilt = Vec::with_capacity(expected_len);
+    rebuilt.push(expected_lvl1_base);
+    let mut pending_half = false;
+    let mut step_gains = Vec::with_capacity(expected_len.saturating_sub(1));
+
+    for lvl in 2..=record.level {
+        let abilities = record
+            .progression_history
+            .iter()
+            .find(|s| s.level == lvl)
+            .map_or(&[][..], |s| s.abilities_learned.as_slice());
+        let base_hp = match crate::engine::progression::calculate_level_up_hp_gain(
+            record,
+            abilities,
+            pending_half,
+            rules,
+        ) {
+            Ok(hp_res) => {
+                pending_half = hp_res.new_half_hp_pending;
+                hp_res.base_hp
+            }
+            Err(_) => profile_hp,
+        };
+        rebuilt.push(base_hp);
+        step_gains.push((lvl, base_hp));
+    }
+
+    record.level_up_hp_gains = rebuilt;
+    record.half_hp_pending = if pending_half { Some(true) } else { None };
+    for (lvl, base_hp) in step_gains {
+        for step in &mut record.progression_history {
+            if step.level == lvl {
+                step.hp_gain = base_hp;
+            }
+        }
+    }
+}
+
 /// Valide et migre un JSON de fiche potentiellement incomplet ou issu d'une version antérieure.
 pub fn validate_and_migrate_record(data: &Value, rules: &RulesDatabase) -> ValidationResult {
     let default_char = default_character_record(rules);
@@ -666,6 +729,7 @@ pub fn validate_and_migrate_record(data: &Value, rules: &RulesDatabase) -> Valid
 
     let mut migrated = build_migrated_record(raw, &default_char, rules, &mut warnings);
     migrate_legacy_expert_pro_path(&mut migrated);
+    repair_corrupted_hp_gains(&mut migrated, rules);
     ValidationResult {
         is_valid: warnings.is_empty(),
         character: migrated,

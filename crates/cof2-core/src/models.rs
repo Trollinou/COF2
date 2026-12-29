@@ -822,9 +822,13 @@ pub struct WeaponModifierRule {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage_bonus: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_per_profile_rank5: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub damage_stat_bonus: Option<StatCode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crit_range_bonus: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crit_range_per_profile_rank4: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -981,6 +985,8 @@ pub struct ComputedCharacterSheet {
     pub resolved_human_diversity: Option<ResolvedHumanDiversity>,
     #[serde(default)]
     pub armor_spell_costs: HashMap<String, i32>,
+    #[serde(default)]
+    pub resolved_rank_effects: HashMap<String, Vec<String>>,
     #[serde(default)]
     pub armor_penalty: i32,
     #[serde(default)]

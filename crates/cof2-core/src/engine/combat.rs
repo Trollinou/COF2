@@ -277,11 +277,10 @@ fn compute_armor_penalty(
                 armor_penalty = (armor_penalty - 1).max(0);
             }
         }
-        if record
-            .acquired_abilities
-            .iter()
-            .any(|a| a.path_id == PATH_VOIE_DES_CAMPAGNES && a.rank == 4)
-        {
+        if record.acquired_abilities.iter().any(|a| {
+            (a.path_id == PATH_VOIE_DES_CAMPAGNES && a.rank == 4)
+                || (a.path_id == "voie-de-la-guerre" && a.rank == 1)
+        }) {
             armor_penalty /= 2;
         }
     }

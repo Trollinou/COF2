@@ -46,7 +46,12 @@ pub fn evaluate_companion_formula(
         total += per_level * level;
     }
     if let Some(per_r5) = formula.per_profile_rank5 {
-        total += per_r5 * profile_rank5_count;
+        if formula
+            .profile_rank5_min_path_rank
+            .is_none_or(|min_r| max_rank_in_path >= min_r)
+        {
+            total += per_r5 * profile_rank5_count;
+        }
     }
     if let Some(stat) = formula.stat {
         total += sheet.final_stats.get(stat);

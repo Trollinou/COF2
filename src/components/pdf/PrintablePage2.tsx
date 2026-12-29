@@ -23,6 +23,7 @@ interface PrintablePage2Props {
   getPathCategoryLabel: (path: PathData) => string;
   scalingDie?: ScalingDieInfo | null;
   companions?: ResolvedCompanionStats[];
+  resolvedRankEffects?: Partial<Record<string, string[]>>;
 }
 
 export const PrintablePage2: React.FC<PrintablePage2Props> = ({
@@ -34,6 +35,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
   getPathCategoryLabel,
   scalingDie,
   companions,
+  resolvedRankEffects,
 }) => {
   return (
     <div className="print-page flex flex-col justify-start font-sans select-text">
@@ -93,19 +95,26 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                         ]
                       : effRank.companions
                     : [];
+                const resolvedEffects = isAcquired
+                  ? (resolvedRankEffects?.[`${path.id}_${r.rank}`] ?? [])
+                  : [];
                 return {
                   raw: r,
                   isAcquired,
                   effective,
                   effRank,
                   displayedCompanions,
+                  resolvedEffects,
                 };
               });
               const pathTypography = getPage2CardTypography(
                 estimatePathPrintChars(
                   preparedRanks.map((entry) => ({
                     title: entry.effRank.title,
-                    description: entry.effRank.description,
+                    description:
+                      entry.resolvedEffects.length > 0
+                        ? `${entry.effRank.description} ${entry.resolvedEffects.join(" ")}`
+                        : entry.effRank.description,
                     companionBlocks: entry.displayedCompanions.length,
                   })),
                 ),
@@ -145,6 +154,7 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                         effective,
                         effRank,
                         displayedCompanions,
+                        resolvedEffects,
                       }) => (
                         <div
                           key={r.rank}
@@ -165,6 +175,22 @@ export const PrintablePage2: React.FC<PrintablePage2Props> = ({
                               {effective.isDivineAbility ? ` (Divin)` : ""}
                             </strong>{" "}
                             <ActionBadges rank={effRank} variant="print" />
+                            {resolvedEffects.length > 0 && (
+                              <span className="inline-flex flex-wrap gap-0.5 ml-1 align-baseline">
+                                {resolvedEffects.map((effect, eIdx) => (
+                                  <span
+                                    key={`eff_${eIdx}`}
+                                    className="inline-block px-1 py-0 rounded-[2px] bg-amber-100 text-amber-950 border border-amber-400 font-mono font-bold text-[6.5px] leading-tight"
+                                  >
+                                    <ScalingDiceText
+                                      text={effect}
+                                      scalingDie={scalingDie}
+                                      variant="print"
+                                    />
+                                  </span>
+                                ))}
+                              </span>
+                            )}
                             <span className="text-stone-900">
                               {" : "}
                               <ScalingDiceText

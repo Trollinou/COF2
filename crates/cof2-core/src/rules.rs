@@ -231,6 +231,7 @@ pub enum BonusCondition {
     NoArmor,
     NoShield,
     LightArmor,
+    HeavyArmor,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -479,6 +480,9 @@ pub struct ScalingBonusRuleStatic {
     pub stat: Option<StatCode>,
     pub per_rank: Option<i32>,
     pub per_level: Option<i32>,
+    pub per_profile_rank3: Option<i32>,
+    pub per_profile_rank4: Option<i32>,
+    pub per_profile_rank5: Option<i32>,
     #[serde(default, deserialize_with = "deserialize_threshold_table")]
     pub at_rank: Option<Vec<(i32, i32)>>,
     #[serde(default, deserialize_with = "deserialize_threshold_table")]
@@ -550,10 +554,45 @@ pub struct RankChoiceOptionStatic {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct DynamicEffectRuleStatic {
+    pub label: String,
+    #[serde(default)]
+    pub value_prefix: String,
+    pub unit: String,
+    pub suffix: Option<String>,
+    #[serde(default)]
+    pub base: i32,
+    #[serde(default, deserialize_with = "deserialize_threshold_table")]
+    pub at_rank: Option<Vec<(i32, i32)>>,
+    pub per_rank: Option<i32>,
+    pub per_level: Option<i32>,
+    pub per_profile_rank3: Option<i32>,
+    pub per_profile_rank4: Option<i32>,
+    pub per_profile_rank5: Option<i32>,
+    #[serde(default)]
+    pub exclude_self_path: bool,
+    #[serde(default)]
+    pub extra_counted_paths: Vec<String>,
+    pub stat: Option<StatCode>,
+    pub max_value: Option<i32>,
+    pub max_stat: Option<StatCode>,
+    pub dice_prefix: Option<String>,
+    pub bonus_stat: Option<StatCode>,
+    #[serde(default)]
+    pub bonus_level: bool,
+    pub duration_stat: Option<StatCode>,
+    pub duration_unit: Option<String>,
+    #[serde(default)]
+    pub hide_if_zero: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RankModifiersStatic {
     #[serde(default, deserialize_with = "deserialize_optional_stat_list")]
     pub stats: Option<Vec<(StatCode, i32)>>,
     pub bonuses: Option<Vec<ScalingBonusRuleStatic>>,
+    pub dynamic_effects: Option<Vec<DynamicEffectRuleStatic>>,
     pub stat_substitutions: Option<Vec<StatSubstitutionRuleStatic>>,
     pub weapon_modifiers: Option<Vec<WeaponModifierRule>>,
     pub luck_stat_replacement: Option<StatCode>,
@@ -570,6 +609,7 @@ pub struct CompanionFormulaStatic {
     pub per_level: Option<i32>,
     pub per_rank: Option<i32>,
     pub per_profile_rank5: Option<i32>,
+    pub profile_rank5_min_path_rank: Option<i32>,
     pub stat: Option<StatCode>,
     pub hero_stat_ref: Option<String>,
     pub offset: Option<i32>,

@@ -1,8 +1,8 @@
 use crate::engine::bonuses::EvaluatedBonuses;
 use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::ComputeContext;
-use crate::models::{EnergyType, ProfileFamily, StatBlock, StatCode};
-use crate::rules::PathType;
+use crate::models::{CharacterRecord, EnergyType, ProfileFamily, StatBlock, StatCode};
+use crate::rules::{PathType, ProfileStatic, RulesDatabase};
 
 pub(crate) struct ResourcesSummary {
     pub max_hp: i32,
@@ -16,6 +16,32 @@ pub(crate) struct ResourcesSummary {
     pub secondary_profile_name: Option<String>,
     pub age_bonus_pc: i32,
     pub age_bonus_dr: i32,
+}
+
+/// Calcule les PV de base au niveau 1 (hors modificateur de CON).
+/// En COF2 : 2 × PV du profil, ou PV(profil principal) + PV(profil secondaire) pour un hybride de création.
+pub(crate) fn compute_level1_base_hp(
+    record: &CharacterRecord,
+    profile: &ProfileStatic,
+    rules: &RulesDatabase,
+) -> i32 {
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
+    let has_secondary_profile = record
+        .secondary_profile_id
+        .as_deref()
+        .is_some_and(|sec| sec != record.profile_id);
+    if has_secondary_profile {
+        let sec_hp = record
+            .secondary_profile_id
+            .as_deref()
+            .and_then(|sec_id| rules.profiles.get(sec_id))
+            .map_or(profile_hp, |p| {
+                rules.profile_hp_per_level(p, record.profile_family)
+            });
+        profile_hp + sec_hp
+    } else {
+        2 * profile_hp
+    }
 }
 
 /// Calcule les ressources vitales et d'énergie (PV, DR, PC, PM/PE), incluant hybrides et sorts.
@@ -36,27 +62,11 @@ pub(crate) fn compute_resources(
     let stat_cha = final_stats.get(StatCode::CHA);
     let stat_vol = final_stats.get(StatCode::VOL);
 
-    let is_hybrid_lvl1 = level == 1
-        && (record.is_hybrid == Some(true)
-            || record
-                .secondary_profile_id
-                .as_deref()
-                .is_some_and(|sec| sec != record.profile_id));
-
     let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
     let base_hp: i32 = if !record.level_up_hp_gains.is_empty() {
         record.level_up_hp_gains.iter().sum()
-    } else if is_hybrid_lvl1 {
-        let sec_hp = record
-            .secondary_profile_id
-            .as_deref()
-            .and_then(|sec_id| rules.profiles.get(sec_id))
-            .map_or(profile_hp, |p| {
-                rules.profile_hp_per_level(p, record.profile_family)
-            });
-        profile_hp + sec_hp
     } else {
-        (level + 1) * profile_hp
+        compute_level1_base_hp(record, profile, rules) + (level - 1).max(0) * profile_hp
     };
 
     let max_hp = (base_hp
@@ -88,7 +98,7 @@ pub(crate) fn compute_resources(
 
     let max_pm = if spell_count > 0 {
         (mana_base_stat + spell_count + bonuses.pm + magic_eval.magic_bonus_pm).max(0)
-    } else if bonuses.has_direct_stat_pm_bonus || magic_eval.magic_bonus_pm > 0 {
+    } else if bonuses.has_direct_stat_pm_bonus || bonuses.pm > 0 || magic_eval.magic_bonus_pm > 0 {
         (bonuses.pm + magic_eval.magic_bonus_pm).max(0)
     } else {
         0

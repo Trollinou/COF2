@@ -825,7 +825,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Chargeur",
+              "base": 2,
+              "stat": "INT",
+              "perProfileRank3": 1,
+              "unit": "projectiles"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -902,6 +913,19 @@
         "actionType": "Action",
         "isSpell": false,
         "description": "L'arquebusier sait préparer une poudre plus puissante, il ajoute +10 m à la portée et +1 aux DM des armes à poudre. Le bonus aux DM augmente de +1 à chaque fois que le personnage atteint le rang 5 dans une voie d'arquebusier. De plus, sa poudre est magique et elle permet à ses projectiles d'affecter les créatures immunisées aux armes non magiques.",
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "tags": [
+                "poudre"
+              ],
+              "damageBonus": 1,
+              "damagePerProfileRank5": 1,
+              "sourceName": "Poudre puissante",
+              "note": "+10 m portée, armes à poudre magiques et +1 DM (+1 par voie d'arquebusier au rang 5)"
+            }
+          ]
+        },
         "isLimited": false,
         "isAttack": false,
         "isMovement": false,
@@ -1554,7 +1578,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Compétences",
+              "base": 1,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "aux tests"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -1730,7 +1765,9 @@
             ],
             "defenseFormula": {
               "base": 12,
-              "perRank": 1
+              "perRank": 1,
+              "perProfileRank5": 1,
+              "profileRank5MinPathRank": 5
             },
             "hpFormula": {
               "base": 0,
@@ -1830,6 +1867,17 @@
         "actionType": "Action",
         "isSpell": false,
         "description": "Lorsque le loup attaque la même cible que le rôdeur, il obtient un bonus de 1d4° aux DM. Chaque fois que le rôdeur dépense 1 PV pour soigner son loup, le loup récupère 2 PV. De plus, le rôdeur et son loup augmentent leur DEF de +1 chaque fois que le personnage atteint le rang 5 dans une voie de rôdeur (celle-ci incluse).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "perProfileRank5": 1
+            }
+          ],
+          "situationalNotes": [
+            "Tactiques de meute : +1 DEF au rôdeur et au loup par voie de rôdeur au rang 5 ; +1d4° DM si le loup attaque la même cible"
+          ]
+        },
         "isLimited": false,
         "isAttack": false,
         "isMovement": false,
@@ -1986,7 +2034,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Ennemis jurés bonus",
+              "perProfileRank5": 1,
+              "valuePrefix": "+",
+              "unit": "au choix",
+              "hideIfZero": true
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -2148,7 +2207,19 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Sournoise",
+              "base": 2,
+              "perProfileRank4": 1,
+              "maxValue": 7,
+              "valuePrefix": "+",
+              "unit": "d4° DM"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -3175,6 +3246,18 @@
         "actionType": "Action",
         "isSpell": false,
         "description": "L'armure du chevalier est parfaitement ajustée, aussi il n'ajoute que la moitié de sa DEF à la difficulté des tests pour lesquels l'armure inflige une pénalité. De plus, lorsqu'il porte une armure lourde (plaque ou plaque complète), il obtient un bonus de +1 en DEF à chaque fois qu'il atteint le rang 5 dans une voie de chevalier.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "perProfileRank5": 1,
+              "condition": "heavyArmor"
+            }
+          ],
+          "situationalNotes": [
+            "Armure sur mesure : malus d'armure réduit de moitié ; +1 DEF en armure lourde (plaque/plaque complète) par voie de chevalier au rang 5"
+          ]
+        },
         "isLimited": false,
         "isAttack": false,
         "isMovement": false,
@@ -3715,7 +3798,19 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Spécialisation",
+              "base": 1,
+              "perProfileRank5": 1,
+              "maxValue": 6,
+              "valuePrefix": "jusqu’à +",
+              "unit": "DM"
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -4153,17 +4248,17 @@
             {
               "target": "defense",
               "flat": 1,
+              "perProfileRank5": 1,
               "atRank": {
-                "3": 2,
-                "5": 3
+                "3": 2
               }
             },
             {
               "target": "initiative",
               "flat": 1,
+              "perProfileRank5": 1,
               "atRank": {
-                "3": 2,
-                "5": 3
+                "3": 2
               }
             }
           ]
@@ -4600,7 +4695,20 @@
         "isAttack": false,
         "isMovement": true,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Arme enflammée",
+              "base": 2,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "DM feu",
+              "durationStat": "INT",
+              "durationUnit": "min"
+            }
+          ]
+        }
       },
       {
         "rank": 2,
@@ -4773,7 +4881,16 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Options golem",
+              "perProfileRank5": 1,
+              "unit": "options"
+            }
+          ]
+        }
       }
     ],
     "type": "profile",
@@ -4875,7 +4992,18 @@
         "isAttack": true,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Projectile",
+              "dicePrefix": "1d4°",
+              "perProfileRank4": 1,
+              "maxStat": "INT",
+              "unit": "DM"
+            }
+          ]
+        }
       },
       {
         "rank": 2,
@@ -5082,7 +5210,26 @@
         "isAttack": false,
         "isMovement": true,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Armure de mana",
+              "base": 3,
+              "atRank": {
+                "3": 4
+              },
+              "perProfileRank5": 1,
+              "extraCountedPaths": [
+                "voie-du-mage"
+              ],
+              "valuePrefix": "+",
+              "unit": "DEF",
+              "durationStat": "INT",
+              "durationUnit": "min"
+            }
+          ]
+        }
       },
       {
         "rank": 2,
@@ -5476,11 +5623,12 @@
             {
               "target": "defense",
               "flat": 3,
+              "perProfileRank4": 1,
               "condition": "noArmor"
             }
           ],
           "situationalNotes": [
-            "Armure d'os : +3 DEF sans armure (+1 par rang 4 de sorcier)"
+            "Armure d'os : +3 DEF sans armure (+1 par voie de sorcier au rang 4)"
           ]
         }
       },
@@ -5533,7 +5681,17 @@
               "base": 8
             }
           }
-        ]
+        ],
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Zombies max",
+              "base": 1,
+              "perProfileRank5": 1,
+              "unit": "zombies"
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -5735,7 +5893,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Catégories bonus",
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "au choix",
+              "hideIfZero": true
+            }
+          ]
+        }
       },
       {
         "rank": 2,
@@ -6542,7 +6711,19 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Soin",
+              "base": 1,
+              "perProfileRank4": 1,
+              "unit": "d4°",
+              "bonusStat": "VOL",
+              "suffix": "PV"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -7067,7 +7248,19 @@
         "isAttack": true,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Marteau",
+              "dicePrefix": "2d4°",
+              "bonusStat": "CHA",
+              "perProfileRank4": 1,
+              "excludeSelfPath": true,
+              "unit": "DM"
+            }
+          ]
+        }
       },
       {
         "rank": 5,
@@ -7177,7 +7370,24 @@
         "isAttack": true,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Soin",
+              "dicePrefix": "1d4°",
+              "bonusStat": "CHA",
+              "unit": "PV"
+            },
+            {
+              "label": "Utilisations",
+              "perRank": 1,
+              "perProfileRank3": 1,
+              "excludeSelfPath": true,
+              "unit": "/jour"
+            }
+          ]
+        }
       },
       {
         "rank": 2,
@@ -7201,7 +7411,19 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Soin",
+              "base": 3,
+              "perProfileRank5": 1,
+              "unit": "d4°",
+              "bonusStat": "CHA",
+              "suffix": "PV"
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -9175,7 +9397,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Capital combat",
+              "perRank": 1,
+              "perProfileRank3": 1,
+              "excludeSelfPath": true,
+              "unit": "pts"
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -9503,7 +9736,17 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Options garde",
+              "base": 1,
+              "perProfileRank5": 1,
+              "unit": "options"
+            }
+          ]
+        }
       },
       {
         "rank": 4,
@@ -9947,11 +10190,12 @@
           "bonuses": [
             {
               "target": "defense",
-              "flat": 1
+              "flat": 1,
+              "perProfileRank5": 1
             }
           ],
           "situationalNotes": [
-            "+1 en DEF (Esprit protecteur)"
+            "+1 en DEF (+1 par voie de chamane au rang 5) et dé bonus contre la surprise (Esprit protecteur)"
           ]
         },
         "isLimited": false,
@@ -10180,7 +10424,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Tirs à cheval",
+              "base": 2,
+              "perProfileRank5": 1,
+              "excludeSelfPath": true,
+              "unit": "attaques"
+            }
+          ]
+        }
       }
     ],
     "type": "profile",
@@ -10294,11 +10549,12 @@
           "bonuses": [
             {
               "target": "initiative",
-              "flat": 2
+              "flat": 2,
+              "perProfileRank3": 1
             }
           ],
           "situationalNotes": [
-            "+2 en Init (+1 par rang 3 dans d'autres voies)"
+            "+2 en Init (+1 par voie de parangon au rang 3)"
           ]
         },
         "isLimited": false,
@@ -10351,14 +10607,15 @@
         "description": "Le parangon augmente sa plage de critique avec les sabres\\* de 1 point et bénéficie de +1d4° DM lorsqu'il obtient un critique. Il augmente sa plage de critique de 1 point supplémentaire chaque fois qu'il atteint le rang 4 dans une autre voie de parangon. S'il ne peut plus augmenter sa plage de critique parce qu'il a déjà atteint la limite inférieure de 16, il augmente à la place les DM de ses coups critiques de +1d4° (cumulable).\n\n> Exemple: un parangon possède une vivelame avec la propriété affûtée (critique sur 18-20) et 4 voies de parangon au rang 4 ou plus. La valeur inférieure de sa plage de critique devrait être de 18 – 4 = 14. Au lieu de cela, la plage de critique est fixée à 16-20, et chaque fois qu'il obtient un critique, il bénéficie de +2d4° DM (pour un total de 3d4° avec le bonus de base de la capacité).\n\n\\* Dans le cas d'un profil hybride, on pourrait imaginer que le PJ choisisse une autre catégorie d'armes comme les épées, les lances ou les haches.",
         "modifiers": {
           "situationalNotes": [
-            "+1 à la plage de critique aux sabres"
+            "Technique mortelle : +1 à la plage de critique aux sabres par voie de parangon au rang 4 et +1d4° DM en critique (plafonné à 16-20, surplus converti en +1d4° DM critiques)"
           ],
           "weaponModifiers": [
             {
               "tags": [
                 "sabre"
               ],
-              "critRangeBonus": 1
+              "critRangePerProfileRank4": 1,
+              "sourceName": "Technique mortelle"
             }
           ]
         },
@@ -10500,7 +10757,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": true
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Points de combat",
+              "perRank": 1,
+              "perProfileRank4": 1,
+              "excludeSelfPath": true,
+              "unit": "/jour"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -10574,7 +10842,20 @@
         "isAttack": false,
         "isMovement": true,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Arme bois",
+              "base": 1,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "DM",
+              "durationStat": "VOL",
+              "durationUnit": "h"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -10610,7 +10891,19 @@
         "isAttack": true,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Animal invoqué",
+              "base": 3,
+              "perProfileRank5": 1,
+              "excludeSelfPath": true,
+              "valuePrefix": "NC ",
+              "unit": "max"
+            }
+          ]
+        }
       }
     ],
     "type": "profile",
@@ -10873,7 +11166,18 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Soin repos",
+              "base": 2,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "d4° PV"
+            }
+          ]
+        }
       },
       {
         "rank": 3,
@@ -11167,9 +11471,14 @@
           "stats": {
             "PER": 1
           },
+          "bonuses": [
+            {
+              "target": "pm",
+              "perProfileRank4": 1
+            }
+          ],
           "situationalNotes": [
-            "Dé bonus aux tests de PER, +1 PE",
-            "Dé bonus aux tests de PER"
+            "Dé bonus aux tests de PER ; +1 PE par voie de psionique au rang 4"
           ]
         },
         "isLimited": false,
@@ -20177,7 +20486,19 @@
         "isAttack": false,
         "isMovement": false,
         "isFreeAction": false,
-        "isPassive": false
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Blessure",
+              "base": 2,
+              "perProfileRank5": 1,
+              "unit": "d4°",
+              "bonusLevel": true,
+              "suffix": "DM"
+            }
+          ]
+        }
       },
       {
         "rank": 4,

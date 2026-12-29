@@ -6,6 +6,7 @@ use crate::engine::paths::{
     is_divine_ability_slot, is_historical_mode, is_historical_path, KEY_ERUDIT_R1, KEY_ERUDIT_R3,
     PATH_VOIE_DES_SOINS, PATH_VOIE_DE_LA_CORRUPTION,
 };
+use crate::engine::resources::compute_level1_base_hp;
 use crate::engine::stats;
 use crate::engine::RulesEngine;
 use crate::models::{
@@ -199,15 +200,36 @@ fn validate_level_up_step(
     validate_step_divine_replacement(record, step, rules)
 }
 
+fn seed_prior_hp_gains_if_empty(record: &mut CharacterRecord, rules: &RulesDatabase) {
+    if !record.level_up_hp_gains.is_empty() {
+        return;
+    }
+    let Some(profile) = rules.profiles.get(&record.profile_id).or_else(|| {
+        rules
+            .default_profile_id()
+            .and_then(|id| rules.profiles.get(id))
+    }) else {
+        return;
+    };
+    let lvl1_base = compute_level1_base_hp(record, profile, rules);
+    let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
+    record.level_up_hp_gains.push(lvl1_base);
+    for _ in 1..record.level {
+        record.level_up_hp_gains.push(profile_hp);
+    }
+}
+
 fn commit_level_up_step(
     record: &mut CharacterRecord,
     mut step: LevelProgressionStep,
     next_level: u8,
+    rules: &RulesDatabase,
 ) {
     if step.previous_half_hp_pending.is_none() {
         step.previous_half_hp_pending = Some(record.half_hp_pending.unwrap_or(false));
     }
 
+    seed_prior_hp_gains_if_empty(record, rules);
     record.level_up_hp_gains.push(step.hp_gain);
 
     for ability in &step.abilities_learned {
@@ -224,6 +246,8 @@ fn commit_level_up_step(
             record.selected_path_ids.push(path_id.clone());
         }
     }
+    step.path_rank_choices
+        .retain(|k, v| record.path_rank_choices.get(k) != Some(v));
     for (k, v) in &step.path_rank_choices {
         record.path_rank_choices.insert(k.clone(), v.clone());
     }
@@ -273,7 +297,7 @@ pub(crate) fn apply_level_up(
 
     let next_level = record.level + 1;
     validate_level_up_step(record, &step, next_level, rules)?;
-    commit_level_up_step(record, step, next_level);
+    commit_level_up_step(record, step, next_level, rules);
 
     let mut computed = RulesEngine::compute_sheet(record, rules)?;
     record.current_hp = computed.max_hp;
@@ -286,6 +310,43 @@ pub(crate) fn apply_level_up(
     computed.record.current_pm = record.current_pm;
 
     Ok(computed)
+}
+
+fn is_choice_key_for_owned_ability(key: &str, acquired: &[AcquiredAbility]) -> bool {
+    key.rsplit_once('_')
+        .and_then(|(pid, r)| r.parse::<u8>().ok().map(|rank| (pid, rank)))
+        .is_some_and(|(pid, rank)| {
+            acquired
+                .iter()
+                .any(|ab| ab.path_id == pid && ab.rank == rank)
+        })
+}
+
+fn revert_choices_from_steps(
+    record: &mut CharacterRecord,
+    kept_slice: &[LevelProgressionStep],
+    reverted_slice: &[LevelProgressionStep],
+) {
+    let choices_to_remove: Vec<String> = reverted_slice
+        .iter()
+        .flat_map(|s| s.path_rank_choices.keys().cloned())
+        .collect();
+    for k in choices_to_remove {
+        let kept_in_history = kept_slice
+            .iter()
+            .any(|s| s.path_rank_choices.contains_key(&k));
+        if !kept_in_history && !is_choice_key_for_owned_ability(&k, &record.acquired_abilities) {
+            record.path_rank_choices.remove(&k);
+        }
+    }
+
+    let external_choices_to_remove: Vec<String> = reverted_slice
+        .iter()
+        .flat_map(|s| s.external_ability_choices.keys().cloned())
+        .collect();
+    for k in external_choices_to_remove {
+        record.external_ability_choices.remove(&k);
+    }
 }
 
 fn revert_steps_data(
@@ -335,21 +396,7 @@ fn revert_steps_data(
         .acquired_abilities
         .retain(|ab| !abilities_to_remove.contains(&(ab.path_id.as_str(), ab.rank)));
 
-    let choices_to_remove: Vec<String> = reverted_slice
-        .iter()
-        .flat_map(|s| s.path_rank_choices.keys().cloned())
-        .collect();
-    for k in choices_to_remove {
-        record.path_rank_choices.remove(&k);
-    }
-
-    let external_choices_to_remove: Vec<String> = reverted_slice
-        .iter()
-        .flat_map(|s| s.external_ability_choices.keys().cloned())
-        .collect();
-    for k in external_choices_to_remove {
-        record.external_ability_choices.remove(&k);
-    }
+    revert_choices_from_steps(record, kept_slice, reverted_slice);
 
     record.languages.retain(|lang| {
         let in_reverted = languages_to_remove
@@ -400,9 +447,14 @@ fn revert_steps_data(
         record.manual_stat_bonuses.add(stat, -bonus);
     }
 
-    if record.level_up_hp_gains.len() > usize::from(target_level) {
-        record.level_up_hp_gains.truncate(usize::from(target_level));
-    }
+    let reverted_levels = usize::from(record.level.saturating_sub(target_level));
+    let target_len = usize::from(target_level).min(
+        record
+            .level_up_hp_gains
+            .len()
+            .saturating_sub(reverted_levels),
+    );
+    record.level_up_hp_gains.truncate(target_len);
 }
 
 /// Rétrograde le personnage à un niveau antérieur en annulant proprement les apprentissages.

@@ -90,6 +90,8 @@ impl<'a> ModifierCollector<'a> {
         path_id: &'a str,
         rank: u8,
         path_rank_choices: &HashMap<String, String>,
+        effective_abilities: &[AcquiredAbility],
+        rules: &RulesDatabase,
     ) {
         if let Some(ref choice_options) = modifiers.choice_options {
             if !choice_options.is_empty() {
@@ -99,7 +101,14 @@ impl<'a> ModifierCollector<'a> {
                     .and_then(|chosen_id| choice_options.iter().find(|o| &o.id == chosen_id))
                 {
                     if let Some(ref opt_mods) = opt.modifiers {
-                        self.collect(opt_mods, path_id, rank, path_rank_choices);
+                        self.collect(
+                            opt_mods,
+                            path_id,
+                            rank,
+                            path_rank_choices,
+                            effective_abilities,
+                            rules,
+                        );
                     }
                 }
             }
@@ -132,7 +141,30 @@ impl<'a> ModifierCollector<'a> {
         }
 
         if let Some(ref wms) = modifiers.weapon_modifiers {
-            self.active_weapon_modifiers.extend(wms.iter().cloned());
+            for wm in wms {
+                let mut resolved = wm.clone();
+                if let Some(per_r5) = wm.damage_per_profile_rank5 {
+                    let count = crate::engine::bonuses::count_owner_profile_paths_at_rank(
+                        path_id,
+                        5,
+                        effective_abilities,
+                        rules,
+                    );
+                    resolved.damage_bonus =
+                        Some(resolved.damage_bonus.unwrap_or(0) + per_r5 * count);
+                }
+                if let Some(per_r4) = wm.crit_range_per_profile_rank4 {
+                    let count = crate::engine::bonuses::count_owner_profile_paths_at_rank(
+                        path_id,
+                        4,
+                        effective_abilities,
+                        rules,
+                    );
+                    resolved.crit_range_bonus =
+                        Some(resolved.crit_range_bonus.unwrap_or(0) + per_r4 * count);
+                }
+                self.active_weapon_modifiers.push(resolved);
+            }
         }
 
         if let Some(rep) = modifiers.luck_stat_replacement {
@@ -236,7 +268,14 @@ pub(crate) fn compute_stats<'a>(
                     spell_count += 1;
                 }
                 if let Some(ref mods) = rank_data.modifiers {
-                    collector.collect(mods, path.id.as_str(), acq.rank, &record.path_rank_choices);
+                    collector.collect(
+                        mods,
+                        path.id.as_str(),
+                        acq.rank,
+                        &record.path_rank_choices,
+                        effective_abilities,
+                        rules,
+                    );
                 }
             }
         }

@@ -59,13 +59,25 @@ function renderModifierBadges(modifiers?: RankModifiers) {
         if (b.flat) parts.push(`+${b.flat}`);
         if (b.perRank) parts.push(`+${b.perRank}/rang`);
         if (b.perLevel) parts.push(`+${b.perLevel}/niv`);
+        if (b.perProfileRank3) parts.push(`+${b.perProfileRank3}/voie R3`);
+        if (b.perProfileRank4) parts.push(`+${b.perProfileRank4}/voie R4`);
+        if (b.perProfileRank5) parts.push(`+${b.perProfileRank5}/voie R5`);
         if (b.stat) parts.push(`+${b.stat}`);
         if (b.atRank) {
           const vals = Object.values(b.atRank);
           parts.push(`+${vals.join("/")}`);
         }
         const valText = parts.join(" ") || "+1";
-        const condText = b.condition === "noArmor" ? " (sans armure)" : "";
+        const condText =
+          b.condition === "noArmor"
+            ? " (sans armure)"
+            : b.condition === "noShield"
+              ? " (sans bouclier)"
+              : b.condition === "lightArmor"
+                ? " (armure légère)"
+                : b.condition === "heavyArmor"
+                  ? " (armure lourde)"
+                  : "";
         const colorClass =
           b.target === "defense" || b.target === "dr"
             ? "bg-blue-950/80 text-blue-200 border-blue-800/60"
@@ -121,6 +133,10 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
   replacedRacial,
   divineBadge = null,
 }) => {
+  const resolvedEffects = isAcquired
+    ? (stats.resolvedRankEffects?.[`${pathId}_${rank.rank}`] ?? [])
+    : [];
+
   return (
     <div
       className={`p-3 rounded-lg transition border ${
@@ -187,6 +203,19 @@ export const AbilityRankItem: React.FC<AbilityRankItemProps> = ({
           disabled={Boolean(rank.scalingDieTargetIndexed)}
         />
       </p>
+
+      {resolvedEffects.length > 0 && (
+        <div className="mt-1.5 ml-7 flex flex-wrap items-center gap-1.5 text-[10px]">
+          {resolvedEffects.map((effect, idx) => (
+            <span
+              key={`eff_${idx}`}
+              className="px-2 py-0.5 rounded-sm bg-cyan-950/80 text-cyan-200 border border-cyan-700/70 font-mono font-semibold"
+            >
+              <ScalingDiceText text={effect} scalingDie={stats.scalingDie} />
+            </span>
+          ))}
+        </div>
+      )}
 
       {rank.companions && rank.companions.length > 0 && (
         <div className="pl-7 space-y-2">

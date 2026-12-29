@@ -10,7 +10,8 @@ mod languages;
 pub mod magic_items;
 pub mod paths;
 pub mod progression;
-mod resources;
+mod rank_effects;
+pub(crate) mod resources;
 mod scaling_die;
 pub(crate) mod stats;
 pub mod wizard;
@@ -185,6 +186,14 @@ fn finalize_sheet(
         None
     };
     sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
+    let effective_abilities = grants::resolve_effective_abilities(record, rules);
+    sheet.resolved_rank_effects = rank_effects::compute_resolved_rank_effects(
+        record,
+        &effective_abilities,
+        &sheet.final_stats,
+        sheet.energy_type,
+        rules,
+    );
     sheet.required_books = crate::books::detect_required_books(&sheet.record, rules);
     combat::enrich_situational_notes(sheet, record, armor, rules);
 }
@@ -271,6 +280,7 @@ fn build_base_sheet(
         external_grants,
         resolved_human_diversity: None,
         armor_spell_costs: HashMap::new(),
+        resolved_rank_effects: HashMap::new(),
         armor_penalty: combat_summary.armor_penalty,
         base_armor_penalty: combat_summary.base_armor_penalty,
         is_historical_mode,

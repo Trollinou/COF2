@@ -1447,3 +1447,962 @@ fn serialize_character_for_clipboard_is_compact_stamped_and_omits_portrait() {
     assert_eq!(parsed["version"], cof2_core::APP_VERSION);
     assert!(parsed.get("portrait").is_none());
 }
+
+fn create_shaman_con1() -> CharacterRecord {
+    let mut rec = create_test_record("chamane", "humain", 1);
+    rec.base_stats.set(StatCode::CON, 1);
+    rec.selected_path_ids = vec!["voie-de-l-esprit-animal".into()];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-l-esprit-animal".into(),
+        rank: 1,
+    }];
+    rec.level_up_hp_gains.clear();
+    rec.current_hp = 9;
+    rec
+}
+
+fn simple_step(level: u8, hp_gain: i32) -> LevelProgressionStep {
+    LevelProgressionStep {
+        level,
+        hp_gain,
+        abilities_learned: vec![],
+        selected_path_ids: vec![],
+        path_rank_choices: HashMap::new(),
+        manual_stat_bonuses: HashMap::new(),
+        languages_learned: vec![],
+        secondary_talents_learned: vec![],
+        divine_ability_replaced_path_id: None,
+        external_ability_choices: HashMap::new(),
+        previous_half_hp_pending: None,
+        timestamp: "2026-12-29T21:00:00Z".into(),
+    }
+}
+
+#[test]
+fn test_shaman_con1_hp_level_up_and_rollback_cycles() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_shaman_con1();
+
+    // Niveau 1 : 2 × 4 (Mystique) + 1 (CON) = 9 PV
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s1.max_hp, 9);
+
+    let hp_res =
+        cof2_core::engine::progression::calculate_level_up_hp_gain(&rec, &[], false, &rules)
+            .unwrap();
+    assert_eq!(hp_res.base_hp, 4);
+    assert_eq!(hp_res.con_bonus, 1);
+    assert_eq!(hp_res.hp_gain, 5);
+
+    // 1 -> 2 avec base_hp (4) : level_up_hp_gains = [8, 4], PV = 12 + 2×1 = 14
+    let s2 = RulesEngine::apply_level_up(&mut rec, simple_step(2, hp_res.base_hp), &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, vec![8, 4]);
+    assert_eq!(s2.max_hp, 14);
+
+    // 2 -> 1 : level_up_hp_gains = [8], PV = 8 + 1×1 = 9
+    let rb1 = RulesEngine::rollback_to_level(&mut rec, 1, &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, vec![8]);
+    assert_eq!(rb1.max_hp, 9);
+
+    // 1 -> 2 à nouveau : level_up_hp_gains = [8, 4], PV = 14
+    let s2_again =
+        RulesEngine::apply_level_up(&mut rec, simple_step(2, hp_res.base_hp), &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, vec![8, 4]);
+    assert_eq!(s2_again.max_hp, 14);
+
+    // 2 -> 3 : level_up_hp_gains = [8, 4, 4], PV = 16 + 3×1 = 19
+    let s3 = RulesEngine::apply_level_up(&mut rec, simple_step(3, hp_res.base_hp), &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, vec![8, 4, 4]);
+    assert_eq!(s3.max_hp, 19);
+
+    // 3 -> 1 : level_up_hp_gains = [8], PV = 9
+    let rb1_final = RulesEngine::rollback_to_level(&mut rec, 1, &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, vec![8]);
+    assert_eq!(rb1_final.max_hp, 9);
+}
+
+#[test]
+fn test_hybrid_lvl1_hp_level_up_and_rollback() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut hybrid = create_test_record("guerrier", "humain", 1);
+    hybrid.base_stats.set(StatCode::CON, 1);
+    hybrid.is_hybrid = Some(true);
+    hybrid.secondary_profile_id = Some("magicien".into());
+    hybrid.level_up_hp_gains.clear();
+
+    // Niveau 1 : (5 + 3) + 1 (CON) = 9 PV
+    let s1 = RulesEngine::compute_sheet(&hybrid, &rules).unwrap();
+    assert_eq!(s1.max_hp, 9);
+
+    // Niveau 2 (base 4, moyenne 5/3) : [8, 4] + 2×1 = 14 PV
+    let s2 = RulesEngine::apply_level_up(&mut hybrid, simple_step(2, 4), &rules).unwrap();
+    assert_eq!(hybrid.level_up_hp_gains, vec![8, 4]);
+    assert_eq!(s2.max_hp, 14);
+
+    // Rollback au niveau 1 : [8] + 1×1 = 9 PV
+    let rb1 = RulesEngine::rollback_to_level(&mut hybrid, 1, &rules).unwrap();
+    assert_eq!(hybrid.level_up_hp_gains, vec![8]);
+    assert_eq!(rb1.max_hp, 9);
+}
+
+#[test]
+fn test_rollback_on_legacy_corrupted_lvl2_record_restores_lvl1_hp() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_shaman_con1();
+    rec.level = 2;
+    rec.level_up_hp_gains = vec![5];
+    rec.progression_history = vec![simple_step(2, 5)];
+
+    let rb1 = RulesEngine::rollback_to_level(&mut rec, 1, &rules).unwrap();
+    assert_eq!(rec.level_up_hp_gains, Vec::<i32>::new());
+    assert_eq!(rb1.max_hp, 9);
+}
+
+#[test]
+fn test_validate_and_migrate_repairs_corrupted_shaman_hp_gains() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // Cas 1 : niveau 1 corrompu avec levelUpHpGains = [5]
+    let mut lvl1 = create_shaman_con1();
+    lvl1.level_up_hp_gains = vec![5];
+    let val1 = serde_json::to_value(&lvl1).unwrap();
+    let res1 = cof2_core::validate_and_migrate_record(&val1, &rules);
+    assert_eq!(res1.character.level_up_hp_gains, Vec::<i32>::new());
+    assert_eq!(
+        RulesEngine::compute_sheet(&res1.character, &rules)
+            .unwrap()
+            .max_hp,
+        9
+    );
+
+    // Cas 2 : niveau 2 corrompu avec levelUpHpGains = [5]
+    let mut lvl2_short = create_shaman_con1();
+    lvl2_short.level = 2;
+    lvl2_short.level_up_hp_gains = vec![5];
+    lvl2_short.progression_history = vec![simple_step(2, 5)];
+    let val2 = serde_json::to_value(&lvl2_short).unwrap();
+    let res2 = cof2_core::validate_and_migrate_record(&val2, &rules);
+    assert_eq!(res2.character.level_up_hp_gains, vec![8, 4]);
+    assert_eq!(res2.character.progression_history[0].hp_gain, 4);
+    assert_eq!(
+        RulesEngine::compute_sheet(&res2.character, &rules)
+            .unwrap()
+            .max_hp,
+        14
+    );
+
+    // Cas 3 : niveau 2 corrompu avec levelUpHpGains = [5, 5]
+    let mut lvl2_dup = create_shaman_con1();
+    lvl2_dup.level = 2;
+    lvl2_dup.level_up_hp_gains = vec![5, 5];
+    lvl2_dup.progression_history = vec![simple_step(2, 5)];
+    let val3 = serde_json::to_value(&lvl2_dup).unwrap();
+    let res3 = cof2_core::validate_and_migrate_record(&val3, &rules);
+    assert_eq!(res3.character.level_up_hp_gains, vec![8, 4]);
+    assert_eq!(res3.character.progression_history[0].hp_gain, 4);
+    assert_eq!(
+        RulesEngine::compute_sheet(&res3.character, &rules)
+            .unwrap()
+            .max_hp,
+        14
+    );
+}
+
+#[test]
+fn test_rollback_preserves_prior_path_rank_choices() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // 1. Un choix de niveau 1 renvoyé dans step.path_rank_choices au niveau 2 est préservé au rollback,
+    // tandis qu'un choix acquis au niveau 2 est bien retiré.
+    let mut rec = create_shaman_con1();
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-erudit".into(),
+        rank: 1,
+    });
+    rec.path_rank_choices
+        .insert("voie-de-l-erudit_1".into(), "histoire-geographie".into());
+
+    let mut step2 = simple_step(2, 4);
+    step2.abilities_learned = vec![AcquiredAbility {
+        path_id: "voie-de-l-erudit".into(),
+        rank: 3,
+    }];
+    step2
+        .path_rank_choices
+        .insert("voie-de-l-erudit_1".into(), "histoire-geographie".into());
+    step2
+        .path_rank_choices
+        .insert("voie-de-l-erudit_3".into(), "occultisme-magie".into());
+
+    RulesEngine::apply_level_up(&mut rec, step2, &rules).unwrap();
+    assert!(!rec.progression_history[0]
+        .path_rank_choices
+        .contains_key("voie-de-l-erudit_1"));
+    assert_eq!(
+        rec.progression_history[0]
+            .path_rank_choices
+            .get("voie-de-l-erudit_3")
+            .map(String::as_str),
+        Some("occultisme-magie")
+    );
+
+    RulesEngine::rollback_to_level(&mut rec, 1, &rules).unwrap();
+    assert_eq!(
+        rec.path_rank_choices
+            .get("voie-de-l-erudit_1")
+            .map(String::as_str),
+        Some("histoire-geographie")
+    );
+    assert!(!rec.path_rank_choices.contains_key("voie-de-l-erudit_3"));
+
+    // 2. Ancienne sauvegarde dont step.path_rank_choices contient déjà une clé de niveau 1
+    let mut legacy = create_shaman_con1();
+    legacy.level = 2;
+    legacy.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-erudit".into(),
+        rank: 1,
+    });
+    legacy
+        .path_rank_choices
+        .insert("voie-de-l-erudit_1".into(), "histoire-geographie".into());
+    let mut legacy_step2 = simple_step(2, 4);
+    legacy_step2
+        .path_rank_choices
+        .insert("voie-de-l-erudit_1".into(), "histoire-geographie".into());
+    legacy.progression_history = vec![legacy_step2];
+
+    RulesEngine::rollback_to_level(&mut legacy, 1, &rules).unwrap();
+    assert_eq!(
+        legacy
+            .path_rank_choices
+            .get("voie-de-l-erudit_1")
+            .map(String::as_str),
+        Some("histoire-geographie")
+    );
+}
+
+#[test]
+fn test_shaman_esprit_protecteur_scales_with_shaman_rank5_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_shaman_con1();
+    rec.level = 7;
+    rec.equipped_armor_id = None;
+    rec.equipped_shield_id = None;
+    rec.base_stats.set(StatCode::AGI, 2);
+    rec.selected_path_ids = vec![
+        "voie-de-l-esprit-vital".into(),
+        "voie-de-l-esprit-animal".into(),
+    ];
+    rec.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-vital".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-vital".into(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-vital".into(),
+            rank: 3,
+        },
+    ];
+
+    // 0 voie de chamane au rang 5 : 10 + 2 AGI + 1 (Esprit protecteur) = 13
+    let sheet_r3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_r3.defense, 13);
+
+    // 1re voie de chamane au rang 5 (voie-de-l-esprit-vital) : 10 + 2 + 1 + 1 = 14
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-esprit-vital".into(),
+        rank: 4,
+    });
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-esprit-vital".into(),
+        rank: 5,
+    });
+    let sheet_one_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_one_r5.defense, 14);
+
+    // 2e voie de chamane jusqu'au rang 4 uniquement : toujours 1 voie au rang 5 -> 14
+    for rank in 1..=4 {
+        rec.acquired_abilities.push(AcquiredAbility {
+            path_id: "voie-de-l-esprit-animal".into(),
+            rank,
+        });
+    }
+    let sheet_animal_r4 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_animal_r4.defense, 14);
+
+    // Montée de niveau avec 2e voie de chamane au rang 5 -> 10 + 2 + 1 + 2 = 15
+    let mut step8 = simple_step(8, 4);
+    step8.abilities_learned = vec![AcquiredAbility {
+        path_id: "voie-de-l-esprit-animal".into(),
+        rank: 5,
+    }];
+    let sheet_two_r5 = RulesEngine::apply_level_up(&mut rec, step8, &rules).unwrap();
+    assert_eq!(sheet_two_r5.defense, 15);
+
+    // Une voie hors profil chamane au rang 5 ne compte pas -> toujours 15
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 5,
+    });
+    let sheet_with_non_shaman_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_with_non_shaman_r5.defense, 15);
+
+    // Rollback du rang 5 de voie-de-l-esprit-animal -> retour à 14
+    rec.acquired_abilities
+        .retain(|a| !(a.path_id == "voie-du-mage" && a.rank == 5));
+    let sheet_rb = RulesEngine::rollback_to_level(&mut rec, 7, &rules).unwrap();
+    assert_eq!(sheet_rb.defense, 14);
+}
+
+#[test]
+fn test_sorcerer_divination_scales_with_sorcerer_rank5_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("ensorceleur", "humain", 7);
+    rec.base_stats.set(StatCode::AGI, 2);
+    rec.base_stats.set(StatCode::PER, 1);
+    rec.selected_path_ids = vec!["voie-de-la-divination".into(), "voie-de-l-envouteur".into()];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-la-divination".into(),
+        rank: 1,
+    }];
+
+    // R1 (0 voie au R5) : +1 DEF (10 + 2 + 1 = 13), +1 Init (10 + 1 + 1 = 12)
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s1.defense, 13);
+    assert_eq!(s1.initiative, 12);
+
+    // R3 (0 voie au R5) : +2 DEF (14), +2 Init (13)
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-divination".into(),
+        rank: 3,
+    });
+    let s3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s3.defense, 14);
+    assert_eq!(s3.initiative, 13);
+
+    // 1re voie d'ensorceleur au R5 : +3 DEF (15), +3 Init (14)
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-divination".into(),
+        rank: 5,
+    });
+    let s_one_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_one_r5.defense, 15);
+    assert_eq!(s_one_r5.initiative, 14);
+
+    // 2e voie d'ensorceleur au R5 : +4 DEF (16), +4 Init (15)
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-envouteur".into(),
+        rank: 5,
+    });
+    let s_two_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_two_r5.defense, 16);
+    assert_eq!(s_two_r5.initiative, 15);
+
+    // Une voie hors profil ensorceleur au R5 ne compte pas
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 5,
+    });
+    let s_non_sorc_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_non_sorc_r5.defense, 16);
+    assert_eq!(s_non_sorc_r5.initiative, 15);
+}
+
+#[test]
+fn test_ranger_pack_tactics_scales_ranger_and_wolf_defense() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("rodeur", "humain", 7);
+    rec.base_stats.set(StatCode::AGI, 2);
+    rec.selected_path_ids = vec![
+        "voie-du-compagnon-animal".into(),
+        "voie-de-la-survie".into(),
+    ];
+    rec.acquired_abilities = (1..=4)
+        .map(|rank| AcquiredAbility {
+            path_id: "voie-du-compagnon-animal".into(),
+            rank,
+        })
+        .collect();
+
+    // R4 : Rôdeur DEF = 10 + 2 AGI = 12, Loup DEF = 12 + 4 rang = 16
+    let s_r4 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_r4.defense, 12);
+    let wolf_r4 = s_r4.companions.iter().find(|c| c.name == "Loup").unwrap();
+    assert_eq!(wolf_r4.defense.as_deref(), Some("16"));
+
+    // R5 (1 voie de rôdeur au R5) : Rôdeur DEF = 13, Loup DEF = 12 + 5 + 1 = 18
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-compagnon-animal".into(),
+        rank: 5,
+    });
+    let s_one_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_one_r5.defense, 13);
+    let wolf_one_r5 = s_one_r5
+        .companions
+        .iter()
+        .find(|c| c.name == "Loup")
+        .unwrap();
+    assert_eq!(wolf_one_r5.defense.as_deref(), Some("18"));
+
+    // 2e voie de rôdeur au R5 : Rôdeur DEF = 14, Loup DEF = 12 + 5 + 2 = 19
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-survie".into(),
+        rank: 5,
+    });
+    let s_two_r5 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_two_r5.defense, 14);
+    let wolf_two_r5 = s_two_r5
+        .companions
+        .iter()
+        .find(|c| c.name == "Loup")
+        .unwrap();
+    assert_eq!(wolf_two_r5.defense.as_deref(), Some("19"));
+}
+
+#[test]
+fn test_knight_custom_armor_penalty_and_heavy_armor_rank5_bonus() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("chevalier", "humain", 7);
+    rec.base_stats.set(StatCode::AGI, 2);
+    rec.selected_path_ids = vec!["voie-de-la-guerre".into(), "voie-du-meneur-d-hommes".into()];
+    rec.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-la-guerre".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-guerre".into(),
+            rank: 5,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-meneur-d-hommes".into(),
+            rank: 5,
+        },
+    ];
+
+    // Cotte de mailles (DEF 5, pas armure lourde) : +0 bonus DEF, malus 5 / 2 = 2
+    rec.equipped_armor_id = Some("cotte-mailles".into());
+    let s_mail = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_mail.defense, 10 + 2 + 5);
+    assert_eq!(s_mail.armor_penalty, 2);
+
+    // Armure de plaques (DEF 6, lourde) : +2 bonus DEF (2 voies au R5), malus 6 / 2 = 3
+    rec.equipped_armor_id = Some("plaques".into());
+    let s_plate = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_plate.defense, 10 + 2 + 6 + 2);
+    assert_eq!(s_plate.armor_penalty, 3);
+
+    // Plaque complète (DEF 7, maxAgi 1, lourde) : +2 bonus DEF, malus 7 / 2 = 3
+    rec.equipped_armor_id = Some("plaque-complete".into());
+    let s_full = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_full.defense, 10 + 1 + 7 + 2);
+    assert_eq!(s_full.armor_penalty, 3);
+}
+
+#[test]
+fn test_arquebusier_poudre_puissante_scales_with_rank5_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("arquebusier", "humain", 7);
+    rec.selected_path_ids = vec!["voie-des-explosifs".into(), "voie-de-la-precision".into()];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-des-explosifs".into(),
+        rank: 3,
+    }];
+    rec.weapons = vec![
+        CharacterWeaponInstance {
+            id: "w-mousquet".into(),
+            weapon_ref_id: "mousquet".into(),
+            name: "Mousquet".into(),
+            damage: "2d6".into(),
+            range: "40 m".into(),
+            category: WeaponCategory::Distance,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: true,
+            ..CharacterWeaponInstance::default()
+        },
+        CharacterWeaponInstance {
+            id: "w-dague".into(),
+            weapon_ref_id: "dague".into(),
+            name: "Dague".into(),
+            damage: "1d4".into(),
+            range: "Contact".into(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            ..CharacterWeaponInstance::default()
+        },
+    ];
+
+    let dm_bonus_for = |sheet: &cof2_core::ComputedCharacterSheet, id: &str| {
+        sheet
+            .computed_weapons
+            .iter()
+            .find(|w| w.weapon_id == id)
+            .unwrap()
+            .dm_bonus
+            .clone()
+    };
+
+    // 0 voie d'arquebusier au R5 : mousquet +1 DM, dague inchangée (+3 FOR)
+    let s0 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    let dague_base = dm_bonus_for(&s0, "w-dague");
+    let powder_dm = |sheet: &cof2_core::ComputedCharacterSheet| {
+        sheet
+            .active_weapon_modifiers
+            .iter()
+            .find(|m| m.source_name.as_deref() == Some("Poudre puissante"))
+            .unwrap()
+            .damage_bonus
+    };
+    assert_eq!(powder_dm(&s0), Some(1));
+    assert_eq!(dm_bonus_for(&s0, "w-mousquet"), "+ 1");
+
+    // 1 voie au R5 : mousquet +2 DM
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-des-explosifs".into(),
+        rank: 5,
+    });
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(powder_dm(&s1), Some(2));
+    assert_eq!(dm_bonus_for(&s1, "w-mousquet"), "+ 2");
+    assert_eq!(dm_bonus_for(&s1, "w-dague"), dague_base);
+
+    // 2 voies au R5 : mousquet +3 DM
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-precision".into(),
+        rank: 5,
+    });
+    let s2 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(powder_dm(&s2), Some(3));
+    assert_eq!(dm_bonus_for(&s2, "w-mousquet"), "+ 3");
+    assert_eq!(dm_bonus_for(&s2, "w-dague"), dague_base);
+}
+
+#[test]
+fn test_sorcerer_armure_d_os_scales_with_rank4_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("sorcier", "humain", 7);
+    rec.base_stats.set(StatCode::AGI, 2);
+    rec.equipped_armor_id = None;
+    rec.equipped_shield_id = None;
+    rec.selected_path_ids = vec!["voie-de-l-outre-tombe".into(), "voie-de-la-mort".into()];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-l-outre-tombe".into(),
+        rank: 2,
+    }];
+
+    // 0 voie de sorcier au R4 : 10 + 2 AGI + 3 (Armure d'os) = 15
+    assert_eq!(
+        RulesEngine::compute_sheet(&rec, &rules).unwrap().defense,
+        15
+    );
+
+    // 1re voie de sorcier au R4 : 10 + 2 + 3 + 1 = 16
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-outre-tombe".into(),
+        rank: 4,
+    });
+    assert_eq!(
+        RulesEngine::compute_sheet(&rec, &rules).unwrap().defense,
+        16
+    );
+
+    // 2e voie de sorcier au R4 : 10 + 2 + 3 + 2 = 17
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-mort".into(),
+        rank: 4,
+    });
+    assert_eq!(
+        RulesEngine::compute_sheet(&rec, &rules).unwrap().defense,
+        17
+    );
+
+    // Une voie hors profil sorcier au R4 ne compte pas
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 4,
+    });
+    assert_eq!(
+        RulesEngine::compute_sheet(&rec, &rules).unwrap().defense,
+        17
+    );
+
+    // Avec armure équipée (cuir-simple, def 2), Armure d'os ne s'applique plus -> 10 + 2 + 2 = 14
+    rec.equipped_armor_id = Some("cuir-simple".into());
+    assert_eq!(
+        RulesEngine::compute_sheet(&rec, &rules).unwrap().defense,
+        14
+    );
+}
+
+#[test]
+fn test_psionique_perception_heroique_scales_pe_with_rank4_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("psionique", "humain", 7);
+    rec.base_stats.set(StatCode::VOL, 2);
+    rec.selected_path_ids = vec!["voie-de-l-empathie".into(), "voie-de-la-telepathie".into()];
+    rec.acquired_abilities = (1..=4)
+        .map(|rank| AcquiredAbility {
+            path_id: "voie-de-l-empathie".into(),
+            rank,
+        })
+        .collect();
+
+    // R3 est le seul sort -> spell_count = 1 ; 1 voie psionique au R4 -> +1 PE
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s1.energy_type, EnergyType::PE);
+    assert_eq!(s1.path_bonus_pm, 1);
+    assert_eq!(s1.max_pm, 2 + 1 + 1);
+
+    // 2e voie psionique au R4 (Imposture mentale est un sort) -> spell_count = 2 ; +2 PE
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-telepathie".into(),
+        rank: 4,
+    });
+    let s2 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s2.path_bonus_pm, 2);
+    assert_eq!(s2.max_pm, 2 + 2 + 2);
+
+    // Une voie hors profil psionique au R4 n'augmente pas path_bonus_pm
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 4,
+    });
+    let s_other = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_other.path_bonus_pm, 2);
+}
+
+#[test]
+fn test_parangon_technique_mortelle_scales_sabre_crit_with_rank4_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("parangon", "humain", 7);
+    rec.selected_path_ids = vec![
+        "voie-de-la-maitrise-interieure".into(),
+        "voie-de-l-honneur".into(),
+        "voie-de-l-arc-et-du-cheval".into(),
+    ];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-la-maitrise-interieure".into(),
+        rank: 4,
+    }];
+    rec.weapons = vec![
+        CharacterWeaponInstance {
+            id: "w-sabre".into(),
+            weapon_ref_id: "sabre-droit".into(),
+            name: "Sabre droit".into(),
+            damage: "1d8".into(),
+            range: "Contact".into(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            ..CharacterWeaponInstance::default()
+        },
+        CharacterWeaponInstance {
+            id: "w-dague".into(),
+            weapon_ref_id: "dague".into(),
+            name: "Dague".into(),
+            damage: "1d4".into(),
+            range: "Contact".into(),
+            category: WeaponCategory::Contact,
+            bonus_attack: 0,
+            bonus_damage: 0,
+            requires_two_hands: false,
+            ..CharacterWeaponInstance::default()
+        },
+    ];
+
+    let crit_for = |sheet: &cof2_core::ComputedCharacterSheet, id: &str| {
+        let w = sheet
+            .computed_weapons
+            .iter()
+            .find(|w| w.weapon_id == id)
+            .unwrap();
+        (w.crit_min, w.crit_range.clone())
+    };
+
+    // sabre-droit a critMin=19 de base
+    // 1 voie de parangon au R4 : sabre 18-20, dague 20
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(crit_for(&s1, "w-sabre"), (18, "18-20".into()));
+    assert_eq!(crit_for(&s1, "w-dague"), (20, "20".into()));
+
+    // 2 voies au R4 : sabre 17-20
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-honneur".into(),
+        rank: 4,
+    });
+    let s2 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(crit_for(&s2, "w-sabre"), (17, "17-20".into()));
+    assert_eq!(crit_for(&s2, "w-dague"), (20, "20".into()));
+
+    // 3 voies au R4 : sabre 16-20
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-arc-et-du-cheval".into(),
+        rank: 4,
+    });
+    let s3 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(crit_for(&s3, "w-sabre"), (16, "16-20".into()));
+
+    // Une voie hors profil parangon au R4 ne compte pas
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 4,
+    });
+    let s_other = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(crit_for(&s_other, "w-sabre"), (16, "16-20".into()));
+}
+
+#[test]
+fn test_parangon_esprit_vide_scales_with_rank3_paths() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = create_test_record("parangon", "humain", 7);
+    rec.base_stats.set(StatCode::PER, 1);
+    rec.selected_path_ids = vec![
+        "voie-de-la-maitrise-interieure".into(),
+        "voie-de-l-honneur".into(),
+    ];
+    rec.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-la-maitrise-interieure".into(),
+        rank: 1,
+    }];
+
+    // 0 voie au R3 : Init = 10 + 1 PER + 2 = 13
+    let s0 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s0.initiative, 13);
+    assert_eq!(
+        s0.resolved_rank_effects
+            .get("voie-de-la-maitrise-interieure_1")
+            .map(Vec::as_slice),
+        Some(&["Actuel : +2 Init".to_string()][..])
+    );
+
+    // 1re voie de parangon au R3 : Init = 10 + 1 + 3 = 14
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-maitrise-interieure".into(),
+        rank: 3,
+    });
+    let s1 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s1.initiative, 14);
+
+    // 2e voie de parangon au R3 : Init = 10 + 1 + 4 = 15
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-l-honneur".into(),
+        rank: 3,
+    });
+    let s2 = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s2.initiative, 15);
+    assert_eq!(
+        s2.resolved_rank_effects
+            .get("voie-de-la-maitrise-interieure_1")
+            .map(Vec::as_slice),
+        Some(&["Actuel : +4 Init".to_string()][..])
+    );
+
+    // Une voie hors profil parangon au R3 ne compte pas
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 3,
+    });
+    let s_other = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(s_other.initiative, 15);
+}
+
+#[test]
+fn test_resolved_rank_effects_for_rank3_rank4_and_rank5_abilities() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // 1. Voleur — Attaque sournoise (0 -> 2 -> plafond 7d4°)
+    let mut rogue = create_test_record("voleur", "humain", 10);
+    rogue.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-l-assassin".into(),
+        rank: 2,
+    }];
+    let r0 = RulesEngine::compute_sheet(&rogue, &rules).unwrap();
+    assert_eq!(
+        r0.resolved_rank_effects
+            .get("voie-de-l-assassin_2")
+            .map(Vec::as_slice),
+        Some(&["Sournoise : +2d4° DM".to_string()][..])
+    );
+    for pid in ["voie-de-l-assassin", "voie-du-roublard"] {
+        rogue.acquired_abilities.push(AcquiredAbility {
+            path_id: pid.into(),
+            rank: 4,
+        });
+    }
+    let r2 = RulesEngine::compute_sheet(&rogue, &rules).unwrap();
+    assert_eq!(
+        r2.resolved_rank_effects
+            .get("voie-de-l-assassin_2")
+            .map(Vec::as_slice),
+        Some(&["Sournoise : +4d4° DM".to_string()][..])
+    );
+
+    // 2. Magicien — Armure de mana (atRank 3 + voie-du-mage R5 + durée INT) & Projectile de mana (maxStat INT)
+    let mut mage = create_test_record("magicien", "humain", 10);
+    mage.base_stats.set(StatCode::INT, 2);
+    mage.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-protectrice".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-des-arcanes".into(),
+            rank: 1,
+        },
+    ];
+    let m0 = RulesEngine::compute_sheet(&mage, &rules).unwrap();
+    assert_eq!(
+        m0.resolved_rank_effects
+            .get("voie-de-la-magie-protectrice_1")
+            .map(Vec::as_slice),
+        Some(&["Armure de mana : +3 DEF (2 min)".to_string()][..])
+    );
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-magie-protectrice".into(),
+        rank: 3,
+    });
+    let m3 = RulesEngine::compute_sheet(&mage, &rules).unwrap();
+    assert_eq!(
+        m3.resolved_rank_effects
+            .get("voie-de-la-magie-protectrice_1")
+            .map(Vec::as_slice),
+        Some(&["Armure de mana : +4 DEF (2 min)".to_string()][..])
+    );
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-magie-protectrice".into(),
+        rank: 5,
+    });
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".into(),
+        rank: 5,
+    });
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-magie-des-arcanes".into(),
+        rank: 4,
+    });
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-magie-destructrice".into(),
+        rank: 4,
+    });
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-magie-elementaire".into(),
+        rank: 4,
+    });
+    let m5 = RulesEngine::compute_sheet(&mage, &rules).unwrap();
+    assert_eq!(
+        m5.resolved_rank_effects
+            .get("voie-de-la-magie-protectrice_1")
+            .map(Vec::as_slice),
+        Some(&["Armure de mana : +6 DEF (2 min)".to_string()][..])
+    );
+    // 3 voies au R4 mais plafonné à INT = 2
+    assert_eq!(
+        m5.resolved_rank_effects
+            .get("voie-de-la-magie-des-arcanes_1")
+            .map(Vec::as_slice),
+        Some(&["Projectile : 1d4° + 2 DM".to_string()][..])
+    );
+
+    // 3. Prêtre — Récupération mineure (excludeSelfPath) & Récupération majeure (+CHA)
+    let mut priest = create_test_record("pretre", "humain", 10);
+    priest.base_stats.set(StatCode::CHA, 2);
+    priest.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-des-soins".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-des-soins".into(),
+            rank: 3,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-foi".into(),
+            rank: 3,
+        },
+    ];
+    let p1 = RulesEngine::compute_sheet(&priest, &rules).unwrap();
+    assert_eq!(
+        p1.resolved_rank_effects
+            .get("voie-des-soins_1")
+            .map(Vec::as_slice),
+        Some(
+            &[
+                "Soin : 1d4° + 2 PV".to_string(),
+                "Utilisations : 4/jour".to_string()
+            ][..]
+        )
+    );
+    priest.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-des-soins".into(),
+        rank: 5,
+    });
+    priest.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-de-la-foi".into(),
+        rank: 5,
+    });
+    let p5 = RulesEngine::compute_sheet(&priest, &rules).unwrap();
+    assert_eq!(
+        p5.resolved_rank_effects
+            .get("voie-des-soins_3")
+            .map(Vec::as_slice),
+        Some(&["Soin : 5d4° + 2 PV".to_string()][..])
+    );
+
+    // 4. Arquebusier — Arme à répétition (2 + INT + R3)
+    let mut arq = create_test_record("arquebusier", "humain", 7);
+    arq.base_stats.set(StatCode::INT, 2);
+    arq.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-l-artilleur".into(),
+            rank: 2,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-artilleur".into(),
+            rank: 3,
+        },
+        AcquiredAbility {
+            path_id: "voie-des-explosifs".into(),
+            rank: 3,
+        },
+    ];
+    let a1 = RulesEngine::compute_sheet(&arq, &rules).unwrap();
+    assert_eq!(
+        a1.resolved_rank_effects
+            .get("voie-de-l-artilleur_2")
+            .map(Vec::as_slice),
+        Some(&["Chargeur : 6 projectiles".to_string()][..])
+    );
+
+    // 5. Chamane — Esprit protecteur (badge permanent Actuel : +3 DEF avec 2xR5)
+    let mut sham = create_shaman_con1();
+    sham.level = 7;
+    sham.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-vital".into(),
+            rank: 3,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-vital".into(),
+            rank: 5,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-l-esprit-animal".into(),
+            rank: 5,
+        },
+    ];
+    let sh = RulesEngine::compute_sheet(&sham, &rules).unwrap();
+    assert_eq!(
+        sh.resolved_rank_effects
+            .get("voie-de-l-esprit-vital_3")
+            .map(Vec::as_slice),
+        Some(&["Actuel : +3 DEF".to_string()][..])
+    );
+}

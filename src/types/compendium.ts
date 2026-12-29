@@ -12,6 +12,7 @@ export interface CompanionFormula {
   perLevel?: number;
   perRank?: number;
   perProfileRank5?: number;
+  profileRank5MinPathRank?: number;
   stat?: StatCode;
   heroStatRef?:
     | "initiative"

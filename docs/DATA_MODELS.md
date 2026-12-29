@@ -311,10 +311,13 @@ Chaque règle de `bonuses` cible une statistique dérivée (`target`) et peut co
 | `stat` | `StatCode` | Ajoute le modificateur d'une caractéristique (ex: `stat: "CHA"` pour *Dentelles et rapière* ou `stat: "VOL"` pour *Ki*). |
 | `perRank` | `number` | Multiplié par le nombre de rangs acquis dans cette voie (ex: `perRank: 1` pour `+1 PV par rang dans la voie`). |
 | `perLevel` | `number` | Multiplié par le niveau du personnage (ex: `perLevel: 1` pour `+1 PV par niveau`). |
+| `perProfileRank3` | `number` | Multiplié par le nombre de voies du profil propriétaire (principales + optionnelles) atteintes au rang 3+ (ex: *Esprit vide* du Parangon). |
+| `perProfileRank4` | `number` | Multiplié par le nombre de voies du profil propriétaire atteintes au rang 4+ (ex: *Armure d'os* du Sorcier, *Perception héroïque* du Psionique). |
+| `perProfileRank5` | `number` | Multiplié par le nombre de voies du profil propriétaire atteintes au rang 5+ (ex: *Esprit protecteur* du Chamane, *Divination* de l'Ensorceleur, *Tactiques de meute* du Rôdeur). |
 | `atRank` | `Record<string, number>` | Valeur évoluant par palier de rang dans la voie (ex: `{ "1": 1, "3": 2, "5": 3 }`). |
 | `atLevel` | `Record<string, number>` | Valeur évoluant par palier de niveau du personnage (ex: `{ "4": 2, "10": 3 }`). |
 | `cap` | `'rank' \| number` | Plafonne le bonus au rang atteint dans la voie (`"rank"`) ou à un nombre fixe. |
-| `condition` | `'noArmor' \| 'noShield' \| 'lightArmor'` | Condition d'équipement requise pour activer le bonus (`noArmor`: DEF armure = 0 ; `lightArmor`: DEF armure <= 3). |
+| `condition` | `'noArmor' \| 'noShield' \| 'lightArmor' \| 'heavyArmor'` | Condition d'équipement requise pour activer le bonus (`noArmor`: DEF armure = 0 ; `lightArmor`: DEF armure <= 3 ; `heavyArmor`: DEF armure >= 6, ex. `plaques`/`plaque-complete`). |
 | `nonStackingGroup` | `string` | Identifiant de groupe de non-cumul : pour un même `(target, nonStackingGroup)`, seul le bonus le plus élevé est appliqué (ex: `"familier_defense"` entre *Petit compagnon* et *Familier*). |
 | `note` | `string` | Libellé de source affiché pour `damageReduction` (ex: `"sauf fer froid"`) ou `scalingDieStep` (ex: `"Capacité d'apprentissage"`). |
 
@@ -337,7 +340,7 @@ Chaque règle de `bonuses` cible une statistique dérivée (`target`) et peut co
 ```
 
 #### C. Modificateurs et Maîtrises d'Armes Spécifiques (`weaponModifiers: WeaponModifierRule[]`)
-Permet d'accorder la maîtrise (`grantProficiency`), un bonus d'attaque (`attackBonus`), un bonus de dégâts (`damageBonus`), une caractéristique aux dégâts (`damageStatBonus`) ou une augmentation de plage de critique (`critRangeBonus`) à un ensemble d'armes ciblées par `tags`, `weaponIds` ou `category` :
+Permet d'accorder la maîtrise (`grantProficiency`), un bonus d'attaque (`attackBonus`), un bonus de dégâts (`damageBonus`, `damagePerProfileRank5`), une caractéristique aux dégâts (`damageStatBonus`) ou une augmentation de plage de critique (`critRangeBonus`, `critRangePerProfileRank4`) à un ensemble d'armes ciblées par `tags`, `weaponIds` ou `category`. Les champs `damagePerProfileRank5` et `critRangePerProfileRank4` sont résolus par `cof2-core` selon le nombre de voies du profil propriétaire au rang 5+ ou 4+ (ex. *Poudre puissante* de l'Arquebusier, *Technique mortelle* du Parangon).
 
 ```json
 // Voie du nain R2 (Armes de prédilection) : maîtrise +1 ATQ / +1 DM avec haches et marteaux
@@ -452,6 +455,11 @@ Le rang 1 de `voie-de-l-humain` (**Diversité**) utilise un champ structuré dé
 - `historicalTradeBonus` *(mode Voies d'historique)* : intitulé du métier ou passe-temps bénéficiant du bonus unique `+5` lorsque `originId === "historical"`.
 - Résolu par `resolveHumanDiversity()` dans [`humanDiversity.ts`](file:///Users/etienne/Developments/COF2/src/utils/humanDiversity.ts) et reflété dynamiquement dans les `situationalNotes` côté Rust et TypeScript.
 
+#### G. Effets Dynamiques Calculés (`dynamicEffects: DynamicEffectRule[]`)
+Permet de déclarer les valeurs effectives des sorts temporaires, soins/dégâts ponctuels ou compteurs narratifs évolutifs aux rangs 3, 4 et 5 (ex. *Attaque sournoise*, *Armure de mana*, *Récupération mineure/majeure*, *Arme à répétition*). Résolu côté Rust (`engine/rank_effects.rs`) dans `ComputedCharacterSheet.resolvedRankEffects: Record<string, string[]>` (indexé par `"{pathId}_{rank}"`, incluant aussi les pastilles `Actuel :` des bonus permanents évolutifs) et affiché dans `AbilityRankItem.tsx` et `PrintablePage2.tsx` via `<ScalingDiceText>`.
+
+- Champs clés : `label`, `unit`, `valuePrefix?`, `suffix?`, `base?`, `atRank?`, `perRank?`, `perLevel?`, `perProfileRank3/4/5?`, `excludeSelfPath?` (*« dans une autre voie »*), `extraCountedPaths?` (ex. `["voie-du-mage"]`), `stat?`, `maxValue?`/`maxStat?`, `dicePrefix?`, `bonusStat?`/`bonusLevel?`, `durationStat?`/`durationUnit?`, `hideIfZero?`.
+
 ### 4.4. Compagnons, Familiers & Invocations (`companions: CompanionStatBlock[]`)
 
 Chaque compagnon peut inclure des formules déclaratives (`defenseFormula`, `hpFormula`, `initiativeFormula`, `attacks[].attackFormula`) évaluées dynamiquement par le moteur Rust (`crates/cof2-core/src/engine/companion.rs`) et affichées via [`CompanionCard.tsx`](file:///Users/etienne/Developments/COF2/src/components/sheet/CompanionCard.tsx).
@@ -461,6 +469,7 @@ Chaque compagnon peut inclure des formules déclaratives (`defenseFormula`, `hpF
 - `perLevel?: number` — Multiplicateur appliqué au niveau du personnage (ne pas utiliser `perHeroLevel`).
 - `perRank?: number` — Multiplicateur appliqué au rang maximal atteint dans la voie (ne pas utiliser `perRankInPath`).
 - `perProfileRank5?: number` — Multiplicateur appliqué au nombre de voies du profil (propriétaire de la voie ou profil du personnage) atteintes au rang 5 (minimum 1, ex. masse `M` de la Monture géante).
+- `profileRank5MinPathRank?: number` — Rang minimal requis dans la voie porteuse avant d'activer `perProfileRank5` (ex. `5` pour le *Loup* de `voie-du-compagnon-animal`).
 - `stat?: StatCode` — Ajoute la caractéristique finale du personnage (`FOR`, `AGI`, `CON`, `PER`, `INT`, `VOL`, `CHA`).
 - `heroStatRef?: 'initiative' | 'magicAttack' | 'contactAttack' | 'distanceAttack' | 'defense'` — Référence une statistique dérivée du personnage.
 - `offset?: number` — Décalage additif fixe (positif ou négatif).

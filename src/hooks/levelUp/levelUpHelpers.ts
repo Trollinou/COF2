@@ -202,6 +202,14 @@ export function buildLevelUpConfirmPayload(params: {
       ? draftDivineReplacedPathId
       : null;
 
+  const newPathRankChoices: Partial<Record<string, string>> = {};
+  for (const [k, v] of Object.entries(draftPathRankChoices)) {
+    if (!v) continue;
+    if (character.pathRankChoices?.[k] !== v) {
+      newPathRankChoices[k] = v;
+    }
+  }
+
   const newExternalChoices: Partial<Record<string, AbilityRef>> = {};
   for (const [k, v] of Object.entries(draftExternalChoices)) {
     if (!v) continue;
@@ -214,10 +222,10 @@ export function buildLevelUpConfirmPayload(params: {
   const nowIso = new Date().toISOString();
   const step: LevelProgressionStep = {
     level: newLevel,
-    hpGain: levelUpHpResult.hpGain,
+    hpGain: levelUpHpResult.baseHp,
     abilitiesLearned: newlyAcquired,
     selectedPathIds: nextSelectedPathIds,
-    pathRankChoices: draftPathRankChoices,
+    pathRankChoices: newPathRankChoices,
     languagesLearned,
     secondaryTalentsLearned: talentsLearned,
     divineAbilityReplacedPathId: newlyAssignedDivinePathId,

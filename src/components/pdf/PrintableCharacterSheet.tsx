@@ -278,6 +278,7 @@ export const PrintableCharacterSheet: React.FC<
         getPathCategoryLabel={getPathCategoryLabel}
         scalingDie={stats.scalingDie}
         companions={stats.companions}
+        resolvedRankEffects={stats.resolvedRankEffects}
       />
     </div>
   );

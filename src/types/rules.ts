@@ -93,10 +93,13 @@ export interface ScalingBonusRule {
   stat?: StatCode;
   perRank?: number;
   perLevel?: number;
+  perProfileRank3?: number;
+  perProfileRank4?: number;
+  perProfileRank5?: number;
   atRank?: Record<string, number>;
   atLevel?: Record<string, number>;
   cap?: "rank" | number;
-  condition?: "noArmor" | "noShield" | "lightArmor";
+  condition?: "noArmor" | "noShield" | "lightArmor" | "heavyArmor";
   nonStackingGroup?: string;
   note?: string;
 }
@@ -122,12 +125,40 @@ export interface RankChoiceOption {
   modifiers?: RankModifiers;
 }
 
+export interface DynamicEffectRule {
+  label: string;
+  valuePrefix?: string;
+  unit: string;
+  suffix?: string;
+  base?: number;
+  atRank?: Record<string, number>;
+  perRank?: number;
+  perLevel?: number;
+  perProfileRank3?: number;
+  perProfileRank4?: number;
+  perProfileRank5?: number;
+  excludeSelfPath?: boolean;
+  extraCountedPaths?: string[];
+  stat?: StatCode;
+  maxValue?: number;
+  maxStat?: StatCode;
+  dicePrefix?: string;
+  bonusStat?: StatCode;
+  bonusLevel?: boolean;
+  durationStat?: StatCode;
+  durationUnit?: string;
+  hideIfZero?: boolean;
+}
+
 export interface RankModifiers {
   // Permanent characteristic bonuses (+1 FOR, etc.).
   stats?: Partial<Record<StatCode, number>>;
 
   // Declarative scaling & conditional bonuses (DEF, HP, Init, PC, DR, PM, RD, Attacks, Damage, Crit).
   bonuses?: ScalingBonusRule[];
+
+  // Dynamic effect badges calculated by Rust (spells, temporary buffs, narrative counters).
+  dynamicEffects?: DynamicEffectRule[];
 
   // Stat substitutions (e.g. AGI instead of FOR for contact attack, CON instead of AGI for DEF).
   statSubstitutions?: StatSubstitutionRule[];
