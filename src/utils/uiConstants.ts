@@ -66,6 +66,13 @@ export function getLiteracyLabel(status: LiteracyStatus): string {
 }
 
 export const HUMAN_DIVERSITY_PATH_ID = "voie-de-l-humain";
+export const NEPHILIM_PATH_ID = "voie-du-nephilim";
+
+export function isDiversityOriginPath(
+  pathId: string | undefined | null,
+): boolean {
+  return pathId === HUMAN_DIVERSITY_PATH_ID || pathId === NEPHILIM_PATH_ID;
+}
 
 export interface HumanOriginOption {
   id: string;

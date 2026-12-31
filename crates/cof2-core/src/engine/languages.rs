@@ -2,7 +2,7 @@ use crate::engine::paths::PATH_VOIE_DE_L_ERUDIT;
 use crate::models::{CharacterRecord, LanguageSummary, LiteracyStatus};
 use crate::rules::PeopleStatic;
 
-fn is_same_language(a: &str, b: &str) -> bool {
+pub(crate) fn is_same_language(a: &str, b: &str) -> bool {
     let a_lower = a.trim().to_lowercase();
     let b_lower = b.trim().to_lowercase();
     a_lower == b_lower || (a_lower.starts_with("noir parlé") && b_lower.starts_with("noir parlé"))

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.24
+
+### Modifié
+- **Montée de version `0.9.24` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `CHANGELOG.md`, `docs/SECURITY.md`)** : passage du workspace Rust et du package frontend en `0.9.24`.
+
+### Corrigé
+- **Migration rétrocompatible des anciennes fiches `.cof2` v1.0.0 (`crates/cof2-core/src/{validation.rs,engine/{wizard.rs,languages.rs,mod.rs}}`, `crates/cof2-core/tests/suite/migrated_rules_test.rs`)** : détection automatique de la méthode d'attribution des caractéristiques (`stat_array_preset` via `migrate_stat_array_preset` avec normalisation `"libre"` → `"achat"`, validation sur liste blanche et préservation de `None` si toutes les caractéristiques de base sont à `0`) doublée d'un repli défensif dans `validate_step_3_stats` (`resolve_effective_stat_array_preset`) ; migration des anciens champs de choix raciaux (`selectedRacialBonuses`/`selectedRacialMaluses` et singuliers) vers `racial_stat_choices` alignés sur `people.stat_choices` ; conversion de l'ancien champ `languages` au format chaîne séparée par `,`/`;` en liste de langues bonus (normalisation `"Sylvain"` → `"Sylvestre"`, retrait des langues automatiques `Commun` et `people.native_language()`, déduplication insensible à la casse) ; ajout de 3 tests de non-régression Rust.
+- **Sélection des domaines d'origine sur la voie du Nephilim Rang 1 (`crates/cof2-core/src/engine/{diversity.rs,combat.rs,wizard.rs}`, `crates/cof2-core/tests/suite/migrated_rules_test.rs`, `src/utils/uiConstants.ts`, `src/components/{shared/HumanDiversitySelector.tsx,wizard/steps/Step7PathsSection.tsx,pdf/PrintableCenterColumn.tsx}`)** : extension de `has_human_diversity_rank1` à `voie-du-nephilim` et `people_id == "nephilim"` (y compris en cas de remplacement par *Voie du Mage* ou *Voie de Domaine*), libellés dédiés « Photosensible » dans la validation d'étape 4 (`diversity_ability_label`) et les notes situationnelles (`format_human_diversity_note_for_record`), ajout du helper frontend `isDiversityOriginPath` pour afficher le sélecteur et le résumé d'origine à l'étape 4, au bilan (étape 7), sur la fiche et sur le PDF A4 (modes Classique et Historique `+5`), sans modification du schéma `.cof2`, avec test de non-régression Rust.
+
 ## 0.9.23
 
 ### Modifié

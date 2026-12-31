@@ -6,9 +6,10 @@ import type { ResolvedHumanDiversity } from "../../bindings";
 import { isHistoricalMode } from "../../engine/compendium";
 import type { CharacterSheet, HumanDiversityChoice } from "../../types/cof2";
 import {
-  HUMAN_DIVERSITY_PATH_ID,
   HUMAN_ORIGINS,
   HUMAN_TRADE_SUGGESTIONS,
+  NEPHILIM_PATH_ID,
+  isDiversityOriginPath,
 } from "../../utils/uiConstants";
 
 interface HumanDiversitySelectorProps {
@@ -40,7 +41,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
   useEffect(() => {
     if (
       !readOnly ||
-      pathId !== HUMAN_DIVERSITY_PATH_ID ||
+      !isDiversityOriginPath(pathId) ||
       rankNumber !== 1 ||
       resolvedDiversity !== undefined
     ) {
@@ -58,7 +59,7 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
   const resolved =
     resolvedDiversity !== undefined ? resolvedDiversity : fallbackResolved;
 
-  if (pathId !== HUMAN_DIVERSITY_PATH_ID || rankNumber !== 1) return null;
+  if (!isDiversityOriginPath(pathId) || rankNumber !== 1) return null;
 
   const isEmerald = variant === "emerald";
 
@@ -81,7 +82,10 @@ export const HumanDiversitySelector: React.FC<HumanDiversitySelectorProps> = ({
             <Sparkles
               className={`w-3.5 h-3.5 ${isEmerald ? "text-emerald-400" : "text-amber-400"}`}
             />
-            <span>Bonus d&apos;historique (Humain) :</span>
+            <span>
+              Bonus d&apos;historique (
+              {pathId === NEPHILIM_PATH_ID ? "Nephilim" : "Humain"}) :
+            </span>
             {trade && (
               <span className="px-2 py-0.5 rounded-sm text-xs font-bold border bg-indigo-950/60 text-indigo-200 border-indigo-700/60">
                 {trade} (+5)

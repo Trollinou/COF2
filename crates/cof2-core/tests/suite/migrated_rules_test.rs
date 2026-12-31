@@ -1285,3 +1285,369 @@ fn test_mage_with_voie_du_mage_switching_to_guerrier_restores_human_path() {
         .iter()
         .any(|a| a.path_id == "voie-de-l-humain" && a.rank == 1));
 }
+
+#[test]
+fn test_migrate_legacy_stat_array_preset_detection() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    let eirene_polyvalent = json!({
+        "id": "eirene_legacy",
+        "version": "1.0.0",
+        "peopleId": "satyre",
+        "profileId": "barde",
+        "level": 1,
+        "baseStats": {
+            "FOR": -1,
+            "AGI": 2,
+            "CON": 0,
+            "PER": 1,
+            "INT": 2,
+            "VOL": 1,
+            "CHA": 2
+        }
+    });
+    let res = validate_and_migrate_record(&eirene_polyvalent, &rules);
+    assert_eq!(
+        res.character.stat_array_preset.as_deref(),
+        Some("polyvalent")
+    );
+
+    let expert_legacy = json!({
+        "baseStats": { "FOR": 3, "AGI": 2, "CON": 1, "PER": 1, "INT": 0, "VOL": 0, "CHA": -1 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&expert_legacy, &rules)
+            .character
+            .stat_array_preset
+            .as_deref(),
+        Some("expert")
+    );
+
+    let specialiste_legacy = json!({
+        "baseStats": { "FOR": 4, "AGI": 2, "CON": 1, "PER": 0, "INT": 0, "VOL": -1, "CHA": -1 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&specialiste_legacy, &rules)
+            .character
+            .stat_array_preset
+            .as_deref(),
+        Some("specialiste")
+    );
+
+    let point_buy_legacy = json!({
+        "baseStats": { "FOR": 3, "AGI": 2, "CON": 2, "PER": 0, "INT": 0, "VOL": 0, "CHA": -1 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&point_buy_legacy, &rules)
+            .character
+            .stat_array_preset
+            .as_deref(),
+        Some("achat")
+    );
+
+    let libre_legacy = json!({
+        "statArrayPreset": "libre",
+        "baseStats": { "FOR": 0, "AGI": 0, "CON": 0, "PER": 0, "INT": 0, "VOL": 0, "CHA": 0 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&libre_legacy, &rules)
+            .character
+            .stat_array_preset
+            .as_deref(),
+        Some("achat")
+    );
+
+    let zero_without_preset = json!({
+        "baseStats": { "FOR": 0, "AGI": 0, "CON": 0, "PER": 0, "INT": 0, "VOL": 0, "CHA": 0 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&zero_without_preset, &rules)
+            .character
+            .stat_array_preset,
+        None
+    );
+
+    let zero_with_explicit_preset = json!({
+        "statArrayPreset": "polyvalent",
+        "baseStats": { "FOR": 0, "AGI": 0, "CON": 0, "PER": 0, "INT": 0, "VOL": 0, "CHA": 0 }
+    });
+    assert_eq!(
+        validate_and_migrate_record(&zero_with_explicit_preset, &rules)
+            .character
+            .stat_array_preset
+            .as_deref(),
+        Some("polyvalent")
+    );
+}
+
+#[test]
+fn test_validate_step_3_fallback_for_missing_stat_array_preset() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "satyre", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "barde", &rules);
+    rec.stat_array_preset = None;
+    rec.base_stats = StatBlock {
+        FOR: -1,
+        AGI: 2,
+        CON: 0,
+        PER: 1,
+        INT: 2,
+        VOL: 1,
+        CHA: 2,
+    };
+    rec.racial_stat_choices = vec![StatCode::CHA, StatCode::INT];
+    assert!(
+        validate_wizard_step(3, &rec, &rules).valid,
+        "Étape 3 doit détecter la série polyvalent lorsque stat_array_preset est absent"
+    );
+
+    let mut blank = blank_wizard_character_record(&rules);
+    blank.stat_array_preset = None;
+    blank.base_stats = StatBlock::default();
+    assert!(!validate_wizard_step(3, &blank, &rules).valid);
+
+    blank.stat_array_preset = Some(String::new());
+    assert!(!validate_wizard_step(3, &blank, &rules).valid);
+}
+
+#[test]
+fn test_migrate_legacy_racial_choices_and_languages_string() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // 1. Full legacy Eiréné v1.0.0 fixture
+    let eirene_legacy = json!({
+        "id": "char_1793542400538_y1k4s",
+        "version": "1.0.0",
+        "name": "Eiréné",
+        "peopleId": "satyre",
+        "profileId": "barde",
+        "level": 1,
+        "languages": "Commun, Sylvain",
+        "baseStats": {
+            "FOR": -1,
+            "AGI": 2,
+            "CON": 0,
+            "PER": 1,
+            "INT": 2,
+            "VOL": 1,
+            "CHA": 2
+        },
+        "selectedRacialBonus": "CHA",
+        "selectedRacialMalus": "INT",
+        "selectedRacialBonuses": ["CHA"],
+        "selectedRacialMaluses": ["INT"],
+        "selectedPathIds": ["voie-de-l-escrime", "voie-du-vagabond", "voie-du-satyre"],
+        "acquiredAbilities": [
+            { "pathId": "voie-de-l-escrime", "rank": 1 },
+            { "pathId": "voie-du-satyre", "rank": 1 },
+            { "pathId": "voie-du-vagabond", "rank": 1 }
+        ]
+    });
+    let res = validate_and_migrate_record(&eirene_legacy, &rules);
+    assert_eq!(
+        res.character.stat_array_preset.as_deref(),
+        Some("polyvalent")
+    );
+    assert_eq!(
+        res.character.racial_stat_choices,
+        vec![StatCode::CHA, StatCode::INT]
+    );
+    assert_eq!(res.character.racial_stat_modifiers.CHA, 1);
+    assert_eq!(res.character.racial_stat_modifiers.INT, -1);
+    assert!(res.character.languages.is_empty());
+
+    let sheet = RulesEngine::compute_sheet(&res.character, &rules).unwrap();
+    assert_eq!(sheet.final_stats.CHA, 3);
+    assert_eq!(sheet.final_stats.INT, 1);
+    assert_eq!(
+        sheet.languages_info.automatic_languages,
+        vec!["Commun", "Sylvestre"]
+    );
+    assert_eq!(sheet.languages_info.used_bonus_slots, 0);
+    assert_eq!(sheet.languages_info.bonus_language_slots, 1);
+    assert!(validate_wizard_step(3, &res.character, &rules).valid);
+    assert!(validate_wizard_step(4, &res.character, &rules).valid);
+
+    // 2. Satyre with extra bonus language and duplicate
+    let satyre_extra_lang = json!({
+        "peopleId": "satyre",
+        "languages": "Commun, Sylvain, Draconique, draconique"
+    });
+    assert_eq!(
+        validate_and_migrate_record(&satyre_extra_lang, &rules)
+            .character
+            .languages,
+        vec!["Draconique"]
+    );
+
+    // 3. Human (defaultLanguages: "Commun") with Sylvain bonus language and singular bonus
+    let human_legacy = json!({
+        "peopleId": "humain",
+        "languages": "Commun, Sylvain",
+        "selectedRacialBonus": "FOR"
+    });
+    let human_res = validate_and_migrate_record(&human_legacy, &rules);
+    assert_eq!(human_res.character.languages, vec!["Sylvestre"]);
+    assert_eq!(human_res.character.racial_stat_choices, vec![StatCode::FOR]);
+
+    // 4. Malus-only people (ame-forgee)
+    let ame_forgee_legacy = json!({
+        "peopleId": "ame-forgee",
+        "selectedRacialMalus": "INT"
+    });
+    let ame_res = validate_and_migrate_record(&ame_forgee_legacy, &rules);
+    assert_eq!(ame_res.character.racial_stat_choices, vec![StatCode::INT]);
+    assert_eq!(ame_res.character.racial_stat_modifiers.INT, -1);
+
+    // 5. Modern arrays preserved unchanged
+    let modern = json!({
+        "peopleId": "satyre",
+        "languages": ["Runique", "Draconique"],
+        "racialStatChoices": ["PER", "VOL"]
+    });
+    let modern_res = validate_and_migrate_record(&modern, &rules);
+    assert_eq!(
+        modern_res.character.languages,
+        vec!["Runique", "Draconique"]
+    );
+    assert_eq!(
+        modern_res.character.racial_stat_choices,
+        vec![StatCode::PER, StatCode::VOL]
+    );
+}
+
+#[test]
+fn test_nephilim_rank1_photosensible_diversity_classic_replaced_and_historical() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    // 1. Classic Nephilim (guerrier + 2 profile paths)
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "nephilim", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+    rec = toggle_wizard_profile_path(&rec, "voie-du-combat", &rules);
+    rec = toggle_wizard_profile_path(&rec, "voie-du-bouclier", &rules);
+
+    assert!(has_human_diversity_rank1(&rec));
+    let missing_step4 = validate_wizard_step(4, &rec, &rules);
+    assert!(!missing_step4.valid);
+    assert!(
+        missing_step4
+            .reason
+            .as_deref()
+            .is_some_and(|r| r.contains("Photosensible")),
+        "Attendu 'Photosensible' dans le message : {:?}",
+        missing_step4.reason
+    );
+
+    rec.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: Some(1),
+        replacement_trade: Some("Forgeron".to_string()),
+        historical_trade_bonus: None,
+    });
+    let valid_step4 = validate_wizard_step(4, &rec, &rules);
+    assert!(
+        valid_step4.valid,
+        "Étape 4 Nephilim devrait être valide : {:?}",
+        valid_step4.reason
+    );
+    let sheet = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert!(sheet.resolved_human_diversity.is_some());
+    assert!(
+        sheet.situational_notes.contains(
+            &"Photosensible (Citadin) : +3 aux tests de Commerce et Forgeron (gagne-pain)"
+                .to_string()
+        ),
+        "Notes inattendues : {:?}",
+        sheet.situational_notes
+    );
+
+    // 2. Nephilim Mage replacing voie-du-nephilim with voie-du-mage retains Photosensible diversity
+    let mut mage = blank_wizard_character_record(&rules);
+    mage = apply_racial_defaults(&mage, "nephilim", None, true, &rules);
+    mage = select_profile_with_defaults(&mage, "magicien", &rules);
+    mage.selected_path_ids.retain(|id| id != "voie-du-nephilim");
+    mage.acquired_abilities
+        .retain(|a| a.path_id != "voie-du-nephilim");
+    mage.selected_path_ids.push("voie-du-mage".to_string());
+    mage.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".to_string(),
+        rank: 1,
+    });
+    mage.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "nomade".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+        historical_trade_bonus: None,
+    });
+    assert!(has_human_diversity_rank1(&mage));
+    let mage_sheet = RulesEngine::compute_sheet(&mage, &rules).unwrap();
+    assert!(mage_sheet.resolved_human_diversity.is_some());
+
+    // 3. Nephilim in Atlas Historical mode (+5 profession / hobby)
+    let mut hist = blank_wizard_character_record(&rules);
+    hist.use_historical_paths = Some(true);
+    hist = apply_racial_defaults(&hist, "nephilim", None, true, &rules);
+    hist = select_profile_with_defaults(&hist, "guerrier", &rules);
+    hist = toggle_wizard_profile_path(&hist, "voie-du-bouclier", &rules);
+    hist.selected_path_ids
+        .push(cof2_core::engine::paths::PATH_VOIE_DES_CAMPAGNES.to_string());
+    hist.acquired_abilities.push(AcquiredAbility {
+        path_id: cof2_core::engine::paths::PATH_VOIE_DES_CAMPAGNES.to_string(),
+        rank: 1,
+    });
+    hist.selected_path_ids
+        .push(cof2_core::engine::paths::PATH_VOIE_DE_L_EXPERT.to_string());
+    hist.acquired_abilities.push(AcquiredAbility {
+        path_id: cof2_core::engine::paths::PATH_VOIE_DE_L_EXPERT.to_string(),
+        rank: 1,
+    });
+    hist.expert_profession = Some("Astronome".to_string());
+    hist.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+        historical_trade_bonus: None,
+    });
+    assert!(!validate_wizard_step(4, &hist, &rules).valid);
+
+    hist.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "historical".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+        historical_trade_bonus: Some("Astronomie".to_string()),
+    });
+    let hist_step4 = validate_wizard_step(4, &hist, &rules);
+    assert!(
+        hist_step4.valid,
+        "Étape 4 Historique Nephilim devrait être valide : {:?}",
+        hist_step4.reason
+    );
+    let hist_sheet = RulesEngine::compute_sheet(&hist, &rules).unwrap();
+    assert!(
+        hist_sheet.situational_notes.contains(
+            &"Photosensible (Historique) : +5 aux tests de Astronomie (remplace le bonus d'origine)"
+                .to_string()
+        ),
+        "Notes Historique inattendues : {:?}",
+        hist_sheet.situational_notes
+    );
+
+    // 4. Switching from nephilim to nain clears human_diversity
+    let switched = apply_racial_defaults(&rec, "nain", None, true, &rules);
+    assert!(switched.human_diversity.is_none());
+}

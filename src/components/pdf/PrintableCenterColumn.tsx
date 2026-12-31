@@ -14,7 +14,7 @@ import {
   estimatePathPrintChars,
   getPage1RacialTypography,
 } from "../../utils/printDensity";
-import { HUMAN_DIVERSITY_PATH_ID } from "../../utils/uiConstants";
+import { isDiversityOriginPath } from "../../utils/uiConstants";
 import { ActionBadges } from "../sheet/ActionBadges";
 import { ScalingDiceText } from "../shared/ScalingDiceText";
 import {
@@ -316,7 +316,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                           variant="print"
                         />
                       </span>
-                      {racialPath?.id === HUMAN_DIVERSITY_PATH_ID &&
+                      {isDiversityOriginPath(racialPath?.id) &&
                         r.rank === 1 &&
                         resolvedDiversity && (
                           <span className="text-amber-900 font-semibold">
@@ -398,15 +398,13 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                             )}
                             variant="print"
                           />
-                          {replacedRacial.path.id === HUMAN_DIVERSITY_PATH_ID &&
+                          {isDiversityOriginPath(replacedRacial.path.id) &&
                             resolvedDiversity && (
                               <span className="text-emerald-900 font-semibold">
                                 {" "}
-                                [{resolvedDiversity.originLabel} :{" "}
-                                {resolvedDiversity.effectiveDomains
-                                  .filter(Boolean)
-                                  .join(", ")}{" "}
-                                (+3)]
+                                {resolvedDiversity.originId === "historical"
+                                  ? `[${resolvedDiversity.replacementTrade || resolvedDiversity.effectiveDomains[0]} (+5)]`
+                                  : `[${resolvedDiversity.originLabel} : ${resolvedDiversity.effectiveDomains.filter(Boolean).join(", ")} (+3)]`}
                               </span>
                             )}
                         </div>

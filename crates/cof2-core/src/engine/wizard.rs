@@ -2,8 +2,10 @@ use crate::engine::age::{
     age_category_label, age_creation_capability_points, age_creation_max_rank, allowed_age_range,
     parse_character_age,
 };
-use crate::engine::creation::evaluate_point_buy_stats;
-use crate::engine::diversity::{has_human_diversity_rank1, is_human_diversity_valid_for_mode};
+use crate::engine::creation::{detect_characteristic_array_preset, evaluate_point_buy_stats};
+use crate::engine::diversity::{
+    diversity_ability_label, has_human_diversity_rank1, is_human_diversity_valid_for_mode,
+};
 use crate::engine::equipment::is_seconde_peau_armor_eligible;
 use crate::engine::grants::resolve_effective_abilities;
 use crate::engine::languages;
@@ -23,6 +25,7 @@ use crate::models::{CharacterRecord, StartingAgeCategory, StatCode};
 use crate::rules::{RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::borrow::Cow;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -162,14 +165,31 @@ fn validate_step_3_racial_choices(
     ok_step()
 }
 
+fn resolve_effective_stat_array_preset<'a>(
+    record: &'a CharacterRecord,
+    rules: &RulesDatabase,
+) -> Option<Cow<'a, str>> {
+    match record.stat_array_preset.as_deref().map(str::trim) {
+        Some("libre") => return Some(Cow::Borrowed("achat")),
+        Some(p) if !p.is_empty() => return Some(Cow::Borrowed(p)),
+        _ => {}
+    }
+    let has_non_zero_stat = stats::ALL_STAT_CODES
+        .iter()
+        .any(|&code| record.base_stats.get(code) != 0);
+    has_non_zero_stat.then(|| {
+        Cow::Owned(detect_characteristic_array_preset(
+            &record.base_stats,
+            rules,
+        ))
+    })
+}
+
 fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> StepValidationResult {
-    let raw_preset = match record.stat_array_preset.as_deref() {
-        Some("libre") => Some("achat"),
-        other => other,
-    };
-    let Some(preset) = raw_preset.filter(|s| !s.is_empty()) else {
+    let Some(preset_cow) = resolve_effective_stat_array_preset(record, rules) else {
         return err_step("Veuillez choisir une méthode d'attribution des caractéristiques.");
     };
+    let preset = preset_cow.as_ref();
 
     if preset == "achat" {
         let pb = evaluate_point_buy_stats(&record.base_stats);
@@ -592,10 +612,13 @@ fn validate_step_4_paths(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
     if has_human_diversity_rank1(record)
         && !is_human_diversity_valid_for_mode(record.human_diversity.as_ref(), is_hist)
     {
+        let label = diversity_ability_label(record);
         return err_step(if is_hist {
-            "Veuillez indiquer votre profession ou hobby (+5) pour la capacité Diversité."
+            format!("Veuillez indiquer votre profession ou hobby (+5) pour la capacité {label}.")
         } else {
-            "Veuillez choisir l'origine (et, si remplacé, le gagne-pain) pour la capacité Diversité."
+            format!(
+                "Veuillez choisir l'origine (et, si remplacé, le gagne-pain) pour la capacité {label}."
+            )
         });
     }
 

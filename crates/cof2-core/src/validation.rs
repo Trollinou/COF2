@@ -1,11 +1,15 @@
-use crate::engine::creation::{default_character_record, generate_character_id_and_timestamp};
+use crate::engine::creation::{
+    default_character_record, detect_characteristic_array_preset,
+    generate_character_id_and_timestamp,
+};
+use crate::engine::languages::is_same_language;
 use crate::engine::paths::is_historical_path;
 use crate::engine::stats::{compute_racial_stat_modifiers, parse_stat, ALL_STAT_CODES};
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, HumanDiversityChoice,
     InventoryItem, LevelProgressionStep, ProfileFamily, StatBlock, StatCode, WeaponCategory,
 };
-use crate::rules::RulesDatabase;
+use crate::rules::{RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use specta::Type;
@@ -361,6 +365,134 @@ struct MigratedStatsAndProgression {
     progression_history: Vec<LevelProgressionStep>,
 }
 
+fn parse_legacy_stat_list(
+    raw: &Map<String, Value>,
+    array_key: &str,
+    single_key: &str,
+) -> Vec<StatCode> {
+    if let Some(arr) = raw.get(array_key).and_then(Value::as_array) {
+        let parsed: Vec<StatCode> = arr
+            .iter()
+            .filter_map(|v| v.as_str().and_then(|s| parse_stat(s).ok()))
+            .collect();
+        if !parsed.is_empty() {
+            return parsed;
+        }
+    }
+    raw.get(single_key)
+        .and_then(Value::as_str)
+        .and_then(|s| parse_stat(s).ok())
+        .into_iter()
+        .collect()
+}
+
+fn take_matching_legacy_stat(
+    pool: &mut Vec<StatCode>,
+    options: &[RacialStatOption],
+) -> Option<StatCode> {
+    let idx = pool.iter().position(|&stat| {
+        options.iter().any(|opt| match opt {
+            RacialStatOption::AnyLowest => true,
+            RacialStatOption::Stat(s) => *s == stat,
+        })
+    })?;
+    Some(pool.remove(idx))
+}
+
+fn migrate_racial_stat_choices(
+    raw: &Map<String, Value>,
+    people_id: &str,
+    default_choices: &[StatCode],
+    rules: &RulesDatabase,
+) -> Vec<StatCode> {
+    if let Some(arr) = raw.get("racialStatChoices").and_then(Value::as_array) {
+        return arr
+            .iter()
+            .filter_map(|v| v.as_str().and_then(|s| parse_stat(s).ok()))
+            .collect();
+    }
+
+    let mut legacy_bonuses =
+        parse_legacy_stat_list(raw, "selectedRacialBonuses", "selectedRacialBonus");
+    let mut legacy_maluses =
+        parse_legacy_stat_list(raw, "selectedRacialMaluses", "selectedRacialMalus");
+
+    if legacy_bonuses.is_empty() && legacy_maluses.is_empty() {
+        return default_choices.to_vec();
+    }
+
+    if let Some(choices) = rules
+        .peoples
+        .get(people_id)
+        .and_then(|people| people.stat_choices.as_ref())
+    {
+        let mut migrated = Vec::with_capacity(choices.len());
+        for choice in choices {
+            let pool = if choice.value >= 0 {
+                &mut legacy_bonuses
+            } else {
+                &mut legacy_maluses
+            };
+            if let Some(stat) = take_matching_legacy_stat(pool, &choice.options) {
+                migrated.push(stat);
+            }
+        }
+        return migrated;
+    }
+
+    legacy_bonuses.extend(legacy_maluses);
+    legacy_bonuses
+}
+
+fn normalize_legacy_language_name(raw_lang: &str) -> String {
+    let trimmed = raw_lang.trim();
+    if trimmed.eq_ignore_ascii_case("sylvain") {
+        "Sylvestre".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+fn migrate_languages(
+    raw: &Map<String, Value>,
+    people_id: &str,
+    rules: &RulesDatabase,
+) -> Vec<String> {
+    if raw.get("languages").is_some_and(Value::is_array) {
+        return filter_non_empty_strings(raw, "languages");
+    }
+
+    let Some(raw_str) = raw.get("languages").and_then(Value::as_str) else {
+        return Vec::new();
+    };
+
+    let native_lang = rules
+        .peoples
+        .get(people_id)
+        .and_then(crate::rules::PeopleStatic::native_language);
+
+    let mut result: Vec<String> = Vec::new();
+    for token in raw_str.split([',', ';']) {
+        let normalized = normalize_legacy_language_name(token);
+        if normalized.is_empty() || is_same_language(&normalized, "Commun") {
+            continue;
+        }
+        if native_lang
+            .as_deref()
+            .is_some_and(|native| is_same_language(&normalized, native))
+        {
+            continue;
+        }
+        if !result
+            .iter()
+            .any(|existing| is_same_language(existing, &normalized))
+        {
+            result.push(normalized);
+        }
+    }
+    result
+}
+
 fn migrate_stats_and_progression(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
@@ -369,17 +501,8 @@ fn migrate_stats_and_progression(
     warnings: &mut Vec<String>,
 ) -> MigratedStatsAndProgression {
     let base_stats = migrate_base_stats(raw, default_char.base_stats, warnings);
-    let racial_stat_choices: Vec<StatCode> = raw
-        .get("racialStatChoices")
-        .and_then(Value::as_array)
-        .map_or_else(
-            || default_char.racial_stat_choices.clone(),
-            |arr| {
-                arr.iter()
-                    .filter_map(|v| v.as_str().and_then(|s| parse_stat(s).ok()))
-                    .collect()
-            },
-        );
+    let racial_stat_choices =
+        migrate_racial_stat_choices(raw, people_id, &default_char.racial_stat_choices, rules);
     let fallback_racial_mods = migrate_stat_block_from_field(raw, "racialStatModifiers", false);
     let racial_stat_modifiers = compute_racial_stat_modifiers(
         people_id,
@@ -446,6 +569,30 @@ fn opt_str(raw: &Map<String, Value>, key: &str) -> Option<String> {
     raw.get(key)
         .and_then(Value::as_str)
         .map(ToString::to_string)
+}
+
+fn migrate_stat_array_preset(
+    raw: &Map<String, Value>,
+    base_stats: &StatBlock,
+    rules: &RulesDatabase,
+) -> Option<String> {
+    if let Some(raw_preset) = opt_str(raw, "statArrayPreset") {
+        let trimmed = raw_preset.trim();
+        if trimmed == "libre" || trimmed == "achat" {
+            return Some("achat".to_string());
+        }
+        if !trimmed.is_empty()
+            && rules
+                .characteristic_arrays
+                .iter()
+                .any(|arr| arr.id == trimmed)
+        {
+            return Some(trimmed.to_string());
+        }
+    }
+
+    let has_non_zero_stat = ALL_STAT_CODES.iter().any(|&code| base_stats.get(code) != 0);
+    has_non_zero_stat.then(|| detect_characteristic_array_preset(base_stats, rules))
 }
 
 fn migrate_armor_custom(
@@ -565,6 +712,7 @@ fn build_migrated_record(
     let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
     let use_historical_paths =
         migrate_use_historical_paths(raw, &selected_path_ids, &acquired_abilities, rules);
+    let languages = migrate_languages(raw, &people_id, rules);
     let (_, now_iso) = generate_character_id_and_timestamp();
     let creation_completed = migrate_creation_completed(raw, level, warnings);
 
@@ -588,7 +736,7 @@ fn build_migrated_record(
         height: as_str_or(raw.get("height"), ""),
         weight: as_str_or(raw.get("weight"), ""),
         physical_traits: as_str_or(raw.get("physicalTraits"), ""),
-        languages: filter_non_empty_strings(raw, "languages"),
+        languages,
         secondary_talents: filter_non_empty_strings(raw, "secondaryTalents"),
         background: as_str_or(raw.get("background"), ""),
         ideal: as_str_or(raw.get("ideal"), ""),
@@ -610,7 +758,7 @@ fn build_migrated_record(
         secondary_profile_id: opt_str(raw, "secondaryProfileId"),
         level,
         base_stats: stats_prog.base_stats,
-        stat_array_preset: opt_str(raw, "statArrayPreset"),
+        stat_array_preset: migrate_stat_array_preset(raw, &stats_prog.base_stats, rules),
         racial_stat_choices: stats_prog.racial_stat_choices,
         racial_stat_modifiers: stats_prog.racial_stat_modifiers,
         manual_stat_bonuses: stats_prog.manual_stat_bonuses,

@@ -1,5 +1,5 @@
 use crate::engine::bonuses::{evaluate_fallback_defense_bonus, EvaluatedBonuses};
-use crate::engine::diversity::{format_human_diversity_note_for_mode, has_human_diversity_rank1};
+use crate::engine::diversity::{format_human_diversity_note_for_record, has_human_diversity_rank1};
 use crate::engine::equipment::get_seconde_peau_armor_id;
 use crate::engine::magic_items::MagicEquipmentEvaluation;
 use crate::engine::paths::{
@@ -170,9 +170,7 @@ fn collect_initial_combat_notes(
     }
     if has_human_diversity_rank1(ctx.record) {
         let is_hist = is_historical_mode(ctx.record, ctx.rules);
-        if let Some(note) =
-            format_human_diversity_note_for_mode(ctx.record.human_diversity.as_ref(), is_hist)
-        {
+        if let Some(note) = format_human_diversity_note_for_record(ctx.record, is_hist) {
             collector.push(note);
         }
     }

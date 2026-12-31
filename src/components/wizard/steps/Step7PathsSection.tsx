@@ -11,7 +11,7 @@ import {
   isDomainPath,
 } from "../../../engine/compendium";
 import type { CharacterSheet } from "../../../types/cof2";
-import { HUMAN_DIVERSITY_PATH_ID } from "../../../utils/uiConstants";
+import { isDiversityOriginPath } from "../../../utils/uiConstants";
 
 interface Step7PathsSectionProps {
   character: CharacterSheet;
@@ -84,7 +84,7 @@ export const Step7PathsSection: React.FC<Step7PathsSectionProps> = ({
                     (r) => r.rank === extGrant?.ability?.rank,
                   );
                   const diversityResolved =
-                    pid === HUMAN_DIVERSITY_PATH_ID && acq.rank === 1
+                    isDiversityOriginPath(pid) && acq.rank === 1
                       ? resolvedDiversity
                       : null;
 

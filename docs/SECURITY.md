@@ -54,7 +54,8 @@ La fonction `validate_and_migrate_record()` garantit l'intégrité et la résili
    - Toutes les valeurs numériques (PV, DR, PC, PM, pièces de monnaie, bonus, gains de PV par niveau `level_up_hp_gains`, rangs de capacités) sont vérifiées côté Rust pour exclure les valeurs non entières, non finies ou hors bornes.
 
 3. **Validation par Liste Blanche (Whitelisting)** :
-   - `racial_stat_choices` et `attack_stat_used` sur les armes sont validés contre les codes officiels `StatCode`.
+   - `racial_stat_choices` (ainsi que les anciens champs `selectedRacialBonus*`/`selectedRacialMalus*`) et `attack_stat_used` sur les armes sont validés contre les codes officiels `StatCode`.
+   - `stat_array_preset` est validé contre `"achat"` (avec normalisation de `"libre"`) et les identifiants officiels de `rules.characteristic_arrays`, ou déduit des caractéristiques de base non nulles lorsque le champ est absent ou vide.
 
 4. **Validation Stricte du Portrait WebP (`migrate_portrait` / `validate_portrait_data_uri`)** :
    - Le champ optionnel `portrait` n'accepte que le préfixe exact `data:image/webp;base64,` (rejet strict de SVG, PNG, JPEG ou de tout autre format), une taille totale `<= 512 Kio`, un décodage base64 valide et la signature binaire `RIFF....WEBP` ; toute entrée non conforme est ignorée avec avertissement.

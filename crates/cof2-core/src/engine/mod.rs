@@ -6,7 +6,7 @@ pub mod creation;
 pub mod diversity;
 pub mod equipment;
 pub mod grants;
-mod languages;
+pub(crate) mod languages;
 pub mod magic_items;
 pub mod paths;
 pub mod progression;

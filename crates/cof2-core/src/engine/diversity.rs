@@ -5,6 +5,31 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub const HUMAN_DIVERSITY_PATH_ID: &str = "voie-de-l-humain";
+pub const NEPHILIM_PATH_ID: &str = "voie-du-nephilim";
+
+/// Indique si la voie accorde un choix de domaines d'origine sociale ou géographique au rang 1.
+pub fn is_diversity_origin_path(path_id: &str) -> bool {
+    matches!(path_id, HUMAN_DIVERSITY_PATH_ID | NEPHILIM_PATH_ID)
+}
+
+/// Libellé de la capacité raciale de rang 1 accordant le choix de domaines d'origine.
+pub fn diversity_ability_label(record: &CharacterRecord) -> &'static str {
+    let has_human = record.people_id == "humain"
+        || record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == HUMAN_DIVERSITY_PATH_ID && a.rank == 1);
+    let has_nephilim = record.people_id == "nephilim"
+        || record
+            .acquired_abilities
+            .iter()
+            .any(|a| a.path_id == NEPHILIM_PATH_ID && a.rank == 1);
+    if has_nephilim && !has_human {
+        "Photosensible"
+    } else {
+        "Diversité"
+    }
+}
 
 pub struct HumanOriginPreset {
     pub id: &'static str,
@@ -58,16 +83,17 @@ pub struct ResolvedHumanDiversity {
     pub replacement_trade: Option<String>,
 }
 
-/// Indique si le personnage possède la capacité « Diversité » (Voie de l'humain, Rang 1).
+/// Indique si le personnage possède une capacité de rang 1 accordant des domaines d'origine
+/// (« Diversité » pour l'humain ou « Photosensible » pour le nephilim).
 pub fn has_human_diversity_rank1(record: &CharacterRecord) -> bool {
     if record
         .acquired_abilities
         .iter()
-        .any(|a| a.path_id == HUMAN_DIVERSITY_PATH_ID && a.rank == 1)
+        .any(|a| is_diversity_origin_path(&a.path_id) && a.rank == 1)
     {
         return true;
     }
-    record.people_id == "humain"
+    matches!(record.people_id.as_str(), "humain" | "nephilim")
 }
 
 /// Résout l'origine et les deux domaines effectifs (+3), ou le bonus +5 en mode Historique.
@@ -243,10 +269,31 @@ pub fn format_human_diversity_note(choice: Option<&HumanDiversityChoice>) -> Opt
     format_human_diversity_note_for_mode(choice, false)
 }
 
-/// Formate la note situationnelle associée au choix de Diversité selon le mode.
+/// Formate la note situationnelle associée au choix de domaines d'origine selon le mode.
 pub fn format_human_diversity_note_for_mode(
     choice: Option<&HumanDiversityChoice>,
     is_historical: bool,
+) -> Option<String> {
+    format_diversity_note_with_label(choice, is_historical, "Diversité")
+}
+
+/// Formate la note situationnelle associée au choix de domaines d'origine pour la fiche donnée
+/// (« Diversité » pour l'humain / demi-elfe, « Photosensible » pour le nephilim).
+pub fn format_human_diversity_note_for_record(
+    record: &CharacterRecord,
+    is_historical: bool,
+) -> Option<String> {
+    format_diversity_note_with_label(
+        record.human_diversity.as_ref(),
+        is_historical,
+        diversity_ability_label(record),
+    )
+}
+
+fn format_diversity_note_with_label(
+    choice: Option<&HumanDiversityChoice>,
+    is_historical: bool,
+    ability_label: &str,
 ) -> Option<String> {
     let resolved = resolve_human_diversity(choice)?;
     if is_historical || resolved.origin_id == "historical" {
@@ -257,7 +304,7 @@ pub fn format_human_diversity_note_for_mode(
             .map(str::trim)
             .filter(|s| !s.is_empty())?;
         return Some(format!(
-            "Diversité (Historique) : +5 aux tests de {trade} (remplace le bonus d'origine)"
+            "{ability_label} (Historique) : +5 aux tests de {trade} (remplace le bonus d'origine)"
         ));
     }
     let formatted: Vec<String> = resolved
@@ -279,7 +326,7 @@ pub fn format_human_diversity_note_for_mode(
         None
     } else {
         Some(format!(
-            "Diversité ({}) : +3 aux tests de {}",
+            "{ability_label} ({}) : +3 aux tests de {}",
             resolved.origin_label,
             formatted.join(" et ")
         ))
