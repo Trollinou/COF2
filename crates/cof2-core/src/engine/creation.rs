@@ -7,6 +7,7 @@ use crate::engine::paths::{
     has_conflicting_path, has_mage_creation_bonus, is_domain_path,
     is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
     is_historical_path, is_historical_pro_path, is_racial_replacement_path,
+    is_valid_racial_path_for_people, is_valid_third_path_for_record,
 };
 use crate::engine::stats::{
     compute_racial_stat_modifiers, compute_racial_stat_modifiers_for_people_mode, empty_stat_map,
@@ -799,24 +800,24 @@ fn collect_profile_and_secondary_paths(
 fn prune_invalid_wizard_paths(
     updated: &mut CharacterRecord,
     all_profile_paths: &[String],
-    is_priest: bool,
-    is_mage: bool,
     is_hist: bool,
     rules: &RulesDatabase,
 ) {
-    let invalid_replacements: Vec<String> = updated
+    let invalid_paths: Vec<String> = updated
         .selected_path_ids
         .iter()
         .filter(|id| {
-            (is_domain_path(id, rules) && !is_priest)
-                || (id.as_str() == "voie-du-mage" && !is_mage)
-                || (!is_hist && is_historical_path(id, rules))
-                || (is_hist && is_geo_path_forbidden_for_record(updated, id))
+            let is_profile_path = all_profile_paths.contains(id);
+            let is_valid_hist = is_hist
+                && is_historical_path(id, rules)
+                && !is_geo_path_forbidden_for_record(updated, id);
+            let is_valid_third = is_valid_third_path_for_record(updated, id, rules);
+            !is_profile_path && !is_valid_hist && !is_valid_third
         })
         .cloned()
         .collect();
 
-    for invalid_id in &invalid_replacements {
+    for invalid_id in &invalid_paths {
         updated.selected_path_ids.retain(|id| id != invalid_id);
         if is_domain_path(invalid_id, rules) {
             updated.deity = None;
@@ -887,14 +888,7 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         updated.secondary_profile_id = None;
     }
 
-    prune_invalid_wizard_paths(
-        &mut updated,
-        &all_profile_paths,
-        is_priest,
-        is_mage,
-        is_hist,
-        rules,
-    );
+    prune_invalid_wizard_paths(&mut updated, &all_profile_paths, is_hist, rules);
 
     if !is_priest {
         updated.deity = None;
@@ -913,7 +907,7 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
     let existing_third_path = updated
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
+        .find(|id| is_valid_third_path_for_record(&updated, id, rules))
         .cloned();
     let has_selectable_cultural = people
         .selectable_racial_paths
@@ -973,11 +967,10 @@ pub fn select_profile_with_defaults(
         temp.secondary_profile_id = None;
     }
 
-    let all_profile_paths = collect_profile_and_secondary_paths(&temp, rules, false);
-    let existing_third = record
+    let existing_racial = record
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
+        .find(|id| is_valid_racial_path_for_people(&record.people_id, id, rules))
         .cloned();
     let existing_historical: Vec<String> = if is_hist {
         record
@@ -1024,7 +1017,7 @@ pub fn select_profile_with_defaults(
             .and_then(|p| p.selectable_racial_paths.as_ref())
             .is_some_and(|v| !v.is_empty());
 
-        let racial_path_id = existing_third.unwrap_or_else(|| {
+        let racial_path_id = existing_racial.unwrap_or_else(|| {
             if !has_selectable_cultural && !record.people_id.is_empty() {
                 get_racial_path_id(&record.people_id, rules)
             } else {
@@ -1110,7 +1103,7 @@ pub fn toggle_wizard_profile_path(
     let existing_third = record
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
+        .find(|id| is_valid_third_path_for_record(record, id, rules))
         .cloned();
 
     let is_special_third = existing_third

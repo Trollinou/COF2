@@ -1120,3 +1120,168 @@ fn test_auto_assign_selects_profile_coherent_racial_choices() {
         );
     }
 }
+
+#[test]
+fn test_select_profile_on_default_human_keeps_human_path_and_drops_arquebusier() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let default_char = default_character_record(&rules);
+    assert_eq!(default_char.people_id, "humain");
+    assert_eq!(default_char.profile_id, "arquebusier");
+    assert!(default_char
+        .selected_path_ids
+        .contains(&"voie-de-l-artilleur".to_string()));
+
+    let updated = select_profile_with_defaults(&default_char, "guerrier", &rules);
+    assert!(updated
+        .selected_path_ids
+        .contains(&"voie-de-l-humain".to_string()));
+    assert!(!updated
+        .selected_path_ids
+        .contains(&"voie-de-l-artilleur".to_string()));
+    assert!(!updated
+        .selected_path_ids
+        .contains(&"voie-des-explosifs".to_string()));
+    assert!(updated
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == "voie-de-l-humain" && a.rank == 1));
+    assert!(!updated
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == "voie-de-l-artilleur"));
+}
+
+#[test]
+fn test_wizard_switch_profile_from_arquebusier_to_guerrier_allows_step4_human_diversity() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "humain", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "arquebusier", &rules);
+    rec = toggle_wizard_profile_path(&rec, "voie-de-l-artilleur", &rules);
+
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+    assert!(rec
+        .selected_path_ids
+        .contains(&"voie-de-l-humain".to_string()));
+    assert!(!rec
+        .selected_path_ids
+        .contains(&"voie-de-l-artilleur".to_string()));
+
+    rec = toggle_wizard_profile_path(&rec, "voie-du-combat", &rules);
+    rec = toggle_wizard_profile_path(&rec, "voie-du-bouclier", &rules);
+    rec.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+        historical_trade_bonus: None,
+    });
+
+    let step4 = validate_wizard_step(4, &rec, &rules);
+    assert!(
+        step4.valid,
+        "Étape 4 devrait être valide après bascule arquebusier -> guerrier : {:?}",
+        step4.reason
+    );
+}
+
+#[test]
+fn test_demi_elfe_switch_profile_preserves_heritage_and_drops_old_profile_path() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "demi-elfe", Some("voie-de-l-elfe-haut"), true, &rules);
+    rec = select_profile_with_defaults(&rec, "arquebusier", &rules);
+    rec = toggle_wizard_profile_path(&rec, "voie-de-l-artilleur", &rules);
+
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+    assert!(rec
+        .selected_path_ids
+        .contains(&"voie-de-l-elfe-haut".to_string()));
+    assert!(!rec
+        .selected_path_ids
+        .contains(&"voie-de-l-artilleur".to_string()));
+}
+
+#[test]
+fn test_corrupted_stale_profile_path_rejected_and_sanitized() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "humain", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+    rec.selected_path_ids = vec![
+        "voie-de-l-artilleur".to_string(),
+        "voie-du-combat".to_string(),
+        "voie-du-bouclier".to_string(),
+    ];
+    rec.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-l-artilleur".to_string(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-combat".to_string(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-bouclier".to_string(),
+            rank: 1,
+        },
+    ];
+    rec.human_diversity = Some(HumanDiversityChoice {
+        origin_id: "citadin".to_string(),
+        custom_origin_name: None,
+        custom_domain_1: None,
+        custom_domain_2: None,
+        replaced_domain_index: None,
+        replacement_trade: None,
+        historical_trade_bonus: None,
+    });
+
+    assert!(
+        !validate_wizard_step(4, &rec, &rules).valid,
+        "Une ancienne voie de profil ne doit pas satisfaire la 3e voie"
+    );
+
+    let sanitized = sanitize_wizard_paths(&rec, &rules);
+    assert!(!sanitized
+        .selected_path_ids
+        .contains(&"voie-de-l-artilleur".to_string()));
+    assert!(sanitized
+        .selected_path_ids
+        .contains(&"voie-de-l-humain".to_string()));
+    assert!(sanitized
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == "voie-de-l-humain" && a.rank == 1));
+    assert!(
+        validate_wizard_step(4, &sanitized, &rules).valid,
+        "Après nettoyage, l'étape 4 doit être valide"
+    );
+}
+
+#[test]
+fn test_mage_with_voie_du_mage_switching_to_guerrier_restores_human_path() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "humain", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "magicien", &rules);
+    rec.selected_path_ids.push("voie-du-mage".to_string());
+    rec.acquired_abilities.push(AcquiredAbility {
+        path_id: "voie-du-mage".to_string(),
+        rank: 1,
+    });
+
+    let switched = select_profile_with_defaults(&rec, "guerrier", &rules);
+    assert!(!switched
+        .selected_path_ids
+        .contains(&"voie-du-mage".to_string()));
+    assert!(switched
+        .selected_path_ids
+        .contains(&"voie-de-l-humain".to_string()));
+    assert!(switched
+        .acquired_abilities
+        .iter()
+        .any(|a| a.path_id == "voie-de-l-humain" && a.rank == 1));
+}

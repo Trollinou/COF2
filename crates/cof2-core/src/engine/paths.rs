@@ -238,6 +238,44 @@ pub fn is_racial_replacement_path(path_id: &str, rules: &RulesDatabase) -> bool 
     )
 }
 
+/// Indique si `path_id` est une voie raciale autorisée pour le peuple `people_id`.
+pub fn is_valid_racial_path_for_people(
+    people_id: &str,
+    path_id: &str,
+    rules: &RulesDatabase,
+) -> bool {
+    if people_id.is_empty() || path_id.is_empty() {
+        return false;
+    }
+    if let Some(selectable) = rules
+        .peoples
+        .get(people_id)
+        .and_then(|p| p.selectable_racial_paths.as_ref())
+        .filter(|v| !v.is_empty())
+    {
+        return selectable.iter().any(|p| p == path_id);
+    }
+    path_id == get_racial_path_id(people_id, rules)
+}
+
+/// Indique si `path_id` est une 3e voie valide (peuple, domaine prêtre ou Voie du Mage) pour ce personnage.
+pub fn is_valid_third_path_for_record(
+    record: &CharacterRecord,
+    path_id: &str,
+    rules: &RulesDatabase,
+) -> bool {
+    if is_valid_racial_path_for_people(&record.people_id, path_id, rules) {
+        return true;
+    }
+    if is_domain_path(path_id, rules) {
+        return is_priest_character(record);
+    }
+    if path_id == "voie-du-mage" {
+        return can_use_voie_du_mage(record, rules);
+    }
+    false
+}
+
 /// Indique si le personnage est Prêtre (profil principal ou secondaire).
 pub fn is_priest_character(record: &CharacterRecord) -> bool {
     record.profile_id == "pretre" || record.secondary_profile_id.as_deref() == Some("pretre")

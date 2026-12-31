@@ -129,10 +129,20 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
     handleUpdatePartial({ humanDiversity });
   };
 
+  const allowedRacialPathIds =
+    selectedPeople.selectableRacialPaths &&
+    selectedPeople.selectableRacialPaths.length > 0
+      ? selectedPeople.selectableRacialPaths
+      : defaultRacialPathId
+        ? [defaultRacialPathId]
+        : [];
+  const isValidThirdPathId = (id: string): boolean =>
+    allowedRacialPathIds.includes(id) ||
+    (isPriest && isDomainPath(id)) ||
+    (isMage && id === "voie-du-mage");
+
   const explicitThirdPathId =
-    character.selectedPathIds.find(
-      (id) => !allProfilePathIds.includes(id) && !isHistoricalPath(id),
-    ) || "";
+    character.selectedPathIds.find(isValidThirdPathId) || "";
   const selectedGeoPathId = getSelectedGeoPathId(character) || "";
   const selectedProPathId = getSelectedProPathId(character) || "";
   const preservedHistoricalIds = character.selectedPathIds.filter((id) =>

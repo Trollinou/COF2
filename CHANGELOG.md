@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.23
+
+### Modifié
+- **Montée de version `0.9.23` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `CHANGELOG.md`)** : passage du workspace Rust et du package frontend en `0.9.23`.
+
+### Corrigé
+- **Préservation de la voie de peuple lors d'un changement de profil dans l'Assistant (`crates/cof2-core/src/engine/{paths.rs,creation.rs,wizard.rs}`, `crates/cof2-core/tests/suite/migrated_rules_test.rs`, `src/components/wizard/steps/Step4Paths.tsx`)** : ajout de `is_valid_racial_path_for_people` et `is_valid_third_path_for_record` pour identifier la 3ᵉ voie (peuple, domaine de prêtre ou *Voie du Mage*) par appartenance explicite au lieu d'un filtrage par exclusion dans `select_profile_with_defaults`, `sanitize_wizard_paths`, `toggle_wizard_profile_path`, `validate_step_4_paths` et `Step4Paths.tsx` ; purge des voies orphelines d'un ancien profil (ex. `voie-de-l-artilleur` sur la fiche par défaut `humain`/`arquebusier` qui remplaçait `voie-de-l-humain`, masquait le sélecteur *Diversité* et bloquait l'étape 4) et ajout de 5 tests de non-régression Rust.
+
 ## 0.9.22
 
 ### Ajouté

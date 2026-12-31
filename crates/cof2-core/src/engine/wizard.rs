@@ -11,8 +11,9 @@ use crate::engine::paths::{
     get_effective_rank, get_mage_creation_rank2_ability, get_profile_all_pool_path_ids,
     get_specialist_divine_ability_deity, has_mage_creation_bonus, has_mutually_exclusive_paths,
     is_domain_path, is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
-    is_historical_path, is_historical_pro_path, KEY_ERUDIT_R1, KEY_ERUDIT_R3, KEY_EXPERT_R3,
-    KEY_SECONDE_PEAU, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT, PATH_VOIE_DE_L_HOMME_D_ARMES,
+    is_historical_path, is_historical_pro_path, is_valid_third_path_for_record, KEY_ERUDIT_R1,
+    KEY_ERUDIT_R3, KEY_EXPERT_R3, KEY_SECONDE_PEAU, PATH_VOIE_DE_L_ERUDIT, PATH_VOIE_DE_L_EXPERT,
+    PATH_VOIE_DE_L_HOMME_D_ARMES,
 };
 use crate::engine::progression::{
     calculate_creation_free_capability_points, get_path_rank_point_cost,
@@ -546,7 +547,7 @@ fn validate_step_4_paths(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
     let Some(third_path) = record
         .selected_path_ids
         .iter()
-        .find(|id| !all_profile_paths.contains(id) && !is_historical_path(id, rules))
+        .find(|id| is_valid_third_path_for_record(record, id, rules))
     else {
         return err_step(
             "Veuillez choisir votre voie de peuple (Peuple, Domaine ou Voie du Mage).",
