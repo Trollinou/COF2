@@ -192,6 +192,7 @@ pub enum PathType {
     Domain,
     HistoricalGeo,
     HistoricalPro,
+    Mage,
     Prestige,
     Profile,
     Racial,

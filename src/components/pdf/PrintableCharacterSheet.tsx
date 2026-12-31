@@ -30,6 +30,53 @@ interface PrintableCharacterSheetProps {
   onAutoPrintComplete?: () => void;
 }
 
+export function getPrintableLearnedPaths(
+  character: Pick<CharacterSheet, "selectedPathIds" | "acquiredAbilities">,
+  racialPathId: string | undefined,
+  replacedRacialPathId: string | undefined,
+): PathData[] {
+  const result: PathData[] = [];
+  const seenIds = new Set<string>();
+  const excludedReplacedRacialId =
+    replacedRacialPathId &&
+    !character.selectedPathIds?.includes(replacedRacialPathId) &&
+    !(character.acquiredAbilities || []).some(
+      (a) => a.pathId === replacedRacialPathId && a.rank > 1,
+    )
+      ? replacedRacialPathId
+      : null;
+
+  const addPathById = (id: string) => {
+    if (
+      !id ||
+      seenIds.has(id) ||
+      id === racialPathId ||
+      id === excludedReplacedRacialId
+    ) {
+      return;
+    }
+    const p = getPathById(id);
+    if (p) {
+      seenIds.add(id);
+      result.push(p);
+    }
+  };
+
+  if (character.acquiredAbilities) {
+    for (const acq of character.acquiredAbilities) {
+      addPathById(acq.pathId);
+    }
+  }
+
+  if (character.selectedPathIds) {
+    for (const id of character.selectedPathIds) {
+      addPathById(id);
+    }
+  }
+
+  return result;
+}
+
 export const PrintableCharacterSheet: React.FC<
   PrintableCharacterSheetProps
 > = ({
@@ -144,33 +191,15 @@ export const PrintableCharacterSheet: React.FC<
   );
 
   // Determine ONLY the non-racial paths actually learned/chosen by the character for Page 2.
-  const learnedPaths = useMemo(() => {
-    const result: PathData[] = [];
-    const seenIds = new Set<string>();
-
-    const addPathById = (id: string) => {
-      if (!id || seenIds.has(id) || id === racialPath?.id) return;
-      const p = getPathById(id);
-      if (p) {
-        seenIds.add(id);
-        result.push(p);
-      }
-    };
-
-    if (character.acquiredAbilities) {
-      for (const acq of character.acquiredAbilities) {
-        addPathById(acq.pathId);
-      }
-    }
-
-    if (character.selectedPathIds) {
-      for (const id of character.selectedPathIds) {
-        addPathById(id);
-      }
-    }
-
-    return result;
-  }, [character.acquiredAbilities, character.selectedPathIds, racialPath]);
+  const learnedPaths = useMemo(
+    () =>
+      getPrintableLearnedPaths(
+        character,
+        racialPath?.id,
+        replacedRacial?.path.id,
+      ),
+    [character, racialPath, replacedRacial],
+  );
 
   const getPathCategoryLabel = (path: PathData): string => {
     if (path.type === "prestige") return "VOIE DE PRESTIGE";
@@ -183,6 +212,7 @@ export const PrintableCharacterSheet: React.FC<
       return `VOIE DE PROFIL (${profile.name.toUpperCase()})`;
     }
     if (path.type === "domain") return "VOIE DE DOMAINE";
+    if (path.type === "mage") return "VOIE DU MAGE";
     if (path.type === "racial") return "VOIE DE PEUPLE";
     return "VOIE";
   };

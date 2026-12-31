@@ -546,8 +546,10 @@ pub fn calculate_creation_free_capability_points(
 ) -> i32 {
     let has_domain_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
-            && (a.path_id == "voie-du-mage"
-                || rules.paths.get(&a.path_id).and_then(|p| p.path_type) == Some(PathType::Domain))
+            && matches!(
+                rules.paths.get(&a.path_id).and_then(|p| p.path_type),
+                Some(PathType::Domain | PathType::Mage)
+            )
     });
     let has_racial_r1 = record.acquired_abilities.iter().any(|a| {
         a.rank == 1
@@ -970,9 +972,10 @@ pub fn is_racial_or_replacement_path(
     let Some(pth) = rules.paths.get(path_id) else {
         return false;
     };
-    matches!(pth.path_type, Some(PathType::Racial | PathType::Domain))
-        || path_id == "voie-du-mage"
-        || path_id == get_racial_path_id(people_id, rules)
+    matches!(
+        pth.path_type,
+        Some(PathType::Racial | PathType::Domain | PathType::Mage)
+    ) || path_id == get_racial_path_id(people_id, rules)
 }
 
 pub fn get_non_racial_active_paths_count(record: &CharacterRecord, rules: &RulesDatabase) -> u32 {
@@ -1223,7 +1226,7 @@ pub fn calculate_armor_spell_mana_cost(
     let Some(armor) = rules.armors.get(armor_id) else {
         return 0;
     };
-    if armor.def <= 0 || pth.path_type == Some(PathType::Domain) {
+    if armor.def <= 0 || matches!(pth.path_type, Some(PathType::Domain | PathType::Mage)) {
         return 0;
     }
 
@@ -1271,7 +1274,7 @@ pub fn compute_armor_spell_costs(
         let Some(pth) = rules.paths.get(path_id) else {
             continue;
         };
-        if pth.path_type == Some(PathType::Domain) {
+        if matches!(pth.path_type, Some(PathType::Domain | PathType::Mage)) {
             continue;
         }
         let max_allowed_def = rules

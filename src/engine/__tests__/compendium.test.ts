@@ -16,6 +16,7 @@ import {
   getEffectivePeopleDisplayName,
   getEligibleSecondePeauArmors,
   getPathConflictReason,
+  getPathById,
   getProfileById,
   getSpecialistDivineAbilityInfo,
   isGeoPathForbidden,
@@ -233,8 +234,12 @@ describe("compendium pool & precomputed optimizations", () => {
 
   it("returns precomputed DOMAIN_PATHS from getDomainPaths()", () => {
     expect(getDomainPaths()).toBe(DOMAIN_PATHS);
-    expect(DOMAIN_PATHS.length).toBeGreaterThan(0);
-    expect(DOMAIN_PATHS.every((p) => p.type === "domain")).toBe(true);
+    expect(DOMAIN_PATHS).toHaveLength(32);
+    expect(
+      DOMAIN_PATHS.every((p) => p.type === "domain" && Boolean(p.deity)),
+    ).toBe(true);
+    expect(getPathById("voie-du-mage")?.type).toBe("mage");
+    expect(DOMAIN_PATHS.some((p) => p.id === "voie-du-mage")).toBe(false);
   });
 
   it("produces identical results when precomputedDivineInfo is passed to getEffectivePathRank", () => {

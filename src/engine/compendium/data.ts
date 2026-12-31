@@ -97,8 +97,7 @@ export const DOMAIN_PATHS_MAP = new Map<string, DeityData>(
 );
 
 export function isDomainPath(pathId: string): boolean {
-  const p = getPathById(pathId);
-  return p?.type === "domain" && pathId.startsWith("voie-du-domaine-");
+  return getPathById(pathId)?.type === "domain";
 }
 
 export function getDomainPaths(): PathData[] {

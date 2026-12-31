@@ -110,7 +110,7 @@ export interface PathData {
   type:
     | "profile"
     | "racial"
-    | "generic"
+    | "mage"
     | "prestige"
     | "domain"
     | "historical_geo"

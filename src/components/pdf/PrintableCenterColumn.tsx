@@ -86,7 +86,11 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
       : 0;
 
   const pathCategoryTitle =
-    racialPath?.type === "domain" ? "VOIE DE DOMAINE" : "VOIE DU PEUPLE";
+    racialPath?.type === "domain"
+      ? "VOIE DE DOMAINE"
+      : racialPath?.type === "mage"
+        ? "VOIE DU MAGE"
+        : "VOIE DU PEUPLE";
 
   const renderWeaponSection = (
     sectionLabel: string,
@@ -290,7 +294,7 @@ export const PrintableCenterColumn: React.FC<PrintableCenterColumnProps> = ({
                     className={`flex items-start gap-1 ${racialTypography.rowClass}`}
                   >
                     <span
-                      className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-[2px] text-[6.5px] font-bold ${
+                      className={`w-2.5 h-2.5 mt-0.5 shrink-0 flex items-center justify-center border border-stone-800 rounded-xs text-[6.5px] font-bold ${
                         isAcquired
                           ? "bg-amber-700 text-white"
                           : "bg-white text-transparent"

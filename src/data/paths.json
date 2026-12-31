@@ -4147,7 +4147,7 @@
         "isPassive": true
       }
     ],
-    "type": "domain",
+    "type": "mage",
     "source": "base",
     "owner": "Mages",
     "familyRestriction": "Mages"

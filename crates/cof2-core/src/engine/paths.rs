@@ -228,13 +228,14 @@ pub fn get_mage_creation_rank2_ability(
 }
 
 pub fn is_domain_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules.paths.get(path_id).is_some_and(|p| {
-        p.path_type == Some(PathType::Domain) && path_id.starts_with("voie-du-domaine-")
-    })
+    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::Domain)
 }
 
 pub fn is_racial_replacement_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    is_domain_path(path_id, rules) || path_id == "voie-du-mage"
+    matches!(
+        rules.paths.get(path_id).and_then(|p| p.path_type),
+        Some(PathType::Domain | PathType::Mage)
+    )
 }
 
 /// Indique si le personnage est Prêtre (profil principal ou secondaire).

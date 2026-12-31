@@ -26,7 +26,7 @@ const ACTION_TYPES: ActionRank["actionType"][] = [
 const PATH_TYPES: PathData["type"][] = [
   "profile",
   "racial",
-  "generic",
+  "mage",
   "prestige",
   "domain",
 ];

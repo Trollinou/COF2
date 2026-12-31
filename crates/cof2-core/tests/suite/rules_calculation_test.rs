@@ -2410,11 +2410,21 @@ fn test_resolved_rank_effects_for_rank3_rank4_and_rank5_abilities() {
 #[test]
 fn test_voie_du_mage_not_treated_as_priest_domain_path() {
     use cof2_core::engine::paths::{is_domain_path, is_racial_replacement_path};
+    use cof2_core::rules::PathType;
 
     let rules = RulesDatabase::load_embedded().unwrap();
+    assert_eq!(
+        rules.paths.get("voie-du-mage").and_then(|p| p.path_type),
+        Some(PathType::Mage)
+    );
     assert!(!is_domain_path("voie-du-mage", &rules));
     assert!(is_racial_replacement_path("voie-du-mage", &rules));
     assert!(is_domain_path("voie-du-domaine-arcanna", &rules));
+    assert!(rules
+        .paths
+        .values()
+        .filter(|p| p.path_type == Some(PathType::Domain))
+        .all(|p| p.deity.as_deref().is_some_and(|d| !d.trim().is_empty())));
 
     // Hybrid Elfe Haut Forgesort/Magicien with Voie du Mage (no deity)
     let mut hybrid = create_test_record("forgesort", "elfe-haut", 1);

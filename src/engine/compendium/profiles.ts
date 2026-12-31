@@ -28,7 +28,7 @@ export function getRacialPathId(
 }
 
 export function isRacialReplacementPath(pathId: string): boolean {
-  return isDomainPath(pathId) || pathId === "voie-du-mage";
+  return isDomainPath(pathId) || getPathById(pathId)?.type === "mage";
 }
 
 export function getReplacedRacialPath(char: {
