@@ -17,7 +17,7 @@ use crate::engine::paths::{
 use crate::engine::progression::{
     calculate_creation_free_capability_points, get_path_rank_point_cost,
 };
-use crate::engine::stats::{self, ALL_STAT_CODES};
+use crate::engine::stats;
 use crate::models::{CharacterRecord, StartingAgeCategory, StatCode};
 use crate::rules::{RacialStatOption, RulesDatabase};
 use serde::{Deserialize, Serialize};
@@ -56,24 +56,6 @@ fn validate_step_1_people(record: &CharacterRecord, rules: &RulesDatabase) -> St
     let Some(people) = rules.peoples.get(&record.people_id) else {
         return err_step("Veuillez sélectionner un peuple pour continuer.");
     };
-
-    if let Some(ref choices) = people.stat_choices {
-        for (i, choice) in choices.iter().enumerate() {
-            let chosen = record.racial_stat_choices.get(i).copied();
-            let is_valid = match chosen {
-                Some(st) => choice.options.iter().any(|opt| match opt {
-                    RacialStatOption::AnyLowest => ALL_STAT_CODES.contains(&st),
-                    RacialStatOption::Stat(expected) => *expected == st,
-                }),
-                None => false,
-            };
-            if !is_valid {
-                return err_step(
-                    "Veuillez choisir tous les modificateurs de caractéristiques de votre peuple.",
-                );
-            }
-        }
-    }
 
     if let Some(ref selectable) = people.selectable_racial_paths {
         if !selectable.is_empty()
@@ -133,6 +115,52 @@ fn validate_step_2_profile(
     ok_step()
 }
 
+fn validate_step_3_racial_choices(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> StepValidationResult {
+    let Some(people) = rules.peoples.get(&record.people_id) else {
+        return ok_step();
+    };
+    let Some(ref choices) = people.stat_choices else {
+        return ok_step();
+    };
+
+    let resolved = stats::resolve_racial_stat_choices(people, &record.racial_stat_choices);
+    let mut lowest_eligible: Option<Vec<StatCode>> = None;
+
+    for (idx, choice) in choices.iter().enumerate() {
+        let is_any_lowest = choice.options.contains(&RacialStatOption::AnyLowest);
+        match resolved.get(idx).copied().flatten() {
+            None => {
+                return if is_any_lowest {
+                    err_step(
+                        "Veuillez choisir le bonus racial (+1) sur l'une de vos 2 caractéristiques de base les plus faibles.",
+                    )
+                } else {
+                    err_step(
+                        "Veuillez choisir tous les modificateurs de caractéristiques de votre peuple.",
+                    )
+                };
+            }
+            Some(st) => {
+                if is_any_lowest {
+                    let eligible = lowest_eligible.get_or_insert_with(|| {
+                        stats::human_lowest_eligible_stats(&record.base_stats)
+                    });
+                    if !eligible.contains(&st) {
+                        return err_step(
+                            "Le bonus racial humain (+1) doit porter sur l'une de vos 2 caractéristiques de base les plus faibles.",
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    ok_step()
+}
+
 fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> StepValidationResult {
     let raw_preset = match record.stat_array_preset.as_deref() {
         Some("libre") => Some("achat"),
@@ -155,7 +183,7 @@ fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
             };
             return err_step(msg);
         }
-        return ok_step();
+        return validate_step_3_racial_choices(record, rules);
     }
 
     let Some(arr) = rules.characteristic_arrays.iter().find(|a| a.id == preset) else {
@@ -195,7 +223,7 @@ fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
         return err_step("Veuillez répartir toutes les valeurs de la série sélectionnée.");
     }
 
-    ok_step()
+    validate_step_3_racial_choices(record, rules)
 }
 
 fn validate_step_4_historical(

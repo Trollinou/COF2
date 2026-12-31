@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { commands } from "@platform";
 import { type AppOptions, isBookSourceEnabled } from "../config/sourceBooks";
 import {
@@ -14,6 +14,22 @@ import type { CharacterSheet, ProfileFamily, StatCode } from "../types/cof2";
 import { computePeopleAgeBrackets } from "../utils/ageCategories";
 import { createWeaponInstance } from "../utils/weaponFactory";
 import { useComputedSheet } from "./useComputedSheet";
+import {
+  type StatPoolBadge,
+  type StatSlotAssignments,
+  areAllStatSlotsAssigned,
+  assignmentsToBaseStats,
+  createEmptyAssignments,
+  getHumanLowestEligibleStats,
+  hydrateAssignmentsFromBaseStats,
+  isPointBuyBaseComplete,
+  peopleHasHumanAnyLowestChoice,
+  placeBadgeOnStat,
+  removeBadgeFromStat,
+  resolveRacialChoiceSelections,
+  stripHumanRacialChoice,
+  updateRacialChoiceAt,
+} from "./wizard/statPoolHelpers";
 import { useWizardValidation } from "./wizard/useWizardValidation";
 import {
   type PeopleStatFilters,
@@ -49,6 +65,54 @@ export function useWizardState(
   }, [character.statArrayPreset]);
 
   const [arrayPreset, setArrayPreset] = useState<string>(initialPreset);
+  const arrayPresetRef = useRef<string>(initialPreset);
+  arrayPresetRef.current = arrayPreset;
+
+  const [statSlotAssignments, setStatSlotAssignments] =
+    useState<StatSlotAssignments>(() =>
+      initialPreset && initialPreset !== "achat"
+        ? hydrateAssignmentsFromBaseStats(initialPreset, character.baseStats)
+        : createEmptyAssignments(),
+    );
+  const statSlotAssignmentsRef =
+    useRef<StatSlotAssignments>(statSlotAssignments);
+  statSlotAssignmentsRef.current = statSlotAssignments;
+
+  const [humanChoiceResetNotice, setHumanChoiceResetNotice] =
+    useState<boolean>(false);
+  const lastCharacterIdRef = useRef<string>(character.id);
+
+  useEffect(() => {
+    if (lastCharacterIdRef.current === character.id) return;
+    lastCharacterIdRef.current = character.id;
+    const rawPreset = latestCharacterRef.current.statArrayPreset;
+    const normalized = rawPreset === "libre" ? "achat" : (rawPreset ?? "");
+    setArrayPreset(normalized);
+    setStatSlotAssignments(
+      normalized && normalized !== "achat"
+        ? hydrateAssignmentsFromBaseStats(
+            normalized,
+            latestCharacterRef.current.baseStats,
+          )
+        : createEmptyAssignments(),
+    );
+    setHumanChoiceResetNotice(false);
+  }, [character.id]);
+
+  const handleDetectedArrayPreset = useCallback((detected: string) => {
+    const prev = arrayPresetRef.current;
+    setArrayPreset(detected);
+    if (detected !== prev) {
+      setStatSlotAssignments(
+        detected && detected !== "achat"
+          ? hydrateAssignmentsFromBaseStats(
+              detected,
+              latestCharacterRef.current.baseStats,
+            )
+          : createEmptyAssignments(),
+      );
+    }
+  }, []);
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>(
     {},
   );
@@ -151,7 +215,7 @@ export function useWizardState(
     character,
     currentStep,
     setCurrentStep,
-    setArrayPreset,
+    setArrayPreset: handleDetectedArrayPreset,
     selectedPeople,
     selectedProfile,
     isHistoricalPathsEnabled: appOptions.atlasRules.historicalPaths,
@@ -305,6 +369,7 @@ export function useWizardState(
             }
           }
         }
+        setHumanChoiceResetNotice(false);
         latestOnChangeRef.current(updatedRecord);
       } catch (err) {
         if (import.meta.env.DEV) {
@@ -327,6 +392,12 @@ export function useWizardState(
         );
         if (reqId === mutationRequestIdRef.current) {
           latestOnChangeRef.current(updated);
+          setHumanChoiceResetNotice(false);
+          setStatSlotAssignments(
+            presetId !== "achat"
+              ? hydrateAssignmentsFromBaseStats(presetId, updated.baseStats)
+              : createEmptyAssignments(),
+          );
         }
       } catch (err) {
         if (import.meta.env.DEV) {
@@ -340,28 +411,184 @@ export function useWizardState(
   const handleSelectArrayPreset = useCallback(
     (presetId: string) => {
       setArrayPreset(presetId);
-      if (presetId === "achat") {
-        update({ baseStats: createZeroStats(), statArrayPreset: "achat" });
-      } else {
-        void handleAutoAssignStats(presetId);
-      }
+      setStatSlotAssignments(createEmptyAssignments());
+      const cur = latestCharacterRef.current;
+      const { nextChoices, didReset } = stripHumanRacialChoice(
+        selectedPeople,
+        cur.racialStatChoices,
+      );
+      setHumanChoiceResetNotice(didReset);
+      update({
+        baseStats: createZeroStats(),
+        statArrayPreset: presetId,
+        ...(didReset ? { racialStatChoices: nextChoices } : {}),
+      });
     },
-    [update, handleAutoAssignStats],
+    [selectedPeople, update],
   );
 
   const handleResetPointBuy = useCallback(() => {
     setArrayPreset("achat");
-    update({ baseStats: createZeroStats(), statArrayPreset: "achat" });
-  }, [update]);
+    setStatSlotAssignments(createEmptyAssignments());
+    const cur = latestCharacterRef.current;
+    const { nextChoices, didReset } = stripHumanRacialChoice(
+      selectedPeople,
+      cur.racialStatChoices,
+    );
+    setHumanChoiceResetNotice(didReset);
+    update({
+      baseStats: createZeroStats(),
+      statArrayPreset: "achat",
+      ...(didReset ? { racialStatChoices: nextChoices } : {}),
+    });
+  }, [selectedPeople, update]);
+
+  const handlePlaceStatBadge = useCallback(
+    (badge: StatPoolBadge, targetStat: StatCode) => {
+      const nextAssignments = placeBadgeOnStat(
+        statSlotAssignmentsRef.current,
+        badge,
+        targetStat,
+      );
+      setStatSlotAssignments(nextAssignments);
+
+      const allAssigned = areAllStatSlotsAssigned(nextAssignments);
+      const nextBaseStats = allAssigned
+        ? assignmentsToBaseStats(nextAssignments)
+        : createZeroStats();
+      const cur = latestCharacterRef.current;
+      const activePreset = arrayPresetRef.current;
+
+      if (peopleHasHumanAnyLowestChoice(selectedPeople) && selectedPeople) {
+        const resolved = resolveRacialChoiceSelections(
+          selectedPeople,
+          cur.racialStatChoices,
+        );
+        const humanChoiceIdx =
+          selectedPeople.statChoices?.findIndex((c) =>
+            c.options.includes("ANY_LOWEST"),
+          ) ?? -1;
+        const chosenHuman =
+          humanChoiceIdx >= 0 ? resolved[humanChoiceIdx] : null;
+        if (chosenHuman) {
+          const stillValid =
+            allAssigned &&
+            getHumanLowestEligibleStats(nextBaseStats).includes(chosenHuman);
+          if (!stillValid) {
+            const { nextChoices } = stripHumanRacialChoice(
+              selectedPeople,
+              cur.racialStatChoices,
+            );
+            setHumanChoiceResetNotice(true);
+            update({
+              baseStats: nextBaseStats,
+              statArrayPreset: activePreset,
+              racialStatChoices: nextChoices,
+            });
+            return;
+          }
+          setHumanChoiceResetNotice(false);
+        }
+      }
+
+      update({ baseStats: nextBaseStats, statArrayPreset: activePreset });
+    },
+    [selectedPeople, update],
+  );
+
+  const handleRemoveStatBadge = useCallback(
+    (stat: StatCode) => {
+      const nextAssignments = removeBadgeFromStat(
+        statSlotAssignmentsRef.current,
+        stat,
+      );
+      setStatSlotAssignments(nextAssignments);
+      const cur = latestCharacterRef.current;
+      const { nextChoices, didReset } = stripHumanRacialChoice(
+        selectedPeople,
+        cur.racialStatChoices,
+      );
+      if (didReset) {
+        setHumanChoiceResetNotice(true);
+      }
+      update({
+        baseStats: createZeroStats(),
+        statArrayPreset: arrayPresetRef.current,
+        ...(didReset ? { racialStatChoices: nextChoices } : {}),
+      });
+    },
+    [selectedPeople, update],
+  );
+
+  const handleClearStatPool = useCallback(() => {
+    setStatSlotAssignments(createEmptyAssignments());
+    const cur = latestCharacterRef.current;
+    const { nextChoices, didReset } = stripHumanRacialChoice(
+      selectedPeople,
+      cur.racialStatChoices,
+    );
+    if (didReset) {
+      setHumanChoiceResetNotice(true);
+    }
+    update({
+      baseStats: createZeroStats(),
+      statArrayPreset: arrayPresetRef.current,
+      ...(didReset ? { racialStatChoices: nextChoices } : {}),
+    });
+  }, [selectedPeople, update]);
+
+  const handleSelectRacialStatChoice = useCallback(
+    (choiceIndex: number, stat: StatCode | null) => {
+      if (!selectedPeople) return;
+      const nextChoices = updateRacialChoiceAt(
+        selectedPeople,
+        latestCharacterRef.current.racialStatChoices,
+        choiceIndex,
+        stat,
+      );
+      setHumanChoiceResetNotice(false);
+      update({ racialStatChoices: nextChoices });
+    },
+    [selectedPeople, update],
+  );
 
   const handleSetStatValue = useCallback(
     (targetStat: StatCode, newValue: number) => {
       const cur = latestCharacterRef.current;
-      if (arrayPreset === "achat" || arrayPreset === "libre") {
-        update({
-          baseStats: { ...cur.baseStats, [targetStat]: newValue },
-          statArrayPreset: "achat",
-        });
+      const activePreset = arrayPresetRef.current;
+      if (activePreset === "achat" || activePreset === "libre") {
+        const nextBaseStats = { ...cur.baseStats, [targetStat]: newValue };
+        if (peopleHasHumanAnyLowestChoice(selectedPeople) && selectedPeople) {
+          const resolved = resolveRacialChoiceSelections(
+            selectedPeople,
+            cur.racialStatChoices,
+          );
+          const humanChoiceIdx =
+            selectedPeople.statChoices?.findIndex((c) =>
+              c.options.includes("ANY_LOWEST"),
+            ) ?? -1;
+          const chosenHuman =
+            humanChoiceIdx >= 0 ? resolved[humanChoiceIdx] : null;
+          if (chosenHuman) {
+            const stillValid =
+              isPointBuyBaseComplete(nextBaseStats) &&
+              getHumanLowestEligibleStats(nextBaseStats).includes(chosenHuman);
+            if (!stillValid) {
+              const { nextChoices } = stripHumanRacialChoice(
+                selectedPeople,
+                cur.racialStatChoices,
+              );
+              setHumanChoiceResetNotice(true);
+              update({
+                baseStats: nextBaseStats,
+                statArrayPreset: "achat",
+                racialStatChoices: nextChoices,
+              });
+              return;
+            }
+          }
+        }
+        update({ baseStats: nextBaseStats, statArrayPreset: "achat" });
         return;
       }
       const currentStats = { ...cur.baseStats };
@@ -373,9 +600,9 @@ export function useWizardState(
       );
       if (swapStat) currentStats[swapStat] = oldValue;
       currentStats[targetStat] = newValue;
-      update({ baseStats: currentStats, statArrayPreset: arrayPreset });
+      update({ baseStats: currentStats, statArrayPreset: activePreset });
     },
-    [arrayPreset, update],
+    [selectedPeople, update],
   );
 
   const toggleProfilePath = useCallback(async (pathId: string) => {
@@ -429,6 +656,12 @@ export function useWizardState(
     handleSetStatValue,
     handleSelectArrayPreset,
     handleResetPointBuy,
+    statSlotAssignments,
+    humanChoiceResetNotice,
+    handlePlaceStatBadge,
+    handleRemoveStatBadge,
+    handleClearStatPool,
+    handleSelectRacialStatChoice,
     handleAddWeapon,
     handleRemoveWeapon,
     rollPurse,

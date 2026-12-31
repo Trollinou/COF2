@@ -1,26 +1,32 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, RotateCcw, Target, Wand, X } from "lucide-react";
 import { commands } from "@platform";
 import type { PointBuyEvaluation } from "../../../bindings";
+import tablesData from "../../../data/tables.json";
+import { ALL_STAT_CODES, STAT_NAMES } from "../../../engine/compendium";
+import {
+  type StatPoolBadge,
+  type StatSlotAssignments,
+  areAllStatSlotsAssigned,
+  assignmentsToBaseStats,
+  countAssignedStatSlots,
+  getUnassignedPoolBadges,
+} from "../../../hooks/wizard/statPoolHelpers";
 import type {
   CharacterSheet,
-  StatCode,
-  ProfileData,
-  PeopleData,
   ComputedCharacterStats,
+  PeopleData,
+  ProfileData,
+  StatCode,
 } from "../../../types/cof2";
-import { STAT_NAMES } from "../../../engine/compendium";
 import {
   POINT_BUY_COSTS,
   POINT_BUY_MAX_WEAK_STATS,
 } from "../../../utils/uiConstants";
-import tablesData from "../../../data/tables.json";
-import { AlertTriangle, RotateCcw, Target, Wand } from "lucide-react";
-import {
-  getAgeCategoryLabel,
-  getAgeStatModifiers,
-} from "../../../utils/ageCategories";
 import { SourceBadge } from "../../shared/SourceBadge";
+import { Step3RacialModifiersCard } from "./Step3RacialModifiersCard";
+import { Step3StatBadgePool, getStatBadgeClasses } from "./Step3StatBadgePool";
 
 interface Step3StatsProps {
   character: CharacterSheet;
@@ -33,8 +39,53 @@ interface Step3StatsProps {
   handleSetStatValue: (stat: StatCode, val: number) => void;
   handleSelectArrayPreset?: (preset: string) => void;
   handleResetPointBuy?: () => void;
+  statSlotAssignments: StatSlotAssignments;
+  humanChoiceResetNotice: boolean;
+  handlePlaceStatBadge: (badge: StatPoolBadge, targetStat: StatCode) => void;
+  handleRemoveStatBadge: (stat: StatCode) => void;
+  handleClearStatPool: () => void;
+  handleSelectRacialStatChoice: (
+    choiceIndex: number,
+    stat: StatCode | null,
+  ) => void;
   isPointBuyEnabled?: boolean;
   onOpenOptions?: () => void;
+}
+
+interface ActiveBadgeRef {
+  badge: StatPoolBadge;
+  sourceStat: StatCode | null;
+}
+
+interface ActiveDragState extends ActiveBadgeRef {
+  x: number;
+  y: number;
+}
+
+interface PendingDragState extends ActiveBadgeRef {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  started: boolean;
+}
+
+const STAT_CODE_SET = new Set<string>(ALL_STAT_CODES);
+const DRAG_THRESHOLD_PX = 6;
+
+function resolveDropTarget(
+  clientX: number,
+  clientY: number,
+): StatCode | "pool" | null {
+  const el = document.elementFromPoint(clientX, clientY);
+  const zone = el?.closest<HTMLElement>("[data-stat-drop-zone]")?.dataset
+    .statDropZone;
+  if (zone === "pool") return "pool";
+  if (zone && STAT_CODE_SET.has(zone)) return zone as StatCode;
+  return null;
+}
+
+function formatSigned(val: number): string {
+  return val >= 0 ? `+${val}` : `${val}`;
 }
 
 export const Step3Stats: React.FC<Step3StatsProps> = ({
@@ -48,12 +99,121 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
   handleSetStatValue,
   handleSelectArrayPreset,
   handleResetPointBuy,
+  statSlotAssignments,
+  humanChoiceResetNotice,
+  handlePlaceStatBadge,
+  handleRemoveStatBadge,
+  handleClearStatPool,
+  handleSelectRacialStatChoice,
   isPointBuyEnabled = false,
   onOpenOptions,
 }) => {
   const isPointBuy = arrayPreset === "achat" || arrayPreset === "libre";
+  const isPresetPoolMode = Boolean(arrayPreset) && !isPointBuy;
   const showPointBuyCard = isPointBuyEnabled || isPointBuy;
   const [pointBuy, setPointBuy] = useState<PointBuyEvaluation | null>(null);
+  const [selectedBadge, setSelectedBadge] = useState<ActiveBadgeRef | null>(
+    null,
+  );
+  const [activeDrag, setActiveDrag] = useState<ActiveDragState | null>(null);
+  const [dragOverTarget, setDragOverTarget] = useState<
+    StatCode | "pool" | null
+  >(null);
+
+  const pendingDragRef = useRef<PendingDragState | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const latestPlaceRef = useRef(handlePlaceStatBadge);
+  latestPlaceRef.current = handlePlaceStatBadge;
+  const latestRemoveRef = useRef(handleRemoveStatBadge);
+  latestRemoveRef.current = handleRemoveStatBadge;
+
+  useEffect(() => {
+    void arrayPreset;
+    pendingDragRef.current = null;
+    setSelectedBadge(null);
+    setActiveDrag(null);
+    setDragOverTarget(null);
+  }, [arrayPreset]);
+
+  useEffect(() => {
+    if (!isPresetPoolMode) return;
+
+    const clearDrag = () => {
+      pendingDragRef.current = null;
+      document.body.style.userSelect = "";
+      setActiveDrag(null);
+      setDragOverTarget(null);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const pending = pendingDragRef.current;
+      if (!pending || e.pointerId !== pending.pointerId) return;
+
+      if (!pending.started) {
+        if (
+          Math.hypot(e.clientX - pending.startX, e.clientY - pending.startY) <
+          DRAG_THRESHOLD_PX
+        ) {
+          return;
+        }
+        pending.started = true;
+        setSelectedBadge(null);
+        document.body.style.userSelect = "none";
+      }
+
+      setActiveDrag({
+        badge: pending.badge,
+        sourceStat: pending.sourceStat,
+        x: e.clientX,
+        y: e.clientY,
+      });
+      setDragOverTarget(resolveDropTarget(e.clientX, e.clientY));
+    };
+
+    const onPointerEnd = (e: PointerEvent) => {
+      const pending = pendingDragRef.current;
+      if (!pending || e.pointerId !== pending.pointerId) return;
+
+      const wasStarted = pending.started;
+      clearDrag();
+
+      if (!wasStarted) return;
+
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 0);
+
+      if (e.type !== "pointerup") return;
+      const target = resolveDropTarget(e.clientX, e.clientY);
+      if (target === "pool" && pending.sourceStat !== null) {
+        latestRemoveRef.current(pending.sourceStat);
+      } else if (target && target !== "pool") {
+        latestPlaceRef.current(pending.badge, target);
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+    return () => {
+      document.body.style.userSelect = "";
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+    };
+  }, [isPresetPoolMode]);
+
+  useEffect(() => {
+    if (!selectedBadge) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedBadge(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedBadge]);
 
   useEffect(() => {
     if (!isPointBuy) {
@@ -71,13 +231,66 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
     };
   }, [isPointBuy, computed.baseStats, character.baseStats]);
 
+  const poolBadges = isPresetPoolMode
+    ? getUnassignedPoolBadges(arrayPreset, statSlotAssignments)
+    : [];
+  const placedCount = isPresetPoolMode
+    ? countAssignedStatSlots(statSlotAssignments)
+    : 0;
+  const allPoolAssigned =
+    isPresetPoolMode && areAllStatSlotsAssigned(statSlotAssignments);
+  const isBaseAllocationComplete = isPointBuy
+    ? Boolean(pointBuy?.isComplete)
+    : allPoolAssigned;
+  const effectiveBaseStats = isPointBuy
+    ? (computed.baseStats ?? character.baseStats)
+    : assignmentsToBaseStats(statSlotAssignments);
+
   const formatPointBuyOptionLabel = (v: number): string => {
-    const valStr = v >= 0 ? `+${v}` : `${v}`;
+    const valStr = formatSigned(v);
     if (v === -1) return `${valStr} (+1 pt)`;
     if (v === 0) return `${valStr} (0 pt)`;
     const cost = POINT_BUY_COSTS[v];
     if (cost === undefined) return valStr;
     return `${valStr} (${cost} ${cost > 1 ? "pts" : "pt"})`;
+  };
+
+  const handleBadgePointerDown = (
+    badge: StatPoolBadge,
+    sourceStat: StatCode | null,
+    e: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pendingDragRef.current = {
+      badge,
+      sourceStat,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      started: false,
+    };
+  };
+
+  const handleClickBadgeOrSlot = (
+    targetStat: StatCode,
+    assignedBadge: StatPoolBadge | null,
+  ) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    if (selectedBadge) {
+      if (selectedBadge.sourceStat === targetStat) {
+        setSelectedBadge(null);
+        return;
+      }
+      handlePlaceStatBadge(selectedBadge.badge, targetStat);
+      setSelectedBadge(null);
+      return;
+    }
+    if (assignedBadge) {
+      setSelectedBadge({ badge: assignedBadge, sourceStat: targetStat });
+    }
   };
 
   return (
@@ -88,14 +301,13 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         </h3>
         <p className="text-xs text-stone-400">
           {showPointBuyCard
-            ? "Choisissez une série de valeurs officielle ou la méthode par achat de l'Atlas. Vos modificateurs de peuple s'ajoutent ensuite automatiquement."
-            : "Choisissez une série de valeurs officielle. Vos modificateurs de peuple s'ajoutent ensuite automatiquement."}
+            ? "Choisissez une série de valeurs officielle (badges à placer) ou la méthode par achat de l'Atlas, puis sélectionnez vos modificateurs de peuple."
+            : "Choisissez une série de valeurs officielle (badges à placer), puis sélectionnez vos modificateurs de peuple."}
         </p>
       </div>
 
-      {/* Context Reminder Banner: Profile Key Stats & Race Modifiers */}
+      {/* Context Reminder Banner: Profile Key Stats & Racial Modifiers */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Profile's Preferred Stats */}
         <div className="bg-stone-950 p-4 rounded-xl border border-amber-900/60 space-y-2">
           <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-300">
             <Target className="w-4 h-4 text-amber-400" />
@@ -117,88 +329,19 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
           </div>
         </div>
 
-        {/* Racial Modifiers */}
-        <div className="bg-stone-950 p-4 rounded-xl border border-stone-800 space-y-2">
-          <div className="text-xs font-bold text-stone-200">
-            Modificateurs raciaux ({selectedPeople.name}) :
-          </div>
-          {(() => {
-            const entries = Object.entries(computed.racialBonusStats).filter(
-              ([, val]) => val !== 0,
-            );
-            const bonuses = entries.filter(([, val]) => val > 0);
-            const maluses = entries.filter(([, val]) => val < 0);
-            return (
-              <div className="space-y-1 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">
-                    Bonus :
-                  </span>
-                  {bonuses.length > 0 ? (
-                    bonuses.map(([code, val]) => (
-                      <span
-                        key={`rb_${code}`}
-                        className="px-2 py-0.5 rounded-sm bg-emerald-950/60 text-emerald-300 border border-emerald-800/70 font-semibold font-mono"
-                      >
-                        +{val} {STAT_NAMES[code as StatCode]} ({code})
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-stone-500 italic">Aucun</span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] uppercase font-semibold text-stone-400 w-12">
-                    Malus :
-                  </span>
-                  {maluses.length > 0 ? (
-                    maluses.map(([code, val]) => (
-                      <span
-                        key={`rm_${code}`}
-                        className="px-2 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono"
-                      >
-                        {val} {STAT_NAMES[code as StatCode]} ({code})
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-stone-500 italic">Aucun</span>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
-          <div className="text-[11px] text-stone-400 leading-tight">
-            Appliqués automatiquement en temps réel sur le total final de vos
-            caractéristiques.
-          </div>
-          {(() => {
-            const ageMods = Object.entries(
-              getAgeStatModifiers(character.startingAgeCategory),
-            ).filter(([, v]) => (v ?? 0) !== 0);
-            if (ageMods.length === 0) return null;
-            return (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-stone-800/80 text-xs">
-                <span className="text-[10px] uppercase font-semibold text-sky-300">
-                  Âge ({getAgeCategoryLabel(character.startingAgeCategory)}) :
-                </span>
-                {ageMods.map(([code, val]) => (
-                  <span
-                    key={`age_${code}`}
-                    className="px-2 py-0.5 rounded-sm bg-red-950/60 text-red-300 border border-red-800/70 font-semibold font-mono text-[11px]"
-                  >
-                    {val} {code}
-                  </span>
-                ))}
-                <SourceBadge source="atlas" />
-              </div>
-            );
-          })()}
-        </div>
+        <Step3RacialModifiersCard
+          character={character}
+          selectedPeople={selectedPeople}
+          isBaseAllocationComplete={isBaseAllocationComplete}
+          effectiveBaseStats={effectiveBaseStats}
+          humanChoiceResetNotice={humanChoiceResetNotice}
+          onSelectRacialStatChoice={handleSelectRacialStatChoice}
+        />
       </div>
 
       {/* Array Preset Selector */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-stone-300 uppercase tracking-wider">
             Choix de la série de valeurs :
           </span>
@@ -226,7 +369,6 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                     handleSelectArrayPreset(arr.id);
                   } else {
                     setArrayPreset(arr.id);
-                    handleAutoAssignStats(arr.id);
                   }
                 }
               }}
@@ -240,7 +382,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 {arr.name}
               </div>
               <div className="font-mono text-xs text-amber-300 my-1 font-bold">
-                {arr.values.map((v) => (v >= 0 ? `+${v}` : v)).join(", ")}
+                {arr.values.map((v) => formatSigned(v)).join(", ")}
               </div>
               <div className="text-[11px] text-stone-400">
                 {arr.description}
@@ -248,7 +390,6 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             </button>
           ))}
 
-          {/* Point-buy option (Atlas optional rule) */}
           {showPointBuyCard && (
             <button
               type="button"
@@ -305,7 +446,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         )}
       </div>
 
-      {/* Characteristics Inputs with Permutation / Swapping or Point-Buy */}
+      {/* Characteristics Attribution */}
       <div className="bg-stone-950 p-4 rounded-xl border border-stone-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
           <h4 className="font-serif font-bold text-sm text-amber-300">
@@ -314,8 +455,8 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
           <div className="text-xs text-stone-400">
             {!arrayPreset ? (
               <span className="text-amber-400 font-semibold">
-                Veuillez d'abord sélectionner une méthode d'attribution
-                ci-dessus.
+                Veuillez d&apos;abord sélectionner une méthode
+                d&apos;attribution ci-dessus.
               </span>
             ) : !isPointBuy ? (
               <span>
@@ -323,16 +464,52 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                 <strong className="text-amber-300 font-mono">
                   {tablesData.characteristicArrays
                     .find((a) => a.id === arrayPreset)
-                    ?.values.map((v) => (v >= 0 ? `+${v}` : v))
+                    ?.values.map((v) => formatSigned(v))
                     .join(", ")}
                 </strong>{" "}
-                (échange automatique lors de la sélection)
+                (glisser-déposer ou clic pour placer / échanger)
               </span>
             ) : (
               <span>Méthode par achat (valeurs de -1 à +4)</span>
             )}
           </div>
         </div>
+
+        {isPresetPoolMode && (
+          <Step3StatBadgePool
+            poolBadges={poolBadges}
+            placedCount={placedCount}
+            selectedBadge={selectedBadge?.badge ?? null}
+            selectedSourceStat={selectedBadge?.sourceStat ?? null}
+            draggingBadgeId={activeDrag?.badge.id ?? null}
+            isDragOverPool={dragOverTarget === "pool"}
+            isDraggingPlacedBadge={activeDrag?.sourceStat != null}
+            onSelectPoolBadge={(badge) => {
+              if (suppressNextClickRef.current) {
+                suppressNextClickRef.current = false;
+                return;
+              }
+              setSelectedBadge((prev) =>
+                prev?.badge.id === badge.id
+                  ? null
+                  : { badge, sourceStat: null },
+              );
+            }}
+            onPointerDownPoolBadge={(badge, e) =>
+              handleBadgePointerDown(badge, null, e)
+            }
+            onClickReturnToPool={() => {
+              if (selectedBadge?.sourceStat) {
+                handleRemoveStatBadge(selectedBadge.sourceStat);
+                setSelectedBadge(null);
+              }
+            }}
+            onClearPool={() => {
+              setSelectedBadge(null);
+              handleClearStatPool();
+            }}
+          />
+        )}
 
         {isPointBuy && pointBuy && (
           <div className="bg-stone-900/90 border border-stone-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -384,12 +561,7 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(
-            ["FOR", "AGI", "CON", "PER", "INT", "VOL", "CHA"] as StatCode[]
-          ).map((code) => {
-            const total = computed.finalStats[code];
-            const base =
-              computed.baseStats?.[code] ?? character.baseStats[code] ?? 0;
+          {ALL_STAT_CODES.map((code) => {
             const isPrimary = selectedProfile.primaryStats.includes(code);
             const primaryIndex = selectedProfile.primaryStats.indexOf(code);
             const racialMod = computed.racialBonusStats[code] || 0;
@@ -398,22 +570,25 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               (computed.pathBonusStats?.[code] ?? 0) +
                 (computed.manualBonusStats?.[code] ?? 0);
 
-            // Possible choices in dropdown
-            const currentArray = tablesData.characteristicArrays.find(
-              (a) => a.id === arrayPreset,
-            );
-            const baseChoices =
-              isPointBuy || !currentArray
-                ? [-1, 0, 1, 2, 3, 4]
-                : Array.from(new Set(currentArray.values));
-            if (!baseChoices.includes(base)) {
-              baseChoices.push(base);
-            }
-            const options = baseChoices.sort((a, b) => b - a);
+            const assignedBadge = isPresetPoolMode
+              ? statSlotAssignments[code]
+              : null;
+            const hasValue = isPointBuy
+              ? true
+              : isPresetPoolMode
+                ? assignedBadge !== null
+                : false;
+            const base = isPointBuy
+              ? (computed.baseStats?.[code] ?? character.baseStats[code] ?? 0)
+              : (assignedBadge?.value ?? 0);
+            const total = base + racialMod + otherMod;
+            const isDropHovered = isPresetPoolMode && dragOverTarget === code;
+            const isBadgeSelectedHere =
+              isPresetPoolMode && selectedBadge?.sourceStat === code;
 
             const isOptionDisabled = (v: number): boolean => {
               if (!isPointBuy || !pointBuy || v === base) return false;
-              if (v === 0) return false; // Always allow resetting a stat to 0
+              if (v === 0) return false;
               if (v === -1) {
                 return pointBuy.weakCount >= POINT_BUY_MAX_WEAK_STATS;
               }
@@ -429,16 +604,20 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
             };
 
             return (
-              <div
+              <section
                 key={code}
-                className={`flex items-center justify-between p-3 rounded-lg border transition ${
-                  isPrimary
-                    ? "bg-stone-900/90 border-amber-800/60 shadow-xs ring-1 ring-amber-600/30"
-                    : "bg-stone-900 border-stone-800"
+                aria-label={`${STAT_NAMES[code]} (${code})`}
+                data-stat-drop-zone={isPresetPoolMode ? code : undefined}
+                className={`flex items-center justify-between gap-2 p-3 rounded-lg border transition ${
+                  isDropHovered
+                    ? "bg-amber-950/35 border-amber-400 ring-2 ring-amber-500/60"
+                    : isPrimary
+                      ? "bg-stone-900/90 border-amber-800/60 shadow-xs ring-1 ring-amber-600/30"
+                      : "bg-stone-900 border-stone-800"
                 }`}
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-center space-x-2">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-semibold text-stone-100 text-sm">
                       {STAT_NAMES[code]} ({code})
                     </span>
@@ -455,17 +634,27 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                         TOTAL
                       </span>
                       <span
-                        className={`text-sm font-black leading-tight ${total >= 0 ? "text-amber-300" : "text-red-400"}`}
+                        className={`text-sm font-black leading-tight ${
+                          !hasValue
+                            ? "text-stone-600"
+                            : total >= 0
+                              ? "text-amber-300"
+                              : "text-red-400"
+                        }`}
                       >
-                        {total >= 0 ? `+${total}` : total}
+                        {hasValue ? formatSigned(total) : "—"}
                       </span>
                     </div>
                     <div className="w-10 h-8 rounded-sm bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
                       <span className="text-[7px] text-stone-400 uppercase leading-none">
                         Init.
                       </span>
-                      <span className="text-[11px] font-bold text-stone-200 leading-tight">
-                        {base >= 0 ? `+${base}` : base}
+                      <span
+                        className={`text-[11px] font-bold leading-tight ${
+                          hasValue ? "text-stone-200" : "text-stone-600"
+                        }`}
+                      >
+                        {hasValue ? formatSigned(base) : "—"}
                       </span>
                     </div>
                     <div className="w-10 h-8 rounded-sm bg-stone-950/90 border border-stone-700/80 flex flex-col items-center justify-center font-mono shrink-0">
@@ -503,34 +692,99 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs text-stone-400 font-medium">
-                    Base :
+                {!arrayPreset ? (
+                  <span className="text-xs font-mono text-stone-600 px-2.5 py-1.5 border border-dashed border-stone-800 rounded-md">
+                    —
                   </span>
-                  <select
-                    disabled={!arrayPreset}
-                    value={base}
-                    onChange={(e) =>
-                      handleSetStatValue(code, parseInt(e.target.value, 10))
-                    }
-                    className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-500 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    {options.map((v) => (
-                      <option key={v} value={v} disabled={isOptionDisabled(v)}>
-                        {isPointBuy
-                          ? formatPointBuyOptionLabel(v)
-                          : v >= 0
-                            ? `+${v}`
-                            : v}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                ) : isPresetPoolMode ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {assignedBadge ? (
+                      <>
+                        <button
+                          type="button"
+                          onPointerDown={(e) =>
+                            handleBadgePointerDown(assignedBadge, code, e)
+                          }
+                          onClick={() =>
+                            handleClickBadgeOrSlot(code, assignedBadge)
+                          }
+                          aria-pressed={isBadgeSelectedHere}
+                          className={`min-w-[3.25rem] px-3 py-1.5 rounded-lg border font-mono font-black text-sm cursor-grab active:cursor-grabbing touch-none transition select-none ${getStatBadgeClasses(assignedBadge.value, isBadgeSelectedHere)} ${activeDrag?.badge.id === assignedBadge.id ? "opacity-40" : ""}`}
+                        >
+                          {formatSigned(assignedBadge.value)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedBadge?.sourceStat === code) {
+                              setSelectedBadge(null);
+                            }
+                            handleRemoveStatBadge(code);
+                          }}
+                          aria-label={`Retirer la valeur de ${STAT_NAMES[code]}`}
+                          title="Remettre dans le pool"
+                          className="p-1 rounded-md border border-stone-700 bg-stone-950 hover:bg-stone-800 hover:border-red-700 text-stone-400 hover:text-red-300 transition"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleClickBadgeOrSlot(code, null)}
+                        className={`min-w-[5.25rem] px-2.5 py-1.5 rounded-lg border border-dashed text-xs font-medium transition ${
+                          selectedBadge
+                            ? "border-amber-500 bg-amber-950/30 text-amber-200 hover:bg-amber-900/40"
+                            : "border-stone-700 bg-stone-950/70 text-stone-500 hover:border-stone-500"
+                        }`}
+                      >
+                        {selectedBadge
+                          ? `Poser ${formatSigned(selectedBadge.badge.value)}`
+                          : "Déposer"}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center space-x-2 shrink-0">
+                    <span className="text-xs text-stone-400 font-medium">
+                      Base :
+                    </span>
+                    <select
+                      value={base}
+                      onChange={(e) =>
+                        handleSetStatValue(code, parseInt(e.target.value, 10))
+                      }
+                      className="bg-stone-950 border border-stone-700 rounded-sm px-2.5 py-1.5 text-xs font-mono font-bold text-amber-300 focus:border-amber-500 focus:outline-none"
+                    >
+                      {[-1, 0, 1, 2, 3, 4]
+                        .sort((a, b) => b - a)
+                        .map((v) => (
+                          <option
+                            key={v}
+                            value={v}
+                            disabled={isOptionDisabled(v)}
+                          >
+                            {formatPointBuyOptionLabel(v)}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>
       </div>
+
+      {activeDrag && (
+        <div
+          aria-hidden="true"
+          style={{ left: activeDrag.x, top: activeDrag.y }}
+          className={`pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 min-w-[3.25rem] px-3 py-1.5 rounded-lg border font-mono font-black text-sm text-center shadow-xl ${getStatBadgeClasses(activeDrag.badge.value, true)}`}
+        >
+          {formatSigned(activeDrag.badge.value)}
+        </div>
+      )}
     </div>
   );
 };

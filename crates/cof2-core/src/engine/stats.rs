@@ -4,7 +4,8 @@ use std::collections::HashSet;
 use crate::engine::paths::get_effective_rank;
 use crate::models::{AcquiredAbility, CharacterRecord, StatBlock, StatCode, WeaponModifierRule};
 use crate::rules::{
-    PeopleStatic, RacialStatOption, RankModifiersStatic, RulesDatabase, StatSubstitutionRuleStatic,
+    PeopleStatic, RacialStatChoice, RacialStatOption, RankModifiersStatic, RulesDatabase,
+    StatSubstitutionRuleStatic,
 };
 use std::collections::HashMap;
 
@@ -184,10 +185,84 @@ impl<'a> ModifierCollector<'a> {
     }
 }
 
-pub(crate) fn compute_racial_stat_modifiers_for_people(
+/// Retourne les caractéristiques éligibles au bonus humain (+1), c'est-à-dire
+/// celles appartenant aux 2 plus faibles valeurs/rangs de `base_stats` (ex-æquo inclus).
+/// Opère exclusivement sur `base_stats` (indépendant de l'âge variable Atlas).
+pub(crate) fn human_lowest_eligible_stats(base_stats: &StatBlock) -> Vec<StatCode> {
+    let mut vals = [
+        base_stats.get(StatCode::FOR),
+        base_stats.get(StatCode::AGI),
+        base_stats.get(StatCode::CON),
+        base_stats.get(StatCode::PER),
+        base_stats.get(StatCode::INT),
+        base_stats.get(StatCode::VOL),
+        base_stats.get(StatCode::CHA),
+    ];
+    vals.sort_unstable();
+    let threshold = vals[1];
+    ALL_STAT_CODES
+        .iter()
+        .copied()
+        .filter(|&code| base_stats.get(code) <= threshold)
+        .collect()
+}
+
+fn choice_accepts_stat(choice: &RacialStatChoice, stat: StatCode) -> bool {
+    choice.options.iter().any(|opt| match opt {
+        RacialStatOption::AnyLowest => true,
+        RacialStatOption::Stat(expected) => *expected == stat,
+    })
+}
+
+/// Résout les choix raciaux sélectionnés par correspondance positionnelle puis
+/// indépendante de l'ordre pour les options fixes (ex. malus choisi avant bonus).
+pub(crate) fn resolve_racial_stat_choices(
+    people: &PeopleStatic,
+    racial_stat_choices: &[StatCode],
+) -> Vec<Option<StatCode>> {
+    let Some(ref choices) = people.stat_choices else {
+        return Vec::new();
+    };
+    let mut resolved = vec![None; choices.len()];
+    let mut used = vec![false; racial_stat_choices.len()];
+
+    for (idx, choice) in choices.iter().enumerate() {
+        if let Some(&chosen) = racial_stat_choices.get(idx) {
+            if choice_accepts_stat(choice, chosen) {
+                resolved[idx] = Some(chosen);
+                used[idx] = true;
+            }
+        }
+    }
+
+    for (idx, choice) in choices.iter().enumerate() {
+        if resolved[idx].is_some() {
+            continue;
+        }
+        for (j, &chosen) in racial_stat_choices.iter().enumerate() {
+            if used[j] {
+                continue;
+            }
+            if choice
+                .options
+                .iter()
+                .any(|opt| matches!(opt, RacialStatOption::Stat(s) if *s == chosen))
+            {
+                resolved[idx] = Some(chosen);
+                used[j] = true;
+                break;
+            }
+        }
+    }
+
+    resolved
+}
+
+pub(crate) fn compute_racial_stat_modifiers_for_people_mode(
     people: Option<&PeopleStatic>,
     racial_stat_choices: &[StatCode],
     fallback_modifiers: Option<&StatBlock>,
+    allow_default_fallback: bool,
 ) -> StatBlock {
     let mut mods = empty_stat_map();
     let Some(people) = people else {
@@ -203,11 +278,14 @@ pub(crate) fn compute_racial_stat_modifiers_for_people(
         }
     }
     if let Some(ref choices) = people.stat_choices {
+        let resolved = resolve_racial_stat_choices(people, racial_stat_choices);
         for (idx, choice) in choices.iter().enumerate() {
-            if let Some(chosen_stat) = racial_stat_choices.get(idx) {
-                mods.add(*chosen_stat, choice.value);
-            } else if let Some(RacialStatOption::Stat(st)) = choice.options.first() {
-                mods.add(*st, choice.value);
+            if let Some(chosen_stat) = resolved.get(idx).copied().flatten() {
+                mods.add(chosen_stat, choice.value);
+            } else if allow_default_fallback {
+                if let Some(RacialStatOption::Stat(st)) = choice.options.first() {
+                    mods.add(*st, choice.value);
+                }
             }
         }
     }
@@ -220,6 +298,19 @@ pub(crate) fn compute_racial_stat_modifiers_for_people(
         }
     }
     mods
+}
+
+pub(crate) fn compute_racial_stat_modifiers_for_people(
+    people: Option<&PeopleStatic>,
+    racial_stat_choices: &[StatCode],
+    fallback_modifiers: Option<&StatBlock>,
+) -> StatBlock {
+    compute_racial_stat_modifiers_for_people_mode(
+        people,
+        racial_stat_choices,
+        fallback_modifiers,
+        true,
+    )
 }
 
 /// Calcule les modificateurs de caractéristiques raciaux d'un peuple selon les choix sélectionnés.
@@ -247,10 +338,12 @@ pub(crate) fn compute_stats<'a>(
 ) -> StatDecomposition<'a> {
     let base_stats = record.base_stats;
 
-    let racial_bonus_stats = compute_racial_stat_modifiers_for_people(
+    let allow_default_fallback = record.creation_completed != Some(false);
+    let racial_bonus_stats = compute_racial_stat_modifiers_for_people_mode(
         Some(people),
         &record.racial_stat_choices,
         Some(&record.racial_stat_modifiers),
+        allow_default_fallback,
     );
 
     let mut collector = ModifierCollector::new();

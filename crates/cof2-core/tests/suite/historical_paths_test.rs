@@ -170,6 +170,7 @@ fn test_historical_level_up_hp_4_and_alternating_average() {
         &rules,
     );
     mage.base_stats.set(StatCode::CON, 1);
+    mage.racial_stat_choices = vec![StatCode::CON];
     mage.path_rank_choices.insert(
         format!("{PATH_VOIE_DE_L_ERUDIT}_1"),
         "occultisme-magie".to_string(),

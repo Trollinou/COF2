@@ -19,7 +19,8 @@ use cof2_core::engine::progression::{
 };
 use cof2_core::engine::wizard::{get_max_unlocked_wizard_step, validate_wizard_step};
 use cof2_core::models::{
-    AcquiredAbility, HumanDiversityChoice, LevelProgressionStep, StatBlock, StatCode,
+    AcquiredAbility, HumanDiversityChoice, LevelProgressionStep, StartingAgeCategory, StatBlock,
+    StatCode,
 };
 use cof2_core::{validate_and_migrate_record, RulesDatabase, RulesEngine, APP_VERSION};
 use serde_json::json;
@@ -941,4 +942,181 @@ fn test_validate_normalizes_creation_completed_for_level_2_plus() {
         .warnings
         .iter()
         .any(|w| w.contains("statut de création normalisé")));
+}
+
+#[test]
+fn test_step1_allows_empty_racial_choices_and_step3_requires_them() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    for (people_id, racial_path) in [
+        ("humain", None),
+        ("demi-elfe", Some("voie-de-l-humain")),
+        ("nain", None),
+    ] {
+        let mut rec = blank_wizard_character_record(&rules);
+        rec = apply_racial_defaults(&rec, people_id, racial_path, true, &rules);
+        assert!(rec.racial_stat_choices.is_empty());
+        assert!(
+            validate_wizard_step(1, &rec, &rules).valid,
+            "Étape 1 doit rester valide sans choix raciaux pour {people_id}"
+        );
+
+        let mut with_prof = select_profile_with_defaults(&rec, "guerrier", &rules);
+        with_prof.stat_array_preset = Some("polyvalent".to_string());
+        with_prof.base_stats = StatBlock {
+            FOR: 2,
+            AGI: 2,
+            CON: 2,
+            PER: 1,
+            INT: 1,
+            VOL: 0,
+            CHA: -1,
+        };
+        assert!(
+            !validate_wizard_step(3, &with_prof, &rules).valid,
+            "Étape 3 doit exiger les choix raciaux pour {people_id}"
+        );
+    }
+}
+
+#[test]
+fn test_partial_out_of_order_racial_choice_has_no_implicit_fallback_during_creation() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "demi-elfe", Some("voie-de-l-humain"), true, &rules);
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+    assert_eq!(rec.creation_completed, Some(false));
+
+    // Only malus FOR chosen (before bonus PER/CHA)
+    rec.racial_stat_choices = vec![StatCode::FOR];
+    let sheet = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet.racial_bonus_stats.get(StatCode::FOR), -1);
+    assert_eq!(sheet.racial_bonus_stats.get(StatCode::PER), 0);
+    assert_eq!(sheet.racial_bonus_stats.get(StatCode::CHA), 0);
+    assert_eq!(sheet.racial_bonus_stats.get(StatCode::CON), 0);
+}
+
+#[test]
+fn test_human_lowest_two_validation_across_methods_and_age_invariance() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+    let mut rec = blank_wizard_character_record(&rules);
+    rec = apply_racial_defaults(&rec, "humain", None, true, &rules);
+    rec = select_profile_with_defaults(&rec, "guerrier", &rules);
+
+    // 1. Polyvalent: FOR +2, AGI +2, CON +2, PER +1, INT +1, VOL 0, CHA -1 -> eligible: VOL, CHA
+    rec.stat_array_preset = Some("polyvalent".to_string());
+    rec.base_stats = StatBlock {
+        FOR: 2,
+        AGI: 2,
+        CON: 2,
+        PER: 1,
+        INT: 1,
+        VOL: 0,
+        CHA: -1,
+    };
+    rec.racial_stat_choices = vec![StatCode::CHA];
+    assert!(validate_wizard_step(3, &rec, &rules).valid);
+    rec.racial_stat_choices = vec![StatCode::VOL];
+    assert!(validate_wizard_step(3, &rec, &rules).valid);
+    rec.racial_stat_choices = vec![StatCode::PER];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+    rec.racial_stat_choices = vec![StatCode::FOR];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+
+    // Variable starting age ("Vénérable" = -1 AGI, -1 CON) must NOT affect eligibility!
+    rec.starting_age_category = Some(StartingAgeCategory::Venerable);
+    rec.racial_stat_choices = vec![StatCode::AGI];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+    rec.racial_stat_choices = vec![StatCode::CON];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+    rec.racial_stat_choices = vec![StatCode::VOL];
+    assert!(validate_wizard_step(3, &rec, &rules).valid);
+    let sheet_venerable = RulesEngine::compute_sheet(&rec, &rules).unwrap();
+    assert_eq!(sheet_venerable.age_bonus_stats.get(StatCode::AGI), -1);
+    assert_eq!(sheet_venerable.age_bonus_stats.get(StatCode::CON), -1);
+    assert_eq!(sheet_venerable.racial_bonus_stats.get(StatCode::VOL), 1);
+    assert_eq!(sheet_venerable.final_stats.get(StatCode::VOL), 1);
+    assert_eq!(sheet_venerable.final_stats.get(StatCode::AGI), 1); // base +2 + age -1
+    rec.starting_age_category = None;
+
+    // 2. Expert: eligible are -1 and both 0s (INT, VOL, CHA)
+    rec.stat_array_preset = Some("expert".to_string());
+    rec.base_stats = StatBlock {
+        FOR: 3,
+        AGI: 2,
+        CON: 1,
+        PER: 1,
+        INT: 0,
+        VOL: 0,
+        CHA: -1,
+    };
+    for ok in [StatCode::INT, StatCode::VOL, StatCode::CHA] {
+        rec.racial_stat_choices = vec![ok];
+        assert!(validate_wizard_step(3, &rec, &rules).valid);
+    }
+    rec.racial_stat_choices = vec![StatCode::CON];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+
+    // 3. Spécialiste: eligible are both -1s (VOL, CHA)
+    rec.stat_array_preset = Some("specialiste".to_string());
+    rec.base_stats = StatBlock {
+        FOR: 4,
+        AGI: 2,
+        CON: 1,
+        PER: 0,
+        INT: 0,
+        VOL: -1,
+        CHA: -1,
+    };
+    for ok in [StatCode::VOL, StatCode::CHA] {
+        rec.racial_stat_choices = vec![ok];
+        assert!(validate_wizard_step(3, &rec, &rules).valid);
+    }
+    rec.racial_stat_choices = vec![StatCode::PER];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+
+    // 4. Point-buy (achat): [3, 2, 1, 0, 0, 0, 0] -> eligible are all four 0s
+    rec.stat_array_preset = Some("achat".to_string());
+    rec.base_stats = StatBlock {
+        FOR: 3,
+        AGI: 2,
+        CON: 1,
+        PER: 0,
+        INT: 0,
+        VOL: 0,
+        CHA: 0,
+    };
+    for ok in [StatCode::PER, StatCode::INT, StatCode::VOL, StatCode::CHA] {
+        rec.racial_stat_choices = vec![ok];
+        assert!(validate_wizard_step(3, &rec, &rules).valid);
+    }
+    rec.racial_stat_choices = vec![StatCode::CON];
+    assert!(!validate_wizard_step(3, &rec, &rules).valid);
+}
+
+#[test]
+fn test_auto_assign_selects_profile_coherent_racial_choices() {
+    let rules = RulesDatabase::load_embedded().unwrap();
+
+    for (people_id, racial_path, profile_id, preset_id) in [
+        ("humain", None, "guerrier", "polyvalent"),
+        ("demi-elfe", Some("voie-de-l-humain"), "barde", "expert"),
+        ("nain", None, "guerrier", "specialiste"),
+        ("humain", None, "magicien", "achat"),
+    ] {
+        let mut rec = blank_wizard_character_record(&rules);
+        rec = apply_racial_defaults(&rec, people_id, racial_path, true, &rules);
+        rec = select_profile_with_defaults(&rec, profile_id, &rules);
+        let assigned = auto_assign_characteristic_array(&rec, preset_id, &rules);
+        assert!(
+            !assigned.racial_stat_choices.is_empty(),
+            "auto_assign doit remplir les choix raciaux pour {people_id}/{profile_id}"
+        );
+        let step3 = validate_wizard_step(3, &assigned, &rules);
+        assert!(
+            step3.valid,
+            "Étape 3 devrait être valide après auto_assign pour {people_id}/{profile_id}/{preset_id} : {:?}",
+            step3.reason
+        );
+    }
 }

@@ -8,7 +8,10 @@ use crate::engine::paths::{
     is_geo_path_forbidden_for_record, is_historical_geo_path, is_historical_mode,
     is_historical_path, is_historical_pro_path, is_racial_replacement_path,
 };
-use crate::engine::stats::{compute_racial_stat_modifiers, empty_stat_map, ALL_STAT_CODES};
+use crate::engine::stats::{
+    compute_racial_stat_modifiers, compute_racial_stat_modifiers_for_people_mode, empty_stat_map,
+    human_lowest_eligible_stats, ALL_STAT_CODES,
+};
 use crate::engine::RulesEngine;
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, InventoryItem,
@@ -629,8 +632,12 @@ pub fn apply_racial_defaults(
     let (next_sex, next_age) =
         resolve_racial_sex_and_age(record, people_id, people, preserve_empty_choices);
     let (_, updated_at) = generate_character_id_and_timestamp();
-    let racial_stat_modifiers =
-        compute_racial_stat_modifiers(people_id, &racial_stat_choices, None, rules);
+    let racial_stat_modifiers = compute_racial_stat_modifiers_for_people_mode(
+        Some(people),
+        &racial_stat_choices,
+        None,
+        !preserve_empty_choices,
+    );
 
     let mut updated = record.clone();
     updated.people_id = people_id.to_string();
@@ -1184,7 +1191,82 @@ pub fn toggle_wizard_profile_path(
     updated
 }
 
-/// Répartit automatiquement les valeurs d'un tableau de caractéristiques selon le profil.
+const HUMAN_LOWEST_TIE_PRIORITY: [StatCode; 7] = [
+    StatCode::CON,
+    StatCode::PER,
+    StatCode::VOL,
+    StatCode::AGI,
+    StatCode::FOR,
+    StatCode::INT,
+    StatCode::CHA,
+];
+
+fn pick_auto_racial_stat(
+    choice: &crate::rules::RacialStatChoice,
+    primary: &[StatCode],
+    base_stats: &StatBlock,
+) -> Option<StatCode> {
+    if choice.options.contains(&RacialStatOption::AnyLowest) {
+        let eligible = human_lowest_eligible_stats(base_stats);
+        return eligible.into_iter().min_by_key(|&st| {
+            let prio = HUMAN_LOWEST_TIE_PRIORITY
+                .iter()
+                .position(|&p| p == st)
+                .unwrap_or(7);
+            (base_stats.get(st), prio)
+        });
+    }
+
+    let options: Vec<StatCode> = choice
+        .options
+        .iter()
+        .filter_map(|opt| match opt {
+            RacialStatOption::Stat(st) => Some(*st),
+            RacialStatOption::AnyLowest => None,
+        })
+        .collect();
+
+    if choice.value > 0 {
+        options
+            .into_iter()
+            .enumerate()
+            .min_by_key(|&(decl_idx, st)| {
+                let primary_rank = primary.iter().position(|&p| p == st).unwrap_or(usize::MAX);
+                (primary_rank, -base_stats.get(st), decl_idx)
+            })
+            .map(|(_, st)| st)
+    } else {
+        options
+            .into_iter()
+            .enumerate()
+            .min_by_key(|&(decl_idx, st)| {
+                let is_primary = usize::from(primary.contains(&st));
+                let inv_primary_rank = primary
+                    .iter()
+                    .position(|&p| p == st)
+                    .map_or(0usize, |pos| usize::MAX - pos);
+                (is_primary, inv_primary_rank, base_stats.get(st), decl_idx)
+            })
+            .map(|(_, st)| st)
+    }
+}
+
+fn auto_choose_racial_stat_choices(
+    people: &PeopleStatic,
+    primary: &[StatCode],
+    base_stats: &StatBlock,
+) -> Vec<StatCode> {
+    let Some(ref choices) = people.stat_choices else {
+        return Vec::new();
+    };
+    choices
+        .iter()
+        .filter_map(|choice| pick_auto_racial_stat(choice, primary, base_stats))
+        .collect()
+}
+
+/// Répartit automatiquement les valeurs d'un tableau de caractéristiques selon le profil,
+/// et sélectionne des modificateurs raciaux cohérents lorsque le peuple comporte des choix.
 pub fn auto_assign_characteristic_array(
     record: &CharacterRecord,
     preset_id: &str,
@@ -1245,6 +1327,15 @@ pub fn auto_assign_characteristic_array(
     let mut updated = record.clone();
     updated.base_stats = new_base;
     updated.stat_array_preset = Some(preset_id.to_string());
+    if let Some(people) = rules.peoples.get(&record.people_id) {
+        updated.racial_stat_choices = auto_choose_racial_stat_choices(people, primary, &new_base);
+        updated.racial_stat_modifiers = compute_racial_stat_modifiers_for_people_mode(
+            Some(people),
+            &updated.racial_stat_choices,
+            None,
+            false,
+        );
+    }
     updated.updated_at = updated_at;
     updated
 }

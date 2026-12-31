@@ -80,6 +80,12 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
     handleSetStatValue,
     handleSelectArrayPreset,
     handleResetPointBuy,
+    statSlotAssignments,
+    humanChoiceResetNotice,
+    handlePlaceStatBadge,
+    handleRemoveStatBadge,
+    handleClearStatPool,
+    handleSelectRacialStatChoice,
     handleAddWeapon,
     handleRemoveWeapon,
     rollPurse,
@@ -271,6 +277,12 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
               handleSetStatValue={handleSetStatValue}
               handleSelectArrayPreset={handleSelectArrayPreset}
               handleResetPointBuy={handleResetPointBuy}
+              statSlotAssignments={statSlotAssignments}
+              humanChoiceResetNotice={humanChoiceResetNotice}
+              handlePlaceStatBadge={handlePlaceStatBadge}
+              handleRemoveStatBadge={handleRemoveStatBadge}
+              handleClearStatPool={handleClearStatPool}
+              handleSelectRacialStatChoice={handleSelectRacialStatChoice}
               isPointBuyEnabled={appOptions.atlasRules.pointBuy}
               onOpenOptions={onOpenOptions}
             />
