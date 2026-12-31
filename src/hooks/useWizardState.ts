@@ -145,7 +145,7 @@ export function useWizardState(
     () => getProfileById(character.profileId),
     [character.profileId],
   );
-  const computed = useComputedSheet(character);
+  const computed = useComputedSheet(character, undefined, true, true);
 
   const { maxUnlockedStep, currentStepValidation } = useWizardValidation({
     character,

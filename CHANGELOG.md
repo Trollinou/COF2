@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Corrigé
+- **Validation de la Voie du Mage à l'étape 4 et contexte divin (`crates/cof2-core/src/engine/{paths.rs,equipment.rs}`, `crates/cof2-core/tests/suite/rules_calculation_test.rs`)** : alignement de `is_domain_path` sur le préfixe `voie-du-domaine-` afin que `voie-du-mage` ne soit plus traitée comme une voie de Domaine de Prêtre exigeant une divinité (ex. hybride Forgesort/Magicien) ; réutilisation de `is_domain_path` dans `resolve_deity_context` et test de non-régression dédié.
+- **Position de défilement préservée lors de la sélection des langues à l'étape 6 (`src/hooks/{useComputedSheet.ts,useWizardState.ts,__tests__/useComputedSheet.test.ts}`)** : ajout de l'option `keepPreviousData` (`false` par défaut) dans `selectComputedSheetResult` et `useComputedSheet`, activée dans `useWizardState` pour éviter le démontage transitoire des étapes de l'assistant (et la remontée en haut de page) pendant le recalcul asynchrone du même personnage.
+
 ## 0.9.21
 
 ### Ajouté

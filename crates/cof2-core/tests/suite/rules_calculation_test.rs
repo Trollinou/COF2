@@ -2406,3 +2406,81 @@ fn test_resolved_rank_effects_for_rank3_rank4_and_rank5_abilities() {
         Some(&["Actuel : +3 DEF".to_string()][..])
     );
 }
+
+#[test]
+fn test_voie_du_mage_not_treated_as_priest_domain_path() {
+    use cof2_core::engine::paths::{is_domain_path, is_racial_replacement_path};
+
+    let rules = RulesDatabase::load_embedded().unwrap();
+    assert!(!is_domain_path("voie-du-mage", &rules));
+    assert!(is_racial_replacement_path("voie-du-mage", &rules));
+    assert!(is_domain_path("voie-du-domaine-arcanna", &rules));
+
+    // Hybrid Elfe Haut Forgesort/Magicien with Voie du Mage (no deity)
+    let mut hybrid = create_test_record("forgesort", "elfe-haut", 1);
+    hybrid.profile_family = Some(ProfileFamily::Mages);
+    hybrid.is_hybrid = Some(true);
+    hybrid.secondary_profile_id = Some("magicien".into());
+    hybrid.deity = None;
+    hybrid.selected_path_ids = vec![
+        "voie-des-runes".into(),
+        "voie-de-la-magie-universelle".into(),
+        "voie-du-mage".into(),
+    ];
+    hybrid.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-des-runes".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-universelle".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-mage".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-magie-universelle".into(),
+            rank: 2,
+        },
+    ];
+
+    let sanitized = sanitize_wizard_paths(&hybrid, &rules);
+    assert!(sanitized
+        .selected_path_ids
+        .contains(&"voie-du-mage".to_string()));
+
+    let res = validate_wizard_step(4, &hybrid, &rules);
+    assert!(res.valid, "unexpected step 4 error: {:?}", res.reason);
+
+    // Priest with a real domain path and no deity must still be rejected
+    let mut priest = create_test_record("pretre", "humain", 1);
+    priest.profile_family = Some(ProfileFamily::Mystiques);
+    priest.deity = None;
+    priest.selected_path_ids = vec![
+        "voie-de-la-foi".into(),
+        "voie-de-la-priere".into(),
+        "voie-du-domaine-arcanna".into(),
+    ];
+    priest.acquired_abilities = vec![
+        AcquiredAbility {
+            path_id: "voie-de-la-foi".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-de-la-priere".into(),
+            rank: 1,
+        },
+        AcquiredAbility {
+            path_id: "voie-du-domaine-arcanna".into(),
+            rank: 1,
+        },
+    ];
+    let priest_res = validate_wizard_step(4, &priest, &rules);
+    assert!(!priest_res.valid);
+    assert_eq!(
+        priest_res.reason.as_deref(),
+        Some("Veuillez choisir votre divinité pour la voie de Domaine.")
+    );
+}

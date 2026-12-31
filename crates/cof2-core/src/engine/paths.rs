@@ -228,7 +228,9 @@ pub fn get_mage_creation_rank2_ability(
 }
 
 pub fn is_domain_path(path_id: &str, rules: &RulesDatabase) -> bool {
-    rules.paths.get(path_id).and_then(|p| p.path_type) == Some(PathType::Domain)
+    rules.paths.get(path_id).is_some_and(|p| {
+        p.path_type == Some(PathType::Domain) && path_id.starts_with("voie-du-domaine-")
+    })
 }
 
 pub fn is_racial_replacement_path(path_id: &str, rules: &RulesDatabase) -> bool {

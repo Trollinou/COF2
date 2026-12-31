@@ -2,7 +2,7 @@ use crate::engine::magic_items::{
     add_meters_to_range, compute_weapon_magic_level, format_magic_item_price, format_quality_price,
     resolve_weapon_and_ammo_bonuses,
 };
-use crate::engine::paths::{KEY_SECONDE_PEAU, PATH_VOIE_DE_L_HOMME_D_ARMES};
+use crate::engine::paths::{is_domain_path, KEY_SECONDE_PEAU, PATH_VOIE_DE_L_HOMME_D_ARMES};
 use crate::models::{
     AcquiredAbility, CharacterRecord, CharacterWeaponInstance, ComputedCharacterSheet,
     ComputedWeaponInfo, EquipmentTier, StatCode, WeaponCategory, WeaponMagicProperty,
@@ -309,7 +309,7 @@ fn resolve_deity_context<'a>(
     let domain_path_id = record
         .selected_path_ids
         .iter()
-        .find(|pid| rules.paths.get(*pid).and_then(|p| p.path_type) == Some(PathType::Domain));
+        .find(|pid| is_domain_path(pid, rules));
     domain_path_id
         .map(String::as_str)
         .or(record.deity.as_deref())

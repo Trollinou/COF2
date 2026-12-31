@@ -223,11 +223,20 @@ export function selectComputedSheetResult(params: {
   mechanicalKey: string;
   cachedHit: ComputedCharacterStats | null;
   rustStats: { key: string; data: ComputedCharacterStats } | null;
+  keepPreviousData?: boolean;
 }): ComputedCharacterStats | null {
-  const { character, mechanicalKey, cachedHit, rustStats } = params;
+  const {
+    character,
+    mechanicalKey,
+    cachedHit,
+    rustStats,
+    keepPreviousData = false,
+  } = params;
   const activeStats =
     cachedHit ??
-    (rustStats && rustStats.key === mechanicalKey ? rustStats.data : null);
+    (rustStats && (rustStats.key === mechanicalKey || keepPreviousData)
+      ? rustStats.data
+      : null);
 
   if (!activeStats || activeStats.record.id !== character.id) {
     return null;
@@ -275,6 +284,7 @@ export function useComputedSheet(
   character: CharacterSheet,
   appOptions?: AppOptions,
   enabled = true,
+  keepPreviousData = false,
 ): ComputedCharacterStats | null {
   const effectiveMagicRules = useMemo(
     () => resolveEffectiveMagicRules(character.magicRules, appOptions),
@@ -346,6 +356,14 @@ export function useComputedSheet(
       mechanicalKey,
       cachedHit,
       rustStats,
+      keepPreviousData,
     });
-  }, [enabled, cachedHit, rustStats, character, mechanicalKey]);
+  }, [
+    enabled,
+    cachedHit,
+    rustStats,
+    character,
+    mechanicalKey,
+    keepPreviousData,
+  ]);
 }

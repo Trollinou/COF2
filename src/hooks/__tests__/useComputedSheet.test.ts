@@ -308,6 +308,47 @@ describe("useComputedSheet helpers", () => {
     expect(selected?.record.weapons).toHaveLength(1);
   });
 
+  it("keeps previous rustStats for the same character when keepPreviousData is true", () => {
+    const base = makeBaseCharacter();
+    const prevSheet = {
+      record: { ...base, weapons: [] },
+      maxHp: 12,
+    } as unknown as ComputedCharacterStats;
+    const oldKey = getMechanicalFingerprint(base);
+
+    const withNewLang: CharacterSheet = {
+      ...base,
+      languages: ["Commun", "Elfique"],
+    };
+    const newKey = getMechanicalFingerprint(withNewLang);
+    expect(newKey).not.toBe(oldKey);
+
+    const kept = selectComputedSheetResult({
+      character: withNewLang,
+      mechanicalKey: newKey,
+      cachedHit: null,
+      rustStats: { key: oldKey, data: prevSheet },
+      keepPreviousData: true,
+    });
+    expect(kept).not.toBeNull();
+    expect(kept?.maxHp).toBe(12);
+    expect(kept?.record.languages).toEqual(["Commun", "Elfique"]);
+
+    const otherChar: CharacterSheet = {
+      ...withNewLang,
+      id: "char_other_2",
+    };
+    expect(
+      selectComputedSheetResult({
+        character: otherChar,
+        mechanicalKey: getMechanicalFingerprint(otherChar),
+        cachedHit: null,
+        rustStats: { key: oldKey, data: prevSheet },
+        keepPreviousData: true,
+      }),
+    ).toBeNull();
+  });
+
   it("deduplicates in-flight computations and cleans up on rejection", async () => {
     clearComputedSheetCache();
     const base = makeBaseCharacter();
