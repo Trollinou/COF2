@@ -390,96 +390,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             </div>
           </section>
 
-          {/* Section 2: Compagnon */}
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-amber-400" />
-                <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
-                  Compagnon
-                </h4>
-                {isCompagnonUnlocked ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold">
-                    <LockOpen className="w-2.5 h-2.5" />
-                    Déverrouillé
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700 font-mono font-semibold">
-                    <Lock className="w-2.5 h-2.5" />
-                    Verrouillé
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {isCompagnonUnlocked ? (
-                  <button
-                    type="button"
-                    onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
-                    className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded-sm border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
-                  >
-                    {allCompagnonEnabled ? "Tout désactiver" : "Tout activer"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setUnlockingBook("compagnon")}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded-sm border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
-                  >
-                    <KeyRound className="w-3 h-3" />
-                    <span>Déverrouiller</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {unlockingBook === "compagnon" && !isCompagnonUnlocked && (
-              <BookUnlockPanel
-                book="compagnon"
-                onUnlocked={handleBookUnlocked}
-                onCancel={() => setUnlockingBook(null)}
-              />
-            )}
-
-            <div className="space-y-2">
-              {COMPAGNON_RULES.map((rule) => {
-                const checked = options.compagnonRules[rule.id];
-                return (
-                  <label
-                    key={rule.id}
-                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
-                      !isCompagnonUnlocked
-                        ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
-                        : checked
-                          ? "cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-xs"
-                          : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
-                    }`}
-                  >
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-serif font-bold text-sm text-stone-100">
-                          {rule.label}
-                        </span>
-                        <SourceBadge source="compagnon" size="md" />
-                      </div>
-                      <p className="text-xs text-stone-400 leading-relaxed">
-                        {rule.description}
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      disabled={!isCompagnonUnlocked}
-                      checked={checked}
-                      onChange={() => onToggleCompagnonRule(rule.id)}
-                      className="mt-1 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Section 3: Couronne */}
+          {/* Section 2: Couronne */}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
               <div className="flex items-center gap-2">
@@ -561,6 +472,95 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                       checked={checked}
                       onChange={() => onToggleCouronneRule(rule.id)}
                       className="mt-1 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-teal-500 focus:ring-teal-500 accent-teal-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Section 3: Compagnon */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-amber-400" />
+                <h4 className="font-serif font-bold text-sm text-amber-200 uppercase tracking-wider">
+                  Compagnon
+                </h4>
+                {isCompagnonUnlocked ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 font-mono font-semibold">
+                    <LockOpen className="w-2.5 h-2.5" />
+                    Déverrouillé
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 border border-stone-700 font-mono font-semibold">
+                    <Lock className="w-2.5 h-2.5" />
+                    Verrouillé
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {isCompagnonUnlocked ? (
+                  <button
+                    type="button"
+                    onClick={() => onSetAllCompagnonRules(!allCompagnonEnabled)}
+                    className="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2 py-0.5 rounded-sm border border-amber-800/70 bg-amber-950/40 hover:bg-amber-950/70 transition"
+                  >
+                    {allCompagnonEnabled ? "Tout désactiver" : "Tout activer"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setUnlockingBook("compagnon")}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200 hover:text-white px-2.5 py-1 rounded-sm border border-amber-600/70 bg-amber-950/60 hover:bg-amber-900/70 transition"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>Déverrouiller</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {unlockingBook === "compagnon" && !isCompagnonUnlocked && (
+              <BookUnlockPanel
+                book="compagnon"
+                onUnlocked={handleBookUnlocked}
+                onCancel={() => setUnlockingBook(null)}
+              />
+            )}
+
+            <div className="space-y-2">
+              {COMPAGNON_RULES.map((rule) => {
+                const checked = options.compagnonRules[rule.id];
+                return (
+                  <label
+                    key={rule.id}
+                    className={`flex items-start justify-between gap-4 p-3.5 rounded-xl border transition ${
+                      !isCompagnonUnlocked
+                        ? "opacity-50 cursor-not-allowed bg-stone-950/50 border-stone-800"
+                        : checked
+                          ? "cursor-pointer bg-amber-950/30 border-amber-600/70 shadow-xs"
+                          : "cursor-pointer bg-stone-950/70 border-stone-800 hover:border-stone-700"
+                    }`}
+                  >
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-serif font-bold text-sm text-stone-100">
+                          {rule.label}
+                        </span>
+                        <SourceBadge source="compagnon" size="md" />
+                      </div>
+                      <p className="text-xs text-stone-400 leading-relaxed">
+                        {rule.description}
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      disabled={!isCompagnonUnlocked}
+                      checked={checked}
+                      onChange={() => onToggleCompagnonRule(rule.id)}
+                      className="mt-1 h-4 w-4 rounded-sm border-stone-600 bg-stone-900 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:cursor-not-allowed shrink-0"
                     />
                   </label>
                 );
