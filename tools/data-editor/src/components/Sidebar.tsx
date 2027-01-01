@@ -11,12 +11,7 @@ import {
 } from "lucide-react";
 
 export type Category =
-  | "paths"
-  | "profiles"
-  | "peoples"
-  | "armors"
-  | "weapons"
-  | "tables";
+  "paths" | "profiles" | "peoples" | "armors" | "weapons" | "tables";
 
 interface SidebarProps {
   currentCategory: Category;

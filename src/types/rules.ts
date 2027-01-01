@@ -44,9 +44,7 @@ export type WeaponTag =
   | "outil";
 
 export type StatSubstitutionTarget =
-  | "attackContact"
-  | "attackDistance"
-  | "defense";
+  "attackContact" | "attackDistance" | "defense";
 export type WeaponFilterCategory =
   | "bareHands"
   | "lightWeapons"
