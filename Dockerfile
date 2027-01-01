@@ -43,6 +43,8 @@ RUN npm run build:web:bundle
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS runtime
 
 USER root
+# Arbitrage sécurité assumé : applique les derniers correctifs CVE Alpine sur
+# l'image de base épinglée par digest (au prix de la reproductibilité bit-à-bit).
 RUN apk upgrade --no-cache
 USER 101
 

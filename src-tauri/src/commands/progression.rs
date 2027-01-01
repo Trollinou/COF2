@@ -71,11 +71,14 @@ pub fn validate_character_json(
 
 #[tauri::command]
 #[specta::specta]
-pub fn validate_character(
-    raw_json: &str,
+pub async fn validate_character(
+    raw_json: String,
     state: State<'_, AppState>,
 ) -> Result<ValidationResult, IpcError> {
-    validate_character_json(raw_json, state.rules)
+    let rules = state.rules;
+    tauri::async_runtime::spawn_blocking(move || validate_character_json(&raw_json, rules))
+        .await
+        .map_err(|e| IpcError::Io(e.to_string()))?
 }
 
 #[tauri::command]

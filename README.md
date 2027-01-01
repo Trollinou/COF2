@@ -47,8 +47,8 @@ Application Desktop (**Rust + Tauri v2**) et Web (**Vite / React 19**) de créat
 ## 🚀 Lancement & Utilisation Rapide
 
 ### Prérequis
-- [Node.js](https://nodejs.org/) (version 18 ou supérieure)
-- [Rust](https://rustup.rs/) (version 1.75 ou supérieure)
+- [Node.js](https://nodejs.org/) (version 26 ou supérieure)
+- [Rust](https://rustup.rs/) (toolchain `1.101.0`, épinglé via `rust-toolchain.toml`)
 
 ### 1. Lancer l'application en mode Desktop (Tauri v2)
 ```bash

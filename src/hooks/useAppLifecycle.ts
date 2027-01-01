@@ -86,6 +86,8 @@ export function useAppLifecycle({
   const characterRef = useRef(character);
   characterRef.current = character;
 
+  const lastPersistedRef = useRef<CharacterSheet | null>(null);
+
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
@@ -145,9 +147,11 @@ export function useAppLifecycle({
   // Debounced auto-save to localStorage
   useEffect(() => {
     if (!isHydrated || hydrationError) return;
+    if (lastPersistedRef.current === character) return;
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(character));
+        lastPersistedRef.current = character;
       } catch (e) {
         console.warn("LocalStorage save failed", e);
       }
@@ -160,8 +164,11 @@ export function useAppLifecycle({
   useEffect(() => {
     if (!isHydrated || hydrationError) return;
     const flushNow = () => {
+      const current = characterRef.current;
+      if (lastPersistedRef.current === current) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(characterRef.current));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        lastPersistedRef.current = current;
       } catch (e) {
         console.warn("LocalStorage flush failed", e);
       }

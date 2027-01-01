@@ -396,4 +396,78 @@ describe("useComputedSheet helpers", () => {
     expect(failOnce).toHaveBeenCalledTimes(2);
     clearComputedSheetCache();
   });
+
+  it("canonicalizes nested object key order and ignores undefined nested keys", () => {
+    const base = makeBaseCharacter();
+    const variantA: CharacterSheet = {
+      ...base,
+      baseStats: { FOR: 0, AGI: 2, CON: 1, PER: 2, INT: 0, VOL: 0, CHA: 0 },
+      pathRankChoices: {
+        "voie-b:1": "alpha",
+        "voie-a:2": "option-2",
+        "voie-a:1": "option-1",
+      },
+      magicRules: {
+        setting: "high_fantasy",
+        shieldOverflowCritRd: false,
+        brulepeste: false,
+      },
+      armorCustomizations: {
+        "cuir-simple": {
+          defBonus: 1,
+          quality: "maitre",
+          notes: undefined,
+        } as unknown as NonNullable<
+          CharacterSheet["armorCustomizations"]
+        >[string],
+      },
+      weapons: [
+        {
+          id: "w1",
+          weaponRefId: "dague",
+          name: "Dague",
+          damage: "1d4",
+          range: "Contact",
+          category: "contact",
+        },
+      ],
+    };
+
+    const variantB: CharacterSheet = {
+      ...base,
+      baseStats: { CHA: 0, VOL: 0, INT: 0, PER: 2, CON: 1, AGI: 2, FOR: 0 },
+      pathRankChoices: {
+        "voie-a:1": "option-1",
+        "voie-a:2": "option-2",
+        "voie-b:1": "alpha",
+      },
+      magicRules: {
+        brulepeste: false,
+        shieldOverflowCritRd: false,
+        setting: "high_fantasy",
+      },
+      armorCustomizations: {
+        "cuir-simple": {
+          quality: "maitre",
+          defBonus: 1,
+        } as unknown as NonNullable<
+          CharacterSheet["armorCustomizations"]
+        >[string],
+      },
+      weapons: [
+        {
+          category: "contact",
+          range: "Contact",
+          damage: "1d4",
+          name: "Dague",
+          weaponRefId: "dague",
+          id: "w1",
+        },
+      ],
+    };
+
+    expect(getMechanicalFingerprint(variantA)).toBe(
+      getMechanicalFingerprint(variantB),
+    );
+  });
 });

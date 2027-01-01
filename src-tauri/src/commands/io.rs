@@ -123,17 +123,21 @@ pub struct LoadedCharacterResult {
 /// Encode un tampon RGBA8 (base64) en Data URI WebP lossy (canal alpha préservé, `<= 512 Kio`).
 #[tauri::command]
 #[specta::specta]
-pub fn encode_portrait_webp(
+pub async fn encode_portrait_webp(
     rgba_base64: String,
     width: u32,
     height: u32,
 ) -> Result<String, IpcError> {
-    cof2_core::encode_portrait_rgba_base64_to_data_uri(&rgba_base64, width, height).map_err(|err| {
-        match err {
-            cof2_core::PortraitError::TooLarge => IpcError::FileTooLarge(err.to_string()),
-            other => IpcError::InvalidFormat(other.to_string()),
-        }
+    tauri::async_runtime::spawn_blocking(move || {
+        cof2_core::encode_portrait_rgba_base64_to_data_uri(&rgba_base64, width, height).map_err(
+            |err| match err {
+                cof2_core::PortraitError::TooLarge => IpcError::FileTooLarge(err.to_string()),
+                other => IpcError::InvalidFormat(other.to_string()),
+            },
+        )
     })
+    .await
+    .map_err(|e| IpcError::Io(e.to_string()))?
 }
 
 /// Ouvre le dialogue natif filtré aux formats d'image autorisés et retourne son contenu en Data URI.

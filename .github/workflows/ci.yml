@@ -120,6 +120,11 @@ jobs:
             const path = require("node:path");
             const zlib = require("node:zlib");
             const assetsDir = path.join("dist-web", "assets");
+            const indexHtml = fs.readFileSync(path.join("dist-web", "index.html"), "utf8");
+            const initialAssets = new Set();
+            for (const match of indexHtml.matchAll(/(?:src|href)="\.?\/assets\/([^"]+)"/g)) {
+              initialAssets.add(match[1]);
+            }
             const files = fs.readdirSync(assetsDir)
               .filter((f) => /\.(js|css|wasm)$/.test(f))
               .sort();
@@ -128,19 +133,34 @@ jobs:
             const failures = [];
             const budgets = [
               { label: "index-*.js", pattern: /^index-.*\.js$/, maxGzipKb: 53 },
+              { label: "index-*.css", pattern: /^index-.*\.css$/, maxGzipKb: 21 },
+              { label: "vendor-react-*.js", pattern: /^vendor-react-.*\.js$/, maxGzipKb: 78 },
+              { label: "vendor-icons-*.js", pattern: /^vendor-icons-.*\.js$/, maxGzipKb: 12 },
+              { label: "data-core-rules-*.js", pattern: /^data-core-rules-.*\.js$/, maxGzipKb: 33 },
               { label: "data-paths-*.js", pattern: /^data-paths-.*\.js$/, maxGzipKb: 185 },
               { label: "*.wasm", pattern: /\.wasm$/, maxGzipKb: 760 },
             ];
+            const maxInitialTotalGzipKb = 375;
+            let initialTotalGzipBytes = 0;
             for (const file of files) {
               const buf = fs.readFileSync(path.join(assetsDir, file));
               const gzipSize = zlib.gzipSync(buf).length;
               const gzipKb = gzipSize / 1024;
-              rows.push(`| \`${file}\` | ${kb(buf.length)} kB | ${kb(gzipSize)} kB |`);
+              const isInitial = initialAssets.has(file) && !/\.wasm$/.test(file);
+              if (isInitial) {
+                initialTotalGzipBytes += gzipSize;
+              }
+              rows.push(`| \`${file}\`${isInitial ? " (initial)" : ""} | ${kb(buf.length)} kB | ${kb(gzipSize)} kB |`);
               for (const b of budgets) {
                 if (b.pattern.test(file) && gzipKb > b.maxGzipKb) {
                   failures.push(`${b.label} (${file}): ${kb(gzipSize)} kB gzip > budget ${b.maxGzipKb} kB`);
                 }
               }
+            }
+            const initialTotalGzipKb = initialTotalGzipBytes / 1024;
+            rows.push(`| **Total initial JS+CSS** | — | **${kb(initialTotalGzipBytes)} kB** (budget ${maxInitialTotalGzipKb} kB) |`);
+            if (initialTotalGzipKb > maxInitialTotalGzipKb) {
+              failures.push(`Total initial JS+CSS: ${kb(initialTotalGzipBytes)} kB gzip > budget ${maxInitialTotalGzipKb} kB`);
             }
             const summary = [
               "### Web Bundle Budget",

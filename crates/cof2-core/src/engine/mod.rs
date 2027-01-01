@@ -143,7 +143,7 @@ impl RulesEngine {
             scaling_die,
         );
 
-        finalize_sheet(&mut sheet, record, armor, rules);
+        finalize_sheet(&mut sheet, record, &effective_abilities, armor, rules);
         Ok(sheet)
     }
 
@@ -169,6 +169,7 @@ impl RulesEngine {
 fn finalize_sheet(
     sheet: &mut ComputedCharacterSheet,
     record: &CharacterRecord,
+    effective_abilities: &[AcquiredAbility],
     armor: Option<&ArmorStatic>,
     rules: &RulesDatabase,
 ) {
@@ -186,10 +187,9 @@ fn finalize_sheet(
         None
     };
     sheet.armor_spell_costs = progression::compute_armor_spell_costs(&sheet.record, rules);
-    let effective_abilities = grants::resolve_effective_abilities(record, rules);
     sheet.resolved_rank_effects = rank_effects::compute_resolved_rank_effects(
         record,
-        &effective_abilities,
+        effective_abilities,
         &sheet.final_stats,
         sheet.energy_type,
         rules,

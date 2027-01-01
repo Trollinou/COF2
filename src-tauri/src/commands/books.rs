@@ -23,7 +23,7 @@ pub fn get_book_challenge_questions(book: ExtensionBookId) -> Vec<BookChallengeQ
 
 #[tauri::command]
 #[specta::specta]
-pub fn verify_book_challenge(
+pub async fn verify_book_challenge(
     book: ExtensionBookId,
     answers: Vec<BookChallengeAnswer>,
     app: tauri::AppHandle,
@@ -31,11 +31,25 @@ pub fn verify_book_challenge(
     let verification = cof2_core::verify_book_challenge(book, &answers);
     if verification.valid {
         if let Some(path) = unlocked_books_path(&app) {
-            if let Err(err) = UnlockedBooksStorage::unlock_and_save(&path, book) {
-                eprintln!(
-                    "Avertissement : échec de sauvegarde atomique du déverrouillage ({}) : {err}",
-                    path.display()
-                );
+            let path_for_log = path.clone();
+            match tauri::async_runtime::spawn_blocking(move || {
+                UnlockedBooksStorage::unlock_and_save(&path, book)
+            })
+            .await
+            {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
+                    eprintln!(
+                        "Avertissement : échec de sauvegarde atomique du déverrouillage ({}) : {err}",
+                        path_for_log.display()
+                    );
+                }
+                Err(err) => {
+                    eprintln!(
+                        "Avertissement : échec de la tâche de sauvegarde du déverrouillage ({}) : {err}",
+                        path_for_log.display()
+                    );
+                }
             }
         }
     }
@@ -44,8 +58,13 @@ pub fn verify_book_challenge(
 
 #[tauri::command]
 #[specta::specta]
-pub fn get_unlocked_books(app: tauri::AppHandle) -> UnlockedBooksState {
-    unlocked_books_path(&app)
-        .and_then(|path| UnlockedBooksStorage::load(&path).ok())
+pub async fn get_unlocked_books(app: tauri::AppHandle) -> UnlockedBooksState {
+    let Some(path) = unlocked_books_path(&app) else {
+        return UnlockedBooksState::default();
+    };
+    tauri::async_runtime::spawn_blocking(move || UnlockedBooksStorage::load(&path).ok())
+        .await
+        .ok()
+        .flatten()
         .unwrap_or_default()
 }

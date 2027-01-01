@@ -105,6 +105,23 @@ function normalizeMechanicalValue(key: string, value: unknown): unknown {
   return value === undefined ? null : value;
 }
 
+function canonicalizeValue(value: unknown): unknown {
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeValue);
+  }
+  const ordered: Record<string, unknown> = {};
+  for (const key of Object.keys(value).sort()) {
+    const prop = (value as Record<string, unknown>)[key];
+    if (prop !== undefined) {
+      ordered[key] = canonicalizeValue(prop);
+    }
+  }
+  return ordered;
+}
+
 function serializeMechanicalFields(c: CharacterSheet): string {
   const normalized: Record<string, unknown> = {};
 
@@ -126,11 +143,7 @@ function serializeMechanicalFields(c: CharacterSheet): string {
     normalized[key] = normalizeMechanicalValue(key, value);
   }
 
-  const ordered: Record<string, unknown> = {};
-  for (const key of Object.keys(normalized).sort()) {
-    ordered[key] = normalized[key];
-  }
-  return JSON.stringify(ordered);
+  return JSON.stringify(canonicalizeValue(normalized));
 }
 
 export function getMechanicalFingerprint(c: CharacterSheet): string {
@@ -287,18 +300,22 @@ export function useComputedSheet(
   keepPreviousData = false,
 ): ComputedCharacterStats | null {
   const effectiveMagicRules = useMemo(
-    () => resolveEffectiveMagicRules(character.magicRules, appOptions),
-    [character.magicRules, appOptions],
+    () =>
+      enabled
+        ? resolveEffectiveMagicRules(character.magicRules, appOptions)
+        : character.magicRules,
+    [enabled, character.magicRules, appOptions],
   );
 
   const effectiveCharacter = useMemo(
-    () => ({ ...character, magicRules: effectiveMagicRules }),
-    [character, effectiveMagicRules],
+    () =>
+      enabled ? { ...character, magicRules: effectiveMagicRules } : character,
+    [enabled, character, effectiveMagicRules],
   );
 
   const mechanicalKey = useMemo(
-    () => getMechanicalFingerprint(effectiveCharacter),
-    [effectiveCharacter],
+    () => (enabled ? getMechanicalFingerprint(effectiveCharacter) : ""),
+    [enabled, effectiveCharacter],
   );
 
   const cachedHit = enabled
