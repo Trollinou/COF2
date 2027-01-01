@@ -311,6 +311,23 @@
     }
   },
   {
+    "id": "mephistere",
+    "name": "Méphistère",
+    "domainTitle": "Dieu de l'ombre et des secrets",
+    "symbolDesc": "Un masque",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "base",
+    "alignmentGroup": "evil",
+    "domainPathId": "voie-du-domaine-mephistere",
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-assassin",
+      "rank": 1
+    }
+  },
+  {
     "id": "mirandia",
     "name": "Mirandia",
     "domainTitle": "Déesse du sommeil et des rêves",

@@ -105,7 +105,11 @@ export const Step4ReplacementSection: React.FC<
   const renderDeityOptions = () => (
     <>
       <optgroup
-        label={`Divinités protectrices ou neutres — Base (${protective.length})`}
+        label={
+          isAtlasEvilDeitiesEnabled || evil.length > 0
+            ? `Divinités protectrices ou neutres — Base (${protective.length})`
+            : `Divinités — Livre de base (${protective.length})`
+        }
       >
         {protective.map((d) => (
           <option key={d.id} value={d.name}>
@@ -114,9 +118,7 @@ export const Step4ReplacementSection: React.FC<
         ))}
       </optgroup>
       {evil.length > 0 && (
-        <optgroup
-          label={`Divinités maléfiques ou discrètes — Atlas (${evil.length})`}
-        >
+        <optgroup label={`Divinités maléfiques ou discrètes (${evil.length})`}>
           {evil.map((d) => (
             <option key={d.id} value={d.name}>
               {d.name} — {d.domainTitle} ({d.sacredWeapon})

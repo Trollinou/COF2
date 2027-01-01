@@ -79,35 +79,42 @@ describe("compendium deities & specialist divine abilities", () => {
     }
   });
 
-  it("filters evil deities by Atlas option while preserving Méphistère under Compagnon or existing selection", () => {
+  it("keeps all 32 base deities (including Hellion and Méphistère) in base list and reclassifies them only with Atlas evilDeities", () => {
     const baseOnly = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
     });
-    expect(baseOnly.protective).toHaveLength(30);
+    expect(baseOnly.protective).toHaveLength(32);
+    expect(baseOnly.protective.map((d) => d.name)).toContain("Hellion");
+    expect(baseOnly.protective.map((d) => d.name)).toContain("Méphistère");
     expect(baseOnly.evil).toHaveLength(0);
 
     const compagnonOnly = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: false,
     });
-    expect(compagnonOnly.evil.map((d) => d.name)).toEqual([
-      "Hellion",
-      "Méphistère",
-    ]);
+    expect(compagnonOnly.protective).toHaveLength(32);
+    expect(compagnonOnly.protective.map((d) => d.name)).toContain("Hellion");
+    expect(compagnonOnly.protective.map((d) => d.name)).toContain("Méphistère");
+    expect(compagnonOnly.evil).toHaveLength(0);
 
     const withCurrentAtlas = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: false,
       isEvilDeitiesEnabled: false,
       currentDeityName: "Khalima",
     });
+    expect(withCurrentAtlas.protective).toHaveLength(32);
     expect(withCurrentAtlas.evil.map((d) => d.name)).toEqual(["Khalima"]);
 
     const allEnabled = getAvailableDeities({
       isCompagnonPriestDomainsEnabled: true,
       isEvilDeitiesEnabled: true,
     });
+    expect(allEnabled.protective).toHaveLength(30);
     expect(allEnabled.evil).toHaveLength(22);
+    expect(allEnabled.evil.map((d) => d.name)).toContain("Hellion");
+    expect(allEnabled.evil.map((d) => d.name)).toContain("Méphistère");
+    expect(allEnabled.evil.map((d) => d.name)).toContain("Khalima");
   });
 
   it("resolves effective replaced rank for specialist priests without domain path", () => {
@@ -333,6 +340,15 @@ describe("compendium pool & precomputed optimizations", () => {
           peopleId: "humain",
           profileId: "pretre",
           deity: "Méphistère",
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "humain",
+          profileId: "pretre",
+          deity: "Maëdra",
         }),
       ),
     ).toEqual(["atlas"]);

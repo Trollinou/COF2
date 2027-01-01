@@ -94,8 +94,12 @@ fn base_only_db_detects_extension_books_via_manifest_and_merges_idempotently() {
     assert!(!base_db.deities.contains_key("abalath"));
     assert!(!base_db.peoples.contains_key("ame-forgee"));
 
+    let mut mephistere_base = base_record();
+    mephistere_base.deity = Some("Méphistère".to_string());
+    assert!(detect_required_books(&mephistere_base, &base_db).is_empty());
+
     let mut atlas_by_deity_name = base_record();
-    atlas_by_deity_name.deity = Some("Méphistère".to_string());
+    atlas_by_deity_name.deity = Some("Maëdra".to_string());
     assert_eq!(
         detect_required_books(&atlas_by_deity_name, &base_db),
         vec![ExtensionBookId::Atlas]

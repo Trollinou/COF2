@@ -644,7 +644,7 @@ Le moteur Rust (`crates/cof2-core`) calcule automatiquement les langues de dépa
 
 ## 10. ⛪ `src/data/deities.json` (Divinités, Voies de Domaine & Capacités Divines)
 
-Le fichier `src/data/deities.json` répertorie les **52 divinités** officielles (30 protectrices/neutres et 22 maléfiques/discrètes dont *Hellion* issu du Livre de Base) utilisées par les **Prêtres spécialistes** (`DeityData[]`) :
+Le fichier `src/data/<livre>/deities.json` répertorie les **52 divinités** officielles utilisées par les **Prêtres spécialistes** (`DeityData[]`) : **32 divinités** dans `base/deities.json` (sans distinction d'alignement en Livre de base seul, dont *Hellion* et *Méphistère*, alignées sur les 32 Voies de Domaine du Compagnon) et **20 nouvelles divinités** maléfiques/discrètes dans `atlas/deities.json` (lorsque l'option Atlas `evilDeities` est active, *Hellion* et *Méphistère* sont reclassés avec ces 20 divinités pour former les 30 protectrices/neutres + 22 maléfiques/discrètes) :
 
 | Champ | Type | Requis | Description & Règles de remplissage |
 | :--- | :--- | :---: | :--- |

@@ -284,23 +284,6 @@
     }
   },
   {
-    "id": "mephistere",
-    "name": "Méphistère",
-    "domainTitle": "Dieu de l'ombre et des secrets",
-    "symbolDesc": "Un masque",
-    "sacredWeapon": "dague",
-    "sacredWeaponIds": [
-      "dague"
-    ],
-    "source": "atlas",
-    "alignmentGroup": "evil",
-    "domainPathId": "voie-du-domaine-mephistere",
-    "divineAbility": {
-      "sourcePathId": "voie-de-l-assassin",
-      "rank": 1
-    }
-  },
-  {
     "id": "miesserith",
     "name": "Miesserith",
     "domainTitle": "Déesse de la magie noire",

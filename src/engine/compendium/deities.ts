@@ -14,11 +14,16 @@ import {
 } from "./historical";
 
 export const PRIEST_DEITIES: PriestDeity[] = [];
+const BASE_DEITIES: DeityData[] = [];
 const PROTECTIVE_DEITIES: DeityData[] = [];
 const EVIL_DEITIES: DeityData[] = [];
 
+const compareDeityNamesFr = (a: DeityData, b: DeityData): number =>
+  a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
+
 function refreshDeityDerivedLists(): void {
   PRIEST_DEITIES.length = 0;
+  BASE_DEITIES.length = 0;
   PROTECTIVE_DEITIES.length = 0;
   EVIL_DEITIES.length = 0;
   for (const d of DEITIES) {
@@ -32,12 +37,16 @@ function refreshDeityDerivedLists(): void {
         domainPathId: d.domainPathId,
       });
     }
+    if (d.source === "base") {
+      BASE_DEITIES.push(d);
+    }
     if (d.alignmentGroup === "protective") {
       PROTECTIVE_DEITIES.push(d);
     } else if (d.alignmentGroup === "evil") {
       EVIL_DEITIES.push(d);
     }
   }
+  BASE_DEITIES.sort(compareDeityNamesFr);
 }
 
 refreshDeityDerivedLists();
@@ -48,14 +57,17 @@ export function getAvailableDeities(options: {
   isEvilDeitiesEnabled: boolean;
   currentDeityName?: string | null;
 }): { protective: DeityData[]; evil: DeityData[] } {
+  if (options.isEvilDeitiesEnabled) {
+    return { protective: PROTECTIVE_DEITIES, evil: EVIL_DEITIES };
+  }
   const currentLower = options.currentDeityName?.trim().toLowerCase() ?? "";
-  const evil = EVIL_DEITIES.filter(
-    (d) =>
-      options.isEvilDeitiesEnabled ||
-      (options.isCompagnonPriestDomainsEnabled && Boolean(d.domainPathId)) ||
-      (currentLower.length > 0 && d.name.toLowerCase() === currentLower),
-  );
-  return { protective: PROTECTIVE_DEITIES, evil };
+  const evil =
+    currentLower.length > 0
+      ? DEITIES.filter(
+          (d) => d.source !== "base" && d.name.toLowerCase() === currentLower,
+        )
+      : [];
+  return { protective: BASE_DEITIES, evil };
 }
 
 export interface ResolvedDivineAbility {

@@ -75,7 +75,7 @@ export const ATLAS_RULES: readonly AtlasRuleMeta[] = [
     id: "evilDeities",
     label: "Divinités maléfiques ou discrètes",
     description:
-      "Débloque les 21 divinités maléfiques ou discrètes de l'Atlas pour les prêtres spécialistes (Étape 4).",
+      "Débloque les 20 nouvelles divinités maléfiques ou discrètes de l'Atlas (et reclasse Hellion et Méphistère) pour les prêtres spécialistes (Étape 4).",
   },
   {
     id: "historicalPaths",
@@ -114,7 +114,7 @@ export const COMPAGNON_RULES: readonly CompagnonRuleMeta[] = [
     id: "priestDomains",
     label: "Voies de domaines de prêtre",
     description:
-      "Débloque les Voies de Domaine du Prêtre spécialiste (31 divinités de base et Méphistère) à l'Étape 4.",
+      "Débloque les Voies de Domaine du Prêtre spécialiste (32 divinités de base) à l'Étape 4.",
   },
 ] as const;
 
