@@ -105,7 +105,7 @@ Un workflow GitHub Actions dédié (`.github/workflows/release-desktop.yml`) per
 - `src/` : Interface utilisateur déclarative en React 19, TypeScript et Tailwind CSS.
   - `src/bindings.ts` : Contrats et fonctions IPC typées générées par `tauri-specta`.
   - `src/platform/` : Adaptateurs bi-cibles (`@platform`) : `tauri.ts` (Desktop) et `web.ts` / `webFileIo.ts` (Web WASM).
-  - `src/data/` : Compendium officiel (`peoples.json`, `profiles.json`, `paths.json`, `deities.json`, `equipment.json`, `tables.json`).
+  - `src/data/` : Compendium officiel organisé en packs par livre (`base/`, `compagnon/`, `atlas/` avec `paths/<type>.json`) et `book-manifest.json`.
   - `src/config/` : Registre déclaratif des extensions et règles optionnelles (`sourceBooks.ts`).
   - `src/engine/` : Pont IPC Rust (`rustBridge.ts`) et compendium modulaire (`compendium/{data,historical,profiles,deities}.ts` via `compendium.ts`).
   - `src/hooks/` : Hooks métier et cycle de vie (`useComputedSheet.ts`, `useAppLifecycle.ts`, `useWizardState.ts` / `wizard/`, `useLevelUpState.ts` / `levelUp/`, `useAppOptions.ts`).

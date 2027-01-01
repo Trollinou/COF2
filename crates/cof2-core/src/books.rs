@@ -16,6 +16,42 @@ pub enum ExtensionBookId {
     Compagnon,
 }
 
+impl ExtensionBookId {
+    /// Indique si ce supplément exige une validation hors-ligne « Book Check ».
+    pub const fn requires_book_check(self) -> bool {
+        match self {
+            Self::Atlas | Self::Compagnon => true,
+        }
+    }
+}
+
+/// Métadonnées déclaratives d'un livre de contenu embarqué (`src/data/<id>/`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ContentBookMeta {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub requires_book_check: bool,
+}
+
+/// Registre déclaratif ordonné des packs de règles COF2.
+pub const CONTENT_BOOKS: &[ContentBookMeta] = &[
+    ContentBookMeta {
+        id: "base",
+        label: "Livre de base",
+        requires_book_check: false,
+    },
+    ContentBookMeta {
+        id: "compagnon",
+        label: "Compagnon",
+        requires_book_check: ExtensionBookId::Compagnon.requires_book_check(),
+    },
+    ContentBookMeta {
+        id: "atlas",
+        label: "Atlas",
+        requires_book_check: ExtensionBookId::Atlas.requires_book_check(),
+    },
+];
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(default, rename_all = "camelCase")]
 pub struct UnlockedBooksState {

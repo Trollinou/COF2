@@ -2,6 +2,7 @@ import type {
   ActionRank,
   AdventurerGearItem,
   ArmorItem,
+  BookSource,
   DeityData,
   PathData,
   PeopleData,
@@ -12,32 +13,92 @@ import type {
   WeaponItem,
 } from "../../types/cof2";
 
-import deitiesData from "../../data/deities.json";
-import peoplesData from "../../data/peoples.json";
-import profilesData from "../../data/profiles.json";
-import pathsData from "../../data/paths.json";
-import equipmentData from "../../data/equipment.json";
-import tablesData from "../../data/tables.json";
+import baseDeitiesData from "../../data/base/deities.json";
+import baseEquipmentData from "../../data/base/equipment.json";
+import basePathsMageData from "../../data/base/paths/mage.json";
+import basePathsPrestigeData from "../../data/base/paths/prestige.json";
+import basePathsProfileData from "../../data/base/paths/profile.json";
+import basePathsRacialData from "../../data/base/paths/racial.json";
+import basePeoplesData from "../../data/base/peoples.json";
+import baseProfilesData from "../../data/base/profiles.json";
+import baseTablesData from "../../data/base/tables.json";
 
-export { equipmentData, tablesData };
+import compagnonPathsDomainData from "../../data/compagnon/paths/domain.json";
+import compagnonPathsPrestigeData from "../../data/compagnon/paths/prestige.json";
+import compagnonPathsProfileData from "../../data/compagnon/paths/profile.json";
+import compagnonPathsRacialData from "../../data/compagnon/paths/racial.json";
+import compagnonPeoplesData from "../../data/compagnon/peoples.json";
+import compagnonProfilesData from "../../data/compagnon/profiles.json";
+
+import atlasDeitiesData from "../../data/atlas/deities.json";
+import atlasPathsHistoricalGeoData from "../../data/atlas/paths/historical_geo.json";
+import atlasPathsHistoricalProData from "../../data/atlas/paths/historical_pro.json";
+import atlasPathsProfileData from "../../data/atlas/paths/profile.json";
+
+function stampBookSource<T extends { id: string; source?: BookSource }>(
+  items: readonly T[],
+  book: BookSource,
+): Array<T & { source: BookSource }> {
+  return items.map((item) => {
+    if (item.source && item.source !== book) {
+      throw new Error(
+        `Source incohérente pour "${item.id}" : "${item.source}" (attendu "${book}")`,
+      );
+    }
+    return { ...item, source: book };
+  });
+}
+
+const stampedBaseArmors = stampBookSource(
+  baseEquipmentData.armors as ArmorItem[],
+  "base",
+);
+const stampedBaseWeapons = stampBookSource(
+  baseEquipmentData.weapons as WeaponItem[],
+  "base",
+);
+
+export const equipmentData = {
+  ...baseEquipmentData,
+  armors: stampedBaseArmors,
+  weapons: stampedBaseWeapons,
+};
+export const tablesData = baseTablesData;
 
 const compareNamesFr = (a: { name: string }, b: { name: string }): number =>
   a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
 
-export const PEOPLES: PeopleData[] = [...(peoplesData as PeopleData[])].sort(
-  compareNamesFr,
-);
-export const PROFILES: ProfileData[] = [
-  ...(profilesData as ProfileData[]),
+export const PEOPLES: PeopleData[] = [
+  ...stampBookSource(basePeoplesData as PeopleData[], "base"),
+  ...stampBookSource(compagnonPeoplesData as PeopleData[], "compagnon"),
 ].sort(compareNamesFr);
-export const PATHS = pathsData as PathData[];
-export const ARMORS = equipmentData.armors as ArmorItem[];
-export const WEAPONS = equipmentData.weapons as WeaponItem[];
-export const ADVENTURER_KIT = equipmentData.startingAdventurerKit;
+
+export const PROFILES: ProfileData[] = [
+  ...stampBookSource(baseProfilesData as ProfileData[], "base"),
+  ...stampBookSource(compagnonProfilesData as ProfileData[], "compagnon"),
+].sort(compareNamesFr);
+
+export const PATHS: PathData[] = [
+  ...stampBookSource(basePathsRacialData as PathData[], "base"),
+  ...stampBookSource(basePathsProfileData as PathData[], "base"),
+  ...stampBookSource(basePathsPrestigeData as PathData[], "base"),
+  ...stampBookSource(basePathsMageData as PathData[], "base"),
+  ...stampBookSource(compagnonPathsRacialData as PathData[], "compagnon"),
+  ...stampBookSource(compagnonPathsProfileData as PathData[], "compagnon"),
+  ...stampBookSource(compagnonPathsPrestigeData as PathData[], "compagnon"),
+  ...stampBookSource(compagnonPathsDomainData as PathData[], "compagnon"),
+  ...stampBookSource(atlasPathsProfileData as PathData[], "atlas"),
+  ...stampBookSource(atlasPathsHistoricalGeoData as PathData[], "atlas"),
+  ...stampBookSource(atlasPathsHistoricalProData as PathData[], "atlas"),
+];
+
+export const ARMORS = stampedBaseArmors;
+export const WEAPONS = stampedBaseWeapons;
+export const ADVENTURER_KIT = baseEquipmentData.startingAdventurerKit;
 export const ADVENTURER_GEAR =
-  (equipmentData as { adventurerGear?: AdventurerGearItem[] }).adventurerGear ??
-  [];
-export const PROFILE_FAMILIES = tablesData.profileFamilies as Record<
+  (baseEquipmentData as { adventurerGear?: AdventurerGearItem[] })
+    .adventurerGear ?? [];
+export const PROFILE_FAMILIES = baseTablesData.profileFamilies as Record<
   ProfileFamily,
   ProfileFamilyRules
 >;
@@ -83,7 +144,10 @@ export function getWeaponById(id: string): WeaponItem | undefined {
   return WEAPONS_MAP.get(id);
 }
 
-export const DEITIES = deitiesData as DeityData[];
+export const DEITIES: DeityData[] = [
+  ...stampBookSource(baseDeitiesData as DeityData[], "base"),
+  ...stampBookSource(atlasDeitiesData as DeityData[], "atlas"),
+];
 
 export const DEITIES_MAP = new Map<string, DeityData>(
   DEITIES.map((d) => [d.name.toLowerCase(), d]),

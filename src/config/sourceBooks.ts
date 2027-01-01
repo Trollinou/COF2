@@ -14,6 +14,18 @@ export type AtlasRuleId =
 export type CompagnonRuleId =
   "peoples" | "profiles" | "prestigePaths" | "priestDomains";
 
+export interface ContentBookMeta {
+  id: BookSource;
+  label: string;
+  requiresBookCheck: boolean;
+}
+
+export const CONTENT_BOOKS: readonly ContentBookMeta[] = [
+  { id: "base", label: "Livre de base", requiresBookCheck: false },
+  { id: "compagnon", label: "Compagnon", requiresBookCheck: true },
+  { id: "atlas", label: "Atlas", requiresBookCheck: true },
+] as const;
+
 export interface ExtensionBookMeta {
   id: ExtensionSource;
   label: string;

@@ -1,0 +1,2313 @@
+[
+  {
+    "id": "voie-du-baroudeur",
+    "name": "VOIE DU BAROUDEUR",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Infatigable",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 aux tests de survie et pour résister aux conditions extrêmes (fatigue, chaleur, froid, soif, etc.) rencontrées en voyage. De plus, il gagne 1 PV par rang atteint dans cette voie.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "hp",
+              "perRank": 1
+            }
+          ],
+          "situationalNotes": [
+            "Infatigable : +1 PV par rang dans cette voie"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Réflexes du héros",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 aux tests de vigilance et pour détecter une embuscade. De plus, il ajoute son CHA en Init (en plus de sa PER).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "stat": "CHA"
+            }
+          ],
+          "situationalNotes": [
+            "Ajoute son CHA à l'Initiative (en plus de PER)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Techniques exotiques",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier a rencontré des tribus ou des civilisations lointaines et leur a emprunté des techniques de combat exotiques. Il obtient un bonus total égal au rang atteint dans cette voie. Il augmente ce capital d'un point supplémentaire chaque fois qu'il atteint le rang 3 dans une autre voie de caravanier. Ce bonus peut être utilisé librement tout au long d'un combat, en étant réparti indifféremment sur un nombre d'actions du choix du joueur, aussi bien en attaque, en DEF qu'aux DM, avant de lancer les dés.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Capital combat",
+              "perRank": 1,
+              "perProfileRank3": 1,
+              "excludeSelfPath": true,
+              "unit": "pts"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "L'art de la survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier reçoit 1 PC et 1 DR supplémentaires. Désormais, une seule fois par combat, il est possible de dépenser 1 PC pour obtenir +10 en DEF contre une attaque (la décision peut être prise après avoir pris de connaissance du résultat du test d'attaque).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pc",
+              "flat": 1
+            },
+            {
+              "target": "dr",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 PC, +1 DR"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Talent personnel",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Choisissez une capacité de rang 4 (ou moins) de n'importe quel profil de combattant ou d'aventurier, ou choisissez une capacité de rang 3 (ou moins) d'un profil de mage ou de mystique. Si le choix se porte sur une capacité de rang 1 ou 2, le caravanier augmente aussi ses PV maximaux de sa valeur de CHA. Si la capacité retenue est un sort, elle est soumise aux limitations d'armure et nécessite l'utilisation de PM (le sort en fait gagner un suivant les règles habituelles).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "hp",
+              "stat": "CHA"
+            }
+          ],
+          "situationalNotes": [
+            "Augmente PV max du CHA si capacité rang 1-2"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CARAVANIER"
+  },
+  {
+    "id": "voie-du-diplomate",
+    "name": "VOIE DU DIPLOMATE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Us et coutumes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 à tous les tests pour convaincre, mais aussi à tous les tests d'étiquette, de connaissance des coutumes locales ou de bon comportement en société, qu'il s'agisse de la cour d'un roi elfique ou de la table d'un fermier. De plus, il est passé maître dans l'art de dissimuler une dague sur lui (DM 1d4). Seul un individu d'un NC supérieur à son niveau pourrait la détecter par une fouille poussée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Polyglotte",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage apprend à parler, lire et écrire une langue vivante supplémentaire de son choix, plus une langue supplémentaire par rang acquis dans cette voie par la suite. De plus, s'il se bat avec l'arme qu'il a cachée sur lui (voir rang 1), au premier round, il bénéficie de la surprise et la dague inflige [1d4° + CHA] DM (au lieu du simple 1d4 et du bonus de FOR).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Fêlure",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage est passé maître dans l'art de détecter le point faible d'une personne afin de pouvoir la corrompre ou la mener là où il veut. Après une minute de discussion, s'il réussit un test opposé de PER contre la VOL de son interlocuteur, il peut deviner son moteur secret, la chose qui pourrait le faire basculer ou sur laquelle il pourrait appuyer pour obtenir un avantage : par exemple, l'argent, le pouvoir, le sexe, mais ce peut être une qualité comme un amour sincère, la peur de perdre un être cher. etc.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Charisme héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CHA de +1. Désormais, il obtient un *dé bonus* aux tests de CHA.",
+        "modifiers": {
+          "stats": {
+            "CHA": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CHA"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Rien d'impossible",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage peut dépenser 1 PC pour qu'une rencontre se termine de la façon qu'il souhaite : empêcher une bagarre ou au contraire en provoquer une, mettre fin à un conflit qui a déjà débuté en ramenant tout le monde à la raison, obtenir de l'aide ou un droit de passage, etc. Avec son talent, tout paraît simple. Toutefois, si son interlocuteur principal est d'un NC supérieur ou égal à son niveau, il doit réussir un test de CHA opposé à la VOL de sa cible.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CARAVANIER"
+  },
+  {
+    "id": "voie-de-l-explorateur",
+    "name": "VOIE DE L'EXPLORATEUR",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Sur terre",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 aux tests d'équitation (il peut utiliser son CHA pour ces tests au lieu de son AGI) et de dressage de toutes les montures, y compris les plus exotiques. De plus, pour chaque période de déplacement sous sa tutelle, une monture terrestre se déplace de 1 km de plus par rang atteint.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "En mer",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 aux tests de natation, de navigation et de prévision météo, que ce soit en mer ou sur terre. Lorsqu'il combat sur un navire, il gagne +1 en attaque et en DEF.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque et en DEF sur un navire"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Par monts et par vaux",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier réduit la dangerosité de chaque région traversée d'un cran pour lui et sa caravane (maximum 10 personnes ou montures par rang). De plus, s'il dépense 1 PC, il ne subit pas les DM dus à la progression pour cette journée (ne s'applique pas au reste de la caravane).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Maître de la survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier augmente soit sa PER, soit sa CON de +1 et obtient un *dé bonus* à tous ses tests avec cette caractéristique.",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_per",
+              "label": "+1 en Perception",
+              "modifiers": {
+                "stats": {
+                  "PER": 1
+                },
+                "situationalNotes": [
+                  "Dé bonus aux tests de PER"
+                ]
+              }
+            },
+            {
+              "id": "opt_con",
+              "label": "+1 en Constitution",
+              "modifiers": {
+                "stats": {
+                  "CON": 1
+                },
+                "situationalNotes": [
+                  "Dé bonus aux tests de CON"
+                ]
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Maître de la survie : +1 PER ou +1 CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Dans le ciel",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "D'une façon ou d'une autre, le caravanier fait l'acquisition d'un moyen de locomotion aérien. Selon le cadre de jeu, le souhait du joueur et les limites posées par le MJ, cela peut être une monture volante, mais cela peut aussi être un navire volant ou un ballon dirigeable capable d'emporter 10 ballots de 100 kg ou 10 personnes par capacité de rang 5 possédée dans les voies de caravanier. Sur son navire ou sa monture volante, il bénéficie de +1 en attaque et en DEF.\n\nSi le vaisseau ou la monture vient à disparaître, il en récupérera une nouvelle au prochain passage de niveau. La monture ou le navire parcourt jusqu'à 50 km par période de déplacement sans pénalité de terrain.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque et DEF sur monture/navire volant"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CARAVANIER"
+  },
+  {
+    "id": "voie-du-garde-personnel",
+    "name": "VOIE DU GARDE PERSONNEL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Garde",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier engage un garde incorruptible et fidèle jusqu'à la mort, qui lui coûte 10 % de toutes les richesses qu'il gagne (trésors trouvés et récompenses). Le garde suit les ordres du PJ, mais rechigne à s'éloigner de lui.\n\nLe joueur ne peut pas équiper le garde d'objets magiques qui lui confèrent des bonus ; l'évolution du profil de ce PNJ remplace les règles qui permettent de gérer l'équipement. Le garde récupère un quart de ses PV (soit le niveau du PJ) après chaque récupération rapide ou la totalité après une récupération complète. S'il est tué, le PJ peut embaucher un nouveau garde au niveau suivant.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Garde personnel",
+            "category": "Humanoïde",
+            "stats": {
+              "FOR": "+2",
+              "AGI": "+1",
+              "CON": "+3",
+              "PER": "+1",
+              "INT": "+0",
+              "VOL": "[CHA du caravanier]",
+              "CHA": "-1"
+            },
+            "defense": "12 + rangs dans la voie",
+            "hp": "Niv. du caravanier × 4",
+            "initiative": "Init. du caravanier",
+            "attacks": [
+              {
+                "name": "Attaque",
+                "attackBonus": "Attaque magique du caravanier",
+                "damage": "1d4°+3",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 0
+                }
+              }
+            ],
+            "defenseFormula": {
+              "base": 12,
+              "perRank": 1
+            },
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 4
+            },
+            "initiativeFormula": {
+              "heroStatRef": "initiative",
+              "offset": 0
+            }
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "title": "Garde rapprochée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Tant que le garde est à moins de 3 m du caravanier, il lui octroie +1 en DEF. Ce bonus passe à +2 au rang 5.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en DEF si le garde est à moins de 3m (+2 au rang 5)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Capacité de garde",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit pour son garde, une capacité parmi les suivantes. Le joueur peut choisir une option supplémentaire chaque fois que le PJ atteint le rang 5 dans une voie de caravanier.\n\n- *Armure lourde :* +3 en DEF, -1 en AGI (peut être choisi 2 fois)\n- *Arme à distance :* permet d'attaquer à une portée de 30 m (*dé malus* jusqu'à 60 m)\n- *Arme lourde :* +1d4° DM au contact\n- *Puissant :* +2\\* en FOR et aux DM\n- *Rapide :* +2\\* en AGI et 15 m par action de mouvement\n- *Résistant :* +2\\* en CON, + [niveau] PV\n- *Vigilant :* +2\\* en PER, capable de monter la garde une nuit entière\n- *Volonté d'acier :* +2\\* en VOL, immunisé à toute forme d'influence ou de contrôle\n  - \\* Le garde obtient aussi un *dé bonus* aux tests sur la caractéristique indiquée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Options garde",
+              "base": 1,
+              "perProfileRank5": 1,
+              "unit": "options"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Dernier recours",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le garde récupère ses PV deux fois plus vite (soit 50 % par récupération rapide). De plus, une fois par combat, si le caravanier voit ses PV réduits à 0, le garde peut lui faire boire une potion, qui lui rend [3d4° + CHA du caravanier] PV. Il ne peut effectuer cette action pour un autre personnage (il refuse obstinément de gaspiller ses précieuses potions au cas où son maître serait en danger !).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Lien magique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "À la suite d'un rituel, un puissant lien magique\\* lie le caravanier et son garde. Grâce à ce lien, le garde peut se téléporter auprès de lui par une action de mouvement jusqu'à une portée de [niveau + CHA] km. Le caravanier peut aussi communiquer par télépathie avec son garde jusqu'à la même portée. De plus, il sait intuitivement lorsque son maître est en danger (au moment où l'attaque ou le problème se produit). Enfin, le garde est désormais immunisé à tous les sorts ou capacités de paralysie ou d'immobilisation des créatures.\n\n\\* L'origine de ce rituel doit être déterminée selon votre cadre de jeu, mais dans les Terres d'Osgild, il est accordé par Guardal, le dieu des gardiens, à tout caravanier qui a atteint un tel niveau de relation avec son garde personnel, moyennant une modeste offrande d'environ 500 pa.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CARAVANIER"
+  },
+  {
+    "id": "voie-du-marchand",
+    "name": "VOIE DU MARCHAND",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Deux pour le prix d'un",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier ajoute son rang + 2 à tous les tests de négoce, de marchandage ou d'évaluation. S'il dépense 1 PC, il divise par 2 le prix d'un bien à l'achat.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "En réserve",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier a probablement ce qu'il lui faut en réserve, ou pas loin. En ville, une fois par jour, il peut prétendre avoir (ou trouver rapidement) un objet qui lui manque. Lancez [1d4° + CHA] : si le bien recherché a une valeur en pa inférieure à cette somme, il l'a sur lui ou le trouve en 5 min. Si le bien vaut jusqu'à 10 fois cette somme, il lui faut 1 h. Cet argent n'est pas retranché à ses dépenses.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Outils de qualité",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier choisit un objet, puis un autre à chaque rang suivant, et lui applique le bonus indiqué selon sa nature :\n\n*Arme* : augmente la plage de critique d'une arme de 1 point et +1d4° DM en cas de critique.\n\n*Armure* : +1 en DEF et réduit de 1 la pénalité d'armure.\n\n*Vêtements* : +3 aux choix en discrétion (tenue camouflage), aux tests de récupération (tenue confortable) ou aux tests de séduction/baratin (tenue de luxe).\n\nCes bonus peuvent se cumuler à ceux apportés par un objet magique si c'est le cas de l'équipement du PJ. S'il se sépare d'un outil de qualité (perdu ou vendu), il devra attendre de progresser de 2 niveaux avant de pouvoir s'en procurer un nouveau.",
+        "modifiers": {
+          "situationalNotes": [
+            "Outil de qualité : bonus selon arme, armure (+1 DEF) ou vêtement"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Signe extérieur de richesse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier fait l'acquisition d'un objet magique (au choix). Déterminez son niveau de magie maximal en considérant le niv. du PJ - 2 (prendre en compte le cadre de jeu fixé par le MJ). Au joueur de choisir cet objet. Mieux, l'objet peut changer à chaque passage de niveau !",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Caravane sur pattes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le caravanier obtient une monture géante destinée à transporter des quantités considérables de denrées ou de voyageurs. La monture est caractérisée par sa valeur de masse (abrégée M dans son profil) qui débute à 1 et augmente de 1 chaque fois que le personnage atteint le rang 5 dans une autre voie de caravanier. Cette monture peut accueillir sur son dos jusqu'à [10 × M] ballots de marchandise d'environ 100 kg, chaque ballot pouvant être remplacé par un humanoïde de taille *moyenne*. Initialement de taille *énorme* (M = 1), la monture devient *colossale* lorsque sa masse atteint 2. À partir d'une masse de 3, elle est capable d'accueillir sur son dos une maisonnette (et une de plus par point). Elle se déplace lentement, mais sûrement, à la vitesse d'un poney (15 km par période de déplacement). La description de la créature doit être négociée avec le MJ : une tortue géante (au choix terrestre ou maritime), un animal préhistorique exceptionnel, une créature mécanique ou un puissant navire sont toutes des propositions valables.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Monture géante",
+            "category": "Taille selon M (énorme à M=1, colossale à M≥2)",
+            "stats": {
+              "FOR": "+[10 + M×2]",
+              "AGI": "-2",
+              "CON": "+[10 + M×2]",
+              "PER": "-1",
+              "INT": "-2",
+              "VOL": "+5",
+              "CHA": "-1"
+            },
+            "defense": "16 + M",
+            "hp": "Niv. du caravanier × 10",
+            "initiative": "9",
+            "attacks": [
+              {
+                "name": "Attaque",
+                "attackBonus": "10 + M",
+                "damage": "Md12+10",
+                "attackFormula": {
+                  "base": 10,
+                  "perProfileRank5": 1
+                }
+              }
+            ],
+            "specialFeatures": [
+              "Réduction des DM (RD) égale au double de sa masse (2 × M).",
+              "Placide : ne se bat que pour se défendre si elle est blessée.",
+              "Récupère 10 % de ses PV par jour.",
+              "Déplacement : 15 km par période de déplacement (capacité : 10 × M ballots)."
+            ],
+            "defenseFormula": {
+              "base": 16,
+              "perProfileRank5": 1
+            },
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 10
+            },
+            "initiativeFormula": {
+              "base": 9
+            }
+          }
+        ]
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CARAVANIER"
+  },
+  {
+    "id": "voie-de-l-esprit-animal",
+    "name": "VOIE DE L'ESPRIT ANIMAL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprit du loup",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane apprend à côtoyer l'esprit du loup. Il peut communiquer avec les loups et les chiens et obtient un *dé bonus* à tous ses tests d'endurance et de course.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Esprit du serpent",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane apprend à côtoyer l'esprit du serpent. Il peut communiquer avec les reptiles et obtient un *dé bonus* à tous ses tests pour résister à la faim ou à la soif. Il gagne aussi un DR supplémentaire.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "dr",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 DR (Esprit du serpent)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Esprit de l'ours",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane apprend à côtoyer l'esprit de l'ours. Il peut communiquer avec les ours et obtient un *dé bonus* à tous ses tests de FOR. Il bénéficie de +1 DM sur ses attaques au contact. Ce bonus passe à +2 lorsqu'il atteint le rang 5.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "dmContact",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 DM au contact (+2 au rang 5)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Esprit de l'aigle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane apprend à côtoyer l'esprit de l'aigle. Il peut communiquer avec les oiseaux et peut voir par les yeux de n'importe lequel dans un rayon de [PER] × 100 m autour de lui. Il bénéficie d'un DR supplémentaire et de +1 DM sur ses attaques à distance.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "dmDistance",
+              "flat": 1
+            },
+            {
+              "target": "dr",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 DR, +1 DM à distance"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Esprit du poisson",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane apprend à côtoyer l'esprit du poisson. Il peut communiquer avec les poissons et peut retenir sa respiration pendant PER heures (prendre une récupération rapide avant de pouvoir recommencer). Il bénéficie de +1 DM sur ses attaques magiques.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "dmMagic",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 DM attaques magiques"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CHAMANE"
+  },
+  {
+    "id": "voie-des-esprits-des-choses",
+    "name": "VOIE DES ESPRITS DES CHOSES",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Dialogue avec les objets",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "S'il passe 1 min à écouter l'esprit d'un objet, le chamane peut déterminer son âge (à quelle époque il a été fabriqué) et à qui il a appartenu (un homme grand, un puissant guerrier... les noms n'ont pas de signification pour les esprits des choses inertes). De plus, il bénéficie de +1 à tous ses tests effectués avec cet objet ce jour-là.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Pierre vivante",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane ramasse une pierre et la lance sur sa cible. Il doit faire un test d'attaque à distance avec un *dé bonus* contre la DEF de la cible. En cas de succès, il inflige [1d4° + PER] DM. À partir du rang 4, s'il utilise une action limitée pour lancer le sort (pour 1 PM), la pierre inflige [2d4° + PER] DM et il peut décider qu'elle explose en infligeant en plus la moitié des DM dans un rayon de 3 m autour de la cible principale.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Arme vivante",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Les armes vivantes sont les armes en bois, en pierre ou en os, toutes choses qui possèdent un esprit, par opposition au métal fondu par l'homme. Grâce à ce rituel, le chamane rend une arme de bois, de pierre ou d'os aussi dure ou tranchante que l'acier de façon permanente. Elle possède désormais les mêmes caractéristiques\n\n que son homologue en métal. Dans les mains du chamane uniquement, sa plage de critique est augmentée de 1 point (19-20) et, en cas de critique, l'esprit de l'arme se nourrit du sang de la victime (celle-ci doit être vivante) et restitue 2d4° PV au chamane (sans dépasser le nombre de DM infligés).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Syphon de magie",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le chamane peut siphonner l'énergie magique d'une arme morte, c'est-à-dire une arme de métal sans esprit, et la transférer dans l'une de ses armes vivantes. Il place les deux armes devant lui et psalmodie pendant 10 min. À la fin du rituel, l'arme magique a perdu sa magie et l'arme vivante en a acquis les bénéfices. Les deux armes doivent être de la même catégorie, il n'est pas possible de faire bénéficier une arme de contact des propriétés d'une arme à distance. Il n'est pas possible de cumuler plusieurs rituels sur la même arme vivante, seul le niveau de magie le plus élevé est conservé. Le niveau de magie de l'arme siphonnée ne peut pas dépasser le rang atteint dans la voie.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Esprits du lieu",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Par un rituel d'une minute, le chamane apprend la nature des événements dont un lieu a été le témoin (violence, paix, amour, etc.). À la discrétion du MJ, il peut même avoir une vision d'événements anciens en réussissant un test de PER difficulté 15 à 25 selon l'importance des informations. De plus, si le chamane sacrifie un peu de son énergie vitale (1d4° PV) aux esprits du lieu, ceux-ci répondent désormais positivement à ses actions. Tant qu'il reste dans la zone définie (un bosquet, une maison, un temple, un vallon, etc.), il réduit le coût en mana de tous les sorts lancés de 1 PM, et il obtient un *dé bonus* à tous ses tests d'attaque.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CHAMANE"
+  },
+  {
+    "id": "voie-des-esprits-malefiques",
+    "name": "VOIE DES ESPRITS MALÉFIQUES",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprits prédateurs",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane libère des esprits assoiffés d'énergie vitale sur sa cible. S'il réussit un test opposé d'attaque magique contre celle-ci (portée 20 m), les esprits infligent [1d4° + PER] DM à la victime, et si son NC est inférieur au niveau du chamane, elle doit réussir un test de VOL difficulté 10 ou être *affaiblie* pendant 1 round. Les morts-vivants et les créatures artificielles sont immunisés à ce sort.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Esprits de cauchemars",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le chamane envoie des cauchemars à une cible dont il possède une relique (une mèche de cheveux, par exemple) ou un objet personnel. Il effectue un rituel de 10 min pendant que sa cible dort et doit faire un test opposé d'attaque magique. S'il possède seulement un objet ayant appartenu à la cible, il subit -5 à -10 (selon la personnalisation de l'objet) à son test. En cas de succès, la victime ne bénéficie d'aucun effet positif de la récupération et subit -2 à tous ses tests jusqu'à sa prochaine récupération complète.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Métal corrompu",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane réveille l'esprit corrompu et agonisant d'une arme de métal forgée. Il doit réussir un test d'attaque magique opposé contre la créature qui porte l'arme (portée 20 m). En cas de succès, le métal se tord dans les mains de son porteur et lui inflige un *dé malus* en attaque pendant [PER] rounds.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Esprits hurlants",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane invoque une foule d'esprits désespérés, furieux et hurlants qui tournoient dans une zone de 6 m de diamètre (portée 20 m) pendant [PER] rounds. Ils prennent l'apparence de fantômes translucides ravagés par le désespoir. Les esprits infligent 1d4° DM par round et un *dé malus* à toutes les actions de toutes les créatures dans la zone désignée, sauf celles qui n'ont pas d'esprit (golem, par exemple). À chaque round, le chamane peut déplacer la zone de 10 m par une action de mouvement ou de 20 m par une action limitée.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Esprit insecte",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Si le chamane réussit un test opposé d'attaque magique (portée à 20 m) contre un humanoïde vivant dont le NC est inférieur ou égal à la moitié de son niveau, un esprit insecte prend possession de la cible et corrompt son esprit et son corps. Elle subit une horrible transformation pendant un round complet : ses yeux se couvrent de facettes, des mandibules déforment sa mâchoire, des plaques de chitine recouvrent partiellement son corps, etc. Au round suivant, la créature se retourne contre ses alliés et les attaque jusqu'à sa mort. La possession lui octroie +2 en attaque, aux DM et en DEF. La créature meurt à la fin du sort, qui se termine au bout de [niveau du chamane] rounds, ou dès que tous ses anciens alliés sont détruits (elle poursuit les éventuels fuyards).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CHAMANE"
+  },
+  {
+    "id": "voie-de-l-esprit-vital",
+    "name": "VOIE DE L'ESPRIT VITAL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprits des ancêtres",
+        "actionType": "Gratuite",
+        "isSpell": true,
+        "description": "Le chamane peut communiquer avec chacun de ses ancêtres, sages et guerriers, et ceux-ci peuvent le conseiller ou guider sa main dans une action. Lorsqu'il utilise ce sort en action gratuite, il ajoute un bonus égal à [2 + rang atteint] au test de son choix (il ne peut pas ajouter au même test un bonus de compétence personnel). S'il s'agit d'un test d'attaque, il bénéficie de +2 en attaque et +1d4° DM. Le sort doit être lancé avant la résolution de l'action.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Esprits du foyer",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le chamane chantonne pendant une trentaine de minutes et invoque les esprits du foyer dans une pièce ou autour d'un feu de camp. Il crée alors une bulle de sérénité sur le lieu (maximum 10 m de diamètre) dans laquelle chaque individu récupère un DR.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Esprit protecteur",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane invoque un esprit protecteur qui veille sur lui, le prévient des attaques et détourne parfois les coups qui le visent. Jusqu'à sa prochaine récupération (rapide ou complète), le chamane bénéficie d'un *dé bonus* à tous les tests pour éviter d'être surpris et de +1 en DEF. Le bonus de DEF augmente de +1 chaque fois que le chamane atteint le rang 5 dans une voie de chamane.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1,
+              "perProfileRank5": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 en DEF (+1 par voie de chamane au rang 5) et dé bonus contre la surprise (Esprit protecteur)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1. Désormais, il bénéficie d'un *dé bonus* aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Esprit lié",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le chamane invoque et lie un puissant esprit à sa cible (portée = contact). C'est un sort puissant, mais dangereux. Tant que la cible est protégée par l'esprit, elle bénéficie d'une RD 5 dans la limite d'un total de DM égal à [niv. du chamane × 5]. Cette mécanique correspond à l'épuisement de la vitalité de l'esprit. Lorsque le cumul de DM atteint cette limite, l'esprit est détruit et disparaît dans un hurlement qui laisse le chamane affaibli jusqu'à ce qu'il prenne une récupération rapide (ou complète).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CHAMANE"
+  },
+  {
+    "id": "voie-de-la-forme-d-esprit",
+    "name": "VOIE DE LA FORME D'ESPRIT",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprit de veille",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Pendant que le corps du chamane se repose, son esprit continue à veiller. Lorsque le chamane prend une récupération complète et s'endort, son esprit prend la forme d'une image de lui-même, immatérielle et invisible, assise en lévitation au-dessus de son corps endormi (l'image peut être détectée par un sort de détection de l'invisible). Il peut observer, mais pas se déplacer, et il obtient un *dé bonus* à tous les tests de PER sous cette forme. Il peut se réveiller à tout moment, mais cela met fin au sort. En plus de ce sort, le chamane ajoute son rang + 2 à tous les tests destinés à communiquer avec des esprits. Il considère les fantômes et autres créatures désincarnées comme des esprits.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Esprit de repos",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Désormais, le chamane peut utiliser son esprit de veille sur une récupération rapide, et il lui suffit de s'asseoir sans besoin de s'endormir. S'il passe la demi-heure complète sous cette forme sans être dérangé et dépense un DR pour récupérer des PV, il n'a pas besoin de jeter le dé et obtient automatiquement le résultat maximal, comme lors d'une récupération complète.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Arpenteur de rêves",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le chamane s'endort pendant [VOL] heures. Durant tout ce temps, il visite les rêves d'une cible dont il possède une relique (une mèche de cheveux, par exemple) ou un objet personnel. Il doit réussir un test opposé d'attaque magique contre sa cible. S'il possède seulement un objet ayant appartenu à la cible, il subit -5 à -10 (selon la personnalisation de l'objet) à son test. En cas de succès, il est le témoin invisible des événements du rêve qu'il visite. La description de ces événements est laissée à l'entière liberté du MJ et pourra ou non apporter des éléments importants à l'intrigue en cours. Si le PJ le souhaite, il peut apparaître dans le rêve et a le temps de transmettre un court message (une dizaine de mots) avant que cela ne réveille le rêveur et le chasse du rêve.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception des esprits",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le chamane augmente sa valeur de PER de +1. De plus, le chamane ajoute désormais sa PER à son total de PM (en plus de sa VOL).",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "bonuses": [
+            {
+              "target": "pm",
+              "stat": "PER"
+            }
+          ],
+          "situationalNotes": [
+            "Ajoute la PER au total de PM",
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Esprit vagabond",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Pendant que le corps du chamane dort, son esprit, invisible et immatériel, peut vagabonder et visiter des lieux pendant [PER] minutes. Sous cette forme, il se déplace de 10 m par action de mouvement et peut voler dans toutes les directions. Il peut franchir les barrières matérielles (roche, bois, etc.), mais pas les êtres vivants ni les barrières magiques. Il n'entend pas et ne peut pas communiquer, mais il voit les créatures invisibles ou intangibles. Les créatures qui voient l'invisible peuvent le détecter et remonter le fil invisible qui le relie à son corps. Les morts-vivants intangibles, comme les spectres ou les ombres, peuvent le combattre (règles normales) sous forme d'esprit. S'il le souhaite, quand le chamane met fin au sort (il peut le stopper à tout moment), il peut transférer son corps matériel à l'endroit où son esprit désincarné est parvenu (ce qui revient à une sorte de téléportation).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "CHAMANE"
+  },
+  {
+    "id": "voie-de-l-arc-et-du-cheval",
+    "name": "VOIE DE L'ARC ET DU CHEVAL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Équitation martiale",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il combat à cheval, le parangon bénéficie de +1 en attaque (au contact et à distance). À partir du rang 3, il bénéficie aussi de +1 en DEF lorsqu'il combat en selle. Il est capable de guider sa monture des genoux afin d'utiliser n'importe quelle arme à deux mains ou deux armes en même temps. Enfin, il obtient un bonus égal au rang + 2 à tous ses tests d'équitation.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque à cheval (contact & distance), +1 DEF au rang 3",
+            "Équitation martiale : +(rang + 2) aux tests d'équitation"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Tir en mouvement",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "Lorsqu'il est à cheval, le parangon peut utiliser une action d'attaque pour effectuer une attaque à distance tout en se déplaçant au maximum de 10 m.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Tir expert",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon travaille la perfection du geste. Il peut choisir de remplacer son AGI par sa PER pour calculer sa valeur d'attaque à distance avec une arme à projectiles. De plus, il augmente de 1 point la plage de réussite critique sur les attaques effectuées avec un arc.",
+        "modifiers": {
+          "statSubstitutions": [
+            {
+              "target": "attackDistance",
+              "replacementStat": "PER",
+              "baseStat": "AGI",
+              "weaponFilter": "projectiles",
+              "sourceName": "Tir expert",
+              "conditionNote": "Arme à projectiles"
+            }
+          ],
+          "situationalNotes": [
+            "+1 à la plage de critique aux arcs"
+          ],
+          "weaponModifiers": [
+            {
+              "tags": [
+                "arc"
+              ],
+              "critRangeBonus": 1
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon augmente sa valeur de PER de +1. Désormais, il obtient un *dé bonus* aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Tirs successifs",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Le personnage se déplace à cheval sur une distance de 20 m en ligne droite. Il peut effectuer jusqu'à 2 attaques à distance à l'arc sur des cibles différentes à moins de 20 m de sa trajectoire, à condition qu'elles se trouvent toutes du même côté de la ligne tracée par son déplacement (à droite ou à gauche). Le nombre d'attaques à distance que le PJ peut effectuer augmente d'un chaque fois qu'il atteint le rang 5 dans une autre voie de parangon.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Tirs à cheval",
+              "base": 2,
+              "perProfileRank5": 1,
+              "excludeSelfPath": true,
+              "unit": "attaques"
+            }
+          ]
+        }
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PARANGON"
+  },
+  {
+    "id": "voie-de-l-honneur",
+    "name": "VOIE DE L'HONNEUR",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Chef né",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon est immunisé aux effets de peur (magie, pouvoir de dragon, etc.) De plus, il bénéficie d'un bonus égal à rang + 2 aux tests pour donner des ordres, intimider ou rendre la justice.",
+        "modifiers": {
+          "situationalNotes": [
+            "Immunisé aux effets de peur"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Duel",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "Le parangon défie un ennemi par une action d'attaque. Il obtient un bonus aux DM égal à sa VOL contre cet adversaire jusqu'à la fin du combat (ce bonus s'applique seulement aux attaques au contact). Le personnage peut défier un seul adversaire par combat.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Honorable",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'honneur du parangon est son moteur et il lui permet de se surpasser. Le PJ peut remplacer le CHA par la VOL pour le calcul du nombre de PC dont il dispose. Si cela ne l'avantage pas, il gagne seulement 1 PC supplémentaire. Enfin, lorsque le personnage adopte un comportement honorable au détriment de son propre intérêt, le MJ peut lui accorder la récupération d'un PC; à l'inverse, le MJ est en droit de faire perdre des PC à un parangon qui se comporte de façon déshonorante.",
+        "modifiers": {
+          "luckStatReplacement": "VOL",
+          "situationalNotes": [
+            "Remplace le CHA par la VOL pour les PC"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Volonté héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon augmente sa valeur de VOL de +1. Désormais, il obtient un *dé bonus* aux tests de VOL.",
+        "modifiers": {
+          "stats": {
+            "VOL": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Surmonter la douleur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon est immunisé aux états préjudiciables *affaibli* et *étourdi*.",
+        "modifiers": {
+          "situationalNotes": [
+            "Immunisé aux états affaibli et étourdi"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PARANGON"
+  },
+  {
+    "id": "voie-de-la-maitrise-interieure",
+    "name": "VOIE DE LA MAÎTRISE INTÉRIEURE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprit vide",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon bénéficie de +2 en Init. Ce bonus augmente de +1 chaque fois qu'il atteint le rang 3 dans une voie de parangon.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 2,
+              "perProfileRank3": 1
+            }
+          ],
+          "situationalNotes": [
+            "+2 en Init (+1 par voie de parangon au rang 3)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Main vide",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il combat à mains nues, le parangon peut, s'il le souhaite, utiliser son AGI en attaque au contact au lieu de la FOR (mais pas aux DM). Au rang 2 de cette voie, il inflige [1d4 + FOR] DM létaux. Ces DM passent à 1d6 au rang 4.",
+        "modifiers": {
+          "statSubstitutions": [
+            {
+              "target": "attackContact",
+              "replacementStat": "AGI",
+              "baseStat": "FOR",
+              "weaponFilter": "bareHands",
+              "sourceName": "Main vide",
+              "conditionNote": "À mains nues"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Cri",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Une fois par combat, lorsqu'il a réussi une attaque (à distance ou au contact), le parangon peut libérer son énergie sous la forme d'un puissant cri issu du ventre (action gratuite) : il obtient les DM maximaux de l'attaque. Au rang 5 de la voie, il peut utiliser son cri une seconde fois, au minimum 1d6 rounds plus tard.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Technique mortelle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon augmente sa plage de critique avec les sabres\\* de 1 point et bénéficie de +1d4° DM lorsqu'il obtient un critique. Il augmente sa plage de critique de 1 point supplémentaire chaque fois qu'il atteint le rang 4 dans une autre voie de parangon. S'il ne peut plus augmenter sa plage de critique parce qu'il a déjà atteint la limite inférieure de 16, il augmente à la place les DM de ses coups critiques de +1d4° (cumulable).\n\n> Exemple: un parangon possède une vivelame avec la propriété affûtée (critique sur 18-20) et 4 voies de parangon au rang 4 ou plus. La valeur inférieure de sa plage de critique devrait être de 18 – 4 = 14. Au lieu de cela, la plage de critique est fixée à 16-20, et chaque fois qu'il obtient un critique, il bénéficie de +2d4° DM (pour un total de 3d4° avec le bonus de base de la capacité).\n\n\\* Dans le cas d'un profil hybride, on pourrait imaginer que le PJ choisisse une autre catégorie d'armes comme les épées, les lances ou les haches.",
+        "modifiers": {
+          "situationalNotes": [
+            "Technique mortelle : +1 à la plage de critique aux sabres par voie de parangon au rang 4 et +1d4° DM en critique (plafonné à 16-20, surplus converti en +1d4° DM critiques)"
+          ],
+          "weaponModifiers": [
+            {
+              "tags": [
+                "sabre"
+              ],
+              "critRangePerProfileRank4": 1,
+              "sourceName": "Technique mortelle"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Puissance du cri",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si le parangon obtient une réussite critique en attaque alors qu'il utilise son cri (rang 3), alors la cible est étourdie pour 1 round. Les créatures non vivantes sont immunisées à cet effet.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PARANGON"
+  },
+  {
+    "id": "voie-du-sabre",
+    "name": "VOIE DU SABRE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Technique du sabre",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les techniques du sabre reposent sur la précision, la vitesse et la maîtrise acquise par des heures de répétition plutôt que sur la force. Lorsqu'il utilise un sabre (sabre court, sabre droit ou vivelame), le parangon peut remplacer sa FOR par son AGI pour déterminer la valeur d'attaque au contact, et par le rang atteint dans la voie du sabre pour déterminer les DM. Ce bonus aux DM n'est pas multiplié en cas de critique (contrairement à la FOR). Le joueur doit préciser si le PJ utilise cette technique par défaut (et applique systématiquement l'AGI aux DM au lieu de la FOR), et si ce n'est pas le cas, il doit le faire au début du combat s'il veut pouvoir en bénéficier.",
+        "modifiers": {
+          "statSubstitutions": [
+            {
+              "target": "attackContact",
+              "replacementStat": "AGI",
+              "baseStat": "FOR",
+              "weaponFilter": "sabres",
+              "sourceName": "Technique du sabre",
+              "conditionNote": "Sabres (court, droit, vivelame)"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Frappe du vide",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "Le parangon sait porter une attaque en dégainant son arme du fourreau ou à l'instant où il la saisit. Sur sa première attaque au contact lors d'un combat, si son sabre était au fourreau, il dégaine en action gratuite et bénéficie de +2 en attaque et +1d4° DM.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Lames jumelles",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Si le parangon possède une valeur de FOR au moins égale à +2, il peut utiliser un sabre droit (DM 1d6, crit. 19-20) dans chaque main. Sinon il peut utiliser un sabre court dans chaque main (DM 1d4, crit. 19-20). Il fait un test d'attaque normal pour chaque arme, mais ne bénéficie pas de son bonus aux DM de *Technique du sabre* sur son attaque avec sa main secondaire.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Agilité héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon augmente sa valeur d'AGI de +1. Désormais, il obtient un *dé bonus* aux tests d'AGI.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests d'AGI"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Déluge de lames",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Une fois par jour, le parangon libère toutes les forces vives qui l'habitent et inflige un véritable déluge de coups à ses adversaires. Durant ce round, le PJ effectue un nombre d'attaques au contact égal au nombre de rounds écoulés depuis le début du combat en cours (on ne compte que les rounds durant lesquels, il était engagé au contact d'un ennemi actif). Il peut répartir ces attaques à sa guise contre plusieurs adversaires, mais pas plus de 3 attaques par adversaire.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PARANGON"
+  },
+  {
+    "id": "voie-des-traditions",
+    "name": "VOIE DES TRADITIONS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Esprit éclairé",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon sait lire et écrire : il bénéficie de +1 par rang dans la voie aux tests de CHA et d'INT qui concernent les arts et les lettres (poésie, calligraphie, arrangements floraux, etc.), ainsi qu'aux tests de séduction.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Force de la répétition",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Chaque matin, si le parangon peut s'entraîner une heure et répéter ses techniques martiales, il obtient un point de combat par rang atteint dans la voie, qu'il peut utiliser à sa guise durant la journée qui suit (jusqu'à la prochaine récupération complète), mais pas plus d'un point de combat par attaque. En dépensant 1 point de combat, il obtient soit un *dé bonus* sur n'importe quel test d'attaque au contact ou à distance, soit +1d4° en DEF contre une attaque adverse (à annoncer et lancer avant d'en connaître le résultat).\n\nLe PJ obtient un point de combat supplémentaire chaque fois qu'il atteint le rang 4 dans une autre voie de parangon.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Points de combat",
+              "perRank": 1,
+              "perProfileRank4": 1,
+              "excludeSelfPath": true,
+              "unit": "/jour"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Lame de lignée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon possède, au choix, une vivelame, un sabre droit ou une paire de sabres courts (s'il possède la capacité lames jumelles) qui se transmet dans sa famille ou son ordre depuis des générations et qui symbolise l'honneur des siens. Entre ses mains, cette arme devient magique et lui confère +1 en attaque au contact (mais pas aux DM) tous les 3 niveaux (+1 au niveau 3, +2 au niveau 6, etc.). En accord avec le MJ, l'arme obtient un pouvoir supplémentaire lorsque le PJ atteint le rang 5 de la voie (+1 niveau de magie : *affûtée*, *fléau* ou *DM élémentaires*). S'il perd son arme, le parangon subit -1 à tous ses tests tant qu'il ne la retrouve pas. L'arme est réputée incassable, mais si elle venait à être détruite, ce malus s'estomperait au bout d'un an. Il faudrait alors une année entière pour forger une nouvelle arme de famille.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Instant présent",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon est capable d'atteindre la paix intérieure, même dans les moments les plus stressants. Désormais, il est plus efficace quand il *prend son temps* : il lui faut seulement 2 fois plus de temps pour pouvoir bénéficier d'un résultat de 10 au d20 (au lieu de 5 fois). De plus, lorsqu'il *prend son temps*, il ajoute aussi sa VOL au résultat. Enfin, *Instant présent* permet au personnage de bénéficier automatiquement d'un résultat de 10 au d20 sur une action d'attaque en dépensant 1 point de combat (voir rang 2).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Tradition familiale",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le parangon effectue une sorte de retour aux sources et apprend une capacité issue de la tradition familiale. Il peut choisir une capacité de rang 1 à 3 de n'importe quelle voie sauf celles de la famille des combattants. Il doit respecter les limitations d'armure lorsqu'il veut utiliser cette capacité en plein combat (mais pas autrement). Il bénéficie aussi de +3 PV pour une capacité de rang 1 ou de +2 PV pour une capacité de rang 2 (pas de PV supplémentaires pour une capacité de rang 3). Si c'est un sort, il doit en payer le coût en points de mana (il gagne le PM associé à l'acquisition de ce sort, selon la règle habituelle).",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 PV (ou +3 PV pour capa rang 1)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PARANGON"
+  },
+  {
+    "id": "voie-du-bois",
+    "name": "VOIE DU BOIS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Pluie d'échardes",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le personnage doit tenir en main son bâton ou un simple morceau de bois. Il projette une volée d'échardes sur sa cible à une portée de 10 m. S'il réussit un test d'attaque magique contre la DEF de la cible, il lui inflige [1d4° + VOL] DM perforants. En plus de ce sort, le primaliste ajoute son rang + 2 à tous les tests de sculpture sur bois.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Bois durci",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le primaliste enchante son arme de bois (bâton ou gourdin). L'arme inflige +1 DM pendant [VOL] heures. Ce bonus augmente de +1 chaque fois que le PJ atteint le rang 4 dans une voie de primaliste. S'il utilise une pluie d'échardes en tenant son bâton en main, le sort bénéficie du même bonus aux DM.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Arme bois",
+              "base": 1,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "DM",
+              "durationStat": "VOL",
+              "durationUnit": "h"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Cheval de bois",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste sculpte la représentation grossière d'un cheval dans un morceau de bois qu'il vient de couper. Cela lui prend 10 min, et il peut le faire jusqu'à 24 h avant de lancer le sort. Ensuite, le bois devient inerte et inapproprié pour lancer le sort. Lors de l'incantation, la statuette se transforme en cheval de guerre infatigable pour une durée de [niv. du primaliste] heures. À la fin du sort, il se transforme en statue brisée. Le cheval se comporte exactement comme le ferait une monture ordinaire. Au rang 5, si le PJ a atteint le niveau 9, la statuette se transforme en cheval d'ébène capable de voler comme s'il galopait sur terre (et à la même vitesse).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Explosion du bois",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste désigne un objet en bois (meuble, porte) ou un arbre. Le bois explose en projetant des échardes durcies par la magie dans un rayon de 2 à 6 m (au choix du lanceur de sorts), infligeant [3d4° + VOL] DM. Chaque créature dans la zone peut faire un test d'AGI difficulté [10 + VOL] pour ne subir que la moitié des DM. Si le PJ utilise ce sort contre un bouclier en bois [DM 2d4° + VOL] ou le manche en bois d'une arme [DM 1d4° + VOL], il doit réussir un test opposé d'attaque magique contre son porteur. Un objet magique n'est pas affecté par ce sort, tout autre objet est détruit.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Figurine en bois",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste sculpte la représentation grossière d'un animal de son choix dans un morceau de bois qu'il vient de couper. Cela lui prend 10 min, et il peut le faire jusqu'à 24 h avant de lancer le sort. Ensuite, le bois devient inerte et inapproprié pour lancer le sort. Le primaliste peut sculpter n'importe quel animal qui lui est familier dans les pages du *Livre des règles* (NC inférieur ou égal à 3). Le NC maximal de la créature augmente de 1 chaque fois que le personnage atteint le rang 5 dans une autre voie de primaliste. À la fin de l'incantation, la statuette se transforme en animal réel qui obéit aux ordres du primaliste pour une durée égale à [niv. du primaliste] rounds. L'animal comprend les ordres simples tels que garder, suivre, attaquer et rapporter, comme le ferait un chien dressé. À la fin du sort, l'animal redevient une statuette, mais elle est brisée.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Animal invoqué",
+              "base": 3,
+              "perProfileRank5": 1,
+              "excludeSelfPath": true,
+              "valuePrefix": "NC ",
+              "unit": "max"
+            }
+          ]
+        }
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PRIMALISTE"
+  },
+  {
+    "id": "voie-des-brumes",
+    "name": "VOIE DES BRUMES",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Températion",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le primaliste forme autour de lui une bulle de température clémente, il est protégé des DM naturels de froid ou de chaleur pendant 12 h. S'il subit des DM de feu ou de froid magique, il retranche 1 point par rang atteint dans la voie. En plus de ce sort, le PJ ajoutez son rang + 2 aux tests de prédiction météorologiques.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Manteau de brume",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le primaliste souffle une lourde brume sombre qui s'enroule en volutes autour de lui dans un rayon de 3 m pendant [VOL] minutes. Tous les adversaires qui attaquent le PJ à distance ou par magie subissent un dé malus à leurs tests d'attaque. Les autres créatures autour de lui ne bénéficient pas de cette couverture. S'il utilise ce sort dans le noir ou la pénombre, le PJ bénéficie d'un dé bonus à ses tests de discrétion.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Armure de brume",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Comme pour le sort précédent, le primaliste expire une lourde brume qui se contracte autour de lui et forme une sorte d'armure cotonneuse qui absorbe les impacts pendant [VOL] minutes. L'armure de brume offre une RD 1 contre les attaques perforantes, RD 2 contre les attaques tranchantes et RD 3 contre les attaques contondantes.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Volonté héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le primaliste augmente sa valeur de VOL de +1. Désormais, il bénéficie d'un dé bonus aux tests de VOL.",
+        "modifiers": {
+          "stats": {
+            "VOL": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Nuage personnel",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste désigne un nuage dans le ciel (il est tributaire de sa présence), qui rétrécit, devient plus dense, puis vole jusqu'au primaliste. Le PJ et jusqu'à 5 créatures de taille moyenne de son choix peuvent monter dessus. Le nuage peut les transporter en vol pendant [VOL] heures à une vitesse de [niv. du primaliste] km/h (en situation de combat, le déplacement reste de 10 m par action de mouvement).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PRIMALISTE"
+  },
+  {
+    "id": "voie-des-rivieres",
+    "name": "VOIE DES RIVIÈRES",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Traversée",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le primaliste entre dans l'eau d'une rivière et réapparaît automatiquement et immédiatement en face, sur la rive opposée, pour une distance parcourue maximale de 50 m par rang. À partir du rang 3, le PJ peut aussi traverser un petit lac (en respectant la distance maximale). En plus de luimême, il peut faire passer une créature par rang atteint au prix de 1 PM supplémentaire par créature. En plus de ce sort, le PJ ajoute son rang + 2 aux tests de natation.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Source claire",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le primaliste invoque une source d'eau qui jaillit du sol ou d'un rocher qu'il touche. Ceux qui s'y abreuvent sont hydratés et récupèrent un DR. L'eau coule pendant [VOL] minutes; chaque minute, deux personnes peuvent s'hydrater suffisamment pour en bénéficier. Il ne sert à rien de stocker l'eau, celle qui n'a pas été bue disparaît au moment où la source se tarit.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Lance liquide",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste doit avoir accès à de l'eau pour lancer ce sort, mais le contenu d'une gourde suffit. Il façonne l'eau par magie pour lui donner la forme d'une lance solide et translucide pour une durée de [VOL] minutes. Avec cette arme, il peut combattre en attaquant au contact avec son score d'attaque magique, infligeant [1d4° + VOL] DM.\n\nDe plus, il peut projeter la lance sur un adversaire jusqu'à une portée de 30 m (60 m avec un *dé malus*). S'il réussit un test d'attaque magique contre la DEF, il inflige [3d4° + VOL] DM et la lance explose en une gerbe d'eau, mettant fin au sort.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Fluide",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le primaliste bénéficie de +2 en DEF et en Init. Désormais, le personnage ne subit plus de pénalité lorsqu'il combat dans l'eau et peut retenir sa respiration pendant [VOL] minutes. De plus, l'affinité du PJ pour l'eau lui permet de parler et de lancer des sorts normalement sous l'eau (sa voix porte comme en surface).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 2
+            },
+            {
+              "target": "initiative",
+              "flat": 2
+            }
+          ],
+          "situationalNotes": [
+            "Fluide : +2 en DEF, +2 en Init, pas de malus sous l'eau"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Crue dévastatrice",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste transforme une petite rivière en torrent dévastateur qui ravage tout sur son passage. Au round suivant le lancement du sort (à l'Init. du PJ), un terrible grondement provient de l'amont et la rivière multiplie sa largeur par 10 (une rivière de 10 m de large s'élargit donc à 100 m et déborde de 45 m de chaque côté de son lit). Toutes les créatures prises dans la vague subissent 3d4° DM et doivent réussir un test de FOR difficulté [15 + VOL du PJ] ou être emportées. Dans ce cas, une créature subit 3d4° DM supplémentaires et est rejetée en aval à 1d4° × 100 m. Si la configuration des lieux ne permet pas à la rivière de s'élargir (gorge étroite), tous les DM sont doublés !",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PRIMALISTE"
+  },
+  {
+    "id": "voie-du-sol",
+    "name": "VOIE DU SOL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Sens de la terre",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Pendant [1d4° + PER] minutes, le primaliste parcourt 20 m par action de mouvement lorsqu'il se déplace au sol. De plus, il est capable de situer toutes les créatures en contact avec le sol dans un rayon de 20 m autour de lui, même si elles sont cachées ou invisibles. En plus de ce sort, le PJ ajoute son rang + 2 à tous les tests pour s'orienter sous terre.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Pilier magique",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Un pilier de pierre de 6 m de hauteur sort brusquement du sol sous le primaliste et lui permet de se mettre hors de portée des adversaires au contact jusqu'à la taille *grande*. Les adversaires de taille *énorme* l'attaquent avec un *dé malus* ; les adversaires de taille *colossale* ne subissent pas de pénalité. Ce sort nécessite une hauteur sous plafond d'au moins 6 m, sinon il ne fonctionne pas. Le pilier est immobile et reste en hauteur pendant [VOL] minutes ou jusqu'à ce que le primaliste mette fin au sort, moment auquel il redescend doucement au niveau du sol.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Sables mouvants",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste désigne une zone de 10 m de diamètre à une portée de 30 m, qui devient molle pour une durée de [1d4° + VOL] rounds. Toutes les créatures présentes dans la zone doivent réussir un test d'AGI difficulté [10 + VOL] ou commencer à s'enfoncer dans le sol et être *immobilisées*. Celles qui ont réussi peuvent utiliser leur prochaine action pour s'éloigner de la zone, sinon elles doivent recommencer le test chaque round. Celles qui ont raté peuvent tenter un nouveau test d'AGI pour se libérer une fois par round au prix d'une action de mouvement, mais avec un *dé malus*.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Passage par le sol",
+        "actionType": "Gratuite",
+        "isSpell": true,
+        "description": "Le primaliste s'enfonce dans le sol et réapparaît à une distance maximale de 5 m par niveau. Le lieu d'arrivée doit être en vue. À partir du rang 4, le lieu n'est pas obligatoirement en vue, mais il doit être parfaitement connu.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Champ mortel",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le primaliste enchante une zone en extérieur de 50 × 50 m ou d'une taille maximale de 10 × 10 m en intérieur, pour une durée de [VOL] heures. Toute créature qui se déplace au sol dans cette zone doit réussir un test de PER difficulté [15 + VOL] ou déclencher une explosion qui lui inflige [3d4° + VOL] DM contondants (la moitié dans un rayon de 5 m). Le test est réalisé une fois par action de mouvement ; si la créature décide de se déplacer prudemment (mouvement divisé par 2), la difficulté du test de PER est réduite de 5.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PRIMALISTE"
+  },
+  {
+    "id": "voie-de-la-torche",
+    "name": "VOIE DE LA TORCHE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "La torche",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le primaliste doit tenir en main une torche ou un gourdin et utiliser une action de mouvement pour lancer ce sort. L'objet s'enflamme pour [VOL] minutes. Il inflige [1d4° + FOR ou AGI, au choix] DM, et tous les animaux qui attaquent son porteur subissent un *dé malus*. Au rang 3, cela concerne aussi les animaux géants, et au rang 5, les animaux fantastiques (griffon, hippogriffe, etc.).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Feu de camp",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Ce rituel de 10 min permet d'enchanter le feu de camp du primaliste. Il dure 8 h complètes, même si le PJ manque de combustible. Tous les PJ qui prennent une récupération complète dans un rayon de 5 m récupèrent 2d4° PV (en plus des effets normaux de ce repos). Le nombre de PV récupérés augmente de +1d4° chaque fois que le personnage atteint le rang 4 dans une voie de primaliste.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "dynamicEffects": [
+            {
+              "label": "Soin repos",
+              "base": 2,
+              "perProfileRank4": 1,
+              "valuePrefix": "+",
+              "unit": "d4° PV"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Torche puissante",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Les DM de la torche augmentent de 1d4° DM et son effet défensif s'étend aux morts-vivants. Enfin, lorsque le primaliste tient sa torche, il est désormais immunisé aux DM infligés par un feu naturel. Il divise par 2 tous les DM des feux ou froids magiques (sorts, souffle d'un dragon, etc.).\n\nSi le primaliste a également la capacité *Températion*, il commence par réduire les DM (*Températion*) avant de diviser par 2 le reste (*Torche puissante*).",
+        "modifiers": {
+          "situationalNotes": [
+            "Immunisé aux DM de feu naturel, divise par 2 feu/froid magique"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Boutefeu",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'une créature subit des DM de la torche, elle doit réussir un test d'AGI difficulté 10 ou prendre feu. Elle subit alors 1d4° DM de feu chaque round jusqu'à ce qu'elle passe un round complet à éteindre les flammes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Passage par le feu",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le primaliste entre dans un feu de camp ou de cheminée et ressort par n'importe quel feu de camp ou de cheminée dans un rayon de 5 km par niveau. Le passage par le feu régénère le personnage, qui récupère [3d4° + VOL] PV.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PRIMALISTE"
+  },
+  {
+    "id": "voie-de-l-attaque-mentale",
+    "name": "VOIE DE L'ATTAQUE MENTALE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Attaque mentale",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le psionique peut faire un test opposé d'attaque magique contre une cible à une portée maximale de 50 m. En cas de succès, il inflige [2d4° + VOL] DM mentaux. Le psionique peut décider d'infliger des DM temporaires avec une attaque mentale, mais la cible peut alors réduire les DM subis de la valeur de sa VOL si elle est supérieure à 0.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Bouclier psi",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le psionique lève des barrières infranchissables autour de son esprit pour une durée de [VOL] heures. Il augmente sa DEF (ou la difficulté d'un test opposé) de +5 contre toutes les attaques mentales (psi ou magiques) et divise par 2 les DM subis par la capacité *Attaque mentale*.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Attaque étourdissante",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Cette capacité a le même effet que l'*Attaque mentale*. De plus, s'il le souhaite, le psionique peut choisir de s'imposer un *dé malus* en attaque et, en cas de succès, soit il inflige +2d4° DM, soit la cible est *étourdie* pendant un round (en plus des DM de base). Les créatures de NC supérieur au niveau du psionique et celles qui disposent d'un *Bouclier psi* sont immunisées à l'effet d'étourdissement.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Volonté héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le psionique augmente sa valeur de VOL de +1. Désormais, il bénéficie d'un dé bonus aux tests de VOL.",
+        "modifiers": {
+          "stats": {
+            "VOL": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Vague psionique",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le psionique peut projeter son esprit vers un nombre maximal de cibles égal à [3 + PER] à portée d'attaque mentale. Il effectue une *Attaque* mentale contre chacune d'elles.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PSIONIQUE"
+  },
+  {
+    "id": "voie-du-controle-corporel",
+    "name": "VOIE DU CONTRÔLE CORPOREL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Proprioception",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le psionique est capable de ressentir les processus biologiques qui parcourent son corps et de modifier les stimulus sensoriels qu'ils produisent. Il ajoute son rang + 2 à tous les tests d'endurance (courir ou marcher longtemps). De plus, il augmente sa valeur de PV maximale de sa valeur de VOL.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "hp",
+              "stat": "VOL"
+            }
+          ],
+          "situationalNotes": [
+            "Augmente les PV max de sa valeur de VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Transe de régénération",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le psionique peut entrer en transe pendant 1d4° min (il doit rester immobile) pour guérir [1d4° + PER] PV (lancez un seul d4° et utilisez le résultat à la fois pour la durée et pour la quantité de PV récupérés). À partir du rang 3, le personnage peut aussi utiliser cette capacité pour mettre fin immédiatement aux effets d'un empoisonnement et être immunisé aux poisons et aux effets de saignement pendant les 1d4° prochaines minutes. À partir du rang 5, la transe permet de récupérer [2d4° + PER] PV.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Contrôle du métabolisme",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le psionique est capable d'accélérer ou de ralentir son métabolisme. Il ajoute sa VOL à son Init. (en plus de la PER) et à tous les tests de CON. Il a besoin de deux fois moins de nourriture, d'eau, d'air et de sommeil que la normale. Enfin, lorsque le personnage dépense un DR pour récupérer des PE, il récupère aussi les PV habituels associés à ce DR.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "stat": "VOL"
+            }
+          ],
+          "situationalNotes": [
+            "Ajoute sa VOL à l'Initiative (en plus de PER)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Constitution héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1. Désormais, il bénéficie d'un dé bonus aux tests de CON.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Accélération",
+        "actionType": "Gratuite",
+        "isSpell": true,
+        "description": "Le psionique accélère son métabolisme pendant [VOL + PER] rounds. Il obtient une action supplémentaire par round (mouvement ou attaque), +5 en Init. et +3 en DEF. À la fin de la capacité, il est *affaibli* jusqu'à ce qu'il termine une récupération rapide.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PSIONIQUE"
+  },
+  {
+    "id": "voie-de-l-empathie",
+    "name": "VOIE DE L'EMPATHIE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Perception extra-sensorielle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le psionique ne perçoit plus seulement grâce à ses sens, mais aussi avec son esprit. Il ajoute son rang + 2 à tous les tests de PER destinés à deviner les émotions. De plus, il ne subit plus de pénalité lorsqu'il combat dans le noir contre une cible située dans un rayon de PER × 10 m autour de lui. Les ténèbres magiques continuent de l'aveugler.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Défense intuitive",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En combat, le psionique est capable d'anticiper les mouvements de ses adversaires. Au choix, il gagne +1 en DEF ou peut choisir de remplacer son bonus d'AGI à la DEF par son bonus de PER. Dans ce dernier cas, ce bonus ne doit pas dépasser la limite d'AGI fixée par l'armure portée.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1
+            }
+          ],
+          "statSubstitutions": [
+            {
+              "target": "defense",
+              "replacementStat": "PER",
+              "baseStat": "AGI",
+              "sourceName": "Défense intuitive",
+              "conditionNote": "Limite armure"
+            }
+          ],
+          "situationalNotes": [
+            "+1 en DEF ou remplace bonus AGI par PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Perception du passé",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le psionique est désormais capable de percevoir les ondes psychiques résiduelles présentes en un lieu. Cela lui permet de déterminer la nature des émotions liées aux événements dominants qui s'y sont déroulés (malheur, douleur, joie, haine, amour, etc.). Le psionique est capable de déterminer le laps de temps depuis le déroulement de l'événement en réussissant un test de PER difficulté 15. Il bénéficie de +5 à son test si l'événement s'est déroulé il y a moins de 24 h ou si l'émotion est particulièrement intense (meurtre, torture, etc.).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1. Désormais, il bénéficie d'un *dé bonus* aux tests de PER. De plus, le personnage gagne 1 PE, +1 PE chaque fois qu'il obtient le rang 4 dans une autre voie de psionique.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "bonuses": [
+            {
+              "target": "pm",
+              "perProfileRank4": 1
+            }
+          ],
+          "situationalNotes": [
+            "Dé bonus aux tests de PER ; +1 PE par voie de psionique au rang 4"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Vision lointaine",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le psionique a appris à projeter son esprit à de grandes distances. Il peut percevoir pendant [PER] minutes avec l'un de ses sens (au choix) ce qui se passe dans un endroit qu'il a visité depuis peu, quelle que soit la distance réelle. Pour cela, le psionique doit simplement s'être rendu une fois sur place et réussir un test de PER difficulté [10 + 1 par jour écoulé depuis sa dernière visite]. En cas d'échec critique au test, le psionique est aveuglé pendant 1d6 min.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PSIONIQUE"
+  },
+  {
+    "id": "voie-de-la-telekinesie",
+    "name": "VOIE DE LA TÉLÉKINÉSIE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Manipulation à distance",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le psionique peut déplacer ou manipuler à distance un objet de moins de 10 kg à une portée de 20 m et le déplacer en l'air de 10 m par round (action de mouvement) pendant [rang] rounds. Chaque round, il peut attaquer avec une arme maîtrisée, manipulée à distance, avec son score d'attaque magique et un bonus aux DM égal à sa VOL, au prix d'une action d'attaque. À partir du rang 3, il lui suffit d'une action de mouvement (qu'il ne peut faire qu'une fois par round), et à partir du rang 5, il peut le faire en action gratuite (toujours une seule fois par round). Cette attaque supplémentaire ne peut pas bénéficier de capacités (mais les propriétés magiques de l'arme s'appliquent).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Champ de protection",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le psionique déploie autour de lui un champ de force qui repousse efficacement les attaques (mais ne gêne pas ses propres attaques). Il bénéficie de +5 en DEF pendant 1 round complet. À partir du rang 4, il peut déployer son champ de protection autour d'un allié à moins de 10 m de lui.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Onde de choc",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le psionique peut produire une vague de force à 360° autour de lui dans un rayon maximal de 10 m, moins s'il le souhaite. Toutes les créatures dans la zone d'effet subissent [2d4° +VOL] DM et doivent réussir un test de FOR difficulté [10 + VOL du psionique] ou être renversées. Les DM passent à [3d4° + VOL] au rang 5.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Psychoportation",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le psionique est désormais capable de s'élever lui-même dans les airs et de voler pendant [1d4° + VOL] minutes. Sa vitesse maximale est égale à sa vitesse au sol. Il peut se maintenir en vol stationnaire en action gratuite. En outre, grâce à l'application permanente des principes de la télékinésie, le personnage peut désormais utiliser sa VOL au lieu de sa FOR pour les tests basés sur la puissance physique (mais pas pour les DM de ses attaques au contact).",
+        "modifiers": {
+          "situationalNotes": [
+            "Peut utiliser sa VOL au lieu de sa FOR pour la puissance physique"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Puissance de l'esprit",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "scalingDieTargetIndexed": true,
+        "description": "Le psionique peut soulever et déplacer une charge équivalente à [attaque magique × 1000] kg ou une créature de taille énorme ou moins pendant [VOL] rounds. S'il s'agit d'une créature, il doit réussir un test opposé d'attaque magique. En cas de succès, la créature est alors immobilisée. Le psionique peut déplacer l'objet ou la créature de 3 m par action de mouvement dans la direction de son choix. Si la créature est d'un NC supérieur au niveau du psionique, elle peut tenter de se libérer chaque round au prix d'une action de mouvement en remportant un test opposé d'attaque magique. Si elle est relâchée en hauteur, les DM sont de 1d4° (indexé sur le NC de la créature) par tranche de 3 m atteinte (10d4° max); cela met fin au sort. Si le psionique utilise un objet lourd pour le précipiter sur une cible, les DM sont équivalents (1d4° par tranche de 3 m de hauteur), mais la cible peut faire un test d'AGI difficulté 10 pour éviter totalement les DM.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PSIONIQUE"
+  },
+  {
+    "id": "voie-de-la-telepathie",
+    "name": "VOIE DE LA TÉLÉPATHIE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Télépathie",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le psionique est capable de communiquer par télépathie avec une créature en vue, dans une langue que tous les deux partagent, pendant [5 + PER] rounds. À partir du rang 3, le psionique n'a plus besoin de voir sa cible, mais il doit la connaître, et la portée maximale est égale à [100 × PER] mètres. À partir du rang 5, le psionique accède à une zone de l'esprit plus profonde que les centres du langage, et la communication peut avoir lieu avec une créature dont il ne partage pas la langue, et même avec un animal.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 2,
+        "title": "Caméléon mental",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le psionique influence subtilement les créatures pensantes autour de lui pour retirer sa présence de leur esprit et passer inaperçu. Il bénéficie de +10 à tous les tests de discrétion qu'il réalise pendant [VOL] minutes. Ce pouvoir n'est pas une véritable invisibilité, et il n'affecte pas les créatures sans esprit (golem, squelette, etc.). Si le personnage commet des actes trop voyants, le sort cesse immédiatement.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Suggestion",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Si le psionique réussit un test opposé d'attaque magique, il peut suggérer une action à une créature pensante de NC inférieur à son niveau ; la créature fera tout son possible pour satisfaire la demande pendant une durée maximale de 24 h. Elle évitera les actions suicidaires (test de VOL difficulté 10 pour échapper au sort).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Imposture mentale",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Si le psionique réussit un test opposé d'attaque magique contre une créature située à 20 m au maximum, cette dernière prend le PJ pour une relation privilégiée de longue date (au choix du MJ: un membre de sa famille, un ami, etc.) pendant [VOL] minutes. Dans l'esprit de la victime, l'illusion est totale et les différences de taille ou d'équipement lui échappent totalement. Toutefois, si dans la conversation, le personnage commet de graves impairs, le MJ pourra demander de nouveaux tests opposés d'attaque magique pour que le pouvoir persiste. De même, l'intervention de témoins incrédules pourrait entraîner de nouveaux tests avec bonus éventuels.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Domination psy",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "En réussissant un test opposé d'attaque magique contre une créature située à 20 m au maximum, le psionique prend contrôle de son esprit pendant [VOL] minutes. Le propre corps du psionique devient inactif et s'écroule au sol. La victime peut tenter de mettre fin au sort avec un test de VOL difficulté [10 + VOL du psi] chaque fois qu'elle subit des DM. Si la créature meurt pendant la domination, le psionique réintègre son corps et subit 1d4° DM. Cette capacité ne permet pas d'affecter les créatures de NC supérieur ou égal au niveau du PJ.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "profile",
+    "source": "compagnon",
+    "owner": "PSIONIQUE"
+  }
+]

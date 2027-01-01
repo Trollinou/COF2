@@ -28,7 +28,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
           </h2>
           <p className="text-stone-400 text-sm mt-1">
             Vérification de l'intégrité relationnelle et de la validité
-            structurelle des 5 fichiers de données.
+            structurelle de l'ensemble des packs par livre (incluant divinités).
           </p>
         </div>
         <div className="flex items-center gap-4">

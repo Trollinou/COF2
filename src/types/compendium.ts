@@ -79,7 +79,7 @@ export interface DeityData {
   symbolDesc: string;
   sacredWeapon: string;
   sacredWeaponIds: string[];
-  source: "base" | "atlas";
+  source: BookSource;
   alignmentGroup: "protective" | "evil";
   domainPathId: string | null;
   divineAbility: DivineAbilityDef;
@@ -235,6 +235,7 @@ export interface ArmorItem {
   maxAgi: number | null;
   price: string;
   type: "armor" | "shield";
+  source?: BookSource;
   equivalentArmorId?: string;
   restrictedToPeopleIds?: string[];
   notes?: string;
@@ -253,6 +254,7 @@ export interface WeaponItem {
   throwRange?: string;
   hands: number;
   tags: WeaponTag[];
+  source?: BookSource;
   smallRaceReplacementId?: string;
   attackStat?: StatCode;
   damageStat?: StatCode | null;

@@ -1,0 +1,802 @@
+[
+  {
+    "id": "voie-du-demi-orc",
+    "name": "VOIE DU DEMI‑ORC",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Impressionnant",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi‑orc gagne un bonus de +3 à tous les tests d'intimidation. De plus, dans le noir total, le demi‑orc voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Talent pour la violence",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit une capacité de rang 1 de n'importe quelle voie de barbare ou de guerrier.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "barbare",
+              "guerrier"
+            ],
+            "maxRank": 1,
+            "label": "Capacité de Barbare ou Guerrier (Rang 1)"
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Critique brutal",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi‑orc augmente de 1 point la zone de critique sur une attaque au contact (19‑20 au d20) et ajoute +1d4° aux DM en cas de critique.",
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "category": "contact",
+              "critRangeBonus": 1,
+              "note": "+1d4° DM en cas de critique au contact"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Attaque sanglante",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Le demi‑orc réalise une attaque de contact qui provoque une hémorragie. En plus des DM normaux, l'attaque produit un saignement qui inflige à la victime 1d4° DM à chaque round suivant jusqu'à ce que la cible soit soignée (tout effet de soins ou une action limitée utilisée à cet effet). On ne peut pas cumuler plusieurs effets de saignement.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Colosse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi‑orc augmente ses valeurs de FOR et de CON de +1.",
+        "modifiers": {
+          "stats": {
+            "FOR": 1,
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Colosse : +1 FOR, +1 CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Demi-orc"
+  },
+  {
+    "id": "voie-de-l-elfe-haut",
+    "name": "VOIE DE L'ELFE HAUT",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Lumière intérieure",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Pour un elfe, l'obscurité de la nuit sous la lumière des étoiles est considérée comme de la pénombre. De plus, il gagne un bonus de +3 à tous les tests d'érudition (INT) et artistiques (CHA).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Force d'âme",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe est immunisé à la peur et au sommeil magique. De plus, il obtient un bonus égal à son rang lorsqu'il doit faire un test opposé d'attaque magique pour résister à un sort.",
+        "modifiers": {
+          "situationalNotes": [
+            "Immunisé à la peur et au sommeil magique"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Talent pour la magie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit une capacité de rang 1 de n'importe quelle voie de magicien ou d'ensorceleur. Il peut utiliser cette capacité en armure sans pénalité (mais pas une capacité qui offre un bonus de DEF). À la place, il peut choisir une capacité de rang 2, mais ne doit alors pas porter d'armure pour lancer le sort.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "magicien",
+              "ensorceleur"
+            ],
+            "maxRank": 1,
+            "alternativeMaxRankNoArmor": 2,
+            "ignoreArmorPenalty": true,
+            "label": "Capacité de Magicien ou Ensorceleur (Rang 1, ou Rang 2 sans armure)"
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Immortel",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe n'a besoin que de la moitié du repos, de la nourriture ou de la boisson d'un humain normal pour être en pleine forme. Il est immunisé aux effets des poisons et des maladies.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Supériorité elfique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe augmente sa valeur de VOL de +1 et sa valeur d'INT ou de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "VOL": 1
+          },
+          "choiceOptions": [
+            {
+              "id": "opt_int",
+              "label": "+1 en INT",
+              "modifiers": {
+                "stats": {
+                  "INT": 1
+                }
+              }
+            },
+            {
+              "id": "opt_cha",
+              "label": "+1 en CHA",
+              "modifiers": {
+                "stats": {
+                  "CHA": 1
+                }
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Supériorité elfique : +1 VOL et +1 INT ou CHA",
+            "Dé bonus aux tests de VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Elfe haut"
+  },
+  {
+    "id": "voie-de-l-elfe-sylvain",
+    "name": "VOIE DE L'ELFE SYLVAIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Lumière des étoiles",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Pour un elfe sylvain, l'obscurité de la nuit sous la lumière des étoiles est considérée comme de la pénombre. De plus, l'elfe gagne un bonus de +3 à tous les tests de survie en forêt (escalade, discrétion, chasse, etc.).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Enfant de la forêt",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit une capacité de rang 1 de n'importe quelle voie de druide ou de rôdeur. Il peut utiliser cette capacité en armure jusqu'à l'armure de cuir renforcé sans pénalité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "druide",
+              "rodeur"
+            ],
+            "maxRank": 1,
+            "maxFreeSpellArmorId": "cuir-renforce",
+            "label": "Capacité de Druide ou Rôdeur (Rang 1)"
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Archer émérite",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe augmente de 1 la zone de critique lorsqu'il utilise un arc (19‑20 au d20) et ajoute +1d4° aux DM en cas de critique. Il sait utiliser les arcs courts, quel que soit son profil.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "tags": [
+                "arc"
+              ],
+              "critRangeBonus": 1,
+              "note": "+1d4° DM en cas de critique à l'arc"
+            },
+            {
+              "weaponIds": [
+                "arc-court"
+              ],
+              "grantProficiency": true
+            }
+          ],
+          "situationalNotes": [
+            "Archer émérite : Crit +1 et +1d4° DM sur critique aux arcs, maîtrise de l'arc court"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Flèche sanglante",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "L'elfe fait une attaque à distance qui provoque une hémorragie. En plus des DM normaux, la flèche produit un effet de saignement qui inflige à la victime 1d4° DM à chaque round suivant jusqu'à ce que la cible soit soignée (tout effet de soins ou une action limitée utilisée à cet effet). On ne peut cumuler plusieurs effets de saignement.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Supériorité elfique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe augmente ses valeurs d'AGI et PER de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Supériorité elfique : +1 AGI, +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Elfe sylvain"
+  },
+  {
+    "id": "voie-du-gnome",
+    "name": "VOIE DU GNOME",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Don étrange",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gnome possède un talent inné pour les sciences, qu'elles soient occultes ou plus ordinaires. Il gagne un bonus de +3 à tous les tests scientifiques (INT) et il choisit une capacité de rang 1 d'ensorceleur. S'il porte une armure, il ne peut pas utiliser ce sort plus d'une fois par jour (il doit payer le coût en PM de façon normale). Dans le noir total, le gnome voit comme dans la pénombre jusqu'à 10 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "ensorceleur"
+            ],
+            "maxRank": 1,
+            "label": "Capacité d'Ensorceleur (Rang 1)"
+          },
+          "situationalNotes": [
+            "+3 aux tests scientifiques (INT), vision dans le noir 10 m"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Petit pote",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gnome est un compagnon sympathique et difficile à considérer comme dangereux ou malintentionné. Il gagne +3 à tous les tests d'interaction sociale sauf pour intimider. Il gagne aussi 1 point de chance.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pc",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 PC, +3 tests interaction sociale (sauf intimidation)"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Insignifiant",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gnome sait comment échapper aux attaques des grandes créatures comme les géants. Il gagne un bonus de +2 en DEF contre les créatures de taille *grande* ou supérieure. Ce bonus passe à +3 au rang 5.",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 en DEF contre les créatures de taille grande ou supérieure"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Merveille technologique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gnome sait utiliser les arbalètes (et les armes à poudre si votre MJ autorise leur usage), quel que soit son profil. Il ajoute son AGI aux DM qu'il inflige avec ces armes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "tags": [
+                "arbalete",
+                "poudre"
+              ],
+              "grantProficiency": true,
+              "damageStatBonus": "AGI",
+              "note": "+AGI aux DM des arbalètes et armes à poudre"
+            }
+          ],
+          "situationalNotes": [
+            "Merveille technologique : maîtrise arbalètes/armes à poudre et +AGI aux DM"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Bonne nature",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gnome augmente ses valeurs de CON et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "CHA": 1
+          },
+          "situationalNotes": [
+            "Bonne nature : +1 CON, +1 CHA"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Gnome"
+  },
+  {
+    "id": "voie-du-halfelin",
+    "name": "VOIE DU HALFELIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Petite taille",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le halfelin obtient un bonus de +1 en DEF et de +3 à tous les tests de discrétion ainsi qu'à tous les tests effectués pour subtiliser quelque chose (pickpocket, vol à l'étalage, etc.). En revanche, un halfelin ne peut pas utiliser à une main une arme dont les DM dépassent 1d6 (épée courte, masse, etc., mais pas rapière). Il lui faut utiliser les deux mains pour les armes qui infligent 1d8 à 1d10 de DM (épée longue) et il lui est interdit d'utiliser les armes qui infligent plus de 1d10 DM. Il ne peut pas utiliser d'arc long ni d'arbalète lourde.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 en DEF (petite taille), +3 discrétion"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Résistance légendaire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le halfelin obtient un bonus égal à son rang à tous les tests opposés d'attaque magique effectués pour résister à un sort.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Bon pour le moral",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un halfelin qui mange bien est un halfelin heureux. À chaque repas (jusqu'à 4 fois par jour, espacés d'au moins 3 h) au cours duquel le personnage boit et mange des mets de qualité et en quantité, il récupère 1d4° PV.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Petit veinard",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le halfelin gagne 1 PC supplémentaire. De plus, il peut esquiver une attaque de son choix par combat (avant d'avoir pris connaissance des DM, mais pas un critique).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pc",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "+1 PC, esquive 1 attaque par combat"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Vif et bien nourri",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le halfelin augmente ses valeurs d'AGI et de CON de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Vif et bien nourri : +1 AGI, +1 CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Halfelin"
+  },
+  {
+    "id": "voie-de-l-humain",
+    "name": "VOIE DE L'HUMAIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Diversité",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un humain obtient un bonus de +3 aux tests de deux domaines associés à son origine géographique ou sociale (avec possibilité de remplacer l'un d'eux par un gagne-pain hors combat, non issu d'un profil). De plus, il gagne 1 PC supplémentaire.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pc",
+              "flat": 1
+            }
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Instinct de survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par combat, lorsqu'une attaque devrait amener l'humain à 0 PV, les DM qu'elle inflige sont divisés par 2 (minimum 1). Après avoir bénéficié de cette capacité, l'humain gagne pour le reste du combat un bonus de +2 en DEF.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Touche-à-tout",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient une capacité de rang 1 ou 2 de n'importe quel profil au choix du joueur. Si la capacité est de rang 2 ou accorde un bonus de DEF, il doit respecter les limitations d'armure.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": "any",
+            "maxRank": 2,
+            "label": "Capacité de n'importe quel profil (Rang 1 ou 2)"
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Loup parmi les loups",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par round, l'humain gagne +1d4° aux DM qu'il inflige lorsqu'il combat un adversaire humanoïde de taille moyenne. Ce bonus ne s'applique qu'aux DM initiaux d'une attaque, pas aux DM sur la durée",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Polyvalence",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa caractéristique la plus faible de +1 et sa Volonté de +1.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "stats": {
+            "VOL": 1
+          },
+          "choiceOptions": [
+            {
+              "id": "opt_for",
+              "label": "+1 en FOR (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "FOR": 1
+                }
+              }
+            },
+            {
+              "id": "opt_agi",
+              "label": "+1 en AGI (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "AGI": 1
+                }
+              }
+            },
+            {
+              "id": "opt_con",
+              "label": "+1 en CON (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "CON": 1
+                }
+              }
+            },
+            {
+              "id": "opt_per",
+              "label": "+1 en PER (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "PER": 1
+                }
+              }
+            },
+            {
+              "id": "opt_int",
+              "label": "+1 en INT (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "INT": 1
+                }
+              }
+            },
+            {
+              "id": "opt_cha",
+              "label": "+1 en CHA (plus faible caract.)",
+              "modifiers": {
+                "stats": {
+                  "CHA": 1
+                }
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Polyvalence : +1 VOL et +1 dans la caractéristique la plus faible"
+          ]
+        }
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Humain"
+  },
+  {
+    "id": "voie-du-nain",
+    "name": "VOIE DU NAIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des tunnels",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans le noir total, le nain voit comme dans la pénombre jusqu'à 30 m. De plus, il obtient un bonus de +3 à tous les tests en rapport avec la pierre, l'architecture ou les mines ainsi qu'avec les passages secrets et les pièges dans les murs et les parois rocheuses.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Haches et marteaux",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le nain gagne un bonus de +1 en attaque et aux DM lorsqu'il utilise une hache ou un marteau de guerre. Il sait utiliser ces armes, quel que soit son profil.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque et aux DM avec hache ou marteau de guerre"
+          ],
+          "weaponModifiers": [
+            {
+              "tags": [
+                "hache",
+                "marteau"
+              ],
+              "grantProficiency": true,
+              "attackBonus": 1,
+              "damageBonus": 1,
+              "note": "+1 ATQ et +1 DM avec haches et marteaux"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Résistance à la magie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par jour, le nain peut choisir d'ignorer les effets d'un sort qui le prend pour cible (mais pas un sort de zone). Les créatures dont le niveau (NC) est au moins égal au double du nain ignorent cette capacité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Fils du roc",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le nain réduit tous les DM subis de 2 points (mais il subit toujours au moins 1 DM par attaque reçue). La réduction passe à 3 au niveau 10. Elle est cumulable avec d'autres sources de réduction des DM comme la peau d'acier du barbare.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 2,
+              "atLevel": {
+                "10": 3
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Fils du roc : RD 2 (passe à RD 3 au niveau 10)"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Ténacité",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le nain augmente ses valeurs de CON et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "VOL": 1
+          },
+          "situationalNotes": [
+            "Ténacité : +1 CON, +1 VOL"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "base",
+    "owner": "Nain"
+  }
+]

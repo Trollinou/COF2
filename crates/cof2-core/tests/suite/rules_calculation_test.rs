@@ -409,7 +409,7 @@ fn test_hardcoded_compendium_ids_exist() {
     for profile_id in ["psionique", "voleur", "barde", "chevalier"] {
         assert!(
             rules.profiles.contains_key(profile_id),
-            "Profil attendu manquant dans profiles.json : {profile_id}"
+            "Profil attendu manquant dans les packs profiles.json : {profile_id}"
         );
     }
 
@@ -420,7 +420,7 @@ fn test_hardcoded_compendium_ids_exist() {
     ] {
         assert!(
             rules.paths.contains_key(path_id),
-            "Voie attendue manquante dans paths.json : {path_id}"
+            "Voie attendue manquante dans les packs paths/ : {path_id}"
         );
     }
 }

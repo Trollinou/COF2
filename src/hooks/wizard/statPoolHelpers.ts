@@ -1,4 +1,4 @@
-import tablesData from "../../data/tables.json";
+import tablesData from "../../data/base/tables.json";
 import { ALL_STAT_CODES } from "../../engine/compendium";
 import type { PeopleData, StatBlock, StatCode } from "../../types/cof2";
 import {

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, RotateCcw, Target, Wand, X } from "lucide-react";
 import { commands } from "@platform";
 import type { PointBuyEvaluation } from "../../../bindings";
-import tablesData from "../../../data/tables.json";
+import tablesData from "../../../data/base/tables.json";
 import { ALL_STAT_CODES, STAT_NAMES } from "../../../engine/compendium";
 import {
   type StatPoolBadge,

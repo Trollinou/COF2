@@ -1,0 +1,818 @@
+[
+  {
+    "id": "voie-des-campagnes",
+    "name": "VOIE DES CAMPAGNES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des campagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de prévision météorologique et pour dresser ou calmer des animaux domestiques.",
+        "modifiers": {
+          "situationalNotes": [
+            "Campagnes : +3 prévision météo et dresser/calmer animaux domestiques (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "C'est pas tout prêt",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +5 à tous les tests pour réparer quelque chose et pour travailler dur.",
+        "modifiers": {
+          "situationalNotes": [
+            "Campagnes : +5 tests pour réparer ou travailler dur"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Les outils sont des armes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +1 en attaque avec toutes les armes qui sont aussi des outils (haches, marteau, fléau, bâton, faux ou faucille, etc.).",
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "tags": [
+                "outil"
+              ],
+              "attackBonus": 1,
+              "sourceName": "Les outils sont des armes",
+              "note": "+1 en attaque avec les armes-outils"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "C'est pas tout près",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage a l'habitude des longues journées de marche et d'être chargé comme une mule. Il augmente la distance parcourue lors d'une période de marche de plus de 2 km et divise par deux la pénalité d'armure (résultat arrondi à l'inférieur).",
+        "modifiers": {
+          "situationalNotes": [
+            "Marche : +2 km par période de marche ; malus d'armure divisé par 2 (arrondi inf.)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des campagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans les campagnes, l'ennemi le plus dangereux reste les bandes de chevaliers errants ou les armées démobilisées. Le personnage ajoute +1d4° DM contre les humanoïdes en armure métallique.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les humanoïdes en armure métallique"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-cites",
+    "name": "VOIE DES CITÉS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des villes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 en discrétion en ville et aux tests de commerce.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +3 discrétion en ville et commerce (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Survie en coupe-gorge",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne +3 aux tests de PER pour s'orienter et éviter les embuscades en ville et un bonus de +3 aux tests de CHA pour parlementer avec des gangs ou des gardes.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +3 PER (orientation/embuscades en ville) et +3 CHA (gangs/gardes)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Fendre la foule",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage n'est pas ralenti dans un lieu bondé et, s'il combat au milieu d'une foule (marché, exécution publique, festival, etc.), il gagne +2 en DEF et en attaque.",
+        "modifiers": {
+          "situationalNotes": [
+            "Pas ralenti en foule ; +2 DEF et +2 attaque en combat dans une foule"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Pistage urbain",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +5 aux tests destinés à réaliser une filature et est capable de pister quelqu'un en interrogeant des témoins (test de CHA difficulté 15 à 30 selon les conditions). De plus, il obtient un bonus de +5 aux tests de poursuite en milieu urbain.",
+        "modifiers": {
+          "situationalNotes": [
+            "Cités : +5 filature et poursuite en milieu urbain"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Expert en rixes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +1d4° DM lorsqu'il inflige des DM temporaires à une créature humanoïde.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM lors de DM temporaires contre un humanoïde"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-deserts",
+    "name": "VOIE DES DÉSERTS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des étendues désertiques",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en déserts.",
+        "modifiers": {
+          "situationalNotes": [
+            "Déserts : +3 discrétion et survie en désert (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "À boire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En réussissant un test de PER, le personnage peut savoir dans quelle direction se trouve le point d'eau le plus proche. La difficulté est de 10 s'il est à moins de 1 h de marche, 15 à moins d'une journée et 20 à plus d'une journée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Soleil de plomb",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage est habitué aux étés torrides, aux traversées de déserts et aux sécheresses. Il bénéficie d'une RD 3 contre tous les DM de feu et de chaleur.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Feu et chaleur"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Se mettre à l'abri",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage est toujours capable de trouver un abri pour échapper à la chaleur du jour, au froid de la nuit ou à un événement climatique (tempête, tornade). Il n'est jamais pris au dépourvu et il ne subit les éléments que s'il en a fait le choix.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des déserts",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM lorsqu'il combat des arthropodes géants (scorpions, scolopendre, fourmilion, etc.).",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les arthropodes géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-forets",
+    "name": "VOIE DES FORÊTS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des forêts",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en forêt.",
+        "modifiers": {
+          "situationalNotes": [
+            "Forêts : +3 discrétion et survie en forêt (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Nature généreuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque vous êtes en forêt, vous pouvez vous nourrir tout en vous déplaçant normalement. Si vous réussissez un test de PER (Survie), vous pouvez nourrir une personne de plus par tranche de 5 points de réussite au-dessus de 10.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Chasseur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM contre les animaux et les animaux géants.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les animaux et animaux géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Terrain de prédilection",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage peut se déplacer sans entrave dans la forêt, même dans les zones les plus denses, ce qui lui permet d'avancer comme s'il était en terrain dégagé. Il utilise le terrain à son avantage et gagne +2 en DEF lorsqu'il combat dans les bois.",
+        "modifiers": {
+          "situationalNotes": [
+            "Déplacement sans entrave en forêt ; +2 DEF dans les bois"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Passage par les arbres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans une forêt dense, vous pouvez vous déplacer d'arbre en arbre à la moitié de votre vitesse de déplacement normale. Vous n'avez pas besoin de test d'AGI pour grimper aux arbres.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-grottes",
+    "name": "VOIE DES GROTTES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des souterrains",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie sous terre.",
+        "modifiers": {
+          "situationalNotes": [
+            "Grottes : +3 discrétion et survie sous terre (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Sens de l'orientation",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne se perd jamais dans les souterrains et connaît instinctivement le chemin le plus direct vers la surface. De plus, il voit dans la pénombre comme en plein jour. S'il possède une vision dans le noir, il double sa portée.",
+        "modifiers": {
+          "situationalNotes": [
+            "Vision en pénombre comme en plein jour (ou portée vision dans le noir doublée)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Combat confiné",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +2 en attaque lorsqu'il combat sous terre ou dans un endroit étroit ou exigu (couloir, escalier...).",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 en attaque sous terre ou en lieu étroit/exigu"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Combat en aveugle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne subit pas de malus lorsqu'il combat au contact un ennemi qu'il ne voit pas. De plus, il est devenu expert dans le maniement de la torche enflammée : il inflige [1d6 + AGI] DM avec cette arme et lorsqu'il fait noir, il aveugle ses ennemis, leur infligeant une pénalité de -1 en attaque au contact (les animaux doublent cette pénalité).",
+        "modifiers": {
+          "situationalNotes": [
+            "Aucun malus au contact sans voir ; torche enflammée 1d6 + AGI DM (-1 atk ennemis dans le noir)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des souterrains",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM lorsqu'il combat des elfes des profondeurs, des orcs ou des goblinoïdes.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre elfes des profondeurs, orcs et goblinoïdes"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-marais",
+    "name": "VOIE DES MARAIS",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des marais",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 en discrétion et aux tests de survie en marécages.",
+        "modifiers": {
+          "situationalNotes": [
+            "Marais : +3 discrétion et survie en marécages (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Résistance aux miasmes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 pour résister aux maladies et aux poisons.",
+        "modifiers": {
+          "situationalNotes": [
+            "+3 pour résister aux maladies et poisons"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Vision améliorée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage réduit les pénalités de vision dans le brouillard (le brouillard léger ne le pénalise pas et le brouillard dense devient du brouillard léger). De plus, il sait échapper aux sables mouvants (réussite automatique).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Résistance aux toxines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient une RD 3 contre les DM de poison et d'acide.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Poison et acide"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des marécages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux reptiles et amphibiens.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les reptiles et amphibiens"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-montagnes",
+    "name": "VOIE DES MONTAGNES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des montagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de discrétion et de survie en montagne.",
+        "modifiers": {
+          "situationalNotes": [
+            "Montagnes : +3 discrétion et survie en montagne (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Grimpeur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 à tous les tests d'escalade et divise par deux tous les DM de chute.",
+        "modifiers": {
+          "situationalNotes": [
+            "Montagnes : +3 escalade ; DM de chute divisés par 2"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Résistance au froid",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne une RD 3 contre les DM de froid.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "Froid"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Terrain de prédilection",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne +2 en attaque et en DEF lorsqu'il combat sur une forte déclivité. Cette capacité fonctionne aussi dans un escalier.",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 en attaque et DEF sur forte déclivité ou escalier"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Danger des montagnes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +2 en DEF contre les attaques des géants et +1d4° aux DM de ses attaques.",
+        "modifiers": {
+          "situationalNotes": [
+            "+2 DEF et +1d4° DM contre les géants"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-plaines",
+    "name": "VOIE DES PLAINES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des plaines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests d'équitation et de survie en plaines.",
+        "modifiers": {
+          "situationalNotes": [
+            "Plaines : +3 équitation et survie en plaines (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Cavalier",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage gagne un bonus de +1 en attaque lorsqu'il est monté. Monter et descendre de selle devient une action gratuite.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1 en attaque monté ; monter/descendre en action gratuite"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Œil de faucon",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage possède une vue qui porte loin, il gagne un bonus de +5 sur tous les tests d'observation et de détection qui concernent des détails lointains (au moins 100 m de distance) et +10 m à la portée de ses attaques à distance.",
+        "modifiers": {
+          "situationalNotes": [
+            "+5 observation/détection lointaine (≥ 100 m) ; +10 m portée attaques à distance"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Engagement",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Dans la plaine on peut toujours attaquer à distance avant d'engager un corps à corps. Au premier round de combat, le personnage peut réaliser une attaque à distance gratuite (lancer ou tir) s'il utilise son tour pour se rapprocher et/ou porter une attaque au contact.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des plaines",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux créatures volantes.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les créatures volantes"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  },
+  {
+    "id": "voie-des-rivages",
+    "name": "VOIE DES RIVAGES",
+    "type": "historical_geo",
+    "source": "atlas",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Habitant des rivages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient un bonus de +3 aux tests de natation et de navigation.",
+        "modifiers": {
+          "situationalNotes": [
+            "Rivages : +3 natation et navigation (bonus type peuple)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Nature généreuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque vous êtes en bordure de rivière ou en mer, vous pouvez vous nourrir tout en vous déplaçant normalement. Si vous réussissez un test de PER (Survie), vous pouvez nourrir une personne de plus par tranche de 5 points de réussite au-dessus de 10.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Comme un poisson dans l'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage ne subit plus de pénalité lorsqu'il combat dans l'eau (il reste pénalisé par le type d'arme utilisée).",
+        "modifiers": {
+          "situationalNotes": [
+            "Aucune pénalité de combat dans l'eau (hors type d'arme)"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Sens de l'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En mer vous connaissez toujours la direction de la terre la plus proche. Sur terre vous connaissez toujours la direction de l'étendue d'eau la plus proche.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Adversaire des étendues d'eau",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage inflige +1d4° DM aux créatures aquatiques.",
+        "modifiers": {
+          "situationalNotes": [
+            "+1d4° DM contre les créatures aquatiques"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ]
+  }
+]

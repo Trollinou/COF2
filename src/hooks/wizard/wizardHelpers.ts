@@ -1,4 +1,4 @@
-import tablesData from "../../data/tables.json";
+import tablesData from "../../data/base/tables.json";
 import type {
   CharacterSheet,
   PeopleData,

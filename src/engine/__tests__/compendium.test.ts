@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
-import peoplesData from "../../data/peoples.json";
-import profilesData from "../../data/profiles.json";
+import basePeoplesData from "../../data/base/peoples.json";
+import baseProfilesData from "../../data/base/profiles.json";
+import bookManifest from "../../data/book-manifest.json";
+import compagnonPeoplesData from "../../data/compagnon/peoples.json";
+import compagnonProfilesData from "../../data/compagnon/profiles.json";
 import {
+  ARMORS,
   DEITIES,
   DOMAIN_PATHS,
   HISTORICAL_GEO_PATHS,
   HISTORICAL_PRO_PATHS,
+  PATHS,
   PEOPLES,
   PROFILES,
+  WEAPONS,
   getAvailableDeities,
   getConflictingPathId,
   getDeityByName,
@@ -173,7 +179,9 @@ describe("compendium historical paths (Atlas)", () => {
 
 describe("compendium alphabetical ordering", () => {
   it("sorts PEOPLES alphabetically in French regardless of source", () => {
-    expect(PEOPLES).toHaveLength(peoplesData.length);
+    expect(PEOPLES).toHaveLength(
+      basePeoplesData.length + compagnonPeoplesData.length,
+    );
     expect(PEOPLES[0].id).toBe("ame-forgee");
 
     for (let i = 1; i < PEOPLES.length; i += 1) {
@@ -193,7 +201,9 @@ describe("compendium alphabetical ordering", () => {
   });
 
   it("sorts PROFILES alphabetically in French regardless of source and family", () => {
-    expect(PROFILES).toHaveLength(profilesData.length);
+    expect(PROFILES).toHaveLength(
+      baseProfilesData.length + compagnonProfilesData.length,
+    );
 
     for (let i = 1; i < PROFILES.length; i += 1) {
       expect(
@@ -260,5 +270,32 @@ describe("compendium pool & precomputed optimizations", () => {
     expect(
       getEffectivePathRank(specialistChar, "voie-de-la-foi", 1, info),
     ).toEqual(getEffectivePathRank(specialistChar, "voie-de-la-foi", 1));
+  });
+
+  it("matches src/data/book-manifest.json across every loaded entity collection", () => {
+    const toSortedRecord = <T extends { id: string; source?: string }>(
+      items: readonly T[],
+    ): Record<string, string> => {
+      const entries = items
+        .map((item) => [item.id, item.source ?? ""] as const)
+        .sort(([a], [b]) => a.localeCompare(b));
+      return Object.fromEntries(entries);
+    };
+
+    expect(basePeoplesData.length + compagnonPeoplesData.length).toBe(
+      PEOPLES.length,
+    );
+    expect(baseProfilesData.length + compagnonProfilesData.length).toBe(
+      PROFILES.length,
+    );
+    expect({
+      books: ["base", "compagnon", "atlas"],
+      peoples: toSortedRecord(PEOPLES),
+      profiles: toSortedRecord(PROFILES),
+      paths: toSortedRecord(PATHS),
+      deities: toSortedRecord(DEITIES),
+      armors: toSortedRecord(ARMORS),
+      weapons: toSortedRecord(WEAPONS),
+    }).toEqual(bookManifest);
   });
 });

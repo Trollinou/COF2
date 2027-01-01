@@ -15,6 +15,7 @@
     "dev": "vite",
     "dev:web": "VITE_TARGET=web vite",
     "data:editor": "vite --config tools/data-editor/vite.config.mts",
+    "data:manifest": "node scripts/generate-book-manifest.mjs",
     "test": "vitest run",
     "lint": "biome lint --error-on-warnings src",
     "lint:fix": "biome lint --write src",

@@ -1,0 +1,275 @@
+[
+  {
+    "id": "voie-de-l-entite",
+    "name": "VOIE DE L'ENTITÉ",
+    "ranks": [
+      {
+        "rank": 4,
+        "title": "Invocation d'une entité",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le mage appelle une créature d'un autre plan qui entre alors à son service. Personne d'autre que son invocateur ne peut renvoyer l'entité sur son plan d'origine. Lorsque les PV de l'entité sont réduits à 0, elle disparaît immédiatement. Dans ce cas, ou si l'invocateur la renvoie (par une action de mouvement), ce dernier doit prendre une récupération complète avant de pouvoir la convoquer de nouveau en lançant le sort. L'entité revient en jeu avec ses PV au maximum et débarrassée de tout effet préjudiciable dont elle pouvait être victime au moment de sa disparition. En dehors de son plan, l'entité ne guérit pas naturellement, mais elle peut bénéficier de sorts de soins. L'entité est totalement dévouée à son invocateur, elle agit au mieux pour respecter les ordres qui lui sont donnés, en fonction de son INT. Elle parle la langue de l'invocateur.\n\nL'apparence physique de l'entité est déterminée lors de sa première invocation (un animal, une créature fantastique ou une créature humanoïde, quelque chose de totalement étrange, etc.), mais elle doit s'inspirer des valeurs de caractéristiques choisies par le joueur. Elle ne peut pas imiter précisément l'apparence d'un personnage ou d'une créature en particulier. Une fois que le joueur a déterminé son apparence, la créature la conserve, mais elle pourra légèrement varier en fonction des futures améliorations (un membre en plus, une cuirasse, etc. selon les options choisies aux rangs supérieurs). Enfin, l'entité arbore, quelque part sur son corps, une rune lumineuse qui la maintient sur le plan de l'invocateur.\n\n**Créer son entité :** lors de la toute première invocation, le joueur doit répartir 5 points entre FOR et AGI, puis 3 points entre PER, CHA, INT et VOL (par défaut : valeur de 0, pas de valeur négative). Enfin, l'entité a les caractéristiques suivantes : CON +4, DEF [15 + AGI], valeur d'attaque [attaque magique de l'invocateur], DM [2d4° + FOR] et PV [4 × niv. de l'invocateur]. Sa taille est *moyenne*.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Lien magique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'invocateur peut communiquer par télépathie avec son entité, quelle que soit la distance qui les sépare. Lorsque l'entité subit des DM, l'invocateur peut choisir de sacrifier ses propres PV pour protéger son entité. Inversement, si l'invocateur subit des DM, il peut les transférer à son entité, mais dans ce cas, les DM qu'elle subit sont doublés. Enfin, grâce au lien avec l'invocateur, la créature peut toucher et attaquer des cibles normalement protégées du contact des créatures invoquées.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 6,
+        "title": "Amélioration",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'invocateur siphonne l'énergie des plans pour améliorer les capacités de son entité. Il choisit une option parmi les suivantes (cela peut affecter son apparence).\n\n- *Armes puissantes (griffes, crocs, arme) :* +1d4° DM au contact\n- *Armure :* +4 DEF\n- *Grande taille :* +10 PV et +2 FOR\n- *Pouvoir d'attaque à distance :* portée 20 m, [2d4° + PER] DM\n- *Résistant :* +2 CON, +10 PV et résistance à un élément parmi feu, froid, électricité ou acide (DM/2).\n- *Supériorité :* +2 INT, VOL et CHA ; l'entité possède 2 PM et peut lancer des sorts que son maître connaît (brûlure de mana interdite).\n- *Vif :* +2 AGI et PER ; +2 DEF et Init.\n- *Vol :* l'entité obtient un moyen de se déplacer dans les airs (généralement des ailes).\n\nLe joueur peut choisir une option de plus lorsqu'il obtient le rang 7 de la voie et une dernière lorsqu'il atteint le rang 8. Une même option peut être choisie plusieurs fois. En cas de cumul de la capacité vol, l'entité augmente chaque fois sa vitesse en vol de 10 m par action de mouvement.",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_def",
+              "label": "Armure (+4 DEF)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Entité : +4 DEF"
+                ]
+              }
+            },
+            {
+              "id": "opt_pv",
+              "label": "Grande taille (+10 PV, +2 FOR)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Entité : +10 PV, +2 FOR"
+                ]
+              }
+            },
+            {
+              "id": "opt_res",
+              "label": "Résistant (+2 CON, +10 PV)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Entité : +2 CON, +10 PV"
+                ]
+              }
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 7,
+        "title": "Protecteur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Quand un allié se trouve au contact de l'entité, il bénéficie de +2 en DEF. Si l'allié est l'invocateur, ce bonus passe à +4. De plus, une fois par tour, l'entité peut subir une attaque à la place d'un allié à son contact.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 2
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 8,
+        "title": "Lien magique amélioré",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le lien entre l'invocateur et l'entité est tel qu'ils peuvent se téléporter ou échanger leurs places. Au prix d'une action de mouvement, l'invocateur peut utiliser une action de son choix : téléporter son entité à son contact, se téléporter au contact de son entité ou enfin, échanger sa place avec son entité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "prestige",
+    "source": "compagnon",
+    "owner": "Mage",
+    "prerequisites": {
+      "minLevel": 5,
+      "allowedFamilies": [
+        "Mages"
+      ]
+    }
+  },
+  {
+    "id": "voie-des-mutations",
+    "name": "VOIE DES MUTATIONS",
+    "ranks": [
+      {
+        "rank": 4,
+        "title": "Mutation offensive",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le personnage obtient un appendice monstrueux de son choix pendant [VOL] minutes : une gueule démesurée, un bras monstrueux doté de griffes ou de pinces, une queue munie d'un formidable dard, etc. Il peut attaquer une fois par round (action gratuite) avec cet appendice, qui inflige [1d4° + FOR] DM. Il bénéficie de +2 FOR sur cette attaque (en attaque et aux DM). À partir du rang 7, les DM passent à [2d4° + FOR] DM.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Mutation protectrice",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le personnage obtient les caractéristiques d'une créature d'un autre monde, adaptée à la survie dans un environnement dangereux, pendant [VOL] minutes. À chaque utilisation du sort, il choisit une mutation de son choix dans la liste suivante.\n\n- *Cuirasse :* +3 DEF\n- *Écailles rouges :* DM de feu et d'acide divisés par 2, immunité au poison\n- *Fourrure violette :* DM de froid et d'électricité divisés par 2, immunité aux maladies\n- *Organes supplémentaires :* vision dans le noir à 20 m et *dé bonus* aux tests de PER et de discrétion\n\nLorsqu'il lance ce sort, le PJ peut profiter en même temps de la mutation offensive (une seule incantation, un seul coût de mana pour les deux).",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_cuirasse",
+              "label": "Cuirasse (+3 DEF)",
+              "modifiers": {
+                "bonuses": [
+                  {
+                    "target": "defense",
+                    "flat": 3
+                  }
+                ]
+              }
+            },
+            {
+              "id": "opt_ecailles",
+              "label": "Écailles rouges (résistance feu/acide, immunité poison)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Résistance feu/acide, immunité poison"
+                ]
+              }
+            },
+            {
+              "id": "opt_fourrure",
+              "label": "Fourrure violette (résistance froid/électricité, immunité maladies)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Résistance froid/élec, immunité maladie"
+                ]
+              }
+            },
+            {
+              "id": "opt_organes",
+              "label": "Organes supplémentaires (vision noir, dé bonus PER)",
+              "modifiers": {
+                "situationalNotes": [
+                  "Vision dans le noir, dé bonus PER et discrétion"
+                ]
+              }
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 6,
+        "title": "Mutation motrice",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le personnage obtient une des mutations suivantes au choix pendant [VOL] minutes.\n\n- *Ailes :* vol à sa vitesse normale de déplacement\n- *Pattes démesurées:* se déplace de 20 m par action de mouvement\n- *Queue de poisson :* nage de 20 m par action de mouvement et respiration aquatique\n\nLorsqu'il lance ce sort, le personnage peut profiter en même temps des mutations offensives et défensives (une seule incantation, un seul coût de mana pour les trois).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 7,
+        "title": "Mutation structurelle",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le personnage obtient une des mutations suivantes au choix pendant [VOL] minutes.\n\n- *Muscles hypertrophiés:* +2 FOR (en attaque et aux DM au contact)\n- *Silhouette filiforme :* +3 AGI et DEF\n- *Silhouette massive :* + 5 aux tests de CON et RD 3.\n\nLorsqu'il lance ce sort, le personnage peut profiter en même temps des trois mutations précédentes (une seule incantation, un seul coût de mana pour les quatre).",
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_muscles",
+              "label": "Muscles hypertrophiés (+2 FOR)",
+              "modifiers": {
+                "stats": {
+                  "FOR": 2
+                }
+              }
+            },
+            {
+              "id": "opt_filiforme",
+              "label": "Silhouette filiforme (+3 AGI, +3 DEF)",
+              "modifiers": {
+                "stats": {
+                  "AGI": 3
+                },
+                "bonuses": [
+                  {
+                    "target": "defense",
+                    "flat": 3
+                  }
+                ]
+              }
+            },
+            {
+              "id": "opt_massive",
+              "label": "Silhouette massive (+5 CON, RD 3)",
+              "modifiers": {
+                "bonuses": [
+                  {
+                    "target": "damageReduction",
+                    "flat": 3
+                  }
+                ],
+                "situationalNotes": [
+                  "+5 aux tests de CON, RD 3"
+                ]
+              }
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 8,
+        "title": "Mutation régénératrice",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Une fois par jour, lorsqu'il utilise cette capacité, le personnage bénéficie de toutes ses mutations pour une durée de [1d4° + VOL] minutes. De plus, il se soigne immédiatement de [5d4° + VOL] PV.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "prestige",
+    "source": "compagnon",
+    "owner": "Mage / Générique",
+    "prerequisites": {
+      "minLevel": 5,
+      "allowedFamilies": "All"
+    }
+  }
+]

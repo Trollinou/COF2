@@ -2,13 +2,20 @@ import type {
   PathData,
   ProfileData,
   PeopleData,
+  DeityData,
   ArmorItem,
   WeaponItem,
 } from "../../../src/types/cof2.ts";
 
 export interface AuditIssue {
   id: string;
-  category: "paths" | "profiles" | "peoples" | "equipment" | "tables";
+  category:
+    | "paths"
+    | "profiles"
+    | "peoples"
+    | "deities"
+    | "equipment"
+    | "tables";
   targetId: string;
   targetName: string;
   severity: "error" | "warning";
@@ -20,6 +27,7 @@ export interface FullDataset {
   paths: PathData[];
   profiles: ProfileData[];
   peoples: PeopleData[];
+  deities: DeityData[];
   equipment: {
     armorHierarchy: string[];
     armors: ArmorItem[];
@@ -383,6 +391,66 @@ export function runFullAudit(data: FullDataset): AuditIssue[] {
             });
           }
         });
+      }
+    }
+  }
+
+  // 5. Audit Deities
+  if (data.deities) {
+    const seenDeityIds = new Set<string>();
+    for (const deity of data.deities) {
+      if (seenDeityIds.has(deity.id)) {
+        issues.push({
+          id: `dup-deity-${deity.id}`,
+          category: "deities",
+          targetId: deity.id,
+          targetName: deity.name,
+          severity: "error",
+          field: "deities.id",
+          message: `Identifiant de divinité dupliqué : "${deity.id}"`,
+        });
+      }
+      seenDeityIds.add(deity.id);
+
+      if (deity.domainPathId && !pathsMap.has(deity.domainPathId)) {
+        issues.push({
+          id: `deity-domain-unknown-${deity.id}`,
+          category: "deities",
+          targetId: deity.id,
+          targetName: deity.name,
+          severity: "error",
+          field: "domainPathId",
+          message: `La voie de domaine "${deity.domainPathId}" est introuvable.`,
+        });
+      }
+
+      if (
+        deity.divineAbility?.sourcePathId &&
+        !pathsMap.has(deity.divineAbility.sourcePathId)
+      ) {
+        issues.push({
+          id: `deity-source-path-unknown-${deity.id}`,
+          category: "deities",
+          targetId: deity.id,
+          targetName: deity.name,
+          severity: "error",
+          field: "divineAbility.sourcePathId",
+          message: `La voie source de capacité divine "${deity.divineAbility.sourcePathId}" est introuvable.`,
+        });
+      }
+
+      for (const weaponId of deity.sacredWeaponIds ?? []) {
+        if (!weaponsMap.has(weaponId)) {
+          issues.push({
+            id: `deity-weapon-unknown-${deity.id}-${weaponId}`,
+            category: "deities",
+            targetId: deity.id,
+            targetName: deity.name,
+            severity: "warning",
+            field: "sacredWeaponIds",
+            message: `L'arme sacrée "${weaponId}" est introuvable dans equipment.weapons.`,
+          });
+        }
       }
     }
   }

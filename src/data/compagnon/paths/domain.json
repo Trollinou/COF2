@@ -1,0 +1,2567 @@
+[
+  {
+    "id": "voie-du-domaine-arcanna",
+    "name": "VOIE DU DOMAINE : ARCANNA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + occultisme",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de connaissance et d'érudition en rapport avec la magie.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Maîtrise de la magie",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre peut détecter la présence de magie (y compris la présence d'objets magiques) dans un rayon de 10 m. Un test d'INT difficulté [10 + rang du sort] permet de déterminer la fonction générale de l'enchantement. Il peut aussi tenter de dissiper un sort non permanent d'un rang maximal égal à ceux qu'il est capable de lancer en emportant un test opposé d'attaque magique contre l'auteur du sort.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Tour de magie",
+        "actionType": "Gratuite",
+        "isSpell": true,
+        "description": "Le prêtre peut réaliser un tour de magie (portée 10 m) par round en action gratuite sans dépenser aucun PM. Par exemple, fermer une porte à distance, ou éteindre ou allumer une bougie en claquant des doigts. Il ne peut réaliser aucune action qui nécessite une valeur de caractéristique supérieure à 0 (par exemple, s'il faut au moins +1 ou un test de FOR pour pousser une porte lourde, ce sort ne permet pas de la fermer). Cette capacité ne peut produire aucun DM direct. De plus, le prêtre gagne +2 PM (en plus de celui gagné avec cette capacité ; au total, en apprenant ce sort, le personnage acquiert donc 3 PM d'un coup).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pm",
+              "flat": 2
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Maître de magie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre choisit et fait l'acquisition de deux sorts de rang 1 et deux sorts de rang 2 issus des voies de la famille des mages (et gagne les 4 PM correspondants). Il peut lancer ces sorts comme s'il s'agissait de sorts de prêtre (donc en portant les armures autorisées aux prêtres, bien que les prêtres d'Arcanna utilisent plutôt les Vêtements sacrés, voie de la spiritualité, rang 1).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pm",
+              "flat": 4
+            }
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Absorber la magie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par round, lorsqu'un sort est lancé dans un rayon de 10 m autour de lui, le prêtre bénéficie d'un regain d'énergie. Au choix, il récupère un nombre de PV égal au rang du sort utilisé ou il bénéficie d'un bonus égal à ce rang sur un test de son choix à son prochain tour. Les capacités magiques des créatures dont le rang n'est pas précisé valent la moitié de leur NC (la capacité magique d'une créature de NC 10 rapporte donc 5 PV ou +5 sur un test). Cette capacité ne fonctionne pas lorsque le prêtre lance lui-même un sort.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Arcanna",
+    "domainTitle": "Déesse de la magie blanche",
+    "symbolDesc": "une étoile",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-arshran",
+    "name": "VOIE DU DOMAINE : ARSHRAN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + forgeron",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de forge.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Métal brûlant",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre doit réussir un test opposé d'attaque magique (portée 20 m) pour faire chauffer un objet métallique porté par sa cible pendant [1d4 + CHA] rounds. S'il s'agit d'une arme, elle inflige 1 DM par round à son porteur et -2 à ses tests d'attaque. S'il s'agit d'une armure, elle lui inflige 1d4° DM par round (au tour du prêtre); la victime peut s'en débarrasser précipitamment au prix d'une action limitée (elle perd le bonus de DEF associé; dans le cas d'un adversaire, le MJ devra évaluer cette valeur).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Armure de feu",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre s'immole dans une aura de flammes vives pendant [CHA] minutes. Il est immunisé aux DM de feu et inflige 1d4° DM de feu à tout attaquant qui réussit à le blesser avec une arme (2d4° DM s'il s'agit d'une arme naturelle).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Marteau des mondes",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Lorsque le prêtre combat avec un marteau ou un marteau de guerre, l'arme prend des proportions colossales au moment de l'attaque et il bénéficie de +5 en attaque et +3d4° DM. Si l'attaque est réussie, la victime doit faire un test de FOR difficulté [5 + niveau du prêtre] ou être renversée. De plus, les cibles de taille moyenne ou inférieure sont projetées à 1d4° m et subissent autant de DM supplémentaires. Ce sort ne peut être utilisé qu'une fois par combat.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Rune de feu",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre peut graver une rune de feu sur une arme par point de CHA positif. Chaque arme ainsi marquée inflige +1d4° DM de feu (le dé évolutif est basé sur le niveau du prêtre) pendant les six prochaines heures.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Arshran",
+    "domainTitle": "Dieu du feu et des forgerons",
+    "symbolDesc": "une enclume",
+    "sacredWeapon": "marteau",
+    "sacredWeaponIds": [
+      "marteau-guerre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-arwendee",
+    "name": "VOIE DU DOMAINE : ARWENDÉE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + chasseur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de chasse (ce qui inclut pister des animaux).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Tir parabolique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre augmente de 20 m la portée des arcs qu'il utilise.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Instinct du chasseur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre désigne une proie (n'importe quelle créature du *Bestiaire*) et obtient un *dé bonus* pour la pister. De plus, en se concentrant pendant un round, il peut déterminer la direction dans laquelle se trouve la créature du type désigné la plus proche. Il ne peut pas s'agir d'un individu particulier (n'importe quel elfe, mais pas l'elfe Ilduren). Le personnage doit attendre d'avoir terminé une récupération complète avant de changer de proie. Il ne peut pas désigner plus d'une proie à la fois.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Protection contre les projectiles",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre bénéficie d'une RD 10 pendant [CHA] minutes contre tous les types de projectiles (flèches, carreaux, javelots, pierres lancées, etc.). Il peut aussi lancer ce sort sur un allié au contact qui bénéficie alors d'une RD 5.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Carquois du chasseur",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre enchante son carquois pour une durée de [CHA] minutes. Les flèches qu'il contient sont considérées comme magiques et infligent +1d4° DM aux animaux, animaux géants et créatures désignées par sa capacité Instinct du chasseur. Cet enchantement ne concerne que les flèches tirées par le prêtre lui-même.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Arwendée",
+    "domainTitle": "Déesse de la chasse et des archers",
+    "symbolDesc": "une flèche",
+    "sacredWeapon": "arcs courts et longs",
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-aurilla",
+    "name": "VOIE DU DOMAINE : AURILLA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + joueur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de jeux de dés ou de cartes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Boussole",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre connaît toujours intuitivement la direction du nord.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Bénédiction d'Aurilla",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le symbole d'Aurilla confère au prêtre la possibilité de dépenser chaque jour 1 point de chance qui n'est pas décompté des PC du PJ. Lorsque ce point a été dépensé, il est renouvelé après une récupération complète. Le prêtre peut dépenser ce PC sur l'action d'un allié en vue.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Détection des pièges",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Pendant [CHA] minutes, le prêtre détecte automatiquement tous les pièges présents dans son champ de vision à une portée de 10 m, qu'ils soient mécaniques (aura bleue) et/ou magiques (aura rouge). En plus de ce sort, chaque fois que le prêtre devrait déclencher un piège dont il n'a pas conscience, il peut lancer un d6 : sur un résultat de 1-2, il ne le déclenche pas. Tout se passe comme si le piège ne fonctionnait pas.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Cheminement",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Ce sort permet au prêtre de trouver soit le chemin plus court, soit le chemin le moins dangereux (au choix, au lancement du sort) vers la sortie de tout labyrinthe, souterrain ou bâtiment pendant [CHA] minutes. Plutôt que la sortie, le prêtre peut utiliser ce sort pour trouver un endroit précis qu'il désigne comme le cœur du labyrinthe, le sarcophage de Xar le Terrible, etc.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Aurilla",
+    "domainTitle": "Déesse de la chance et des aventuriers",
+    "symbolDesc": "un dé",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": [
+      "epee-courte"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-axender",
+    "name": "VOIE DU DOMAINE : AXËNDER",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + statut",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests pour rendre sa parole crédible, même s'il semble raconter des choses impossibles. La réputation d'un prêtre d'Axënder est sans tache, tout interlocuteur d'un peuple civilisé sait qu'il peut croire sa parole.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Protection d'Axënder",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par round, le prêtre d'Axënder réduit de 1 point par rang tous les DM subis par une arme à distance. Cet effet est permanent, mais si le prêtre est blessé plusieurs fois, la protection ne fonctionne que sur la première attaque subie.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Juste rétribution",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Pendant 12 h, toute créature qui attaque le prêtre par surprise ou dans le dos, ou qui bénéficie de DM supplémentaires pour une *Attaque*  sournoise (ou équivalente), est immédiatement frappée par la foudre divine d'Axënder, qui lui inflige 2d4° DM. Un test d'AGI difficulté [12 + CHA du prêtre] permet à la cible de diviser les DM par 2.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Bénédiction d'Axënder",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La protection d'Axënder s'étend aussi aux sorts qui sont lancés à distance (par exemple, *Explosion* de feu, voie de la magie destructrice, rang 4; mais pas *Arc de feu*, rang 1 de la même voie).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Rage d'Axënder",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Tant que le prêtre est attaqué par des adversaires en surnombre (donc de façon déshonorante), il bénéficie de +1d4° DM à ses attaques au contact. Si les adversaires sont de taille petite, il n'est pas déshonorant pour eux d'attaquer jusqu'à 3 contre lui. Les créatures plus petites ne sont que quantités négligeables, elles ne sont pas censées respecter de règles et ne génèrent pas de situation où l'honneur entre en jeu.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Axënder",
+    "domainTitle": "Dieu du devoir et de l'honneur",
+    "symbolDesc": "un heaume",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": [
+      "epee-longue"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-basile-le-gourmand",
+    "name": "VOIE DU DOMAINE : BASILE LE GOURMAND",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + cuisinier",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests pour faire la cuisine. Ce bonus peut aussi être utilisé pour trouver des herbes aromatiques ou même pour détecter un poison dans les aliments.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "De bon goût",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre invoque des épices qu'il peut saupoudrer sur n'importe quels aliments de son choix (jusqu'à un repas par personne par niveau du prêtre). Les aliments ainsi traités deviennent délicieux, même s'il s'agit du ragoût le plus infect. Ils ne deviennent pas pour autant plus nourrissants. Les créatures vivantes avec une INT inférieure ou égale à -1 auront tendance à se battre pour avoir davantage de ce mets irrésistible, une fois qu'elles y ont goûté.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Sieste sacrée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par jour, l'après-midi, après le repas ou le goûter (au choix), le prêtre peut faire une sieste d'une demi-heure. Il bénéficie alors des effets d'une récupération complète avec tous les avantages que cela comprend. De ce fait, un prêtre de Basile peut effectivement bénéficier de deux récupérations complètes par jour ; il ne peut toutefois récupérer son mana qu'une seule fois par jour.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Biscuits",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre invoque 1d4° délicieux petits gâteaux qui permettent de récupérer chacun [DR + ½ niveau] PV. Les biscuits se conservent pendant 12 h. Il faut 1 min pour manger un biscuit et qu'il fasse effet. Ils sont toutefois légèrement indigestes, et si un gourmand en consomme plus d'un par jour, il doit faire un test de CON difficulté [5 + 5 par gâteau ingéré] ou être ralenti par une sorte d'indigestion jusqu'à ce qu'il prenne une récupération rapide. Le prêtre de Basile bénéficie d'un dé bonus à ce test de CON.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Bonne santé de Basile",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre est immunisé aux poisons et à toutes les maladies. Il peut manger n'importe quoi sans s'empoisonner (ce qui ne veut pas dire que ce sera nutritif). Il n'est toutefois pas capable de manger des objets trop durs pour ses dents. Enfin, sa valeur de CON augmente de +1.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Basile le Gourmand",
+    "domainTitle": "Dieu de la gourmandise et de la cuisine",
+    "symbolDesc": "un chou",
+    "sacredWeapon": "gourdin (en réalité un rouleau à pâtisserie)",
+    "sacredWeaponIds": [
+      "gourdin"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-ceres",
+    "name": "VOIE DU DOMAINE : CÉRES",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + travailleur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests pour résister à la fatigue lors de travaux difficiles : mine, champs, etc.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Force de travail",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Une fois par jour, pendant [CHA] heures, le prêtre ou une cible au contact bénéficie d'une énergie et d'une efficacité quasi divines pour tous les travaux physiques (cultiver, creuser, abattre des arbres ou fendre du bois, etc.). Pendant cette période, il travaille comme quatre. Ce sort peut aussi être utilisé pour dégager la victime d'un éboulement en un temps record, par exemple. Toutefois, à la fin du sort, le récipiendaire doit manger comme quatre ou être *épuisé* et subir -2 à tous ses tests pendant 24 h.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Croissance végétale",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "En milieu naturel, ce sort fait pousser les plantes et rend la végétation luxuriante dans une zone d'un maximum de 20 m de côté par rang atteint dans la voie (portée 20 m) pour une durée de [CHA] heures. Tous les déplacements des créatures terrestres y sont divisés par deux, sauf celles de taille *énorme* ou *colossale* et les créatures qui disposent de la capacité *Terrain difficile* (druide). Alternativement, le sort peut cibler une créature végétale et lui conférer +2 en attaque, en DEF et aux DM pour une durée de [CHA] minutes.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Constitution héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1 et bénéficie d'un *dé bonus* aux tests de CON.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Banquet",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "scalingDieTargetIndexed": true,
+        "description": "Le prêtre invoque des mets et des boissons, un véritable banquet de qualité pour un nombre de convives égal à son niveau. Toutes les créatures qui participent au banquet sont rassasiées pour 24 h, et les halfelins récupèrent 1d4° PV (le dé évolutif est basé sur le niveau du halfelin). Ce sort ne peut pas être utilisé plus d'une fois par jour.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Céres",
+    "domainTitle": "Dieu de l'agriculture et du travail",
+    "symbolDesc": "un épi de blé",
+    "sacredWeapon": "faux et fléau",
+    "sacredWeaponIds": [
+      "faux",
+      "fleau"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-denora",
+    "name": "VOIE DU DOMAINE : DÉNORA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + empathie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests d'empathie (deviner l'état émotionnel d'un interlocuteur) et pour convaincre un auditoire de renoncer à la violence.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Soins efficaces",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Tous les 1 obtenus sur les dés des sorts de soins lancés par le prêtre sont remplacés par le résultat maximal du dé.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Supporter la douleur",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Lorsque le prêtre touche sa cible, celle-ci est débarrassée d'un état préjudiciable qui l'affecte au moment où le sort est lancé, pour une durée maximale de [CHA] heures (si la durée de l'état est plus longue, il reprend à la fin du sort).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1 et bénéficie d'un dé bonus aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Partager la douleur",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "Le prêtre et jusqu'à [CHA] alliés forment un cercle en se tenant par la main, puis le prêtre lance le sort. Chaque participant récupère immédiatement 1d4° PV. Au round suivant, toujours en se tenant par la main, les participants peuvent faire circuler la douleur restante (représentée par les PV manquants) à travers le cercle. En termes de règles, cela consiste à transférer des PV des PJ les uns vers les autres, à leur guise. La somme des PV des participants reste la même durant cette opération.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Dénora",
+    "domainTitle": "Déesse de la compassion et de la guérison",
+    "symbolDesc": "une main qui soigne",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-ellona",
+    "name": "VOIE DU DOMAINE : ELLONA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + perceptif",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de PER en rapport avec la vue.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Vision X",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre peut voir à travers une porte ou un mur d'une épaisseur maximale de 1 m; son champ de vision s'étend normalement derrière l'obstacle.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Compréhension intuitive",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Pendant [CHA] minutes, le prêtre comprend approximativement n'importe quelle langue parlée. Il saisit le sens général et l'intention, mais ne peut pas traduire des données complexes ou techniques. Il est incapable de parler la langue.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1 et bénéficie d'un dé bonus aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Véritable nom",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre cible une créature (portée 20 m) et fait un test opposé d'attaque magique. En cas de réussite, il apprend son nom magique et bénéficie de +5 en attaque contre celle-ci (bonus permanent). Ce nom magique n'est pas un simple mot, mais une conscience globale de l'être ; il ne peut être transmis à un tiers.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Ellona",
+    "domainTitle": "Déesse de la perception et de la vérité",
+    "symbolDesc": "un œil",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": [
+      "arc-court"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-forthur",
+    "name": "VOIE DU DOMAINE : FORTHUR",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + sans peur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests destinés à résister à la peur.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Puissance divine",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre augmente tous les tests d'une caractéristique au choix parmi FOR, AGI ou CON de +5 pendant [CHA] minutes. Il peut utiliser ce sort sur lui-même ou un allié qu'il doit toucher. Une seule caractéristique peut être affectée, et si le sort est utilisé plusieurs fois sur la même personne au cours de la même journée, son efficacité décroît d'un point à chaque utilisation (+4 la seconde fois, +3 à la troisième, etc.).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Taper du pied",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre tape du pied et fait trembler le sol. Toutes les créatures dans un rayon de 10 m doivent réussir un test d'AGI difficulté [10 + FOR du prêtre] ou chuter au sol (action d'attaque pour se relever). En intérieur ou sous terre, le sort provoque la chute de fragments de plafond qui infligent 1d4° DM dans toute la zone (prêtre inclus). À la discrétion du MJ, une structure instable peut complètement s'écrouler (lancez 1d6 : sur 1-3, la structure s'écroule), infligeant 3d4° DM et ensevelissant les créatures qui ne sortent pas à temps.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Force héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de FOR de +1 et bénéficie d'un dé bonus aux tests de FOR.",
+        "modifiers": {
+          "stats": {
+            "FOR": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de FOR"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Coup de poing de Forthur",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre bénéficie de +5 sur un test d'attaque au contact à mains nues. En cas de succès, sa cible subit (3d4° + FOR) DM et doit réussir un test de FOR difficulté 25 ou être renversée et étourdie pendant un round. Le prêtre ne peut utiliser ce sort qu'une seule fois par combat.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Forthur",
+    "domainTitle": "Dieu du courage et des exploits",
+    "symbolDesc": "un poing",
+    "sacredWeapon": "épée à deux mains",
+    "sacredWeaponIds": [
+      "epee-deux-mains"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-gaelm",
+    "name": "VOIE DU DOMAINE : GAËLM",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + artiste",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests qui concernent les arts, que ce soit pour créer, interpréter ou analyser une œuvre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Bouche magique",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre peint par magie une bouche sur un mur, une porte ou un objet, puis récite une phrase, un texte ou un chant de son choix, et doit déterminer une condition pour activer le sort : soit quelqu'un qui passe devant (portée 3 m), soit une personne qui touche l'objet. Il peut nommer un individu en particulier ou un type de créature (humain, orc, femme, etc.). Le sort se laisse berner par une créature déguisée. La bouche s'anime lorsque la condition est remplie, et récite la phrase que le prêtre a prononcée avec la voix de ce dernier. La bouche peut parler ainsi sans interruption pour une durée maximale de [CHA] minutes (identique au temps mis pour le lancement du sort). Le sort a une durée de 24 h et peut être programmé pour ne fonctionner qu'une seule fois ou autant de fois que la condition est remplie. À partir du rang 5 de la voie, le prêtre peut aussi choisir de rendre ce sort permanent par un rituel de 24 h et une dépense de 1000 pa.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Peinture vivante",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre peint rapidement et par magie une créature sur une surface plane (un mur, une porte, un sol dallé, etc.). Au round suivant, la créature s'anime et s'extirpe du support pour se mettre au service du prêtre. Il peut s'agir de n'importe quelle créature déjà rencontrée par le prêtre et de NC inférieur au rang atteint dans la voie (au maximum NC 2 au rang 3, NC 4 au rang 5). La consistance de la créature est légèrement moins dense qu'une créature naturelle et elle ne possède que la moitié des PV de l'original. Elle disparaît au bout de [CHA] minutes ou si ses PV sont réduits à 0. Elle comprend des ordres en rapport avec sa valeur d'INT.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Peinture fascinante",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre crée dans les airs un tableau coloré hypnotique dans lequel chacun voit une scène différente, qui le touche au plus profond de son être. Chaque créature à portée de l'illusion (20 m) doit réussir un test de VOL difficulté [12 + CHA du prêtre] ou cesser ce qu'elle faisait pour regarder intensément le tableau. Elle ne prête plus aucune attention à son environnement. Toutefois. si elle est attaquée, elle se défend normalement, bien qu'elle reprenne immédiatement sa contemplation dès que son adversaire est vaincu ou en fuite. Le sort a une durée de [CHA] minutes et n'affecte pas les créatures de NC supérieur ou égal au niveau du magicien.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Peinture véritable",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre peint par magie un objet sur une surface plane. Durant le même round, il peut se saisir de cet objet. Si l'objet à une valeur de moins de 10 pa, l'objet est réel et permanent. Si l'objet vaut moins de 100 pa, l'objet possède une durée de [CHA] heures. Si l'objet vaut jusqu'à 1000 pa, sa durée d'existence est de [CHA] minutes, et s'il vaut jusqu'à 10000 pa, la durée est réduite à [CHA] rounds. Ensuite, l'objet se dissipe en pigments colorés qui tournoient dans le vent.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Gaëlm",
+    "domainTitle": "Dieu des arts et des artistes",
+    "symbolDesc": "une lyre",
+    "sacredWeapon": "rapière",
+    "sacredWeaponIds": [
+      "rapiere"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-gorom",
+    "name": "VOIE DU DOMAINE : GOROM",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + architecte",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests qui concernent l'architecture ou le métier de tailleur de pierre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Connaissance des lieux",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre pose la main sur le mur d'un bâtiment et obtient immédiatement la connaissance intuitive de son plan. Il sait où mène chaque porte et connaît la géométrie des lieux, mais pas la fonction de chaque pièce. Il ne prend pas connaissance des passages secrets.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Architecte",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre peut modifier un élément du plan d'une bâtisse ordinaire : créer un nouveau mur, faire apparaître ou au contraire disparaître une porte, un escalier vers l'étage supérieur… La modification a une durée de [CHA] minutes. Il doit toucher l'endroit où il crée le nouvel élément. Ce sort ne peut pas modifier un mur ou une structure magique ou déjà enchantée.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Constitution héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1 et bénéficie d'un *dé bonus* aux tests de CON.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Tour de Gorom",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre fait sortir du sol une tour à base carrée ou ronde, de 6 m de diamètre ou de côté, de 2 étages (10 m de haut). Un escalier de pierre la parcourt sur toute sa hauteur jusqu'au toit crénelé. Elle comporte des meurtrières au second étage, à 6 m de hauteur, une trappe et une porte simple en chêne épais, barrées de l'intérieur (solidité 25, RD 10). La tour a une durée d'existence de 12 h. Si la tour est endommagée, elle réapparaît dans le même état la fois suivante : il faut la réparer par des moyens conventionnels. Tout objet ou créature présent à l'intérieur de la tour lors de sa disparition tombe au sol (et peut éventuellement subir des DM s'il était à l'étage).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Gorom",
+    "domainTitle": "Dieu de la pierre et des architectes",
+    "symbolDesc": "un marteau",
+    "sacredWeapon": "marteau",
+    "sacredWeaponIds": [
+      "marteau-guerre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-guardal",
+    "name": "VOIE DU DOMAINE : GUARDAL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + vigilant",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests pour monter la garde ou repérer une embuscade.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Zone protégée",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre sanctifie une zone d'un diamètre maximal de 10 m pour une durée de 12 h. Lui, ses alliés et tous les gens qu'il désigne bénéficient de +2 en DEF et à tous les tests de résistance (magie, poison, etc.) et de PER pour éviter d'être surpris. De plus, ils sont immunisés aux attaques sournoises.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Lien du protecteur",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre touche une cible volontaire et se lie à elle. Désormais, il sait si la personne est blessée ou perd des PV, et il peut lui transférer une partie de ses PV à tout moment en action gratuite (l'action n'est pas instantanée; si la cible est tuée sur le coup, le lien est inefficace).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1 et bénéficie d'un dé bonus aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Serment de protection",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre touche une créature et prête serment de la protéger. Tant qu'il est lié à la cible par son serment, il est immédiatement informé si celle-ci est blessée, peut communiquer par télépathie avec elle et peut se téléporter à ses côtés par une action de mouvement. Il ne peut prêter plus d'un serment à la fois. Il peut être libéré de son serment par la personne qu'il protège ou rompre son serment unilatéralement, mais dans ce cas, il est affaibli pour 24 h.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Guardal",
+    "domainTitle": "Dieu de la loyauté et des gardiens",
+    "symbolDesc": "un écu",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-hellion",
+    "name": "VOIE DU DOMAINE : HELLION",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + crapule",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 aux tests de pickpocket.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Mains magiques",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre invoque une main magique invisible jusqu'à une portée de 10 m pour une durée de [CHA] minutes. Il peut l'utiliser à distance exactement comme s'il s'agissait de sa propre main. Par son intermédiaire, il peut utiliser une arme de contact, faire les poches de quelqu'un, ouvrir une porte, etc. Cela utilise ses propres actions selon les règles habituelles.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Détection de trésor",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "En se concentrant, le prêtre détermine la direction du trésor le plus proche. Un trésor est un objet ou une somme d'objets dont la valeur dépasse 100 pa (en dessous, ce n'est pas digne de Hellion!). Le prêtre doit se concentrer 1 round de plus et réussir un test de PER difficulté 15 pour déterminer la distance approximative: proche (moins de 20 m), courte (moins de 100 m), moyenne (moins de 1 km), longue (+ de 1 km). La portée maximale est égale à la PER en kilomètres. Si plusieurs trésors sont à portée, le sort détecte toujours le plus proche. Pour Hellion, « un tiens vaut mieux que deux tu l'auras ».",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Agilité héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur d'AGI de +1 et bénéficie d'un *dé bonus* aux tests d'AGI.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests d'AGI"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Passe-muraille",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre peut rendre son corps intangible le temps de passer au travers d'un mur d'une épaisseur maximal de [CHA] mètres. Il ne peut rester immatériel qu'un court instant et reprend corps dès qu'il émerge du mur. Si le mur est trop épais, la capacité ne fonctionne pas.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Hellion",
+    "domainTitle": "Dieu des voleurs et du pillage",
+    "symbolDesc": "une cape",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": [
+      "epee-courte"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-irrion",
+    "name": "VOIE DU DOMAINE : IRRION",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + séminaire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 en\n\n héraldique et à tous les tests sociaux (convaincre, etc.) auprès des membres de la noblesse ou des forces de l'ordre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Cérémonie",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Ce sort permet au prêtre de bénir ses alliés (jusqu'à une personne par niveau) chaque matin, pour peu que chacun d'eux participe de façon sincère à un rituel sacré d'une dizaine de minutes. Chaque bénéficiaire gagne la possibilité de relancer un dé de son choix durant les prochaines 24 h.\n\nAlternativement, un rituel plus long d'environ une heure peut être exécuté pour une cible unique, lors d'une occasion spéciale: passage à la vie d'adulte, fiançailles ou mariage, serment, engagement solennel, vœux, adoubement, ordination, promotion. Le personnage obtient 1 point de chance qu'il pourra utiliser à sa guise dans l'année qui suit sur un test de son choix.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Sceau d'ordre",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre passe un round à prier et place tous ses alliés dans un rayon de 10 m et lui-même sous le sceau de l'ordre pendant [CHA] minutes. Pendant toute cette durée, chacun d'eux peut sacrifier le sceau pour remplacer le résultat d'un d20 par un résultat de 15. Le sceau peut être utilisé après avoir pris connaissance du résultat du dé.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Marque d'Irrion",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "À la suite d'un rituel durant 10 min, le prêtre nomme un meneur dans le groupe d'aventuriers et le marque du sceau d'Irrion pour toute la journée (24 h). Le meneur bénéficie de +1 à tous ses tests. Le prêtre est tenu de suivre les consignes du meneur ou le sort prend fin immédiatement. Le groupe ne peut avoir qu'un seul meneur.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Impact de la foi",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La foi guide parfois la main du prêtre lors de ses combats contre le mal, et lui permet de contrer les effets pervers du hasard. Lors d'une attaque au contact, en action gratuite, il peut à tout moment dépenser 1 PM pour obtenir automatiquement un résultat de 10 au d20, ou 2 PM pour obtenir un résultat de 15. Il peut prendre la décision d'utiliser *Impact de la foi* après avoir pris connaissance du résultat.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Irrion",
+    "domainTitle": "Dieu de l'ordre et de la noblesse",
+    "symbolDesc": "une épée",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": [
+      "epee-longue"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-jeweln",
+    "name": "VOIE DU DOMAINE : JEWELN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + mineur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests d'orientation sous terre ou de géologie.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Vision de terre",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Pendant [CHA] minutes, le prêtre obtient une parfaite représentation mentale de la géométrie du lieu dans un rayon de 10 m autour de lui du moment que ses pieds sont en contact avec le sol. Ce sens remplace la vision dans le noir et fonctionne même s'il est aveuglé. De plus, il détecte la position de toute créature en contact avec le sol, même si celle-ci est cachée ou invisible. Il ne peut pas en déterminer l'apparence, mais en connaît approximativement le poids.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Pioche de Jeweln",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre enchante une arme qu'il touche. Pendant [CHA] minutes, elle inflige le double de DM contre les créatures en pierre ainsi qu'aux structures en pierre.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Créature des souterrains",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre se sent parfaitement à l'aise lorsqu'il est sous terre : il bénéficie de +1 à tous ses tests et\n\n récupère naturellement ses PV (ou ses DR) deux fois plus vite.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Éboulement",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Dans un souterrain, ce sort provoque un violent éboulement sur 5 m de diamètre (portée 20 m). Toute créature prise sous l'éboulement subit 6d4° DM (basés sur le niveau du prêtre), la moitié seulement en réussissant un test d'AGI difficulté 15. Si le boyau fait 3 m de diamètre ou moins, il est de plus complètement obstrué et il faut 2 h pour le dégager (divisé par le nombre de personnes).",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Jeweln",
+    "domainTitle": "Dieu des souterrains et des mineurs",
+    "symbolDesc": "une pioche",
+    "sacredWeapon": "pioche de guerre",
+    "sacredWeaponIds": [
+      "pioche-de-guerre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-linnarre",
+    "name": "VOIE DU DOMAINE : LINNARRÉ",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + marin",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous les tests de natation, de pêche, de navigation ou de manœuvre sur un bateau.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Sens de la mer",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il est à bord d'un navire, le prêtre de Linnarré a toujours l'intuition de la direction de la terre la plus proche, n'est jamais sujet au mal de mer et ajoute son CHA aux PV qu'il récupère chaque fois qu'il dépense 1 DR.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Protection de Linnarré",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Lorsqu'il utilise ce sort, dont l'incantation prend 10 min, le prêtre peut obtenir un des effets suivants, qui s'applique pour une durée de [CHA] heures dans un rayon de [niveau du prêtre] km autour de lui, seulement en mer.\n\n- Changer le sens du vent ou le sens du courant\n- Renforcer ou affaiblir le vent de 1 à 2 niveaux (calme, brise, vent, grand vent, tempétueux, ouragan)\n- Calmer ou grossir la houle de 1 à 2 niveaux (calme, belle, agitée, forte, grosse, énorme)\n\nSi une tempête est d'origine magique, l'effet est réduit au navire que le prêtre protège.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Comme un poisson",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Pendant [CHA] heures, le prêtre est capable de respirer sous l'eau et ne souffre d'aucune pénalité lorsqu'il combat dans l'eau.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Maître des ports",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il est dans un port, le prêtre de Linnarré peut réquisitionner un navire de n'importe quelle taille et son équipage pour une durée égale au niveau du prêtre en jours. Il lui suffit d'en faire la demande à son capitaine, car presque aucun capitaine ne prendrait le risque de refuser. Si cela arrive, le prêtre devra obligatoirement faire un test opposé d'attaque magique contre le capitaine et, en cas de réussite, le prochain voyage du navire se terminera mal... On ne refuse pas impunément les exigences du porte-parole d'une déesse. Notez que, ce faisant, le prêtre ne se fait pas forcément un ami du propriétaire du navire...",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Linnarré",
+    "domainTitle": "Déesse de la mer et des marins",
+    "symbolDesc": "un coquillage",
+    "sacredWeapon": "trident",
+    "sacredWeaponIds": [
+      "lance"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-melenna",
+    "name": "VOIE DU DOMAINE : MÉLENNA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous les tests de survie en forêt.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Ami de la nature",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les animaux n'attaquent pas le prêtre de Mélenna, même s'ils sont affamés, à moins que celui-ci n'attaque le premier. À partir du rang 4, cela concerne aussi les animaux géants et, au rang 5, cela concerne aussi les plantes animées (plantes carnivores, champignons, etc.).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Mur d'épines",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre invoque un mur de buissons denses et épineux de 5 m de haut pour 1 m d'épaisseur pendant [CHA] minutes. Le mur mesure 40 m de long au maximum, ou forme un cercle de 10 m de diamètre autour du prêtre. Franchir ce mur nécessite de réussir 3 tests de FOR difficulté 15 (actions de mouvement), chaque test infligeant 1d4° DM, qu'il soit réussi ou pas.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1 et bénéficie d'un dé bonus aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Allié de la forêt",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Lorsqu'il est dans une forêt, le prêtre invoque un animal, un animal géant ou une plante qui se met à son service pour une durée de [CHA] heures. La créature doit être native de l'environnement où l'invocation a lieu (on ne peut pas invoquer un ours polaire dans une forêt tempérée ou un crocodile dans un ruisseau). Le prêtre peut choisir n'importe quelle créature dont le NC ne dépasse pas la moitié de son niveau (arrondi à l'inférieur). La créature comprend des ordres simples en fonction de son intelligence, et ne sort pas de la forêt où elle a été invoquée. Elle peut se battre pour le prêtre, mais elle tente de fuir si elle perd la moitié de ses PV.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Mélenna",
+    "domainTitle": "Déesse de la forêt et des animaux",
+    "symbolDesc": "un arbre",
+    "sacredWeapon": "arc court ou long",
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-mephistere",
+    "name": "VOIE DU DOMAINE : MÉPHISTÈRE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests de discrétion.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Lire sur les lèvres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre est capable de lire sur les lèvres : en réussissant un test de PER difficulté 10, il est capable de saisir des secrets chuchotés jusqu'à une portée de 20 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Dague d'ombre",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre capture magiquement une ombre, la concentre au creux de sa main et la transforme en une dague d'une consistance fuligineuse pour [CHA] minutes. Avec cette arme, il bénéficie d'un dé bonus en attaque lorsqu'il attaque un adversaire dans le dos et inflige [1d4° + AGI] DM. Il peut lancer la dague, qui réapparaît immédiatement dans sa main. Il peut sacrifier la dague (cela met fin au sort) lors d'une attaque réussie pour doubler les DM (hors dés supplémentaires, tels ceux d'une Attaque sournoise), et forcer la cible vivante à un test de VOL difficulté [10 + CHA du prêtre]. En cas d'échec, elle est ralentie pour 1d4 round.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Perception héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de PER de +1 et bénéficie d'un dé bonus aux tests de PER.",
+        "modifiers": {
+          "stats": {
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Devenir une ombre",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre se transforme en ombre pour [CHA] minutes (son corps disparaît dans sa propre ombre). Ce sort ne peut être lancé si le prêtre se trouve ou entre dans une zone de grand soleil ou dans les ténèbres complètes, et prend automatiquement fin s'il a été lancé auparavant. Sous cette forme, il peut se déplacer le long du sol et des murs (10 m par action de mouvement) et ne peut subir aucun dommage, mais il ne peut utiliser aucune capacité ni interagir avec son environnement. Sa silhouette reste reconnaissable, bien qu'elle se déforme comme une ombre ordinaire selon les surfaces sur lesquelles elle est projetée. Il peut être repéré, mais bénéficie d'un dé bonus à ses tests de discrétion. D'épaisseur nulle, l'ombre peut passer sous les portes et se déplacer sur les surfaces verticales.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Méphistère",
+    "domainTitle": "Dieu de l'ombre et des secrets",
+    "symbolDesc": "un masque",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-mirandia",
+    "name": "VOIE DU DOMAINE : MIRANDIA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + sieste",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, lorsqu'il prend une récupération rapide, il peut faire une courte incursion au pays des songes — plus communément appelée sieste — et relancer les 1 obtenus sur les DR, jusqu'à ce qu'il obtienne un autre résultat que 1.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Sommeil réparateur",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Lorsqu'il bénéficie d'une nuit de sommeil, le prêtre et tous ses alliés qui dorment à moins de 5 m autour de lui gagnent 2 DR au lieu d'un seul. Ils ne peuvent en dépenser qu'un seul, mais récupèrent un nombre de PV égal à sa valeur maximale.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Rêve prémonitoire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Chaque nuit, le prêtre rêve et a une chance sur 1d6 de faire un rêve prémonitoire. Si le joueur obtient un 6 en lançant le dé, le MJ donne un indice, généralement cryptique, sur un événement possible de la journée à venir. De plus, le prêtre bénéficie de +1 en Init., en DEF et à tous ses tests pour la journée à venir.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Sommeil supérieur",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Ce sort a les mêmes effets que *Sommeil réparateur*, mais le rythme de récupération est triplé (3 DR au lieu d'un seul) et les bénéficiaires du sort bénéficient de +1 à tous leurs tests pour les 12 prochaines heures après leur réveil.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Grand rêve prémonitoire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il obtient un résultat de 6 au test de *Rêve prémonitoire*, le joueur relance le dé et, s'il obtient un résultat de 4 à 6, le MJ lui accorde un rêve qui lui donne des indices cryptiques, mais décisifs pour l'aventure en cours. De plus, le prêtre bénéficie de +1 en Init, en DEF et à tous ses tests pour le reste de l'aventure (ces bonus peuvent se cumuler à ceux du rêve prémonitoire classique).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Mirandia",
+    "domainTitle": "Déesse du sommeil et des rêves",
+    "symbolDesc": "une demi-lune",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-mondovael",
+    "name": "VOIE DU DOMAINE : MÖNDOVAËL",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + voyageur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests d'orientation et de progression.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Bottes de Möndovaël",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre enchante une paire de bottes (ou n'importe quel type de chaussures) et celles-ci doublent la vitesse de voyage de son porteur (mais pas la vitesse en scène de combat) pendant la prochaine période de marche.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Marche sur l'eau",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre et jusqu'à [CHA] compagnons ou montures peuvent marcher sur l'eau pendant 1 h. Le sort peut être lancé en action d'attaque si le prêtre n'affecte que lui (et bénéficier de la concentration) ou action limitée s'il doit affecter des compagnons.",
+        "isLimited": true,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Constitution héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1 et bénéficie d'un dé bonus aux tests de CON.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Ami de la nature",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre réduit tous les DM de sources naturelles (feu, froid, chutes, poisons naturels) de 5 points. Lorsqu'il prend une récupération complète à la belle étoile, il récupère 2d4° PV (en plus d'un éventuel DR). Enfin, il reçoit une action de mouvement supplémentaire à chaque round lorsqu'il combat en milieu naturel.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Möndovaël",
+    "domainTitle": "Dieu des nomades et du voyage",
+    "symbolDesc": "une botte",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-morn",
+    "name": "VOIE DU DOMAINE : MORN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + légiste",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests pour déterminer les causes d'un décès ou la durée depuis la mort.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Aux portes de la mort",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Lorsque le prêtre touche une créature vivante à 0 PV, celle-ci est stabilisée et s'endort. Tant qu'on la laisse dormir, elle récupère 1d4° PV par heure, pour un maximum de 8 h. Elle s'éveille immédiatement si elle a récupéré tous ses PV manquants.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Porte des enfers",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Lorsque les PV d'une créature sont réduits à 0 et que le prêtre lance ce sort sur son cadavre avant la fin du round suivant (portée 10 m), son passage dans la mort ouvre les portes des enfers et terrifie tous les alliés du défunt de niveau inférieur ou égal au NC la créature décédée situés à moins de 10 m du cadavre. Cela les empêche d'agir à leur prochain tour si elles ratent un test de VOL difficulté [10 + CHA du prêtre]. Si une créature est soumise à cet effet plusieurs fois durant le même combat, elle obtient un dé bonus pour y résister. Le sort n'affecte pas les créatures non vivantes.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Repose en paix",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre doit lancer ce sort sur un mort-vivant à moins de 10 m et réussir un test opposé d'attaque magique. En cas de réussite contre un mort-vivant sans esprit (squelette, zombie, etc.), la créature s'effondre au sol, privée de l'énergie qui l'animait. Dans le cadre d'un mort-vivant intelligent, celui-ci est affaibli pour le reste du combat s'il est d'un NC inférieur au niveau du prêtre ou seulement pour 1d4 rounds s'il est de niveau supérieur ou égal.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Réincarnation",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Ce sort sert à intercéder auprès de Morn afin qu'il ouvre les portes du passage dans l'au-delà et permette de réincarner l'âme d'un personnage décédé depuis un maximum de un jour par niveau du lanceur de sort. Le prêtre doit toucher le corps ou un objet ayant appartenu au personnage et psalmodier pendant 8 h.\n\nL'âme du personnage est rappelée et se réincarne dans un nouveau corps. Si à ce moment-là, le corps du défunt existe encore, il tombe en poussière et se dissipe dans une bourrasque surnaturelle, tandis que le bruit de l'ouverture d'une lourde porte se fait entendre. Le joueur doit déterminer au hasard le peuple dans lequel son personnage se réincarne (il lance deux d20, consulte la table ci-après et choisit le résultat qu'il préfère). Le personnage s'éveille à la conscience dans un endroit déterminé aléatoirement (ou pas !) par le MJ situé dans un rayon de 10 km autour du lieu de la cérémonie. Il conserve son profil, mais doit revoir la valeur de ses caractéristiques en fonction des modificateurs du nouveau peuple.\n\n**Réincarnation**\n\n- 1: Demi-elfe\n- 2: Demi-orc\n- 3: Elfe haut\n- 4: Elfe sylvain\n- 5: Gnome\n- 6: Halfelin\n- 7: Humain\n- 8: Nain\n- 9: Cambion\n- 10: Demi-ogre\n- 11: Drakonide\n- 12: Elfe des profondeurs\n- 13: Félis\n- 14: Gobelin\n- 15: Lutin\n- 16: Minotaure\n- 17: Nephilim\n- 18: Ophidien\n- 19: Satyre\n- 20: Wolfer",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Morn",
+    "domainTitle": "Dieu de la mort et du passage dans l'au-delà",
+    "symbolDesc": "une faux",
+    "sacredWeapon": "faux",
+    "sacredWeaponIds": [
+      "faux"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-orbis",
+    "name": "VOIE DU DOMAINE : ORBIS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + commerce",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests pour faire du commerce ou évaluer un bien.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Trésor des fous",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre fait apparaître une somme de son choix, jusqu'à 100 fois son niveau en pièces d'argent, en or ou en joyaux. Ce trésor disparaît après [CHA] minutes.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Le prix de la réussite",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre sacrifie à Orbis une somme de son choix, le matin, au moment où il lance ce sort. Pour 10 pa, le prêtre bénéficie d'un *dé bonus* qu'il peut utiliser à tout moment dans la journée qui suit (avant la fin de la prochaine récupération complète). Il peut sacrifier davantage, mais chaque *dé bonus* suivant triple son coût (30 pa le second, 90 pa le troisième, etc.). Le *dé bonus* doit être lancé en même temps que le dé du test (et donc décidé avant de connaître le résultat).\n\nNote d'Orbis: un prêtre assez stupide pour utiliser un trésor des fous pour lancer ce sort subirait un dé malus à toutes ses actions pour la journée entière. Bien entendu, la plupart des novices d'Orbis ont déjà essayé et connaissent le prix à payer...",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Coffre-fort d'Orbis",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Ce sort fait apparaître un coffre-fort dans un mur ou au sol, selon l'endroit touché par le prêtre. Seul le prêtre d'Orbis peut l'ouvrir ou le fermer. Il peut y entreposer des objets (bijoux, or, joyaux, mais pas d'objet singulier plus volumineux qu'une dague) dont la valeur peut s'élever jusqu'à 10000 pa par niveau. Le coffre reste visible et accessible de façon permanente au même endroit (bien qu'il puisse être camouflé sous un tableau ou un tapis par exemple) jusqu'à ce que le prêtre décide de l'invoquer ailleurs en lançant à nouveau ce sort. Le coffre ne possède pas de serrure et ne peut pas être crocheté; seul un autre prêtre d'Orbis (ou un prêtre d'Hellion, mais ne le répétez pas !) de plus haut niveau peut l'ouvrir contre le gré du lanceur de sorts. Si une dissipation de la magie est lancée, le prêtre bénéficie de +10 au test opposé d'attaque magique. Une dissipation réussie répand au sol le contenu du sort.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Touché d'or",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Une fois par jour, le prêtre peut transformer un objet ordinaire en objet de qualité exceptionnelle en le touchant. Un vin ordinaire se transforme en grand cru, une épée rouillée en lame damasquinée, une tunique de lin en robe de soie, etc. La transformation est permanente, mais l'objet dégage une aura d'enchantement et le sort *Dissipation de la magie* lui rend sa valeur initiale. Un seul objet d'un poids inférieur à 10 kg peut être affecté. L'objet ainsi créé augmente sa valeur de 10 à 1000 pa au choix du MJ.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Orbis",
+    "domainTitle": "Dieu du commerce et des marchands",
+    "symbolDesc": "une pièce d'or",
+    "sacredWeapon": "arbalète légère",
+    "sacredWeaponIds": [
+      "arbalete-legere"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-oumaros",
+    "name": "VOIE DU DOMAINE : OUMAROS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + météo",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous les tests pour prédire la météo ou les vents.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Lévitation",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre peut se déplacer verticalement de 5 m par action de mouvement vers le haut ou de 10 m vers le bas pendant [CHA] minutes. Rester en vol stationnaire à la même hauteur demande une action de mouvement.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Foudre mineure",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Ce sort est très similaire au sort de rang 5 de la voie de la foi, mais il invoque un seul éclair sur une cible à une portée de 20 m. Il inflige automatiquement [2d4° + CHA] DM d'électricité.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Monture volante",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Oumaros envoie à son prêtre une monture volante qui se met à son service. Le prêtre peut choisir entre un aigle géant, un pégase, un griffon ou un hippogriffe. La créature comprend des ordres simples et obéit au prêtre. Si elle est tuée, une nouvelle monture se présente au prêtre au niveau suivant. Toutefois, si le prêtre sacrifie trop souvent sa monture, il se pourrait qu'Oumaros attende plus longuement.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Château dans le ciel",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre cible un nuage en vue et invoque un château de conte de fées qui y apparaît pour une durée de [6 + CHA] heures. Il est nécessaire de voler pour atteindre le lieu. Les portes du château s'ouvrent lorsque le prêtre veut y entrer et se referment s'il le souhaite. Il est meublé de façon rustique, mais confortable, et peut accueillir jusqu'à [niveau du prêtre × 10] habitants. Lorsque le sort prend fin, les habitants chutent au sol au ralenti, accompagnés par le nuage qui se dissipe à leur arrivée.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Oumaros",
+    "domainTitle": "Dieu de l'air et des cieux",
+    "symbolDesc": "un nuage",
+    "sacredWeapon": "arc court ou long",
+    "sacredWeaponIds": [
+      "arc-court",
+      "arc-long"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-perinde",
+    "name": "VOIE DU DOMAINE : PERINDÉ",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + pédagogie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests pour interagir avec des enfants ou des jeunes animaux, ou encore pour enseigner.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Soutien",
+        "actionType": "Gratuite",
+        "isSpell": true,
+        "description": "Le prêtre permet à un allié à portée de vue de bénéficier de +5 sur un test effectué à ce round, et il apaise la cible, annulant tout malus ou effet préjudiciable en rapport avec la douleur.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Bénédiction de Perindé",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Lorsque le prêtre dépense un DR durant une récupération, il peut lancer ce sort pour en faire bénéficier tous ses alliés dans un rayon de 5 m autour de lui. Chacun profite d'un DR gratuit auquel il ajoute, comme à l'accoutumée, la moitié de son niveau.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Prendre sur soi",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Une fois par round, en action gratuite, le prêtre peut subir les DM dont est victime un allié à moins de 30 m. Il perd les PV à la place de la victime, mais divise les DM par 2.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Défendre les siens",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'un allié du prêtre tombe à 0 PV, ce dernier bénéficie immédiatement de +2 en attaque, aux DM et en DEF pour le reste du combat. Ce bonus est cumulable si plusieurs alliés perdent connaissance jusqu'à un bonus maximal de +5. Dès que l'allié reprend connaissance, le bonus disparaît.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Perindé",
+    "domainTitle": "Déesse de la fertilité et des mères",
+    "symbolDesc": "une femme enceinte",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-selenne",
+    "name": "VOIE DU DOMAINE : SÉLENNE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + pacifisme",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests destinés à convaincre son auditoire de trouver des solutions non violentes ou pour faire libérer un prisonnier.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Combat à mains nues",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre inflige [1d4 + FOR ou AGI] DM en attaque à mains nues (temporaires ou létaux, au choix). De plus, il ajoute son rang + 1 à tous les tests de manœuvre d'attaque à mains nues. Si vous utilisez les règles des propriétés des armes, n'ajoutez pas en plus le bonus spécifique aux mains nues.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Caresse d'acier",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il inflige des DM temporaires, le prêtre ne retranche pas la FOR de la cible. Il peut infliger des DM temporaires sans pénalité avec n'importe quelle arme contondante et, s'il utilise ses mains nues, il ajoute son rang atteint dans la voie aux DM temporaires infligés aux créatures humanoïdes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Action libre",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Ce sort protège une cible que le prêtre touche de toutes les entraves physiques (chaînes, liens) et de tous les effets magiques qui entravent les mouvements (paralysie, ralentissement, etc.) pendant [CHA du prêtre] minutes. Si la cible était déjà entravée, elle est immédiatement libérée.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Apaisement",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre cible une créature vivante à une portée de 20 m et doit remporter un test opposé d'attaque magique contre elle. En cas de succès, la créature perd toute rage, toute haine en elle, et elle voit le mal qu'elle pourrait faire aux autres avec horreur. En pratique, elle cesse toute action offensive pour une durée de [CHA] minutes, à moins que le prêtre ou ses alliés ne l'attaquent, ou n'attaquent ses propres alliés (ou n'entreprennent des actions qui mettent leur vie en danger). Si la cible est d'un NC supérieur au niveau du prêtre, la durée de l'effet se comptabilise seulement en rounds.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Sélenne",
+    "domainTitle": "Déesse de la paix et de la liberté",
+    "symbolDesc": "un oiseau blanc",
+    "sacredWeapon": "mains nues",
+    "sacredWeaponIds": [
+      "mains-nues"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-solar",
+    "name": "VOIE DU DOMAINE : SOLAR",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + érudition",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests en rapport avec un savoir académique (géographie, histoire, science).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Un phare dans la nuit",
+        "actionType": "Mouvement",
+        "isSpell": true,
+        "description": "Le prêtre brandit son symbole, qui émet une lumière forte dans un rayon de 10 m pendant [CHA] rounds. Dans le noir, tous les alliés à moins de 10 m du symbole bénéficient de +2 en attaque et en DEF tant qu'ils restent dans sa lumière. Le prêtre n'a pas besoin de se concentrer pour\n\n maintenir la lumière, mais cela lui occupe une main (pas de bouclier).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Connaissance divine",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre de Solar peut reproduire une capacité de rang 1 à 2 de n'importe quelle voie d'un profil de *Chroniques Oubliées Fantasy.* Il peut changer de capacité chaque matin, au lever du soleil, en priant pendant une heure.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Intelligence héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur d'INT de +1 et bénéficie d'un dé bonus aux tests d'INT.",
+        "modifiers": {
+          "stats": {
+            "INT": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests d'INT"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Rayon ardent",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "En réussissant un test d'attaque magique contre la DEF d'une cible à une portée de 20 m, le prêtre inflige [4d4° + CHA] DM de feu. Les vampires sont plus particulièrement sensibles à cette attaque et subissent [6d4° + CHA] DM.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Solar",
+    "domainTitle": "Dieu de la lumière et du savoir",
+    "symbolDesc": "le soleil",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-suelle",
+    "name": "VOIE DU DOMAINE : SUËLLE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + séduction",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests de séduction.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Charme de beauté",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "D'un simple baiser (portée : contact), le prêtre infuse le corps de sa cible de la magie divine de Suëlle pendant [CHA du prêtre] heures. Le personnage devient d'une beauté exceptionnelle et bénéficie de +5 à tous ses tests de séduction.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Lien sacré",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre unit deux humanoïdes vivants et volontaires par un lien puissant. Dès lors, ils sont capables de communiquer par télépathie sans limites de portée, mais aussi de se soigner mutuellement en touchant une blessure et en transférant leurs propres points de vie à l'autre (action limitée). Le sort dure 24 h.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Coup de foudre",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "scalingDieTargetIndexed": true,
+        "description": "Le prêtre doit réussir un test opposé d'attaque magique contre une cible humanoïde vivante à une distance maximale de 20 m. S'il l'emporte, la cible est victime d'une violente douleur cardiaque, comme si son cœur venait de s'arrêter en voyant le prêtre : elle subit [1d4° + CHA] DM et est étourdie durant 1 round (le dé évolutif est basé sur le NC de la cible). Désormais, chaque fois qu'elle veut attaquer le prêtre, elle doit réussir un test de VOL difficulté [10 + CHA du prêtre] ou subir 1d4° DM et rater son attaque! Le sort prend immédiatement fin si le prêtre attaque la cible; sinon, sa durée est de [CHA] jours.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Philtre d'amour",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre peut réaliser un philtre d'amour qui nécessite des composants exceptionnels pour une valeur de 1 000 pa et 10 jours de préparation. Le prêtre ne peut toutefois préparer plus d'un philtre d'amour par mois. Lorsqu'une personne boit le philtre, celui-ci met 2d6 rounds à faire effet; ensuite, il rend la victime amoureuse de la première créature humanoïde qu'elle rencontre. La cible est prise d'un amour intense et passionnel, qu'elle fera tout pour assouvir. La durée de l'effet initial est de 24 h, puis la victime peut faire un test de VOL difficulté 15 pour résister au sort et s'apercevoir de l'artificialité de ses sentiments. En cas d'échec, l'effet est permanent, mais il peut encore être dissipé par magie durant la première semaine d'effet.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Suëlle",
+    "domainTitle": "Déesse de la beauté et de l'amour",
+    "symbolDesc": "un cœur",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-trenner",
+    "name": "VOIE DU DOMAINE : TRENNER",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + mémoire",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests destinés à se souvenir de quelque chose ou en rapport avec l'histoire.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Fouiller la mémoire",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Ce sort permet à la cible de se remémorer tous les détails d'un événement dont elle veut se souvenir, même si cela remonte à son enfance. Le personnage peut ainsi se souvenir du nombre de personnes présentes, de leur apparence, etc.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Vision du passé",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre se concentre et obtient une vision d'un événement marquant issu d'un passé lointain (au moins un siècle) qui s'est déroulé sur le lieu où il se trouve. C'est au MJ de choisir cette vision et d'en profiter pour y dissimuler ou non des indices sur l'aventure en cours.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Bulle temporelle",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "Le prêtre crée une bulle hors du temps autour de lui. Toutes les créatures dans une zone de 10 m de diamètre centrée sur le prêtre sont affectées. La bulle hors du temps dure 36 min, soit un peu plus que la durée d'une récupération rapide, tandis qu'en dehors de celle-ci, il ne s'écoule qu'un instant. La paroi de la bulle est semblable à un miroir et reflète ses occupants, leur cachant complètement l'extérieur. Si une créature dans la bulle en sort, cela met immédiatement fin au sort. Les créatures se trouvant dans la bulle ne peuvent interagir avec les êtres et objets se trouvant au-dehors, car pour elles, il ne semble s'écouler qu'un instant. Il n'est pas possible de pénétrer dans la bulle une fois que le sort est lancé.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Passager du temps",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre vieillit dix fois moins vite qu'un individu ordinaire de son espèce. De plus, il peut fermer les yeux et s'endormir pour un mois, un an ou cent ans (selon son choix) sans que le temps n'ait plus de prise sur lui. S'il est blessé (il n'est pas invulnérable), il se réveille immédiatement.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Trenner",
+    "domainTitle": "Dieu du temps et des ancêtres",
+    "symbolDesc": "un sablier",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-tulsadum",
+    "name": "VOIE DU DOMAINE : TULSADÜM",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests de survie dans la jungle et pour grimper aux arbres.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Enfant de la jungle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre n'est pas ralenti par les terrains *difficiles* dans la jungle, et les reptiles d'intelligence animale ne l'attaquent pas, sauf s'il le fait luimême. De plus, il ajoute son rang + 2 aux tests pour résister aux poisons et aux tests de CHA lorsqu'il interagit avec un reptile intelligent (comme un dragon).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Flèche serpent",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre enchante une flèche ordinaire qui prend la forme d'un serpent et la tire dans la même action. La portée de l'arc est doublée et le prêtre bénéficie d'un *dé bonus* au test d'attaque à distance. La flèche inflige [1d4° + CHA] DM, plus 1d4° DM de poison. Juste après avoir blessé la victime, le serpent prend vie et s'enfuit. De plus, si le prêtre utilise une flèche magique, elle inflige +1d4° DM de poison par point de bonus magique au lieu du bonus habituel aux DM (par exemple, une flèche +2 infligera +2d4° DM de poison au lieu de +2 DM), et elle est perdue.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Constitution héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de CON de +1 et bénéficie d'un *dé bonus* aux tests de CON.",
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de CON"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Forme de serpent",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre se transforme en serpent constricteur pendant [1d4° + CHA] minutes. Il adopte toutes les autres caractéristiques du serpent, sauf les PV et le score d'attaque, qui restent les siens. À partir du niveau 12, le prêtre peut se transformer en serpent géant.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Tulsadüm",
+    "domainTitle": "Dieu de la jungle et des reptiles",
+    "symbolDesc": "un serpent qui se mord la queue",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": [
+      "arc-court"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-tyriolith",
+    "name": "VOIE DU DOMAINE : TYRIOLITH",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + courage",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests pour résister à la peur ainsi qu'aux tests effectués pour résister aux pouvoirs de corruption ou de domination",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Arme de feu",
+        "actionType": "Limitée",
+        "isSpell": true,
+        "description": "L'arme du prêtre s'enflamme pour [CHA] minutes et inflige +1d4° DM de feu. Ce sort peut se cumuler au sort Arme de lumière (prêtre, voie de la foi).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Purification des aliments",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre invoque les flammes de Tyriolith sur un repas (convenant au maximum à une personne par rang) et annule les poisons ou les toxines qu'il contient éventuellement. Le repas a toutefois un léger goût de brûlé...",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Force héroïque",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage augmente sa valeur de FOR de +1 et bénéficie d'un dé bonus aux tests de FOR.",
+        "modifiers": {
+          "stats": {
+            "FOR": 1
+          },
+          "situationalNotes": [
+            "Dé bonus aux tests de FOR"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Bûcher de sorcier",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre invoque un brasier qui s'alimente du mana de sa cible. Il doit emporter un test opposé d'attaque magique contre une cible située à une portée de 20 m. Si cette dernière est incapable de lancer un sort ou n'a aucune capacité magique, il ne lui arrive rien. Un lanceur de sorts, en revanche, prend feu et subit 1d4° DM par round pendant un nombre de rounds égal au nombre de sorts ou de capacités magiques qu'il connaît. En plus des DM, si la créature possède des points de mana, elle brûle, perdant chaque round 1 PM de cette façon. Le sort prend fin lorsqu'elle est à court de mana. Toutefois, à la fin de chaque round, la victime peut tenter un test de VOL difficulté 20 (action gratuite) pour mettre fin au sort, la difficulté étant réduite de 1 point après chaque tentative.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Tyriolith",
+    "domainTitle": "Dieu du combat contre le chaos et du feu purificateur",
+    "symbolDesc": "une flamme",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ]
+  },
+  {
+    "id": "voie-du-domaine-vorona",
+    "name": "VOIE DU DOMAINE : VORONA",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Capacité de peuple + légaliste",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre conserve sa capacité de peuple de rang 1. De plus, il ajoute son rang + 2 à tous ses tests pour connaître les règles et lois de la culture dans laquelle il évolue (peu importe le lieu). S'il s'apprête à enfreindre une loi locale, une sorte de sixième sens divin sonne l'alarme.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Parangon de vertu",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre possède une vertu supérieure qui lui confère, une fois par combat, la capacité de lancer un sort avec un résultat maximal aux dés (par exemple, un sort de soins de 2d8+3 aura systématiquement un résultat de 19).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Au nom de la justice",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si le prêtre attaque un individu qu'il sait recherché par la loi du pays où il se trouve (un bandit, un traître, etc.), il bénéficie de +2 en attaque et +1d4° DM contre cette cible. Cette capacité ne fonctionne que dans le pays où l'individu est recherché et seulement sur les créatures humanoïdes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Mur de lame",
+        "actionType": "Attaque",
+        "isSpell": true,
+        "description": "Le prêtre peut créer un mur circulaire de lames tourbillonnantes de 10 m de diamètre pour 4 m de haut autour de lui. Toute créature qui tente de franchir le mur subit [2d4° + CHA] DM et doit réussir un test de FOR difficulté [10 + VOL du prêtre] ou être repoussée. Le sort a une durée de [CHA] minutes.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Sens de la justice",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le prêtre de Vorona n'est jamais *aveuglé* ni *surpris*. Il ne subit aucun malus lorsqu'il doit attaquer une cible, même si elle est invisible ou si on l'a rendu aveugle (ou qu'il est dans le noir). Il ne subit que la moitié des DM des attaques sournoises ou similaires.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "domain",
+    "source": "compagnon",
+    "owner": "Prêtre",
+    "deity": "Vorona",
+    "domainTitle": "Déesse de la justice et de la loi",
+    "symbolDesc": "une balance",
+    "sacredWeapon": "épée longue",
+    "sacredWeaponIds": [
+      "epee-longue"
+    ]
+  }
+]

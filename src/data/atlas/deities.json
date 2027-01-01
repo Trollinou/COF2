@@ -1,0 +1,372 @@
+[
+  {
+    "id": "abalath",
+    "name": "Abalath",
+    "domainTitle": "Dieu des complots et de la vengeance",
+    "symbolDesc": "Une dague",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-universelle",
+      "rank": 3
+    }
+  },
+  {
+    "id": "agag",
+    "name": "Agag",
+    "domainTitle": "Dieu du chaos primordial et des mutations",
+    "symbolDesc": "Un arc-en-ciel",
+    "sacredWeapon": "gourdin",
+    "sacredWeaponIds": [
+      "gourdin"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": null,
+      "rank": 1,
+      "customRank": {
+        "rank": 1,
+        "title": "Sort aléatoire (Agag)",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Chaque jour, le prêtre d'Agag peut lancer un sort de sorcier ou de mage de rang 1 tiré au hasard au d10 en remplacement d'un sort de rang 1 d'une voie de prêtre de son choix.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      }
+    }
+  },
+  {
+    "id": "azazel",
+    "name": "Azazel",
+    "domainTitle": "Dieu de la douleur et de la cruauté",
+    "symbolDesc": "Un fouet",
+    "sacredWeapon": "fléau",
+    "sacredWeaponIds": [
+      "fleau"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-sang",
+      "rank": 1
+    }
+  },
+  {
+    "id": "belzoeth",
+    "name": "Belzoeth",
+    "domainTitle": "Dieu des tombeaux et des morts-vivants",
+    "symbolDesc": "Un crâne",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-outre-tombe",
+      "rank": 3
+    }
+  },
+  {
+    "id": "delia",
+    "name": "Délia",
+    "domainTitle": "Déesse des illusions et des mensonges",
+    "symbolDesc": "Une bouche",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-illusions",
+      "rank": 1
+    }
+  },
+  {
+    "id": "danaelle",
+    "name": "Danaëlle",
+    "domainTitle": "Déesse de la passion et de la jalousie",
+    "symbolDesc": "Des anneaux imbriqués",
+    "sacredWeapon": "arc court",
+    "sacredWeaponIds": [
+      "arc-court"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-seduction",
+      "rank": 3
+    }
+  },
+  {
+    "id": "desdemone",
+    "name": "Desdemone",
+    "domainTitle": "Déesse de l'esclavage et de la servitude",
+    "symbolDesc": "Une chaîne",
+    "sacredWeapon": "fouet",
+    "sacredWeaponIds": [
+      "fouet"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-envouteur",
+      "rank": 1
+    }
+  },
+  {
+    "id": "fydriss",
+    "name": "Fydriss",
+    "domainTitle": "Déesse de la peur et des cauchemars",
+    "symbolDesc": "Un masque grimaçant",
+    "sacredWeapon": "hache",
+    "sacredWeaponIds": [
+      "hache-armes"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-mort",
+      "rank": 4
+    }
+  },
+  {
+    "id": "gehenne",
+    "name": "Géhenne",
+    "domainTitle": "Déesse des cataclysmes et des fléaux",
+    "symbolDesc": "Un éclair",
+    "sacredWeapon": "fléau à deux mains",
+    "sacredWeaponIds": [
+      "fleau-deux-mains"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-animaux",
+      "rank": 3
+    }
+  },
+  {
+    "id": "hybbera",
+    "name": "Hybbèra",
+    "domainTitle": "Déesse de l'indifférence et du froid",
+    "symbolDesc": "Un cristal de glace",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-gel",
+      "rank": 4
+    }
+  },
+  {
+    "id": "khalima",
+    "name": "Khalima",
+    "domainTitle": "Déesse du meurtre et des assassins",
+    "symbolDesc": "Une fiole de poison",
+    "sacredWeapon": "stylet",
+    "sacredWeaponIds": [
+      "stylet"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-assassin",
+      "rank": 2
+    }
+  },
+  {
+    "id": "luceria",
+    "name": "Lucéria",
+    "domainTitle": "Déesse de la noyade et de la rancune",
+    "symbolDesc": "Un calice",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-magie-elementaire",
+      "rank": 1
+    }
+  },
+  {
+    "id": "lucerion",
+    "name": "Lucérion",
+    "domainTitle": "Dieu de la corruption et de la folie",
+    "symbolDesc": "Une corde",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-envouteur",
+      "rank": 3
+    }
+  },
+  {
+    "id": "lugannor",
+    "name": "Lugannor",
+    "domainTitle": "Dieu des montagnes et des géants",
+    "symbolDesc": "Un menhir",
+    "sacredWeapon": "masse à deux mains",
+    "sacredWeaponIds": [
+      "masse-deux-mains"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-perdus",
+      "rank": 3
+    }
+  },
+  {
+    "id": "maedra",
+    "name": "Maëdra",
+    "domainTitle": "Déesse de l'obéissance et des insectes",
+    "symbolDesc": "Une araignée",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-exhumes",
+      "rank": 2
+    }
+  },
+  {
+    "id": "malkoer",
+    "name": "Malkoer",
+    "domainTitle": "Dieu de la maladie et des épidémies",
+    "symbolDesc": "Un rat",
+    "sacredWeapon": "masse",
+    "sacredWeaponIds": [
+      "masse-armes"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-des-arcanes-obscurs",
+      "rank": 3
+    }
+  },
+  {
+    "id": "mephistere",
+    "name": "Méphistère",
+    "domainTitle": "Dieu de l'ombre et des secrets",
+    "symbolDesc": "Un masque",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": "voie-du-domaine-mephistere",
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-assassin",
+      "rank": 1
+    }
+  },
+  {
+    "id": "miesserith",
+    "name": "Miesserith",
+    "domainTitle": "Déesse de la magie noire",
+    "symbolDesc": "La Lune noire",
+    "sacredWeapon": "dague",
+    "sacredWeaponIds": [
+      "dague"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-sombre-magie",
+      "rank": 1
+    }
+  },
+  {
+    "id": "oroax",
+    "name": "Oroax",
+    "domainTitle": "Dieu de la destruction et de la guerre",
+    "symbolDesc": "Une hache ensanglantée",
+    "sacredWeapon": "hache à deux mains",
+    "sacredWeaponIds": [
+      "hache-deux-mains"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-du-pourfendeur",
+      "rank": 2
+    }
+  },
+  {
+    "id": "phobos",
+    "name": "Phobos",
+    "domainTitle": "Dieu de la luxure et des prostituées",
+    "symbolDesc": "Un phallus",
+    "sacredWeapon": "bâton",
+    "sacredWeaponIds": [
+      "baton",
+      "baton-ferre"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-l-invocation",
+      "rank": 2
+    }
+  },
+  {
+    "id": "scrofelias",
+    "name": "Scrofélias",
+    "domainTitle": "Dieu des mutilations et des mendiants",
+    "symbolDesc": "Une main tranchée",
+    "sacredWeapon": "épée courte",
+    "sacredWeaponIds": [
+      "epee-courte"
+    ],
+    "source": "atlas",
+    "alignmentGroup": "evil",
+    "domainPathId": null,
+    "divineAbility": {
+      "sourcePathId": "voie-de-la-brute",
+      "rank": 5
+    }
+  }
+]

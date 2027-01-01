@@ -34,6 +34,59 @@ fn base_character_including_voie_du_mage_requires_no_extension_books() {
 }
 
 #[test]
+fn book_manifest_matches_embedded_rules_database() {
+    let rules = RulesDatabase::global().expect("rules should load");
+    let expected: cof2_core::rules::BookManifest =
+        serde_json::from_str(include_str!("../../../../src/data/book-manifest.json"))
+            .expect("book-manifest.json should parse");
+    let actual = rules.build_book_manifest();
+    assert_eq!(actual, expected);
+
+    for (id, item) in &rules.peoples {
+        assert!(
+            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            "source invalide pour peuple {id}: {:?}",
+            item.source
+        );
+    }
+    for (id, item) in &rules.profiles {
+        assert!(
+            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            "source invalide pour profil {id}: {:?}",
+            item.source
+        );
+    }
+    for (id, item) in &rules.paths {
+        assert!(
+            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            "source invalide pour voie {id}: {:?}",
+            item.source
+        );
+    }
+    for (id, item) in &rules.deities {
+        assert!(
+            matches!(item.source.as_str(), "base" | "atlas" | "compagnon"),
+            "source invalide pour divinité {id}: {:?}",
+            item.source
+        );
+    }
+    for (id, item) in &rules.armors {
+        assert!(
+            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            "source invalide pour armure {id}: {:?}",
+            item.source
+        );
+    }
+    for (id, item) in &rules.weapons {
+        assert!(
+            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            "source invalide pour arme {id}: {:?}",
+            item.source
+        );
+    }
+}
+
+#[test]
 fn detects_each_atlas_feature() {
     let rules = RulesDatabase::global().expect("rules should load");
 

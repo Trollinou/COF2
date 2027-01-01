@@ -2,7 +2,7 @@ use crate::models::{ProfileFamily, StatCode, WeaponCategory, WeaponModifierRule}
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::OnceLock;
 use thiserror::Error;
@@ -360,6 +360,8 @@ pub struct ArmorStatic {
     pub item_type: ArmorItemType,
     pub notes: Option<String>,
     #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
     pub restricted_to_people_ids: Option<Vec<String>>,
     #[serde(default)]
     pub equivalent_armor_id: Option<String>,
@@ -403,6 +405,8 @@ pub struct WeaponStatic {
     pub crit_min: i32,
     #[serde(default)]
     pub max_damage_dice: Option<i32>,
+    #[serde(default)]
+    pub source: Option<String>,
     #[serde(default)]
     pub small_race_replacement_id: Option<String>,
     #[serde(default = "default_hands")]
@@ -896,31 +900,66 @@ impl RulesDatabase {
         self.paths.get(source_path_id)
     }
 
-    /// Charge les données statiques embarquées directement dans le binaire
+    /// Construit le manifeste déterministe associant chaque identifiant d'entité à son livre source.
+    pub fn build_book_manifest(&self) -> BookManifest {
+        let mut peoples = BTreeMap::new();
+        for (id, item) in &self.peoples {
+            peoples.insert(id.clone(), item.source.clone().unwrap_or_default());
+        }
+        let mut profiles = BTreeMap::new();
+        for (id, item) in &self.profiles {
+            profiles.insert(id.clone(), item.source.clone().unwrap_or_default());
+        }
+        let mut paths = BTreeMap::new();
+        for (id, item) in &self.paths {
+            paths.insert(id.clone(), item.source.clone().unwrap_or_default());
+        }
+        let mut deities = BTreeMap::new();
+        for (id, item) in &self.deities {
+            deities.insert(id.clone(), item.source.clone());
+        }
+        let mut armors = BTreeMap::new();
+        for (id, item) in &self.armors {
+            armors.insert(id.clone(), item.source.clone().unwrap_or_default());
+        }
+        let mut weapons = BTreeMap::new();
+        for (id, item) in &self.weapons {
+            weapons.insert(id.clone(), item.source.clone().unwrap_or_default());
+        }
+        BookManifest {
+            books: crate::books::CONTENT_BOOKS
+                .iter()
+                .map(|b| b.id.to_string())
+                .collect(),
+            peoples,
+            profiles,
+            paths,
+            deities,
+            armors,
+            weapons,
+        }
+    }
+
+    /// Charge les données statiques embarquées par packs (`src/data/<livre>/...`).
     pub fn load_embedded() -> Result<Self, RuleError> {
-        let peoples_vec: Vec<PeopleStatic> =
-            serde_json::from_str(include_str!("../../../src/data/peoples.json")).map_err(|e| {
-                RuleError::DatabaseLoad(format!("Erreur parsing peoples.json : {e}"))
-            })?;
-        let profiles_vec: Vec<ProfileStatic> =
-            serde_json::from_str(include_str!("../../../src/data/profiles.json")).map_err(|e| {
-                RuleError::DatabaseLoad(format!("Erreur parsing profiles.json : {e}"))
-            })?;
-        let equipment: EquipmentStatic = serde_json::from_str(include_str!(
-            "../../../src/data/equipment.json"
+        let mut peoples_vec = Vec::new();
+        load_embedded_peoples(&mut peoples_vec)?;
+
+        let mut profiles_vec = Vec::new();
+        load_embedded_profiles(&mut profiles_vec)?;
+
+        let equipment = load_embedded_equipment()?;
+
+        let mut paths_vec = Vec::new();
+        load_embedded_paths(&mut paths_vec)?;
+
+        let tables: TablesStatic = serde_json::from_str(include_str!(
+            "../../../src/data/base/tables.json"
         ))
-        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing equipment.json : {e}")))?;
-        let paths_vec: Vec<PathStatic> =
-            serde_json::from_str(include_str!("../../../src/data/paths.json"))
-                .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing paths.json : {e}")))?;
-        let tables: TablesStatic =
-            serde_json::from_str(include_str!("../../../src/data/tables.json")).map_err(|e| {
-                RuleError::DatabaseLoad(format!("Erreur parsing tables.json : {e}"))
-            })?;
-        let deities_vec: Vec<DeityStatic> =
-            serde_json::from_str(include_str!("../../../src/data/deities.json")).map_err(|e| {
-                RuleError::DatabaseLoad(format!("Erreur parsing deities.json : {e}"))
-            })?;
+        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing base/tables.json : {e}")))?;
+
+        let mut deities_vec = Vec::new();
+        load_embedded_deities(&mut deities_vec)?;
 
         let peoples_order = peoples_vec.iter().map(|p| p.id.clone()).collect();
         let profiles_order = profiles_vec.iter().map(|p| p.id.clone()).collect();
@@ -949,24 +988,20 @@ impl RulesDatabase {
             build_compendium_indexes(&armor_hierarchy, &deities_vec, &paths_vec, &profiles_vec);
         let family_rules = build_family_rules_table(tables.profile_families)?;
 
+        let peoples = collect_unique(peoples_vec, |p| &p.id, "peuple")?;
+        let profiles = collect_unique(profiles_vec, |p| &p.id, "profil")?;
+        let armors = collect_unique(equipment.armors, |a| &a.id, "armure")?;
+        let weapons = collect_unique(equipment.weapons, |w| &w.id, "arme")?;
+        let paths = collect_unique(paths_vec, |p| &p.id, "voie")?;
+        let deities = collect_unique(deities_vec, |d| &d.id, "divinité")?;
+
         Ok(Self {
-            peoples: peoples_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
-            profiles: profiles_vec
-                .into_iter()
-                .map(|p| (p.id.clone(), p))
-                .collect(),
-            armors: equipment
-                .armors
-                .into_iter()
-                .map(|a| (a.id.clone(), a))
-                .collect(),
-            weapons: equipment
-                .weapons
-                .into_iter()
-                .map(|w| (w.id.clone(), w))
-                .collect(),
-            paths: paths_vec.into_iter().map(|p| (p.id.clone(), p)).collect(),
-            deities: deities_vec.into_iter().map(|d| (d.id.clone(), d)).collect(),
+            peoples,
+            profiles,
+            armors,
+            weapons,
+            paths,
+            deities,
             peoples_order,
             profiles_order,
             armors_order,
@@ -1069,4 +1104,229 @@ fn build_family_rules_table(
         mages: take_family(ProfileFamily::Mages, "Mages")?,
         mystiques: take_family(ProfileFamily::Mystiques, "Mystiques")?,
     })
+}
+
+/// Manifeste déterministe associant chaque identifiant d'entité à son livre source (`src/data/book-manifest.json`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BookManifest {
+    pub books: Vec<String>,
+    pub peoples: BTreeMap<String, String>,
+    pub profiles: BTreeMap<String, String>,
+    pub paths: BTreeMap<String, String>,
+    pub deities: BTreeMap<String, String>,
+    pub armors: BTreeMap<String, String>,
+    pub weapons: BTreeMap<String, String>,
+}
+
+fn validate_and_stamp_opt_source(
+    source: &mut Option<String>,
+    book: &str,
+    kind: &str,
+    id: &str,
+) -> Result<(), RuleError> {
+    match source.as_deref() {
+        Some(existing) if !existing.is_empty() && existing != book => {
+            Err(RuleError::DatabaseLoad(format!(
+                "Source incohérente pour {kind} \"{id}\" : \"{existing}\" (attendu \"{book}\")"
+            )))
+        }
+        Some(existing) if !existing.is_empty() => Ok(()),
+        _ => {
+            *source = Some(book.to_string());
+            Ok(())
+        }
+    }
+}
+
+fn validate_and_stamp_source(
+    source: &mut String,
+    book: &str,
+    kind: &str,
+    id: &str,
+) -> Result<(), RuleError> {
+    if !source.is_empty() && source != book {
+        return Err(RuleError::DatabaseLoad(format!(
+            "Source incohérente pour {kind} \"{id}\" : \"{source}\" (attendu \"{book}\")"
+        )));
+    }
+    if source.is_empty() {
+        *source = book.to_string();
+    }
+    Ok(())
+}
+
+fn collect_unique<T>(
+    items: Vec<T>,
+    id_fn: impl Fn(&T) -> &str,
+    kind: &str,
+) -> Result<HashMap<String, T>, RuleError> {
+    let mut map = HashMap::with_capacity(items.len());
+    for item in items {
+        let id = id_fn(&item).to_string();
+        if map.insert(id.clone(), item).is_some() {
+            return Err(RuleError::DatabaseLoad(format!(
+                "Identifiant dupliqué pour {kind} : \"{id}\""
+            )));
+        }
+    }
+    Ok(map)
+}
+
+fn parse_opt_sourced_slice<T: for<'de> Deserialize<'de>>(
+    raw: &str,
+    book: &str,
+    label: &str,
+    kind: &str,
+    out: &mut Vec<T>,
+    mut extract: impl FnMut(&mut T) -> (&str, &mut Option<String>),
+) -> Result<(), RuleError> {
+    let mut items: Vec<T> = serde_json::from_str(raw)
+        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing {label} : {e}")))?;
+    for item in &mut items {
+        let (id, source) = extract(item);
+        let id_owned = id.to_string();
+        validate_and_stamp_opt_source(source, book, kind, &id_owned)?;
+    }
+    out.extend(items);
+    Ok(())
+}
+
+fn load_embedded_peoples(out: &mut Vec<PeopleStatic>) -> Result<(), RuleError> {
+    let packs = [
+        (
+            "base",
+            "base/peoples.json",
+            include_str!("../../../src/data/base/peoples.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/peoples.json",
+            include_str!("../../../src/data/compagnon/peoples.json"),
+        ),
+    ];
+    for (book, label, raw) in packs {
+        parse_opt_sourced_slice(raw, book, label, "peuple", out, |p| (&p.id, &mut p.source))?;
+    }
+    Ok(())
+}
+
+fn load_embedded_profiles(out: &mut Vec<ProfileStatic>) -> Result<(), RuleError> {
+    let packs = [
+        (
+            "base",
+            "base/profiles.json",
+            include_str!("../../../src/data/base/profiles.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/profiles.json",
+            include_str!("../../../src/data/compagnon/profiles.json"),
+        ),
+    ];
+    for (book, label, raw) in packs {
+        parse_opt_sourced_slice(raw, book, label, "profil", out, |p| (&p.id, &mut p.source))?;
+    }
+    Ok(())
+}
+
+fn load_embedded_equipment() -> Result<EquipmentStatic, RuleError> {
+    let mut equipment: EquipmentStatic = serde_json::from_str(include_str!(
+        "../../../src/data/base/equipment.json"
+    ))
+    .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing base/equipment.json : {e}")))?;
+    for armor in &mut equipment.armors {
+        validate_and_stamp_opt_source(&mut armor.source, "base", "armure", &armor.id)?;
+    }
+    for weapon in &mut equipment.weapons {
+        validate_and_stamp_opt_source(&mut weapon.source, "base", "arme", &weapon.id)?;
+    }
+    Ok(equipment)
+}
+
+fn load_embedded_paths(out: &mut Vec<PathStatic>) -> Result<(), RuleError> {
+    let packs = [
+        (
+            "base",
+            "base/paths/racial.json",
+            include_str!("../../../src/data/base/paths/racial.json"),
+        ),
+        (
+            "base",
+            "base/paths/profile.json",
+            include_str!("../../../src/data/base/paths/profile.json"),
+        ),
+        (
+            "base",
+            "base/paths/prestige.json",
+            include_str!("../../../src/data/base/paths/prestige.json"),
+        ),
+        (
+            "base",
+            "base/paths/mage.json",
+            include_str!("../../../src/data/base/paths/mage.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/paths/racial.json",
+            include_str!("../../../src/data/compagnon/paths/racial.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/paths/profile.json",
+            include_str!("../../../src/data/compagnon/paths/profile.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/paths/prestige.json",
+            include_str!("../../../src/data/compagnon/paths/prestige.json"),
+        ),
+        (
+            "compagnon",
+            "compagnon/paths/domain.json",
+            include_str!("../../../src/data/compagnon/paths/domain.json"),
+        ),
+        (
+            "atlas",
+            "atlas/paths/profile.json",
+            include_str!("../../../src/data/atlas/paths/profile.json"),
+        ),
+        (
+            "atlas",
+            "atlas/paths/historical_geo.json",
+            include_str!("../../../src/data/atlas/paths/historical_geo.json"),
+        ),
+        (
+            "atlas",
+            "atlas/paths/historical_pro.json",
+            include_str!("../../../src/data/atlas/paths/historical_pro.json"),
+        ),
+    ];
+    for (book, label, raw) in packs {
+        parse_opt_sourced_slice(raw, book, label, "voie", out, |p| (&p.id, &mut p.source))?;
+    }
+    Ok(())
+}
+
+fn load_embedded_deities(out: &mut Vec<DeityStatic>) -> Result<(), RuleError> {
+    let packs = [
+        (
+            "base",
+            "base/deities.json",
+            include_str!("../../../src/data/base/deities.json"),
+        ),
+        (
+            "atlas",
+            "atlas/deities.json",
+            include_str!("../../../src/data/atlas/deities.json"),
+        ),
+    ];
+    for (book, label, raw) in packs {
+        let mut items: Vec<DeityStatic> = serde_json::from_str(raw)
+            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing {label} : {e}")))?;
+        for item in &mut items {
+            validate_and_stamp_source(&mut item.source, book, "divinité", &item.id)?;
+        }
+        out.extend(items);
+    }
+    Ok(())
 }

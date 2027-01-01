@@ -2,10 +2,11 @@ import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FullDataset } from "./audit";
 import { runFullAudit } from "./audit";
-import { Sidebar, type Category } from "./components/Sidebar";
+import { Sidebar, type BookFilter, type Category } from "./components/Sidebar";
 import { PathForm } from "./components/PathForm";
 import { ProfileForm } from "./components/ProfileForm";
 import { PeopleForm } from "./components/PeopleForm";
+import { DeityForm } from "./components/DeityForm";
 import { EquipmentForm } from "./components/EquipmentForm";
 import { TablesForm } from "./components/TablesForm";
 import { AuditDashboard } from "./components/AuditDashboard";
@@ -18,16 +19,29 @@ import {
   CheckCircle,
   AlertCircle,
   Loader2,
+  Lock,
 } from "lucide-react";
 import type {
+  BookSource,
   PathData,
   ProfileData,
   PeopleData,
+  DeityData,
   ArmorItem,
   WeaponItem,
 } from "../../../src/types/cof2.ts";
 
-type DataFileKey = "paths" | "profiles" | "peoples" | "equipment" | "tables";
+type DataFileKey =
+  "paths" | "profiles" | "peoples" | "deities" | "equipment" | "tables";
+
+function packKey(book: BookSource, fileKey: DataFileKey): string {
+  return `${book}:${fileKey}`;
+}
+
+function parsePackKey(key: string): { book: BookSource; fileKey: DataFileKey } {
+  const [book, fileKey] = key.split(":");
+  return { book: book as BookSource, fileKey: fileKey as DataFileKey };
+}
 
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -40,6 +54,7 @@ export const App: React.FC = () => {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [selectedBook, setSelectedBook] = useState<BookFilter>("all");
   const [currentCategory, setCurrentCategory] = useState<Category>("paths");
   const [selectedId, setSelectedId] = useState<string>("");
   const [search, setSearch] = useState<string>("");
@@ -53,8 +68,8 @@ export const App: React.FC = () => {
   >([]);
   const [loadingBackups, setLoadingBackups] = useState<boolean>(false);
 
-  // Dirty state tracking
-  const [dirtyFiles, setDirtyFiles] = useState<Set<DataFileKey>>(new Set());
+  // Dirty state tracking (per book:fileKey pack)
+  const [dirtyPacks, setDirtyPacks] = useState<Set<string>>(new Set());
 
   // 1. Initial Load
   const loadData = useCallback(async () => {
@@ -89,19 +104,42 @@ export const App: React.FC = () => {
   }, [data]);
 
   // 3. Mark dirty helper
-  const markDirty = (file: DataFileKey) => {
-    setDirtyFiles((prev) => new Set(prev).add(file));
+  const markDirty = (book: BookSource, file: DataFileKey) => {
+    setDirtyPacks((prev) => new Set(prev).add(packKey(book, file)));
   };
 
-  // 4. Save file to server
-  const handleSaveFile = async (fileKey: DataFileKey) => {
+  // 4. Save pack to server
+  const handleSavePack = async (book: BookSource, fileKey: DataFileKey) => {
     if (!data) return;
+    const key = packKey(book, fileKey);
     try {
-      setSavingFile(fileKey);
+      setSavingFile(key);
       setErrorMessage(null);
-      const payload = data[fileKey];
+      let payload: unknown;
+      if (fileKey === "paths") {
+        payload = data.paths.filter((p) => (p.source ?? "base") === book);
+      } else if (fileKey === "profiles") {
+        payload = data.profiles.filter((p) => (p.source ?? "base") === book);
+      } else if (fileKey === "peoples") {
+        payload = data.peoples.filter((p) => (p.source ?? "base") === book);
+      } else if (fileKey === "deities") {
+        payload = data.deities.filter((d) => (d.source ?? "base") === book);
+      } else if (fileKey === "equipment") {
+        const armors = data.equipment.armors.filter(
+          (a) => (a.source ?? "base") === book,
+        );
+        const weapons = data.equipment.weapons.filter(
+          (w) => (w.source ?? "base") === book,
+        );
+        payload =
+          book === "base"
+            ? { ...data.equipment, armors, weapons }
+            : { armors, weapons };
+      } else {
+        payload = data.tables;
+      }
 
-      const res = await fetch(`/api/data/${fileKey}`, {
+      const res = await fetch(`/api/packs/${book}/${fileKey}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -114,28 +152,27 @@ export const App: React.FC = () => {
 
       const resJson = await res.json();
       setSaveMessage(
-        `Fichier ${fileKey}.json enregistré avec succès ! Backup : ${resJson.backup}`,
+        `Pack ${book}/${fileKey} enregistré (+ manifeste régénéré). Backup : ${resJson.backup}`,
       );
       setTimeout(() => setSaveMessage(null), 5000);
 
-      setDirtyFiles((prev) => {
+      setDirtyPacks((prev) => {
         const next = new Set(prev);
-        next.delete(fileKey);
+        next.delete(key);
         return next;
       });
     } catch (err: unknown) {
-      setErrorMessage(
-        `Échec de sauvegarde (${fileKey}): ${getErrorMessage(err)}`,
-      );
+      setErrorMessage(`Échec de sauvegarde (${key}): ${getErrorMessage(err)}`);
     } finally {
       setSavingFile(null);
     }
   };
 
-  // Save all modified files
+  // Save all modified packs
   const handleSaveAll = async () => {
-    for (const f of Array.from(dirtyFiles)) {
-      await handleSaveFile(f);
+    for (const key of Array.from(dirtyPacks)) {
+      const { book, fileKey } = parsePackKey(key);
+      await handleSavePack(book, fileKey);
     }
   };
 
@@ -168,7 +205,7 @@ export const App: React.FC = () => {
       const res = await fetch(`/api/restore/${filename}`, { method: "POST" });
       if (!res.ok) throw new Error("Échec de la restauration");
       await loadData();
-      setDirtyFiles(new Set());
+      setDirtyPacks(new Set());
       setSaveMessage(`Sauvegarde ${filename} restaurée avec succès !`);
       setTimeout(() => setSaveMessage(null), 5000);
       setActiveView("editor");
@@ -181,40 +218,52 @@ export const App: React.FC = () => {
 
   // 6. Delete item
   const handleDeleteCurrent = () => {
-    if (!data || !selectedId) return;
+    if (!data || !selectedId || selectedBook === "all") return;
     if (!confirm(`Confirmer la suppression de "${selectedId}" ?`)) return;
 
     if (currentCategory === "paths") {
+      const target = data.paths.find((p) => p.id === selectedId);
       const next = data.paths.filter((p) => p.id !== selectedId);
       setData({ ...data, paths: next });
-      markDirty("paths");
+      markDirty(target?.source ?? selectedBook, "paths");
       if (next.length > 0) setSelectedId(next[0].id);
     } else if (currentCategory === "profiles") {
+      const target = data.profiles.find((p) => p.id === selectedId);
       const next = data.profiles.filter((p) => p.id !== selectedId);
       setData({ ...data, profiles: next });
-      markDirty("profiles");
+      markDirty(target?.source ?? selectedBook, "profiles");
       if (next.length > 0) setSelectedId(next[0].id);
     } else if (currentCategory === "peoples") {
+      const target = data.peoples.find((p) => p.id === selectedId);
       const next = data.peoples.filter((p) => p.id !== selectedId);
       setData({ ...data, peoples: next });
-      markDirty("peoples");
+      markDirty(target?.source ?? selectedBook, "peoples");
+      if (next.length > 0) setSelectedId(next[0].id);
+    } else if (currentCategory === "deities") {
+      const target = data.deities.find((d) => d.id === selectedId);
+      const next = data.deities.filter((d) => d.id !== selectedId);
+      setData({ ...data, deities: next });
+      markDirty(target?.source ?? selectedBook, "deities");
       if (next.length > 0) setSelectedId(next[0].id);
     } else if (currentCategory === "armors") {
+      const target = data.equipment.armors.find((a) => a.id === selectedId);
       const next = data.equipment.armors.filter((a) => a.id !== selectedId);
       setData({ ...data, equipment: { ...data.equipment, armors: next } });
-      markDirty("equipment");
+      markDirty(target?.source ?? selectedBook, "equipment");
       if (next.length > 0) setSelectedId(next[0].id);
     } else if (currentCategory === "weapons") {
+      const target = data.equipment.weapons.find((w) => w.id === selectedId);
       const next = data.equipment.weapons.filter((w) => w.id !== selectedId);
       setData({ ...data, equipment: { ...data.equipment, weapons: next } });
-      markDirty("equipment");
+      markDirty(target?.source ?? selectedBook, "equipment");
       if (next.length > 0) setSelectedId(next[0].id);
     }
   };
 
   // 7. Add new item
   const handleAddNew = () => {
-    if (!data) return;
+    if (!data || selectedBook === "all") return;
+    const book = selectedBook;
     const newId = `nouveau-${Date.now().toString(36)}`;
 
     if (currentCategory === "paths") {
@@ -222,7 +271,7 @@ export const App: React.FC = () => {
         id: newId,
         name: "Nouvelle Voie",
         type: "profile",
-        source: "base",
+        source: book,
         ranks: [1, 2, 3, 4, 5].map((r) => ({
           rank: r,
           title: `Capacité ${r}`,
@@ -233,13 +282,13 @@ export const App: React.FC = () => {
       };
       setData({ ...data, paths: [newPath, ...data.paths] });
       setSelectedId(newId);
-      markDirty("paths");
+      markDirty(book, "paths");
     } else if (currentCategory === "profiles") {
       const newProfile: ProfileData = {
         id: newId,
         name: "Nouveau Profil",
         family: "Combattants",
-        source: "base",
+        source: book,
         tagline: "",
         primaryStats: ["FOR", "CON"],
         description: "",
@@ -249,12 +298,12 @@ export const App: React.FC = () => {
       };
       setData({ ...data, profiles: [newProfile, ...data.profiles] });
       setSelectedId(newId);
-      markDirty("profiles");
+      markDirty(book, "profiles");
     } else if (currentCategory === "peoples") {
       const newPeople: PeopleData = {
         id: newId,
         name: "Nouveau Peuple",
-        source: "base",
+        source: book,
         description: "",
         reperes: "",
         startingAge: "18 ans",
@@ -268,7 +317,23 @@ export const App: React.FC = () => {
       };
       setData({ ...data, peoples: [newPeople, ...data.peoples] });
       setSelectedId(newId);
-      markDirty("peoples");
+      markDirty(book, "peoples");
+    } else if (currentCategory === "deities") {
+      const newDeity: DeityData = {
+        id: newId,
+        name: "Nouvelle Divinité",
+        source: book,
+        alignmentGroup: book === "atlas" ? "evil" : "protective",
+        domainTitle: "",
+        symbolDesc: "",
+        sacredWeapon: "",
+        sacredWeaponIds: [],
+        domainPathId: null,
+        divineAbility: { sourcePathId: null, rank: 1 },
+      };
+      setData({ ...data, deities: [newDeity, ...data.deities] });
+      setSelectedId(newId);
+      markDirty(book, "deities");
     } else if (currentCategory === "armors") {
       const newArmor: ArmorItem = {
         id: newId,
@@ -277,6 +342,7 @@ export const App: React.FC = () => {
         maxAgi: null,
         price: "10 pa",
         type: "armor",
+        source: book,
       };
       setData({
         ...data,
@@ -286,7 +352,7 @@ export const App: React.FC = () => {
         },
       });
       setSelectedId(newId);
-      markDirty("equipment");
+      markDirty(book, "equipment");
     } else if (currentCategory === "weapons") {
       const newWeapon: WeaponItem = {
         id: newId,
@@ -300,6 +366,7 @@ export const App: React.FC = () => {
         hands: 1,
         tags: [],
         notes: "",
+        source: book,
       };
       setData({
         ...data,
@@ -309,18 +376,35 @@ export const App: React.FC = () => {
         },
       });
       setSelectedId(newId);
-      markDirty("equipment");
+      markDirty(book, "equipment");
     }
   };
 
-  // Helper counts
+  // Filtered by selected book helper
+  const matchesBook = useCallback(
+    (source?: string) =>
+      selectedBook === "all" || (source ?? "base") === selectedBook,
+    [selectedBook],
+  );
+
+  // Helper counts (scoped to selected book)
   const counts: Record<Category, number> = {
-    paths: data?.paths?.length || 0,
-    profiles: data?.profiles?.length || 0,
-    peoples: data?.peoples?.length || 0,
-    armors: data?.equipment?.armors?.length || 0,
-    weapons: data?.equipment?.weapons?.length || 0,
-    tables: data?.tables ? Object.keys(data.tables).length : 0,
+    paths: (data?.paths || []).filter((x) => matchesBook(x.source)).length,
+    profiles: (data?.profiles || []).filter((x) => matchesBook(x.source))
+      .length,
+    peoples: (data?.peoples || []).filter((x) => matchesBook(x.source)).length,
+    deities: (data?.deities || []).filter((x) => matchesBook(x.source)).length,
+    armors: (data?.equipment?.armors || []).filter((x) => matchesBook(x.source))
+      .length,
+    weapons: (data?.equipment?.weapons || []).filter((x) =>
+      matchesBook(x.source),
+    ).length,
+    tables:
+      selectedBook === "all" || selectedBook === "base"
+        ? data?.tables
+          ? Object.keys(data.tables).length
+          : 0
+        : 0,
   };
 
   // Filtered sidebar items
@@ -329,19 +413,19 @@ export const App: React.FC = () => {
     const q = search.toLowerCase().trim();
 
     if (currentCategory === "paths") {
-      const sourceLabels: Record<"base" | "compagnon" | "atlas", string> = {
+      const sourceLabels: Record<BookSource, string> = {
         base: "Base",
         compagnon: "Compagnon",
         atlas: "Atlas",
       };
-      const sourceSearchTerms: Record<"base" | "compagnon" | "atlas", string> =
-        {
-          base: "livre de base",
-          compagnon: "compagnon",
-          atlas: "atlas d'osgild",
-        };
+      const sourceSearchTerms: Record<BookSource, string> = {
+        base: "livre de base",
+        compagnon: "compagnon",
+        atlas: "atlas d'osgild",
+      };
       return (data.paths || [])
         .filter((p) => {
+          if (!matchesBook(p.source)) return false;
           if (!q) return true;
           const src = p.source || "base";
           return (
@@ -370,14 +454,15 @@ export const App: React.FC = () => {
       return (data.profiles || [])
         .filter(
           (p) =>
-            !q ||
-            p.name.toLowerCase().includes(q) ||
-            p.id.toLowerCase().includes(q),
+            matchesBook(p.source) &&
+            (!q ||
+              p.name.toLowerCase().includes(q) ||
+              p.id.toLowerCase().includes(q)),
         )
         .map((p) => ({
           id: p.id,
           name: p.name,
-          subtitle: `${p.family ?? "Au choix"}${p.source === "compagnon" ? " • Compagnon" : ""}`,
+          subtitle: `${p.family ?? "Au choix"} • ${p.source}`,
           badge: p.family ? (profileFamilies?.[p.family]?.hd ?? "—") : "var.",
         }));
     }
@@ -385,9 +470,10 @@ export const App: React.FC = () => {
       return (data.peoples || [])
         .filter(
           (p) =>
-            !q ||
-            p.name.toLowerCase().includes(q) ||
-            p.id.toLowerCase().includes(q),
+            matchesBook(p.source) &&
+            (!q ||
+              p.name.toLowerCase().includes(q) ||
+              p.id.toLowerCase().includes(q)),
         )
         .map((p) => ({
           id: p.id,
@@ -396,13 +482,31 @@ export const App: React.FC = () => {
           badge: p.source,
         }));
     }
+    if (currentCategory === "deities") {
+      return (data.deities || [])
+        .filter(
+          (d) =>
+            matchesBook(d.source) &&
+            (!q ||
+              d.name.toLowerCase().includes(q) ||
+              d.id.toLowerCase().includes(q) ||
+              d.domainTitle.toLowerCase().includes(q)),
+        )
+        .map((d) => ({
+          id: d.id,
+          name: d.name,
+          subtitle: `${d.alignmentGroup === "evil" ? "Maléfique/discrète" : "Protectrice"} • ${d.source}`,
+          badge: d.source,
+        }));
+    }
     if (currentCategory === "armors") {
       return (data.equipment?.armors || [])
         .filter(
           (a) =>
-            !q ||
-            a.name.toLowerCase().includes(q) ||
-            a.id.toLowerCase().includes(q),
+            matchesBook(a.source) &&
+            (!q ||
+              a.name.toLowerCase().includes(q) ||
+              a.id.toLowerCase().includes(q)),
         )
         .map((a) => ({
           id: a.id,
@@ -415,9 +519,10 @@ export const App: React.FC = () => {
       return (data.equipment?.weapons || [])
         .filter(
           (w) =>
-            !q ||
-            w.name.toLowerCase().includes(q) ||
-            w.id.toLowerCase().includes(q),
+            matchesBook(w.source) &&
+            (!q ||
+              w.name.toLowerCase().includes(q) ||
+              w.id.toLowerCase().includes(q)),
         )
         .map((w) => ({
           id: w.id,
@@ -427,17 +532,18 @@ export const App: React.FC = () => {
         }));
     }
     if (currentCategory === "tables") {
+      if (selectedBook !== "all" && selectedBook !== "base") return [];
       return [
         {
           id: "tables-root",
-          name: "tables.json",
+          name: "base/tables.json",
           subtitle: "Tables de référence globales",
           badge: "JSON",
         },
       ];
     }
     return [];
-  }, [data, currentCategory, search]);
+  }, [data, currentCategory, search, matchesBook, selectedBook]);
 
   if (loading && !data) {
     return (
@@ -526,7 +632,7 @@ export const App: React.FC = () => {
             <span>Sauvegardes</span>
           </button>
 
-          {dirtyFiles.size > 0 && (
+          {dirtyPacks.size > 0 && (
             <button
               type="button"
               onClick={handleSaveAll}
@@ -538,7 +644,7 @@ export const App: React.FC = () => {
               ) : (
                 <Save className="w-3.5 h-3.5" />
               )}
-              <span>Sauvegarder ({dirtyFiles.size})</span>
+              <span>Sauvegarder ({dirtyPacks.size})</span>
             </button>
           )}
         </div>
@@ -548,22 +654,33 @@ export const App: React.FC = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <Sidebar
+          selectedBook={selectedBook}
+          onSelectBook={(book) => {
+            setSelectedBook(book);
+            setActiveView("editor");
+          }}
           currentCategory={currentCategory}
           onSelectCategory={(cat) => {
             setCurrentCategory(cat);
             setActiveView("editor");
             const items =
               cat === "paths"
-                ? data.paths
+                ? data.paths.filter((x) => matchesBook(x.source))
                 : cat === "profiles"
-                  ? data.profiles
+                  ? data.profiles.filter((x) => matchesBook(x.source))
                   : cat === "peoples"
-                    ? data.peoples
-                    : cat === "armors"
-                      ? data.equipment.armors
-                      : cat === "weapons"
-                        ? data.equipment.weapons
-                        : [];
+                    ? data.peoples.filter((x) => matchesBook(x.source))
+                    : cat === "deities"
+                      ? data.deities.filter((x) => matchesBook(x.source))
+                      : cat === "armors"
+                        ? data.equipment.armors.filter((x) =>
+                            matchesBook(x.source),
+                          )
+                        : cat === "weapons"
+                          ? data.equipment.weapons.filter((x) =>
+                              matchesBook(x.source),
+                            )
+                          : [];
             if (items && items.length > 0) setSelectedId(items[0].id);
           }}
           items={sidebarItems}
@@ -655,151 +772,269 @@ export const App: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="space-y-4">
-              {/* Header of the Form */}
-              <div className="flex items-center justify-between border-b border-stone-800 pb-3 max-w-4xl">
-                <div className="text-xs text-stone-400">
-                  Édition en direct • Fichier :{" "}
-                  <span className="text-amber-400 font-mono">
-                    {currentCategory === "armors" ||
-                    currentCategory === "weapons"
-                      ? "equipment.json"
-                      : `${currentCategory}.json`}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {currentCategory !== "tables" && (
-                    <button
-                      type="button"
-                      onClick={handleDeleteCurrent}
-                      className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded-sm transition-colors"
-                      title="Supprimer cet élément"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Supprimer
-                    </button>
+            (() => {
+              const fileKey: DataFileKey =
+                currentCategory === "armors" || currentCategory === "weapons"
+                  ? "equipment"
+                  : currentCategory;
+              const isReadOnly = selectedBook === "all";
+              const activeItemBook: BookSource =
+                selectedBook !== "all"
+                  ? selectedBook
+                  : currentCategory === "paths"
+                    ? ((data.paths.find((p) => p.id === selectedId)?.source ??
+                        "base") as BookSource)
+                    : currentCategory === "profiles"
+                      ? (data.profiles.find((p) => p.id === selectedId)
+                          ?.source ?? "base")
+                      : currentCategory === "peoples"
+                        ? (data.peoples.find((p) => p.id === selectedId)
+                            ?.source ?? "base")
+                        : currentCategory === "deities"
+                          ? (data.deities.find((d) => d.id === selectedId)
+                              ?.source ?? "base")
+                          : currentCategory === "armors"
+                            ? (data.equipment.armors.find(
+                                (a) => a.id === selectedId,
+                              )?.source ?? "base")
+                            : currentCategory === "weapons"
+                              ? (data.equipment.weapons.find(
+                                  (w) => w.id === selectedId,
+                                )?.source ?? "base")
+                              : "base";
+              const pathLabel =
+                currentCategory === "paths"
+                  ? `${activeItemBook}/paths/<type>.json`
+                  : `${activeItemBook}/${fileKey}.json`;
+
+              return (
+                <div className="space-y-4">
+                  {/* Read-only banner in "all" mode */}
+                  {isReadOnly && (
+                    <div className="max-w-4xl flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg bg-stone-900 border border-stone-700 text-xs text-stone-300">
+                      <span className="flex items-center gap-2">
+                        <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        Vue globale en lecture seule (sélectionnez un livre pour
+                        éditer ou auditer librement).
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBook(activeItemBook)}
+                        className="px-2.5 py-1 rounded-sm bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold shrink-0"
+                      >
+                        Éditer dans {activeItemBook}
+                      </button>
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const fileKey: DataFileKey =
-                        currentCategory === "armors" ||
-                        currentCategory === "weapons"
-                          ? "equipment"
-                          : currentCategory;
-                      void handleSaveFile(fileKey);
-                    }}
-                    disabled={savingFile !== null}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded-sm transition-colors disabled:opacity-50"
+
+                  {/* Header of the Form */}
+                  <div className="flex items-center justify-between border-b border-stone-800 pb-3 max-w-4xl">
+                    <div className="text-xs text-stone-400">
+                      {isReadOnly ? "Lecture" : "Édition en direct"} • Pack :{" "}
+                      <span className="text-amber-400 font-mono">
+                        src/data/{pathLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {!isReadOnly && currentCategory !== "tables" && (
+                        <button
+                          type="button"
+                          onClick={handleDeleteCurrent}
+                          className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded-sm transition-colors"
+                          title="Supprimer cet élément"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Supprimer
+                        </button>
+                      )}
+                      {!isReadOnly &&
+                        (currentCategory !== "tables" ||
+                          selectedBook === "base") && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void handleSavePack(selectedBook, fileKey);
+                            }}
+                            disabled={savingFile !== null}
+                            className="flex items-center gap-1.5 px-3 py-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs rounded-sm transition-colors disabled:opacity-50"
+                          >
+                            {savingFile ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Save className="w-3.5 h-3.5" />
+                            )}
+                            Enregistrer ce pack
+                          </button>
+                        )}
+                    </div>
+                  </div>
+
+                  {/* Form Renderers */}
+                  <fieldset
+                    disabled={isReadOnly}
+                    className={
+                      isReadOnly
+                        ? "opacity-90 pointer-events-none select-text"
+                        : ""
+                    }
                   >
-                    {savingFile ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Save className="w-3.5 h-3.5" />
+                    {currentCategory === "paths" &&
+                      (() => {
+                        const scoped = data.paths.filter((p) =>
+                          matchesBook(p.source),
+                        );
+                        const currentPath =
+                          scoped.find((p) => p.id === selectedId) || scoped[0];
+                        if (!currentPath) return null;
+                        return (
+                          <PathForm
+                            path={currentPath}
+                            allWeapons={data.equipment.weapons}
+                            onChange={(updated) => {
+                              const prevBook = currentPath.source ?? "base";
+                              const nextBook = updated.source ?? prevBook;
+                              const next = data.paths.map((p) =>
+                                p.id === currentPath.id ? updated : p,
+                              );
+                              setData({ ...data, paths: next });
+                              if (updated.id !== currentPath.id)
+                                setSelectedId(updated.id);
+                              markDirty(prevBook, "paths");
+                              if (nextBook !== prevBook)
+                                markDirty(nextBook, "paths");
+                            }}
+                          />
+                        );
+                      })()}
+
+                    {currentCategory === "profiles" &&
+                      (() => {
+                        const scoped = data.profiles.filter((p) =>
+                          matchesBook(p.source),
+                        );
+                        const currentProfile =
+                          scoped.find((p) => p.id === selectedId) || scoped[0];
+                        if (!currentProfile) return null;
+                        return (
+                          <ProfileForm
+                            profile={currentProfile}
+                            allPaths={data.paths}
+                            allArmors={data.equipment.armors}
+                            allWeapons={data.equipment.weapons}
+                            onChange={(updated) => {
+                              const prevBook = currentProfile.source ?? "base";
+                              const nextBook = updated.source ?? prevBook;
+                              const next = data.profiles.map((p) =>
+                                p.id === currentProfile.id ? updated : p,
+                              );
+                              setData({ ...data, profiles: next });
+                              if (updated.id !== currentProfile.id)
+                                setSelectedId(updated.id);
+                              markDirty(prevBook, "profiles");
+                              if (nextBook !== prevBook)
+                                markDirty(nextBook, "profiles");
+                            }}
+                          />
+                        );
+                      })()}
+
+                    {currentCategory === "peoples" &&
+                      (() => {
+                        const scoped = data.peoples.filter((p) =>
+                          matchesBook(p.source),
+                        );
+                        const currentPeople =
+                          scoped.find((p) => p.id === selectedId) || scoped[0];
+                        if (!currentPeople) return null;
+                        return (
+                          <PeopleForm
+                            people={currentPeople}
+                            allPaths={data.paths}
+                            allArmors={data.equipment.armors}
+                            allWeapons={data.equipment.weapons}
+                            onChange={(updated) => {
+                              const prevBook = currentPeople.source ?? "base";
+                              const nextBook = updated.source ?? prevBook;
+                              const next = data.peoples.map((p) =>
+                                p.id === currentPeople.id ? updated : p,
+                              );
+                              setData({ ...data, peoples: next });
+                              if (updated.id !== currentPeople.id)
+                                setSelectedId(updated.id);
+                              markDirty(prevBook, "peoples");
+                              if (nextBook !== prevBook)
+                                markDirty(nextBook, "peoples");
+                            }}
+                          />
+                        );
+                      })()}
+
+                    {currentCategory === "deities" &&
+                      (() => {
+                        const scoped = data.deities.filter((d) =>
+                          matchesBook(d.source),
+                        );
+                        const currentDeity =
+                          scoped.find((d) => d.id === selectedId) || scoped[0];
+                        if (!currentDeity) return null;
+                        return (
+                          <DeityForm
+                            deity={currentDeity}
+                            allPaths={data.paths}
+                            allWeapons={data.equipment.weapons}
+                            onChange={(updated) => {
+                              const prevBook = currentDeity.source ?? "base";
+                              const nextBook = updated.source ?? prevBook;
+                              const next = data.deities.map((d) =>
+                                d.id === currentDeity.id ? updated : d,
+                              );
+                              setData({ ...data, deities: next });
+                              if (updated.id !== currentDeity.id)
+                                setSelectedId(updated.id);
+                              markDirty(prevBook, "deities");
+                              if (nextBook !== prevBook)
+                                markDirty(nextBook, "deities");
+                            }}
+                          />
+                        );
+                      })()}
+
+                    {(currentCategory === "armors" ||
+                      currentCategory === "weapons") && (
+                      <EquipmentForm
+                        equipment={data.equipment}
+                        selectedSubId={selectedId}
+                        selectedSubType={
+                          currentCategory === "armors" ? "armor" : "weapon"
+                        }
+                        onChange={(updated) => {
+                          setData({ ...data, equipment: updated });
+                          markDirty(
+                            selectedBook === "all" ? "base" : selectedBook,
+                            "equipment",
+                          );
+                        }}
+                      />
                     )}
-                    Enregistrer ce fichier
-                  </button>
+
+                    {currentCategory === "tables" &&
+                      (selectedBook === "all" || selectedBook === "base" ? (
+                        <TablesForm
+                          tables={data.tables}
+                          onChange={(updated) => {
+                            setData({ ...data, tables: updated });
+                            markDirty("base", "tables");
+                          }}
+                        />
+                      ) : (
+                        <div className="max-w-4xl p-6 rounded-xl border border-stone-800 bg-stone-900/40 text-xs text-stone-400">
+                          Les tables de référence globales appartiennent au
+                          livre <span className="font-mono">base</span>.
+                        </div>
+                      ))}
+                  </fieldset>
                 </div>
-              </div>
-
-              {/* Form Renderers */}
-              {currentCategory === "paths" &&
-                (() => {
-                  const currentPath =
-                    data.paths.find((p) => p.id === selectedId) ||
-                    data.paths[0];
-                  if (!currentPath) return null;
-                  return (
-                    <PathForm
-                      path={currentPath}
-                      allWeapons={data.equipment.weapons}
-                      onChange={(updated) => {
-                        const next = data.paths.map((p) =>
-                          p.id === currentPath.id ? updated : p,
-                        );
-                        setData({ ...data, paths: next });
-                        if (updated.id !== currentPath.id)
-                          setSelectedId(updated.id);
-                        markDirty("paths");
-                      }}
-                    />
-                  );
-                })()}
-
-              {currentCategory === "profiles" &&
-                (() => {
-                  const currentProfile =
-                    data.profiles.find((p) => p.id === selectedId) ||
-                    data.profiles[0];
-                  if (!currentProfile) return null;
-                  return (
-                    <ProfileForm
-                      profile={currentProfile}
-                      allPaths={data.paths}
-                      allArmors={data.equipment.armors}
-                      allWeapons={data.equipment.weapons}
-                      onChange={(updated) => {
-                        const next = data.profiles.map((p) =>
-                          p.id === currentProfile.id ? updated : p,
-                        );
-                        setData({ ...data, profiles: next });
-                        if (updated.id !== currentProfile.id)
-                          setSelectedId(updated.id);
-                        markDirty("profiles");
-                      }}
-                    />
-                  );
-                })()}
-
-              {currentCategory === "peoples" &&
-                (() => {
-                  const currentPeople =
-                    data.peoples.find((p) => p.id === selectedId) ||
-                    data.peoples[0];
-                  if (!currentPeople) return null;
-                  return (
-                    <PeopleForm
-                      people={currentPeople}
-                      allPaths={data.paths}
-                      allArmors={data.equipment.armors}
-                      allWeapons={data.equipment.weapons}
-                      onChange={(updated) => {
-                        const next = data.peoples.map((p) =>
-                          p.id === currentPeople.id ? updated : p,
-                        );
-                        setData({ ...data, peoples: next });
-                        if (updated.id !== currentPeople.id)
-                          setSelectedId(updated.id);
-                        markDirty("peoples");
-                      }}
-                    />
-                  );
-                })()}
-
-              {(currentCategory === "armors" ||
-                currentCategory === "weapons") && (
-                <EquipmentForm
-                  equipment={data.equipment}
-                  selectedSubId={selectedId}
-                  selectedSubType={
-                    currentCategory === "armors" ? "armor" : "weapon"
-                  }
-                  onChange={(updated) => {
-                    setData({ ...data, equipment: updated });
-                    markDirty("equipment");
-                  }}
-                />
-              )}
-
-              {currentCategory === "tables" && (
-                <TablesForm
-                  tables={data.tables}
-                  onChange={(updated) => {
-                    setData({ ...data, tables: updated });
-                    markDirty("tables");
-                  }}
-                />
-              )}
-            </div>
+              );
+            })()
           )}
         </main>
       </div>

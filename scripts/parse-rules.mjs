@@ -388,14 +388,38 @@ for (const [profKey, pConf] of Object.entries(PROFILES_CONFIG)) {
 
 console.log(`Parsed ${parsedProfiles.length} profiles and ${allPaths.length} paths.`);
 
-// Write out JSON
+// Write out JSON organized into per-book packs (src/data/<book>/...)
 const outDir = path.resolve(__dirname, '../src/data');
-if (!fs.existsSync(outDir)) {
-  fs.mkdirSync(outDir, { recursive: true });
+const writeJson = (filePath, value) => {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, 'utf-8');
+};
+
+const groupByBook = (items) => {
+  const byBook = new Map();
+  for (const item of items) {
+    const book = item.source || 'base';
+    if (!byBook.has(book)) byBook.set(book, []);
+    byBook.get(book).push(item);
+  }
+  return byBook;
+};
+
+for (const [book, items] of groupByBook(parsedPeoples)) {
+  writeJson(path.join(outDir, book, 'peoples.json'), items);
+}
+for (const [book, items] of groupByBook(parsedProfiles)) {
+  writeJson(path.join(outDir, book, 'profiles.json'), items);
+}
+for (const [book, items] of groupByBook(allPaths)) {
+  const byType = new Map();
+  for (const item of items) {
+    if (!byType.has(item.type)) byType.set(item.type, []);
+    byType.get(item.type).push(item);
+  }
+  for (const [type, typeItems] of byType) {
+    writeJson(path.join(outDir, book, 'paths', `${type}.json`), typeItems);
+  }
 }
 
-fs.writeFileSync(path.join(outDir, 'peoples.json'), JSON.stringify(parsedPeoples, null, 2), 'utf-8');
-fs.writeFileSync(path.join(outDir, 'profiles.json'), JSON.stringify(parsedProfiles, null, 2), 'utf-8');
-fs.writeFileSync(path.join(outDir, 'paths.json'), JSON.stringify(allPaths, null, 2), 'utf-8');
-
-console.log('Successfully written data files to src/data!');
+console.log('Successfully written pack data files to src/data/<book>/!');

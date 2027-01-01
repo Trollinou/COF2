@@ -16,9 +16,9 @@ export type {
 
 export type AbilityRef = AcquiredAbility;
 
-export type BookSource = "base" | "compagnon";
+export type BookSource = "base" | "compagnon" | "atlas";
 
-export type PathSource = BookSource | "atlas";
+export type PathSource = BookSource;
 
 export type WeaponTag =
   | "legere"

@@ -1,0 +1,1792 @@
+[
+  {
+    "id": "voie-du-demi-elfe",
+    "name": "VOIE DU DEMI-ELFE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Héritages",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Pour un demi-elfe, l'obscurité de la nuit sous la lumière des étoiles est considérée comme de la pénombre jusqu'à une distance de 20 m. De plus, le demi-elfe choisit deux domaines associés à son origine (voir les humains) et bénéficie de +3 sur les tests en rapport avec cette origine.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Nomade",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi-elfe n'est jamais vraiment chez lui, ni chez les humains ni chez les elfes, aussi développe-t-il le sens du voyage. Il obtient au choix la capacité Survie (rôdeur, voie de la survie) ou la capacité Éclectique (barde, voie du vagabond ; le bonus passe à +2 au rang 4 de cette voie).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Capacité d'apprentissage",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Confronté dès son enfance à un héritage multiple et à de grandes différences culturelles, le demi-elfe devient capable de s'adapter et d'apprendre plus vite que les autres. Il augmente la valeur de son dé évolutif d'une catégorie : jusqu'au niveau 5, il obtient le d6 au lieu du d4 ; et il obtient le d8 au niveau 6. Lorsqu'il doit obtenir le d12 (au niveau 15), il passe à 2d6.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "scalingDieStep",
+              "flat": 1,
+              "note": "Capacité d'apprentissage"
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Sang féerique",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Selon son ascendance, le demi-elfe peut choisir un sort d'ensorceleur (ascendance elfe haut) ou de druide (ascendance elfe sylvain) de rang 1 à 3. Il peut le lancer en armure sans pénalité, mais il ne reçoit pas de PM pour ce sort. Il peut le lancer 3 fois par jour s'il est de rang 1, 2 fois par jour s'il est de rang 2 et une seule fois par jour s'il est de rang 3. Si le personnage est lanceur de sorts, il peut aussi le lancer en dépensant des PM (en plus des incantations gratuites) s'il respecte la limitation d'armure.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "grantsMana": false
+      },
+      {
+        "rank": 5,
+        "title": "Empathie fantastique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La nature multiculturelle du demi-elfe le rend incroyablement sensible à son environnement : il augmente ses valeurs de PER et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "CHA": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Demi-elfe"
+  },
+  {
+    "id": "voie-de-l-ame-forgee",
+    "name": "VOIE DE L'ÂME FORGÉE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Métallique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les parties métalliques d'une âme forgée lui offrent une protection naturelle (+1 en DEF) et lui permettent d'infliger des DM létaux à mains nues. De plus, l'âme forgée bénéficie d'une RD 5 à tous les DM de feu, de froid et aux drains de vie et est immunisée aux effets de saignement. Dans le noir, l'âme forgée voit comme dans la pénombre à une distance de 10 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "Métallique : +1 DEF, DM létaux à mains nues, RD 5 feu/froid/drain, immunisé aux saignements"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Choc électrique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par round, l'âme forgée inflige +1d4° DM d'électricité sur une attaque à mains nues réussie (en plus des DM à mains nues égaux à [1d3+FOR]).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Infiltration",
+        "actionType": "Mouvement",
+        "isSpell": false,
+        "description": "L'âme forgée découvre une fonction d'infiltration programmée en elle. Une fois par jour, elle peut faire croire pendant 1 h par rang à ceux qui l'entourent qu'elle est un humain, un orc ou un elfe (illusion visuelle). Elle peut changer d'apparence à chaque utilisation sans pouvoir imiter une personne spécifique. Action de mouvement pour activer ou désactiver l'illusion.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": true,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Rayon ardent",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Une fois par combat, rayon destructeur émis par ses yeux (portée 30 m). La nature du rayon dépend de la couleur des cristaux oculaires (transparent = foudre, rouge = feu/ardent, bleu = glacial). Sur un test réussi d'attaque magique contre la DEF, inflige [4d4° + CON] DM.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Machine de guerre",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'âme forgée devient une force impossible à ignorer sur le champ de bataille. Elle augmente ses valeurs de CON et de FOR de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "FOR": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Âme forgée"
+  },
+  {
+    "id": "voie-du-cambion",
+    "name": "VOIE DU CAMBION",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Ami des ombres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le cambion est habitué à cacher sa véritable nature et bénéficie de +3 à tous les tests pour mentir et se déguiser. De plus, dans le noir total, le cambion voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Enfant des ténèbres",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Le cambion obtient le sort Ténèbres (sorcier, voie de la sombre magie). Il gagne le point de mana correspondant et peut lancer le sort sans pénalité s'il porte une armure ; il n'obtient pas le bonus de compétence associé. Si le personnage a déjà cette capacité, il lui suffit désormais d'une action gratuite pour lancer le sort.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Résistances",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le cambion bénéficie d'une RD 5 à tous les DM de feu, de froid et d'électricité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "La belle et la bête",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Le cambion peut utiliser le sort Beauté de la succube (rang 2 de la voie du démon) 1 fois par jour sans dépenser de mana et sans limitation d'armure. De plus, à partir du niveau 10, il peut utiliser le sort Aspect du démon 1 fois par jour (sans limitation d'armure).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "grantsMana": false
+      },
+      {
+        "rank": 5,
+        "title": "Forgé par les ténèbres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le cambion a appris à faire de sa marque d'infamie une force qui lui donne la volonté de surmonter les obstacles et de résister aux pires traitements. Il augmente ses valeurs de CON et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Cambion"
+  },
+  {
+    "id": "voie-du-demi-ogre",
+    "name": "VOIE DU DEMI-OGRE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Réaction violente",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si une créature se moque du personnage ou le provoque sur son origine ou son apparence, il doit réussir un test de VOL difficulté [10 - rang atteint dans la voie] ou être pris d'une crise de folie passagère (+2 en attaque et DM, attaque la cible et tous ceux qui s'interposent pendant 1d6 rounds). Stopper la crise inflige 1d4° DM par tour restant. De plus, dans le noir total, voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Violence ciblée",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Chaque fois qu'il résiste à une crise de Réaction violente, le demi-ogre gagne un point de violence qu'il peut dépenser en action gratuite au moment de son choix dans la même journée pour obtenir les effets d'une Réaction violente (durée : 1d4 rounds) contre une cible choisie. Il ne gagne aucun point de violence si un allié le provoque délibérément.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Vorace",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par jour, lors d'un repas, s'il avale à lui seul un sanglier ou l'équivalent (chevreuil, demi-bœuf), il récupère 3d4° PV.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Toujours plus lourd",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi-ogre inflige désormais 2d6 DM avec une arme à deux mains tenue à une main, 1d10 DM avec la vivelame, et 3d6 DM avec une arme à deux mains adaptée à sa taille. Il ignore la RD imposée par les créatures de grande taille.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Monumental",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi-ogre est une montagne de muscles : il augmente ses valeurs de CON et de FOR de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "FOR": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Demi-ogre"
+  },
+  {
+    "id": "voie-du-drakonide",
+    "name": "VOIE DU DRAKONIDE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Sang dragon",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans le noir total, le drakonide voit comme dans la pénombre jusqu'à 30 m. De plus, il bénéficie de +3 à tous ses tests d'intimidation.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Souffle",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Le joueur choisit un souffle parmi feu, froid, électricité ou acide. Une fois par combat, souffle conique de 10 m de long sur 5 m de large infligeant 3d4° DM + 1d4° DM par rang (donc 5d4° au rang 2) (test d'AGI diff 10 pour demi-DM).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Écailles robustes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le drakonide bénéficie de +1 en DEF et d'une RD égale au rang atteint dans la voie contre l'élément correspondant à son souffle.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1
+            }
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Fureur drakonide / Ailes puissantes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Au choix : 'Fureur drakonide' (lorsqu'un adversaire lui inflige un coup critique ou s'il passe sous la moitié de ses PV max, bénéficie de +1 en attaque et DM pour le reste du combat) ou 'Ailes puissantes' (vol de 10 m par action de mouvement, max 30 m avant de devoir se poser).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Héritage draconique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "De son ascendance draconique, le drakonide révèle une aura naturelle et une résistance exceptionnelle. Il augmente ses valeurs de CON et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "CHA": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Drakonide"
+  },
+  {
+    "id": "voie-de-l-elfe-pale",
+    "name": "VOIE DE L'ELFE PÂLE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Natif de la Forêt sombre",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans l'obscurité, les elfes pâles voient comme un humain dans la pénombre à une distance de 20 m. Dans la pénombre et le brouillard léger, aucun malus jusqu'à 20 m. De plus, +3 à tous leurs tests de vigilance pour échapper à une embuscade.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Résistance au poison",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les elfes pâles obtiennent un dé bonus pour résister aux poisons et divisent par deux tous les effets des poisons (DM ou durée des effets).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Fléau des morts",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un elfe pâle inflige +1d4° DM par attaque contre tous les morts-vivants (s'applique aux DM initiaux d'une attaque).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Provoquer la chance",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe pâle ajoute sa PER ou sa VOL (au choix) à son total de Points de Chance (PC).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "choiceOptions": [
+            {
+              "id": "opt_per",
+              "label": "+PER aux Points de Chance",
+              "modifiers": {
+                "bonuses": [
+                  {
+                    "target": "pc",
+                    "stat": "PER"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "opt_vol",
+              "label": "+VOL aux Points de Chance",
+              "modifiers": {
+                "bonuses": [
+                  {
+                    "target": "pc",
+                    "stat": "VOL"
+                  }
+                ]
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Provoquer la chance : ajoute PER ou VOL au total de PC"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Supériorité elfique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe pâle augmente ses valeurs de PER et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Elfe pâle"
+  },
+  {
+    "id": "voie-de-l-elfe-des-profondeurs",
+    "name": "VOIE DE L'ELFE DES PROFONDEURS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Enfant des ténèbres",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe des profondeurs ne subit aucune pénalité dans le noir total ou la pénombre jusqu'à 30 m. De plus, il bénéficie de +3 en Init. dans le noir complet ou la pénombre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Lames et sorcellerie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit une capacité de rang 1 d'une voie de sorcier ou de guerrier (gagne 1 PM si sort, utilisable en armure sans pénalité). Au rang 4, capacité supplémentaire de rang 2 issue d'un de ces deux profils. Inutilisable en plein soleil (peu importe ses vêtements, il doit au moins trouver un coin d'ombre).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "sorcier",
+              "guerrier"
+            ],
+            "maxRank": 1,
+            "ignoreArmorPenalty": true,
+            "label": "Capacité de Sorcier ou Guerrier (Rang 1)"
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Combat à deux armes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe des profondeurs obtient la capacité de rôdeur Droite - gauche. S'il la possède déjà, il ne subit plus de dé malus lorsqu'il attaque une cible différente de chaque main.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Maîtrise des arbalètes",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il utilise une arbalète de poing ou légère, l'elfe des profondeurs obtient une réussite critique sur un résultat de 19-20. Il sait manier ces arbalètes, quel que soit son profil.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "weaponModifiers": [
+            {
+              "weaponIds": [
+                "arbalete-poing",
+                "arbalete-legere"
+              ],
+              "grantProficiency": true,
+              "critRangeBonus": 1,
+              "note": "Critique 19-20 aux arbalètes de poing et légères"
+            }
+          ],
+          "situationalNotes": [
+            "Maîtrise des arbalètes (poing/légère) et critique 19-20"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Supériorité elfique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'elfe des profondeurs augmente ses valeurs d'AGI et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Elfe des profondeurs"
+  },
+  {
+    "id": "voie-du-felis",
+    "name": "VOIE DU FÉLIS",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Âme féline",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Pour un félis, l'obscurité de la nuit sous la lumière des étoiles est considérée comme de la pénombre. De plus, il gagne +3 à tous les tests d'AGI en rapport avec l'escalade, les sauts et la course (sprint, mais pas endurance).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Armes naturelles",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le félis inflige [1d4 + FOR] DM létaux avec ses griffes. En action limitée, il peut remplacer FOR par AGI en attaque et aux DM. S'il possède Attaque éclair, +1d4° DM. S'il possède la voie du poing, remplace FOR par AGI pour les DM de toutes ses attaques.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Vif et discret",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le félis bénéficie de +3 en Init. et à tous ses tests de discrétion. De plus, il bénéficie de +3 en jonglerie et acrobaties (saltimbanque) ou en survie en forêt (des forêts).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "Vif et discret : +3 Init, +3 discrétion"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Métamorphose féline",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut prendre la forme d'une panthère (1 h par niveau). Première transformation du jour gratuite, suivantes coûtent 1 DR. Déplacement 15 m, DEF 17+, morsure et griffes [2d4° + 2].",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Nature féline",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La nature féline du personnage transparaît dans chacun de ses mouvements : il augmente ses valeurs d'AGI et de PER de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Félis"
+  },
+  {
+    "id": "voie-du-frouin",
+    "name": "VOIE DU FROUÏN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Avarié",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "A besoin de trois fois moins de nourriture et peut manger des aliments avariés sans maladie (+3 pour résister aux maladies et poisons). Impose -1 aux tests de CHA des compagnons proches. Dans le noir total, voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Minus",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Grâce à sa petite taille et sa discrétion, bénéficie de +3 à tous ses tests de discrétion et +1 en DEF (passe à +2 en DEF au rang 4).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1,
+              "atRank": {
+                "4": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Parano",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Bénéficie de +3 en Init. et à tous ses tests pour éviter d'être surpris. Ne subit que la moitié des DM des attaques sournoises (ou autres bonus de DM dus à la surprise).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "+3 Init, tests surprise, demi-DM sournois"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Attaque simultanée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "S'il décale son Init. pour attaquer en même temps qu'un allié, il obtient au choix un dé bonus en attaque ou +1d4° DM (se cumule avec Attaque sournoise).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Champion de la survie",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le frouïn est expert de la survie : il augmente sa valeur d'AGI ou de PER (au choix) et de CON de +1.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "stats": {
+            "CON": 1
+          },
+          "choiceOptions": [
+            {
+              "id": "opt_agi_con",
+              "label": "+1 AGI (+1 CON fixe)",
+              "modifiers": {
+                "stats": {
+                  "AGI": 1
+                },
+                "situationalNotes": [
+                  "Champion de la survie : +1 AGI, +1 CON"
+                ]
+              }
+            },
+            {
+              "id": "opt_per_con",
+              "label": "+1 PER (+1 CON fixe)",
+              "modifiers": {
+                "stats": {
+                  "PER": 1
+                },
+                "situationalNotes": [
+                  "Champion de la survie : +1 PER, +1 CON"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Frouïn"
+  },
+  {
+    "id": "voie-du-gobelin",
+    "name": "VOIE DU GOBELIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Vivacité gobeline",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin bénéficie de +3 en Init. et à tous ses tests de discrétion. De plus, dans le noir total, il voit comme dans la pénombre jusqu'à 30 m.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "Vivacité gobeline : +3 Init, +3 discrétion, vision dans le noir 30 m"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Attaque groupée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin bénéficie de +2 en attaque au contact s'il vise la même cible qu'un allié (ou la même cible que sa monture au rang 4).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Kafouiller",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un gobelin bénéficie d'un dé bonus et de +1d4° DM lorsqu'il attaque au contact ou à distance une créature renversée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Worg",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin attire un worg à son service comme monture. Juché sur le worg, il peut lui ordonner une attaque de morsure gratuite (G) par round ([att. magique + 2], DM 1d4° + 5, PV niv × 5, DEF 17). S'il ordonne au worg de se déplacer, le gobelin doit utiliser ses propres actions de mouvement.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Worg",
+            "category": "Monture carnivore",
+            "defense": "17",
+            "defenseFormula": {
+              "base": 17
+            },
+            "hp": "Niv. du gobelin × 5",
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 5
+            },
+            "initiative": "Init. du gobelin",
+            "initiativeFormula": {
+              "heroStatRef": "initiative",
+              "offset": 0
+            },
+            "attacks": [
+              {
+                "name": "Morsure (G)",
+                "attackBonus": "Attaque magique + 2",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 2
+                },
+                "damage": "1d4°+5"
+              }
+            ],
+            "specialFeatures": [
+              "En selle, le gobelin peut ordonner 1 attaque de morsure gratuite par round."
+            ],
+            "stats": {
+              "FOR": "+5",
+              "AGI": "+1*",
+              "CON": "+5*",
+              "PER": "+2",
+              "INT": "-4",
+              "VOL": "+2",
+              "CHA": "-2"
+            }
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Vif et alerte",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin augmente ses valeurs d'AGI et de PER de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Vif et alerte : +1 AGI, +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Gobelin"
+  },
+  {
+    "id": "voie-du-kobold",
+    "name": "VOIE DU KOBOLD",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Ruse kobold",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le kobold bénéficie de +3 à ses tests pour concevoir, fabriquer ou détecter les pièges. Dans le noir, voit comme dans la pénombre jusqu'à 30 m. Morsure au corps à corps [1d4 + FOR] DM létaux.",
+        "modifiers": {
+          "situationalNotes": [
+            "Ruse kobold : +3 pièges, vision dans le noir 30 m, morsure [1d4 + FOR]"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Chétif",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La petite taille et les écailles du kobold lui confèrent +1 en DEF et +3 aux tests de discrétion.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1
+            }
+          ],
+          "situationalNotes": [
+            "Chétif : +1 en DEF et +3 aux tests de discrétion"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Piège improvisé",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut poser un piège en action limitée (test AGI diff 10) ou en 10 min automatique (zone 2 m). Victime qui pénètre doit réussir test PER ou AGI diff [10 + rang] ou subir 2d4° DM, être immobilisée 1 round, ou ralentie 1d4 rounds.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Attaque vicieuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsque le kobold attaque par surprise ou combat le même ennemi qu'un allié au contact, il bénéficie de +2 en attaque et +1d4° DM (cumulable avec Attaque sournoise).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Ruse instinctive",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le kobold est plus rapide et rusé que jamais. Il augmente son AGI et sa PER de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Ruse instinctive : +1 AGI, +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Kobold"
+  },
+  {
+    "id": "voie-du-farfadet",
+    "name": "VOIE DU FARFADET",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Né d'un chou",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Dans le noir total, voit comme dans la pénombre jusqu'à 20 m. Se téléporte de 10 m par action de mouvement (en vue). RD aux armes qui ne sont pas en fer froid égale à 1 par rang dans la voie.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "perRank": 1,
+              "note": "sauf fer froid"
+            }
+          ],
+          "situationalNotes": [
+            "Téléportation 10 m (M), RD 1/rang (sauf fer froid), vision dans le noir 20 m"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Langage des animaux",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Obtient la capacité Langage des animaux (druide). S'il la possède déjà, obtient une capacité de rôdeur ou druide de rang 1 au choix (utilisable en armure si sort).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "druide",
+              "rodeur"
+            ],
+            "maxRank": 1,
+            "ignoreArmorPenalty": true,
+            "defaultAbility": {
+              "pathId": "voie-des-animaux",
+              "rank": 1
+            },
+            "label": "Langage des animaux (ou capacité Druide/Rôdeur Rang 1 si déjà possédé)"
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Invisibilité",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut se rendre invisible comme le sort de magicien jusqu'à 3 fois par jour, sans contrainte d'armure. S'il la possède déjà, choisit Télékinésie ou Confusion.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": "any",
+            "maxRank": 3,
+            "ignoreArmorPenalty": true,
+            "defaultAbility": {
+              "pathId": "voie-de-la-magie-universelle",
+              "rank": 3
+            },
+            "replacementAbilities": [
+              {
+                "pathId": "voie-de-l-air",
+                "rank": 3
+              },
+              {
+                "pathId": "voie-de-l-envouteur",
+                "rank": 3
+              }
+            ],
+            "label": "Invisibilité (ou Télékinésie / Confusion si déjà possédée)",
+            "grantsMana": false
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Monture féerique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Apprivoise un animal (éventuellement volant) lui servant de monture avec lien télépathique à 50 m (DEF 16, PV niv × 4, Attaque magique, DM 1d4° + 2).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Monture féerique",
+            "category": "Animal apprivoisé (parfois volant)",
+            "stats": {
+              "FOR": "+2",
+              "AGI": "+2*",
+              "CON": "+2*",
+              "PER": "+2",
+              "INT": "-2",
+              "VOL": "+2",
+              "CHA": "-2"
+            },
+            "defense": "16",
+            "defenseFormula": {
+              "base": 16
+            },
+            "hp": "Niveau × 4",
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 4
+            },
+            "initiative": "16",
+            "initiativeFormula": {
+              "base": 16
+            },
+            "attacks": [
+              {
+                "name": "Attaque au contact",
+                "attackBonus": "Attaque magique du personnage",
+                "damage": "1d4°+2 (1d4° si volante)",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 0
+                }
+              }
+            ],
+            "specialFeatures": [
+              "Lien télépathique jusqu'à 50 m."
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Seigneur féerique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage devient plus décidé et charismatique : il augmente ses valeurs de CHA et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "CHA": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Farfadet (Lutin)"
+  },
+  {
+    "id": "voie-de-la-fee",
+    "name": "VOIE DE LA FÉE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Née d'une fleur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Vol à une vitesse de 10 m par action de mouvement. Dans le noir, voit comme dans la pénombre jusqu'à 20 m. RD aux armes non fer froid égale à 1 par rang dans la voie.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "perRank": 1,
+              "note": "sauf fer froid"
+            }
+          ],
+          "situationalNotes": [
+            "Vol 10 m (M), RD 1/rang (sauf fer froid), vision dans le noir 20 m"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Pirouette",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par combat, après avoir été touchée par une attaque, ignore simplement les DM infligés. De plus, produit sa propre lumière à volonté (rayon 2 m).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Poudre de fée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Choisit une capacité de rang 1 de magicien ou ensorceleur (hors DEF) utilisable 3 fois par jour en armure sans pénalité (ou rang 2 sans armure).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "magicien",
+              "ensorceleur"
+            ],
+            "maxRank": 1,
+            "alternativeMaxRankNoArmor": 2,
+            "ignoreArmorPenalty": true,
+            "label": "Capacité de Magicien ou Ensorceleur (Rang 1, ou Rang 2 sans armure)",
+            "grantsMana": false
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Fée révérée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Peut prendre une taille humaine pendant [1d4° + CHA] minutes (3 fois par jour). Bénéficie alors de +3 en FOR (et donc en attaque et aux DM) et peut infliger des DM normaux d'armes.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Lady fée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage devient plus sage et charismatique. Il augmente ses valeurs de PER et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "CHA": 1
+          },
+          "situationalNotes": [
+            "Lady fée : +1 PER, +1 CHA"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Fée (Lutin)"
+  },
+  {
+    "id": "voie-du-minotaure",
+    "name": "VOIE DU MINOTAURE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Coup de corne",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Peut réaliser une attaque de corne [1d4° + FOR] DM au lieu d'une attaque normale. En action limitée, attaque avec arme de contact + attaque de corne. De plus, +3 à tous ses tests d'orientation.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Charge puissante",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Après au moins 10 m en ligne droite, attaque de corne à [2d4° + FOR] DM. Si cible de taille moyenne ou moins : test de FOR diff [10 + rang] ou renversée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Frénésie",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Après avoir reçu une blessure, peut entrer en frénésie (action gratuite) : +2 en attaque et RD 3 contre tous les DM, mais subit -3 en DEF.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Encorner",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Le minotaure peut désormais réaliser une attaque de corne en action gratuite une fois par round. Il ne peut pas effectuer plus d'une attaque de corne par round.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Colosse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le minotaure est une montagne de muscles : il augmente ses valeurs de CON et de FOR de +1.",
+        "modifiers": {
+          "stats": {
+            "FOR": 1,
+            "CON": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Minotaure"
+  },
+  {
+    "id": "voie-du-nephilim",
+    "name": "VOIE DU NEPHILIM",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Photosensible",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La nuit sous les étoiles, voit comme en plein jour, rayon des sources lumineuses doublé. De plus, +3 aux tests de deux domaines d'origine sociale ou géographique (comme les humains).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Enfant de la lumière",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Obtient le sort Lumière (magicien) et 1 PM, utilisable sans pénalité en armure. S'il a déjà le sort, action gratuite pour le lancer.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Résistances",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le sang céleste lui accorde une RD 5 contre les DM d'acide, de froid ou d'électricité.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "La plume et l'acier",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Sort Ailes célestes (prêtre) 1 fois par jour (2 fois dès le niveau 10) sans limitation d'armure. De plus, +3 pour résister aux corruptions mentales et effets d'affaiblissement/drain.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "grantsMana": false
+      },
+      {
+        "rank": 5,
+        "title": "Forgé par la lumière",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La nature céleste le transcende et le rend éblouissant et résistant. Il augmente ses valeurs de CON et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "CHA": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Nephilim"
+  },
+  {
+    "id": "voie-de-l-ophidien",
+    "name": "VOIE DE L'OPHIDIEN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Sang des anciens",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "+3 à tous les tests en rapport avec l'histoire. +3 à tous les tests de CHA pour le mensonge et le bluff. Dans le noir total, voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Regard hypnotique",
+        "actionType": "Action",
+        "isSpell": true,
+        "description": "Sort Injonction 1 fois par combat (et Sommeil 1 fois/jour dès le rang 4) sans limitation d'armure. Reçoit 1 PE (point d'ego) par rang dans la voie.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "pm",
+              "perRank": 1
+            }
+          ],
+          "situationalNotes": [
+            "Regard hypnotique : +1 PE/PM par rang dans la voie"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Crachat",
+        "actionType": "Attaque",
+        "isSpell": false,
+        "description": "Une fois par combat, crachat de poison acide à 3 m (action d'attaque à distance) infligeant [1d4° + PER] DM. Test d'AGI diff 10 ou aveuglé pendant 1d4 rounds.",
+        "isLimited": false,
+        "isAttack": true,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Mutation serpentine",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Sa tête devient celle d'un serpent géant au cou étiré d'1 m. Morsure gratuite une fois par round (1d4° DM + 1d4° poison si échec au test de CON diff 10).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 5,
+        "title": "Forme de serpent",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut prendre à volonté la forme d'un serpent constricteur de 4 m (DEF 17+, morsure venimeuse [1d4° + 4] + poison, étreinte qui étouffe à +1d4° DM/tour et immobilise la cible).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "companions": [
+          {
+            "name": "Serpent constricteur",
+            "category": "Taille moyenne (Forme animale)",
+            "stats": {
+              "FOR": "+4*",
+              "AGI": "+0",
+              "CON": "+4",
+              "PER": "+0*",
+              "INT": "INT du PJ",
+              "VOL": "VOL du PJ",
+              "CHA": "-2"
+            },
+            "defense": "17 (18 niv. 9, 19 niv. 12, 20 niv. 15)",
+            "defenseFormula": {
+              "base": 17
+            },
+            "hp": "PV du PJ",
+            "initiative": "13",
+            "initiativeFormula": {
+              "base": 13
+            },
+            "attacks": [
+              {
+                "name": "Morsure",
+                "attackBonus": "Attaque magique du PJ",
+                "damage": "1d4°+4 + poison",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 0
+                }
+              }
+            ],
+            "specialFeatures": [
+              "Étreinte : après une attaque réussie, test opposé FOR (ou AGI) ; succès = +1d4° DM/tour et cible immobilisée (action de mouvement, FOR diff. 14 pour se libérer)."
+            ]
+          }
+        ]
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Ophidien"
+  },
+  {
+    "id": "voie-du-satyre",
+    "name": "VOIE DU SATYRE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Bonne nature",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "+3 aux tests de survie et pour se cacher en forêt (trouve toujours à se nourrir). +3 en chant, danse et musique (flûte de pan). Nuit sous étoiles vue comme pénombre.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Encorner et ruer",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Cornes et sabots infligent [1d4° + FOR] DM létaux. En action limitée, peut effectuer 2 attaques (cornes + sabots). Dès le rang 4, coup de corne gratuit par round lors d'une attaque armée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Compagnon de voyage",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "En fin de journée de voyage, les compagnons réussissant un test de PER gagnent 1 DR utilisable immédiatement ou durant la nuit.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Magie sauvage",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Choisit 1 sort de rang 3 ou 2 sorts de rang 1 à 2 de barde, druide ou ensorceleur, utilisables 1 fois par jour sans contrainte d'armure.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "barde",
+              "druide",
+              "ensorceleur"
+            ],
+            "maxRank": 3,
+            "ignoreArmorPenalty": true,
+            "label": "Sort de Barde, Druide ou Ensorceleur (Rang 1 à 3)",
+            "grantsMana": false
+          }
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Ascendance naturelle",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le satyre est parfaitement vigilant et très démonstratif : il augmente ses valeurs de PER et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "CHA": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Satyre"
+  },
+  {
+    "id": "voie-du-wolfer",
+    "name": "VOIE DU WOLFER",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Chasseur né",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "+3 aux tests de PER pour pister, chasser, détecter en pleine nature. +3 aux tests de marche/course d'endurance (-3 équitation). Dans le noir, voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Griffes et crocs",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Griffes et crocs infligent [1d4° + FOR] DM. Peut attaquer deux fois en action limitée. Dès le rang 4, attaque naturelle gratuite par round en plus de ses autres attaques.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Loi de la meute",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Combat le même ennemi qu'un allié : +1 en attaque et DEF. Utilise sa PER pour calculer ses points de chance (2 + PER) au lieu du CHA.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "luckStatReplacement": "PER",
+          "situationalNotes": [
+            "Loi de la meute : PC calculés avec PER (2 + PER), +1 ATQ et DEF à plusieurs sur une cible"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Forme de loup",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut prendre la forme d'un loup puissant pendant 1 h par niveau (1ère transformation/jour gratuite, suivantes 1 DR). Vitesse de voyage +5 km/période. DEF 17+, morsure [2d4° + 3].",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "companions": [
+          {
+            "name": "Loup",
+            "category": "Taille moyenne (Forme animale)",
+            "stats": {
+              "FOR": "+3",
+              "AGI": "+2",
+              "CON": "CON du PJ",
+              "PER": "+2*",
+              "INT": "INT du PJ",
+              "VOL": "VOL du PJ",
+              "CHA": "CHA du PJ"
+            },
+            "defense": "17 (18 niv. 9, 19 niv. 12, 20 niv. 15)",
+            "defenseFormula": {
+              "base": 17
+            },
+            "hp": "PV du PJ",
+            "initiative": "15",
+            "initiativeFormula": {
+              "base": 15
+            },
+            "attacks": [
+              {
+                "name": "Morsure",
+                "attackBonus": "Attaque au contact du PJ",
+                "damage": "2d4°+3",
+                "attackFormula": {
+                  "heroStatRef": "contactAttack",
+                  "offset": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Esprit du loup",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le wolfer augmente ses valeurs de PER et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "compagnon",
+    "owner": "Wolfer"
+  }
+]

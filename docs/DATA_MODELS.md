@@ -1,6 +1,14 @@
 # 📚 Documentation des Modèles de Données JSON (Schéma V2 — Le Grimoire d'Osgild / COF2)
 
-Ce guide documente de manière exhaustive la structure des **6 fichiers de données statiques** situés dans `src/data/` (Version 2 déclarative) afin d'en faciliter l'édition, la maintenance et l'extension sans jamais avoir à coder de cas particuliers dans le moteur Rust (`crates/cof2-core`).
+Ce guide documente de manière exhaustive la structure du compendium statique organisé en **packs par livre** dans `src/data/<livre>/` (`base/`, `compagnon/`, `atlas/`) ainsi que le manifeste déterministe [`src/data/book-manifest.json`](file:///Users/etienne/Developments/COF2/src/data/book-manifest.json) (Version 2 déclarative).
+
+> **Organisation des packs (`src/data/<livre>/`) & règle `source` :**
+> - `src/data/base/` : `peoples.json`, `profiles.json`, `deities.json`, `equipment.json`, `tables.json` et `paths/{racial,profile,prestige,mage}.json`.
+> - `src/data/compagnon/` : `peoples.json`, `profiles.json` et `paths/{racial,profile,prestige,domain}.json`.
+> - `src/data/atlas/` : `deities.json` et `paths/{profile,historical_geo,historical_pro}.json`.
+> - Chaque dossier livre peut omettre les fichiers vides ; les voies suivent toujours la convention uniforme `paths/<type>.json`.
+> - Le champ `source` (`"base" | "compagnon" | "atlas"`) est optionnel dans les JSON (y compris `armors` et `weapons`) : Rust (`RulesDatabase::load_embedded`), le frontend (`src/engine/compendium/data.ts`) et `scripts/generate-book-manifest.mjs` l'injectent automatiquement depuis le dossier parent et rejettent toute divergence ou tout identifiant dupliqué.
+> - `src/data/book-manifest.json` (régénéré via `npm run data:manifest` et par `tools/data-editor` à chaque sauvegarde/restauration) indexe chaque `id` vers son livre source ; des tests bloquants Rust et Vitest vérifient l'absence de dérive.
 
 ---
 
@@ -22,14 +30,15 @@ erDiagram
     ACTION_RANKS ||--o{ COMPANIONS : "companions[] (formules dynamiques)"
 ```
 
-| Fichier | Rôle dans le moteur | Type TypeScript associé ([`src/types/cof2.ts`](file:///Users/etienne/Developments/COF2/src/types/cof2.ts)) |
+| Fichier (par pack `src/data/<livre>/`) | Rôle dans le moteur | Type TypeScript associé ([`src/types/cof2.ts`](file:///Users/etienne/Developments/COF2/src/types/cof2.ts)) |
 | :--- | :--- | :--- |
-| [`equipment.json`](file:///Users/etienne/Developments/COF2/src/data/equipment.json) | Hiérarchie d'armures, armures/boucliers, armes avec tags déclaratifs et kit de départ | `ArmorItem`, `WeaponItem`, `WeaponTag` |
-| [`peoples.json`](file:///Users/etienne/Developments/COF2/src/data/peoples.json) | Peuples jouables, modificateurs raciaux, référence `racialPathId` et contraintes morphologiques | `PeopleData`, `PeopleEquipmentRules` |
-| [`profiles.json`](file:///Users/etienne/Developments/COF2/src/data/profiles.json) | Profils de héros, dés de vie, règles de maîtrise d'équipement, pénalités d'armure de sort et voies associées | `ProfileData`, `ProfileEquipmentRule`, `ProfileWeaponRules` |
-| [`paths.json`](file:///Users/etienne/Developments/COF2/src/data/paths.json) | Toutes les voies (profil, peuple, domaine, prestige, générique, origine géographique, professionnelle), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
-| [`deities.json`](file:///Users/etienne/Developments/COF2/src/data/deities.json) | Registre des 52 divinités (Livre de Base & Atlas), armes sacrées, voies de domaine Compagnon et capacités divines | `DeityData`, `DivineAbilityDef` |
-| [`tables.json`](file:///Users/etienne/Developments/COF2/src/data/tables.json) | Tables aléatoires et référentiels d'aide à la création (idéaux, travers, coûts des caractéristiques) | `TablesData` |
+| `equipment.json` (`base/` + suppléments optionnels) | Hiérarchie d'armures, armures/boucliers (`source?`), armes (`source?`) avec tags déclaratifs et kit de départ | `ArmorItem`, `WeaponItem`, `WeaponTag` |
+| `peoples.json` | Peuples jouables, modificateurs raciaux, référence `racialPathId` et contraintes morphologiques | `PeopleData`, `PeopleEquipmentRules` |
+| `profiles.json` | Profils de héros, dés de vie, règles de maîtrise d'équipement, pénalités d'armure de sort et voies associées | `ProfileData`, `ProfileEquipmentRule`, `ProfileWeaponRules` |
+| `paths/<type>.json` | Voies découpées uniformément par type (`racial`, `profile`, `prestige`, `domain`, `mage`, `historical_geo`, `historical_pro`), prérequis, rangs, `modifiers` V2 et compagnons | `PathData`, `ActionRank`, `RankModifiers`, `CompanionStatBlock` |
+| `deities.json` | Registre des 52 divinités (Livre de Base & Atlas), armes sacrées, voies de domaine Compagnon et capacités divines | `DeityData`, `DivineAbilityDef` |
+| `base/tables.json` | Tables aléatoires et référentiels d'aide à la création (idéaux, travers, coûts des caractéristiques) | `TablesData` |
+| [`book-manifest.json`](file:///Users/etienne/Developments/COF2/src/data/book-manifest.json) | Index déterministe `id -> livre` pour toutes les collections (régénéré via `npm run data:manifest`) | — |
 
 ---
 
