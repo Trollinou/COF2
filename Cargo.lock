@@ -383,7 +383,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-core"
-version = "0.9.24"
+version = "0.9.25"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -395,7 +395,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-desktop"
-version = "0.9.24"
+version = "0.9.25"
 dependencies = [
  "cof2-core",
  "cof2-storage",
@@ -413,7 +413,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-storage"
-version = "0.9.24"
+version = "0.9.25"
 dependencies = [
  "cof2-core",
  "serde_json",
@@ -423,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "cof2-wasm"
-version = "0.9.24"
+version = "0.9.25"
 dependencies = [
  "cof2-core",
  "serde",

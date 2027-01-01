@@ -1,12 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## 0.9.25
 
 ### Ajouté
 - **Durcissement CI/CD, supply chain et attestations SLSA (`.github/workflows/security.yml`, `.github/dependabot.yml`, `rust-toolchain.toml`, `.github/workflows/{release-desktop,docker-web}.yml`)** : ajout d'un workflow d'audit sécurité (`cargo-deny`, `npm audit --audit-level=high`, `gitleaks`, build + scan Trivy), configuration Dependabot hebdomadaire (`cargo`, `npm`, `github-actions`, `docker`), épinglage du toolchain Rust (`1.101.0`, `rustfmt`, `clippy`), ajout d'attestations de provenance `actions/attest-build-provenance` sur les releases Desktop et l'image Docker Web (avec scan Trivy post-push).
 - **Validation pré-décodage des dimensions source des portraits (`crates/cof2-core/src/{portrait.rs,lib.rs}`, `crates/cof2-wasm/src/{portrait.rs,lib.rs}`, `src-tauri/src/commands/io.rs`, `src/platform/{cof2-wasm.d.ts,webFileIo.ts,web.ts}`, `src/utils/{portrait.ts,__tests__/portrait.test.ts}`)** : parseur d'en-têtes binaires en Rust pur (PNG, GIF, JPEG, WebP `VP8`/`VP8L`/`VP8X`, AVIF `ispe`) rejetant les images dépassant `8192×8192 px` ou `33 MP` avant tout décodage (Desktop et Web WASM), doublé d'un garde-fou post-`onload` côté frontend et de tests unitaires dédiés.
 
 ### Modifié
+- **Montée de version `0.9.25` (`Cargo.toml`, `Cargo.lock`, `package.json`, `package-lock.json`, `CHANGELOG.md`)** : passage du workspace Rust et du package frontend en `0.9.25`.
 - **Épinglage immuable, `deny.toml` v2 et durcissement déploiement (`.github/workflows/{ci,docker-web,release-desktop,security}.yml`, `Dockerfile`, `deny.toml`, `crates/*/Cargo.toml`, `src-tauri/Cargo.toml`, `deploy/{nginx.conf,Caddyfile.example,docker-compose.yml}`, `docs/SECURITY.md`)** : épinglage de toutes les GitHub Actions par SHA de commit complet, épinglage du `Dockerfile` par versions précises et digests OCI multi-arch (`rust:1.101.0-slim`, `node:26.15.1-slim`, `nginxinc/nginx-unprivileged:1.31.7-alpine`, `wasm-pack 0.15.2`), extension de `deny.toml` en v2 (`advisories`, `licenses` incluant `BSL-1.0`, `Apache-2.0 WITH LLVM-exception` et une exception temporaire `TODO` sur `zenwebp`, `bans` avec `allow-wildcard-paths = true` et `publish = false` sur les crates internes, `sources`), ajout de `Permissions-Policy`, HSTS (`Strict-Transport-Security`) et des limites de ressources Compose (`mem_limit`, `cpus`, `pids_limit`), et mise à jour de `docs/SECURITY.md` (statut « bonne foi » du Book Check, persistance `localStorage` Desktop, supply chain).
 - **Suppression de la commande IPC d'écriture `sync_unlocked_books` (`src-tauri/src/{commands/{books.rs,mod.rs},lib.rs}`, `src/bindings.ts`, `src/platform/web.ts`, `src/hooks/useAppOptions.ts`)** : seul `verify_book_challenge` écrit désormais `unlocked-books.json` côté Desktop ; le frontend lit l'état en lecture seule via `getUnlockedBooks`.
 
