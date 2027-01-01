@@ -702,7 +702,7 @@ Lorsque l'option `appOptions.atlasRules.historicalPaths` ([`sourceBooks.ts`](fil
 
 - **Champ persisté sur `CharacterRecord`** (`#[serde(default, skip_serializing_if = "Option::is_none")]`, 100 % rétro-compatible avec les fiches `.cof2` antérieures) :
   - `portrait?: string | null` : Data URI WebP au format strict `data:image/webp;base64,...` contenant le portrait recadré au ratio canonique **`2:3` (`480 × 720 px`)**.
-  - La transparence (**canal alpha RGBA**) est préservée lorsque l'image contient des pixels non opaques ; une image entièrement opaque est compactée en RGB8 avant encodage lossy WebP (`zenwebp`).
+  - La transparence (**canal alpha RGBA**) est préservée lorsque l'image contient des pixels non opaques ; une image entièrement opaque est compactée en RGB8 avant encodage lossy WebP (`image-webp`).
   - L'encodage abaisse automatiquement la qualité par paliers (`82 → 22`) afin de garantir une Data URI finale **`<= 512 Kio`** (`MAX_PORTRAIT_DATA_URI_BYTES`).
 - **Validation & sécurité (`crates/cof2-core/src/{portrait,validation}.rs`)** :
   - `migrate_portrait` ignore les valeurs absentes/`null`/vides sans avertissement, mais rejette avec un warning toute entrée invalide (préfixe différent de `data:image/webp;base64,` dont SVG/PNG/JPEG, base64 corrompu, signature binaire `RIFF....WEBP` absente ou taille `> 512 Kio`).

@@ -1,7 +1,7 @@
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
+use image_webp::{ColorType, EncoderParams, WebPEncoder};
 use thiserror::Error;
-use zenwebp::{EncodeRequest, LossyConfig, PixelLayout};
 
 /// Préfixe Data URI strictement requis pour un portrait WebP embarqué dans `.cof2`.
 pub const PORTRAIT_DATA_URI_PREFIX: &str = "data:image/webp;base64,";
@@ -25,7 +25,7 @@ pub const MAX_PORTRAIT_SOURCE_PIXELS: u64 = 33_000_000;
 pub const PORTRAIT_SOURCE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "avif"];
 
 /// Paliers de qualité lossy testés pour respecter `MAX_PORTRAIT_DATA_URI_BYTES`.
-const PORTRAIT_QUALITY_STEPS: &[f32] = &[82.0, 72.0, 60.0, 48.0, 35.0, 22.0];
+const PORTRAIT_QUALITY_STEPS: &[u8] = &[82, 72, 60, 48, 35, 22, 15];
 
 /// Erreurs de validation ou d'encodage d'un portrait WebP.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -421,7 +421,7 @@ pub fn encode_portrait_rgba_to_data_uri(
     let (rgba_pixels, _) = rgba.as_chunks::<4>();
     let is_opaque = rgba_pixels.iter().all(|px| px[3] == 255);
     let rgb_owned: Vec<u8>;
-    let (pixels, layout): (&[u8], PixelLayout) = if is_opaque {
+    let (pixels, color_type): (&[u8], ColorType) = if is_opaque {
         let mut buf = Vec::with_capacity((expected_len / 4) * 3);
         for px in rgba_pixels {
             buf.push(px[0]);
@@ -429,15 +429,20 @@ pub fn encode_portrait_rgba_to_data_uri(
             buf.push(px[2]);
         }
         rgb_owned = buf;
-        (&rgb_owned, PixelLayout::Rgb8)
+        (&rgb_owned, ColorType::Rgb8)
     } else {
-        (rgba, PixelLayout::Rgba8)
+        (rgba, ColorType::Rgba8)
     };
 
     for &quality in PORTRAIT_QUALITY_STEPS {
-        let config = LossyConfig::new().with_quality(quality);
-        let webp_bytes = EncodeRequest::lossy(&config, pixels, layout, width, height)
-            .encode()
+        let mut webp_bytes = Vec::new();
+        let mut params = EncoderParams::default();
+        params.use_lossy = true;
+        params.lossy_quality = quality;
+        let mut encoder = WebPEncoder::new(&mut webp_bytes);
+        encoder.set_params(params);
+        encoder
+            .encode(pixels, width, height, color_type)
             .map_err(|e| PortraitError::EncodeFailed(e.to_string()))?;
 
         let b64 = STANDARD.encode(&webp_bytes);
@@ -751,5 +756,50 @@ mod tests {
             validate_source_image_bytes(&make_png_header(100, 100), "image/svg+xml"),
             Err(PortraitError::InvalidSourceHeader)
         );
+    }
+
+    #[test]
+    fn encodes_and_decodes_detailed_480x720_portraits_within_budget() {
+        let width = 480u32;
+        let height = 720u32;
+        let mut seed = 0x1234_5678u32;
+        let mut next_byte = || -> u8 {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            (seed & 0x1F) as u8
+        };
+
+        let mut opaque = Vec::with_capacity((width * height * 4) as usize);
+        let mut transparent = Vec::with_capacity((width * height * 4) as usize);
+        for y in 0..height {
+            for x in 0..width {
+                let grain = next_byte();
+                let r = ((x * 255 / width) as u8).saturating_add(grain);
+                let g = ((y * 255 / height) as u8).saturating_add(grain / 2);
+                let b = (((x + y) * 127 / (width + height)) as u8).saturating_add(grain);
+                opaque.extend_from_slice(&[r, g, b, 255]);
+                let alpha = if x < 40 || x >= width - 40 { 0 } else { 255 };
+                transparent.extend_from_slice(&[r, g, b, alpha]);
+            }
+        }
+
+        for (rgba, expect_alpha) in [(&opaque, false), (&transparent, true)] {
+            let uri = encode_portrait_rgba_to_data_uri(rgba, width, height)
+                .expect("480x720 portrait encoding should succeed under 512 KiB");
+            assert!(uri.starts_with(PORTRAIT_DATA_URI_PREFIX));
+            assert!(uri.len() <= MAX_PORTRAIT_DATA_URI_BYTES);
+
+            let b64 = uri
+                .strip_prefix(PORTRAIT_DATA_URI_PREFIX)
+                .expect("prefix already checked");
+            let webp_bytes = STANDARD.decode(b64).expect("valid base64");
+            let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(&webp_bytes))
+                .expect("encoded WebP should decode cleanly");
+            assert_eq!(decoder.dimensions(), (width, height));
+            assert_eq!(decoder.has_alpha(), expect_alpha);
+            let mut out = vec![0u8; decoder.output_buffer_size().expect("buffer size")];
+            decoder.read_image(&mut out).expect("pixel decode succeeds");
+        }
     }
 }

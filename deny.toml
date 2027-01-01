@@ -21,13 +21,6 @@ allow = [
 ]
 confidence-threshold = 0.8
 
-# TODO: zenwebp 0.5+ est sous (AGPL-3.0-only OR LicenseRef-Imazen-Commercial) AND (MIT OR Apache-2.0),
-# incompatible avec PolyForm-Noncommercial-1.0.0 — exception temporaire en attendant son remplacement
-# par un encodeur WebP sous licence permissive ou une évolution de licence.
-[[licenses.exceptions]]
-name = "zenwebp"
-allow = ["AGPL-3.0-only"]
-
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"

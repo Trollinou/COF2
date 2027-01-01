@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Modifié
+- **Remplacement de `zenwebp` par `image-webp 0.2.5` (`Cargo.toml`, `Cargo.lock`, `crates/cof2-core/{Cargo.toml,src/portrait.rs}`, `deny.toml`, `docs/{SECURITY,DATA_MODELS}.md`)** : migration de l'encodage WebP lossy (avec préservation du canal alpha via `ColorType::Rgba8` / compaction `Rgb8` et paliers de qualité `82..=15`) vers `image-webp` (`MIT OR Apache-2.0`, pure-Rust `#![forbid(unsafe_code)]`), suppression de l'exception de licence `AGPL-3.0-only` dans `deny.toml`, ajout d'un test d'encodage/décodage sur portrait détaillé `480×720` et mise à jour de `docs/SECURITY.md` et `docs/DATA_MODELS.md`.
+
 ## 0.9.25
 
 ### Ajouté
