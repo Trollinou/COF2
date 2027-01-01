@@ -22,7 +22,7 @@ specta = { version = "=2.0.0-rc.22", features = ["derive"] }
 specta-typescript = "0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["javascript", "typescript"] }
 wasm-bindgen = "0.2"
-zenwebp = "0.5"
+zenwebp = "0.6"
 base64 = "0.23"
 
 [profile.dev.package."*"]
