@@ -12,10 +12,7 @@ export type AtlasRuleId =
   | "historicalPaths";
 
 export type CompagnonRuleId =
-  | "peoples"
-  | "profiles"
-  | "prestigePaths"
-  | "priestDomains";
+  "peoples" | "profiles" | "prestigePaths" | "priestDomains";
 
 export interface ExtensionBookMeta {
   id: ExtensionSource;

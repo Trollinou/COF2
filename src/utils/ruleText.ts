@@ -1,6 +1,5 @@
 export type RuleTextSegment =
-  | { type: "text"; value: string }
-  | { type: "italic"; value: string };
+  { type: "text"; value: string } | { type: "italic"; value: string };
 
 /**
  * Découpe un texte de règle COF2 en segments texte brut / italique (`*mot*`),

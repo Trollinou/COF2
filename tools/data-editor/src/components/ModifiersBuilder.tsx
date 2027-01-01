@@ -35,12 +35,7 @@ interface ModifiersBuilderProps {
 }
 
 type PresetType =
-  | "stat"
-  | "finesse"
-  | "defRank"
-  | "weaponTag"
-  | "tactical"
-  | "statToDef";
+  "stat" | "finesse" | "defRank" | "weaponTag" | "tactical" | "statToDef";
 
 export const ModifiersBuilder: React.FC<ModifiersBuilderProps> = ({
   modifiers,
