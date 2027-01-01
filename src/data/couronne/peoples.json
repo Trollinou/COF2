@@ -3,6 +3,7 @@
     "id": "automaton",
     "name": "Automaton",
     "source": "couronne",
+    "fixedSex": "Asexué",
     "description": "Êtres de fer rouge asexués créés il y a près de trois siècles dans l'Antichambre de Thaer Darim par la maison Masleroi. Animés par une pépite d'archerouge, indépendants et citoyens de Couronne, ils protègent la cité et cherchent à préserver leurs souvenirs.",
     "statChoices": [
       {
@@ -172,6 +173,7 @@
     "id": "fee-couronne",
     "name": "Fée (Couronne)",
     "source": "couronne",
+    "fixedSex": "Féminin",
     "canonicalId": "fee",
     "supersededBy": {
       "book": "compagnon",
@@ -487,6 +489,7 @@
     "id": "lutin-couronne",
     "name": "Lutin (Couronne)",
     "source": "couronne",
+    "fixedSex": "Masculin",
     "canonicalId": "farfadet",
     "supersededBy": {
       "book": "compagnon",

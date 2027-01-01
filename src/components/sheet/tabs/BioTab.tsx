@@ -333,19 +333,42 @@ export const BioTab: React.FC<BioTabProps> = ({
             />
           </div>
           <div>
-            <label
-              htmlFor={`${idPrefix}-sex`}
-              className="block text-xs text-stone-400 mb-1"
-            >
-              Sexe
-            </label>
-            <input
+            <div className="flex justify-between items-center mb-1 gap-1">
+              <label
+                htmlFor={`${idPrefix}-sex`}
+                className="block text-xs text-stone-400"
+              >
+                Sexe
+              </label>
+              {people?.fixedSex && (
+                <span className="text-[10px] text-amber-400 font-mono truncate">
+                  Imposé ({people.name})
+                </span>
+              )}
+            </div>
+            <select
               id={`${idPrefix}-sex`}
-              type="text"
-              value={character.sex || ""}
+              value={people?.fixedSex ?? (character.sex || "")}
+              disabled={Boolean(people?.fixedSex)}
               onChange={(e) => updateCharacter({ sex: e.target.value })}
-              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200"
-            />
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {people?.fixedSex === "Asexué" ? (
+                <option value="Asexué">Asexué</option>
+              ) : (
+                <>
+                  {!people?.fixedSex && <option value="">— Choisir —</option>}
+                  <option value="Masculin">Masculin</option>
+                  <option value="Féminin">Féminin</option>
+                  {!people?.fixedSex &&
+                    character.sex &&
+                    character.sex !== "Masculin" &&
+                    character.sex !== "Féminin" && (
+                      <option value={character.sex}>{character.sex}</option>
+                    )}
+                </>
+              )}
+            </select>
           </div>
           <div>
             <label

@@ -608,6 +608,7 @@
     "id": "farfadet",
     "name": "Farfadet (Lutin)",
     "source": "compagnon",
+    "fixedSex": "Masculin",
     "description": "Représentant masculin du peuple féerique des lutins, né dans un chou, farceur impénitent aux grands pieds et chapeau de champignon.",
     "stats": {
       "AGI": 1,
@@ -670,6 +671,7 @@
     "id": "fee",
     "name": "Fée (Lutin)",
     "source": "compagnon",
+    "fixedSex": "Féminin",
     "description": "Représentante féminine des lutins née au cœur des fleurs, gracieuse, lumineuse et capricieuse, dotée d'ailes diaphanes et de puissants dons magiques.",
     "stats": {
       "AGI": 1,

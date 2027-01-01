@@ -1439,6 +1439,9 @@ pub(crate) fn upgrade_people_revision(
     }
 
     record.people_id = new_people.id.clone();
+    if let Some(ref fixed) = new_people.fixed_sex {
+        record.sex = fixed.clone();
+    }
     record.racial_stat_modifiers =
         crate::engine::stats::compute_racial_stat_modifiers_for_people_mode(
             Some(new_people),

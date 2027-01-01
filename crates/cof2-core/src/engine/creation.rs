@@ -534,20 +534,21 @@ fn rebuild_racial_paths(
     (paths, acq)
 }
 
+fn is_asexual_label(sex: &str) -> bool {
+    let trimmed = sex.trim();
+    trimmed.eq_ignore_ascii_case("asexué") || trimmed.eq_ignore_ascii_case("asexue")
+}
+
 fn resolve_racial_sex_and_age(
     record: &CharacterRecord,
     people_id: &str,
     people: &PeopleStatic,
+    prev_fixed_sex: Option<&str>,
     preserve_empty_choices: bool,
 ) -> (String, String) {
-    let next_sex = if people_id == "farfadet" {
-        "Masculin".to_string()
-    } else if people_id == "fee" {
-        "Féminin".to_string()
-    } else if people_id == "automaton" {
-        "Asexué".to_string()
-    } else if preserve_empty_choices
-        && matches!(record.people_id.as_str(), "farfadet" | "fee" | "automaton")
+    let next_sex = if let Some(ref fixed) = people.fixed_sex {
+        fixed.clone()
+    } else if (preserve_empty_choices && prev_fixed_sex.is_some()) || is_asexual_label(&record.sex)
     {
         String::new()
     } else {
@@ -635,8 +636,17 @@ pub fn apply_racial_defaults(
         }
     }
 
-    let (next_sex, next_age) =
-        resolve_racial_sex_and_age(record, people_id, people, preserve_empty_choices);
+    let prev_fixed_sex = rules
+        .peoples
+        .get(&record.people_id)
+        .and_then(|p| p.fixed_sex.as_deref());
+    let (next_sex, next_age) = resolve_racial_sex_and_age(
+        record,
+        people_id,
+        people,
+        prev_fixed_sex,
+        preserve_empty_choices,
+    );
     let (_, updated_at) = generate_character_id_and_timestamp();
     let racial_stat_modifiers = compute_racial_stat_modifiers_for_people_mode(
         Some(people),

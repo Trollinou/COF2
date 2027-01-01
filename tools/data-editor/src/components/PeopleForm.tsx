@@ -6,6 +6,7 @@ import type {
   BookSource,
   PathData,
   PeopleData,
+  PeopleFixedSex,
   WeaponItem,
 } from "../../../../src/types/cof2.ts";
 import { PeopleEquipmentTab } from "./people/PeopleEquipmentTab";
@@ -118,6 +119,35 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
               <option value="couronne">Couronne (couronne)</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor={`${idPrefix}-fixed-sex`}
+              className="block text-xs font-semibold text-stone-400 mb-1 uppercase tracking-wider"
+            >
+              Genre imposé (fixedSex)
+            </label>
+            <select
+              id={`${idPrefix}-fixed-sex`}
+              value={people.fixedSex || ""}
+              onChange={(e) => {
+                const value = e.target.value as PeopleFixedSex | "";
+                if (value === "") {
+                  const next = { ...people };
+                  delete next.fixedSex;
+                  onChange(next);
+                } else {
+                  updateField("fixedSex", value);
+                }
+              }}
+              className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500"
+            >
+              <option value="">Libre (Masculin / Féminin)</option>
+              <option value="Masculin">Masculin</option>
+              <option value="Féminin">Féminin</option>
+              <option value="Asexué">Asexué</option>
             </select>
           </div>
         </div>

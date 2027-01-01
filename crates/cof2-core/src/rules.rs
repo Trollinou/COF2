@@ -144,6 +144,8 @@ pub struct PeopleStatic {
     #[serde(default)]
     pub superseded_by: Option<SupersededByRef>,
     #[serde(default)]
+    pub fixed_sex: Option<String>,
+    #[serde(default)]
     pub default_languages: String,
     #[serde(default)]
     pub starting_age: String,

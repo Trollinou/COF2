@@ -687,6 +687,22 @@ fn validate_step_6_identity(
         return err_step("Veuillez saisir un âge numérique valide (ex. 25 ou 25 ans).");
     };
     if let Some(people) = rules.peoples.get(&record.people_id) {
+        let trimmed_sex = record.sex.trim();
+        if let Some(ref required) = people.fixed_sex {
+            if trimmed_sex != required.as_str() {
+                return err_step(format!(
+                    "Le genre pour un {} est obligatoirement {required}.",
+                    people.name
+                ));
+            }
+        } else if trimmed_sex.eq_ignore_ascii_case("asexué")
+            || trimmed_sex.eq_ignore_ascii_case("asexue")
+        {
+            return err_step(
+                "Le genre Asexué est réservé aux peuples qui le définissent (ex. Automaton).",
+            );
+        }
+
         let (min_age, max_age) = allowed_age_range(
             &people.starting_age,
             &people.life_expectancy,

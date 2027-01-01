@@ -175,6 +175,8 @@ export interface RacialStatChoice {
   options: Array<StatCode | "ANY_LOWEST">;
 }
 
+export type PeopleFixedSex = "Masculin" | "Féminin" | "Asexué";
+
 export interface PeopleSupersededBy {
   book: BookSource;
   id: string;
@@ -186,6 +188,7 @@ export interface PeopleData {
   source: BookSource;
   canonicalId?: string;
   supersededBy?: PeopleSupersededBy;
+  fixedSex?: PeopleFixedSex;
   description: string;
   stats?: Partial<Record<StatCode, number>>;
   maxStats?: Partial<Record<StatCode, number>>;

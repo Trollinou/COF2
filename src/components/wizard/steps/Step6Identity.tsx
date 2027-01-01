@@ -46,17 +46,9 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
     selectedPeople,
     character.startingAgeCategory,
   );
-  const isFarfadet = character.peopleId === "farfadet";
-  const isFee = character.peopleId === "fee";
-  const isAutomaton = character.peopleId === "automaton";
-  const isSexLocked = isFarfadet || isFee || isAutomaton;
-  const effectiveSex = isFarfadet
-    ? "Masculin"
-    : isFee
-      ? "Féminin"
-      : isAutomaton
-        ? "Asexué"
-        : character.sex || "";
+  const fixedSex = selectedPeople.fixedSex;
+  const isSexLocked = Boolean(fixedSex);
+  const effectiveSex = fixedSex ?? (character.sex || "");
 
   const { languagesInfo } = computed;
   const currentLanguages = character.languages || [];
@@ -203,10 +195,15 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             onChange={(e) => update({ sex: e.target.value })}
             className="w-full bg-stone-950 border border-stone-700 rounded-sm px-3 py-1.5 text-xs text-stone-100 focus:border-amber-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {!isSexLocked && <option value="">— Choisir —</option>}
-            <option value="Masculin">Masculin</option>
-            <option value="Féminin">Féminin</option>
-            <option value="Asexué">Asexué</option>
+            {fixedSex === "Asexué" ? (
+              <option value="Asexué">Asexué</option>
+            ) : (
+              <>
+                {!isSexLocked && <option value="">— Choisir —</option>}
+                <option value="Masculin">Masculin</option>
+                <option value="Féminin">Féminin</option>
+              </>
+            )}
           </select>
         </div>
 

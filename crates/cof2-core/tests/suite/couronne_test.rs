@@ -223,3 +223,76 @@ fn kobold_keeps_default_racial_path_in_wizard_defaults() {
     );
     assert!(rec.selected_path_ids.iter().any(|p| p == "voie-du-kobold"));
 }
+
+#[test]
+fn fixed_sex_constraints_enforced_in_creation_step6_and_upgrade() {
+    let rules = RulesDatabase::global().expect("rules should load");
+
+    for (people_id, expected_sex) in [
+        ("farfadet", "Masculin"),
+        ("lutin-couronne", "Masculin"),
+        ("fee", "Féminin"),
+        ("fee-couronne", "Féminin"),
+        ("automaton", "Asexué"),
+    ] {
+        let rec = apply_racial_defaults(
+            &base_hero("humain", "guerrier"),
+            people_id,
+            None,
+            true,
+            rules,
+        );
+        assert_eq!(rec.sex, expected_sex, "unexpected fixedSex for {people_id}");
+    }
+
+    // Switching away from automaton with preserve_empty_choices=false must still clear Asexué.
+    let automaton = apply_racial_defaults(
+        &base_hero("humain", "guerrier"),
+        "automaton",
+        None,
+        true,
+        rules,
+    );
+    let back_to_human = apply_racial_defaults(&automaton, "humain", None, false, rules);
+    assert_eq!(back_to_human.sex, "");
+
+    // Step 6 validation rejects Asexué on humain and mismatched fixedSex on constrained peoples.
+    let mut human = back_to_human;
+    human.name = "Alric".to_string();
+    human.player_name = "Alice".to_string();
+    human.age = "25".to_string();
+    human.height = "1m75".to_string();
+    human.weight = "70 kg".to_string();
+    human.sex = "Asexué".to_string();
+    let human_step6 = validate_wizard_state(&human, 6, rules);
+    assert!(!human_step6.step_result.valid);
+
+    let mut lutin = apply_racial_defaults(&human, "lutin-couronne", None, false, rules);
+    lutin.sex = "Féminin".to_string();
+    assert!(!validate_wizard_state(&lutin, 6, rules).step_result.valid);
+
+    let mut fee = apply_racial_defaults(&human, "fee-couronne", None, false, rules);
+    fee.sex = "Masculin".to_string();
+    assert!(!validate_wizard_state(&fee, 6, rules).step_result.valid);
+
+    // upgrade_people_revision normalizes sex to new_people.fixed_sex.
+    let mut lutin_upg = lutin;
+    lutin_upg.selected_path_ids = vec!["voie-du-lutin-couronne".to_string()];
+    lutin_upg.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-du-lutin-couronne".to_string(),
+        rank: 1,
+    }];
+    let upgraded_lutin =
+        RulesEngine::upgrade_people_revision(&mut lutin_upg, false, rules).expect("lutin upgrade");
+    assert_eq!(upgraded_lutin.record.sex, "Masculin");
+
+    let mut fee_upg = fee;
+    fee_upg.selected_path_ids = vec!["voie-de-la-fee-couronne".to_string()];
+    fee_upg.acquired_abilities = vec![AcquiredAbility {
+        path_id: "voie-de-la-fee-couronne".to_string(),
+        rank: 1,
+    }];
+    let upgraded_fee =
+        RulesEngine::upgrade_people_revision(&mut fee_upg, false, rules).expect("fee upgrade");
+    assert_eq!(upgraded_fee.record.sex, "Féminin");
+}
