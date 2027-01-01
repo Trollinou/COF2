@@ -24,7 +24,7 @@ pub fn sync_clock(now_ms: f64) {
 
 pub use books::{get_book_challenge_questions, verify_book_challenge};
 pub use export::serialize_character_for_clipboard;
-pub use portrait::encode_portrait_webp;
+pub use portrait::{encode_portrait_webp, validate_portrait_source_image};
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
     calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
@@ -45,7 +45,7 @@ mod tests {
     use super::books::{get_book_challenge_questions_json, verify_book_challenge_json};
     use super::error::MAX_CHARACTER_FILE_BYTES;
     use super::export::serialize_character_for_clipboard_json;
-    use super::portrait::encode_portrait_webp_json;
+    use super::portrait::{encode_portrait_webp_json, validate_portrait_source_image_json};
     use super::progression::{
         apply_level_up_character_json, compute_character_json, get_level_up_context_character_json,
         rollback_character_level_json, validate_character_json,
@@ -207,6 +207,28 @@ mod tests {
         let bad_dims = parse_envelope(&encode_portrait_webp_json(&b64, 0, 6));
         assert_eq!(bad_dims["status"], "error");
         assert_eq!(bad_dims["error"]["kind"], "InvalidFormat");
+    }
+
+    #[test]
+    fn validate_portrait_source_image_checks_header_bounds() {
+        let mut ok_png = Vec::new();
+        ok_png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+        ok_png.extend_from_slice(&13u32.to_be_bytes());
+        ok_png.extend_from_slice(b"IHDR");
+        ok_png.extend_from_slice(&512u32.to_be_bytes());
+        ok_png.extend_from_slice(&512u32.to_be_bytes());
+        let ok = parse_envelope(&validate_portrait_source_image_json(&ok_png, "image/png"));
+        assert_eq!(ok["status"], "ok");
+
+        let mut bomb_png = Vec::new();
+        bomb_png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+        bomb_png.extend_from_slice(&13u32.to_be_bytes());
+        bomb_png.extend_from_slice(b"IHDR");
+        bomb_png.extend_from_slice(&10000u32.to_be_bytes());
+        bomb_png.extend_from_slice(&10000u32.to_be_bytes());
+        let err = parse_envelope(&validate_portrait_source_image_json(&bomb_png, "image/png"));
+        assert_eq!(err["status"], "error");
+        assert_eq!(err["error"]["kind"], "InvalidFormat");
     }
 
     #[test]

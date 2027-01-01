@@ -95,7 +95,7 @@ export function useAppLifecycle({
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const res = await commands.validateCharacter(saved);
-          if (res.status === "ok") {
+          if (res.status === "ok" && !res.data.isFatal) {
             initial = res.data.character;
           } else {
             shouldClearCorrupted = true;

@@ -64,15 +64,15 @@ export function useAppOptions() {
     }
   }, [rawOptions]);
 
-  // Hydrate et migre de façon monotone (jamais true -> false) entre localStorage et le disque Desktop.
+  // Hydrate de façon monotone (jamais true -> false) depuis la plateforme (lecture seule côté disque Desktop).
   useEffect(() => {
     if (IS_DEV_BOOKS_UNLOCKED) return;
     let cancelled = false;
     commands
-      .syncUnlockedBooks(readStoredUnlockedBooks())
-      .then((synced) => {
+      .getUnlockedBooks()
+      .then((stored) => {
         if (cancelled) return;
-        const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), synced);
+        const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), stored);
         if (merged.atlas || merged.compagnon) {
           persistUnlockedBooksToLocalStorage(merged);
         }
@@ -85,7 +85,7 @@ export function useAppOptions() {
         });
       })
       .catch(() => {
-        // Ignore platform sync failures and rely on localStorage state.
+        // Ignore platform read failures and rely on localStorage state.
       });
     return () => {
       cancelled = true;
@@ -126,7 +126,6 @@ export function useAppOptions() {
     });
     if (!IS_DEV_BOOKS_UNLOCKED) {
       persistUnlockedBooksToLocalStorage(next);
-      void commands.syncUnlockedBooks(next).catch(() => {});
     }
     setPersistedUnlockedBooks((prev) => mergeUnlockedBooks(prev, next));
   }, []);

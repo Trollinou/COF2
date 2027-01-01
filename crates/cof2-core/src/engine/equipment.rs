@@ -1291,12 +1291,13 @@ fn resolve_single_weapon_info(
             sheet.path_bonus_damage.distance,
         )
     };
-    let atk_bonus = sheet.bab
-        + sheet.final_stats.get(stat_used)
-        + path_bonus
-        + w.bonus_attack
-        + ammo_res.bonus_attack
-        + weapon_atk_bonus;
+    let atk_bonus = sheet
+        .bab
+        .saturating_add(sheet.final_stats.get(stat_used))
+        .saturating_add(path_bonus)
+        .saturating_add(w.bonus_attack)
+        .saturating_add(ammo_res.bonus_attack)
+        .saturating_add(weapon_atk_bonus);
     let base_dm_stat_mod = match base_w.map_or(DamageStatOverride::Inherit, |bw| bw.damage_stat) {
         DamageStatOverride::Stat(st) => sheet.final_stats.get(st),
         DamageStatOverride::None => 0,
@@ -1304,13 +1305,18 @@ fn resolve_single_weapon_info(
         DamageStatOverride::Inherit => 0,
     };
     let dm_bonus = format_weapon_dm_bonus(
-        base_dm_stat_mod + w.bonus_damage + ammo_res.bonus_damage + weapon_dm_bonus + path_dm_bonus,
+        base_dm_stat_mod
+            .saturating_add(w.bonus_damage)
+            .saturating_add(ammo_res.bonus_damage)
+            .saturating_add(weapon_dm_bonus)
+            .saturating_add(path_dm_bonus),
     );
 
-    let crit_min = (base_w.map_or(20, |bw| bw.crit_min)
-        - sheet.path_crit_range_bonus
-        - weapon_crit_bonus
-        - keen_crit_bonus)
+    let crit_min = base_w
+        .map_or(20, |bw| bw.crit_min)
+        .saturating_sub(sheet.path_crit_range_bonus)
+        .saturating_sub(weapon_crit_bonus)
+        .saturating_sub(keen_crit_bonus)
         .max(2);
     let crit_range = if crit_min < 20 {
         format!("{crit_min}-20")

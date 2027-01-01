@@ -112,6 +112,14 @@ pub fn print_character_sheet(window: tauri::WebviewWindow) -> Result<(), IpcErro
     window.print().map_err(|e| IpcError::Window(e.to_string()))
 }
 
+/// Résultat complet d'un chargement de fichier personnage (fiche calculée + éventuels avertissements de migration).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadedCharacterResult {
+    pub sheet: ComputedCharacterSheet,
+    pub warnings: Vec<String>,
+}
+
 /// Encode un tampon RGBA8 (base64) en Data URI WebP lossy (canal alpha préservé, `<= 512 Kio`).
 #[tauri::command]
 #[specta::specta]
@@ -180,6 +188,11 @@ pub async fn pick_portrait_image_file(app: tauri::AppHandle) -> Result<String, I
             ));
         }
 
+        cof2_core::validate_source_image_bytes(&bytes, mime).map_err(|err| match err {
+            cof2_core::PortraitError::SourceTooLarge => IpcError::FileTooLarge(err.to_string()),
+            other => IpcError::InvalidFormat(other.to_string()),
+        })?;
+
         Ok(cof2_core::encode_source_image_data_uri(&bytes, mime))
     })
     .await
@@ -192,7 +205,7 @@ pub async fn pick_portrait_image_file(app: tauri::AppHandle) -> Result<String, I
 pub async fn load_character_file(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
-) -> Result<ComputedCharacterSheet, IpcError> {
+) -> Result<LoadedCharacterResult, IpcError> {
     let rules: &'static RulesDatabase = state.rules;
     tauri::async_runtime::spawn_blocking(move || {
         let selected = app
@@ -210,8 +223,20 @@ pub async fn load_character_file(
         CharacterStorage::validate_character_extension(&path)?;
         let raw = CharacterStorage::load_raw_json(&path)?;
         let validated = validate_and_migrate_record(&raw, rules);
-        RulesEngine::compute_sheet(&validated.character, rules)
-            .map_err(|e| IpcError::Rules(e.to_string()))
+        if validated.is_fatal {
+            let reason = if validated.warnings.is_empty() {
+                "Fichier de personnage COF2 invalide.".to_string()
+            } else {
+                validated.warnings.join(" ")
+            };
+            return Err(IpcError::InvalidFormat(reason));
+        }
+        let sheet = RulesEngine::compute_sheet(&validated.character, rules)
+            .map_err(|e| IpcError::Rules(e.to_string()))?;
+        Ok(LoadedCharacterResult {
+            sheet,
+            warnings: validated.warnings,
+        })
     })
     .await
     .map_err(|e| IpcError::Io(e.to_string()))?

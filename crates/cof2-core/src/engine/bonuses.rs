@@ -154,27 +154,28 @@ pub(crate) fn compute_bonus_value(
         }
     }
     if let Some(per_rank) = b.per_rank {
-        val += per_rank * effective_rank_count;
+        val = val.saturating_add(per_rank.saturating_mul(effective_rank_count));
     }
     if let Some(per_level) = b.per_level {
-        val += per_level * level;
+        val = val.saturating_add(per_level.saturating_mul(level));
     }
     if let Some(per_r3) = b.per_profile_rank3 {
-        val += per_r3 * profile_ranks.rank3;
+        val = val.saturating_add(per_r3.saturating_mul(profile_ranks.rank3));
     }
     if let Some(per_r4) = b.per_profile_rank4 {
-        val += per_r4 * profile_ranks.rank4;
+        val = val.saturating_add(per_r4.saturating_mul(profile_ranks.rank4));
     }
     if let Some(per_r5) = b.per_profile_rank5 {
-        val += per_r5 * profile_ranks.rank5;
+        val = val.saturating_add(per_r5.saturating_mul(profile_ranks.rank5));
     }
     if let Some(stat) = b.stat {
         let stat_val = final_stats.get(stat);
-        val += if b.target == BonusTarget::Defense {
+        let delta = if b.target == BonusTarget::Defense {
             stat_val.max(0)
         } else {
             stat_val
         };
+        val = val.saturating_add(delta);
     }
     match b.cap {
         Some(CapRule::Rank) => val = val.min(effective_rank_count),
@@ -186,13 +187,13 @@ pub(crate) fn compute_bonus_value(
 
 fn apply_bonus_to_target(b: &ScalingBonusRuleStatic, val: i32, out: &mut EvaluatedBonuses) {
     match b.target {
-        BonusTarget::Defense => out.defense += val,
-        BonusTarget::Hp => out.hp += val,
-        BonusTarget::Initiative => out.initiative += val,
-        BonusTarget::Pc => out.pc += val,
-        BonusTarget::Dr => out.dr += val,
+        BonusTarget::Defense => out.defense = out.defense.saturating_add(val),
+        BonusTarget::Hp => out.hp = out.hp.saturating_add(val),
+        BonusTarget::Initiative => out.initiative = out.initiative.saturating_add(val),
+        BonusTarget::Pc => out.pc = out.pc.saturating_add(val),
+        BonusTarget::Dr => out.dr = out.dr.saturating_add(val),
         BonusTarget::Pm => {
-            out.pm += val;
+            out.pm = out.pm.saturating_add(val);
             if b.stat.is_some() {
                 out.has_direct_stat_pm_bonus = true;
             }
@@ -207,15 +208,15 @@ fn apply_bonus_to_target(b: &ScalingBonusRuleStatic, val: i32, out: &mut Evaluat
             }
         }
         BonusTarget::DamageReduction => {}
-        BonusTarget::AtkContact => out.atk_contact += val,
-        BonusTarget::AtkDistance => out.atk_distance += val,
-        BonusTarget::AtkMagic => out.atk_magic += val,
-        BonusTarget::DmContact => out.dm_contact += val,
-        BonusTarget::DmDistance => out.dm_distance += val,
-        BonusTarget::DmMagic => out.dm_magic += val,
-        BonusTarget::CritRange => out.crit_range += val,
+        BonusTarget::AtkContact => out.atk_contact = out.atk_contact.saturating_add(val),
+        BonusTarget::AtkDistance => out.atk_distance = out.atk_distance.saturating_add(val),
+        BonusTarget::AtkMagic => out.atk_magic = out.atk_magic.saturating_add(val),
+        BonusTarget::DmContact => out.dm_contact = out.dm_contact.saturating_add(val),
+        BonusTarget::DmDistance => out.dm_distance = out.dm_distance.saturating_add(val),
+        BonusTarget::DmMagic => out.dm_magic = out.dm_magic.saturating_add(val),
+        BonusTarget::CritRange => out.crit_range = out.crit_range.saturating_add(val),
         BonusTarget::ScalingDieStep if val != 0 => {
-            out.scaling_die_steps += val;
+            out.scaling_die_steps = out.scaling_die_steps.saturating_add(val);
             out.scaling_die_sources.push(ScalingDieBonusSource {
                 label: b
                     .note
@@ -302,7 +303,7 @@ pub(crate) fn evaluate_single_bonus<'a>(
                 return;
             }
             non_stacking_best.insert(key, val);
-            val -= prev;
+            val = val.saturating_sub(prev);
         } else {
             non_stacking_best.insert(key, val);
         }

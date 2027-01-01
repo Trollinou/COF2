@@ -4,6 +4,14 @@
 cof2.exemple.tld {
     encode zstd gzip
 
+    # En-tête HTTPS strict (HSTS).
+    # Note : CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy et
+    # Permissions-Policy sont déjà émis par Nginx (deploy/nginx.conf) ; vous pouvez
+    # les dupliquer ou les ajuster ici si nécessaire.
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+
     # Si Caddy tourne en conteneur sur le même réseau Docker externe `caddy` :
     reverse_proxy cof2-web:8080
 

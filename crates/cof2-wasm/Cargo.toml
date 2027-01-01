@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
+publish = false
 description = "Façade WebAssembly (wasm-bindgen) exposant le moteur pur cof2-core pour la cible Web"
 
 [lib]

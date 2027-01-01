@@ -2,6 +2,8 @@ export const PORTRAIT_WIDTH = 480;
 export const PORTRAIT_HEIGHT = 720;
 export const PORTRAIT_ASPECT_RATIO = PORTRAIT_WIDTH / PORTRAIT_HEIGHT;
 export const MAX_PORTRAIT_SOURCE_BYTES = 10 * 1024 * 1024;
+export const MAX_PORTRAIT_SOURCE_DIMENSION = 8192;
+export const MAX_PORTRAIT_SOURCE_PIXELS = 33_000_000;
 export const MAX_PORTRAIT_DATA_URI_BYTES = 512 * 1024;
 
 export const ACCEPTED_PORTRAIT_MIME_TYPES: readonly string[] = [
@@ -106,6 +108,25 @@ export function readPortraitFileAsDataUri(file: File): Promise<string> {
 }
 
 /**
+ * Résout le type MIME d'image autorisé à partir de `file.type` ou de l'extension du fichier.
+ */
+export function resolvePortraitMimeType(file: File): string | null {
+  const mime = file.type.toLowerCase();
+  if (mime && ACCEPTED_PORTRAIT_MIME_TYPES.includes(mime)) {
+    return mime;
+  }
+  const lowerName = file.name.toLowerCase();
+  if (lowerName.endsWith(".png")) return "image/png";
+  if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  if (lowerName.endsWith(".webp")) return "image/webp";
+  if (lowerName.endsWith(".gif")) return "image/gif";
+  if (lowerName.endsWith(".avif")) return "image/avif";
+  return null;
+}
+
+/**
  * Charge un `HTMLImageElement` à partir d'une Data URI d'image valide (SVG refusé).
  */
 export function loadImageElementFromDataUri(
@@ -124,6 +145,18 @@ export function loadImageElementFromDataUri(
     img.onload = () => {
       if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
         reject(new Error("Dimensions d'image invalides."));
+        return;
+      }
+      if (
+        img.naturalWidth > MAX_PORTRAIT_SOURCE_DIMENSION ||
+        img.naturalHeight > MAX_PORTRAIT_SOURCE_DIMENSION ||
+        img.naturalWidth * img.naturalHeight > MAX_PORTRAIT_SOURCE_PIXELS
+      ) {
+        reject(
+          new Error(
+            `Dimensions d'image trop grandes (${img.naturalWidth}×${img.naturalHeight} px ; maximum ${MAX_PORTRAIT_SOURCE_DIMENSION}×${MAX_PORTRAIT_SOURCE_DIMENSION} px et 33 millions de pixels).`,
+          ),
+        );
         return;
       }
       resolve(img);

@@ -1,12 +1,18 @@
-# Configuration cargo-deny : garde-fou sur les licences des dépendances Rust
-# Exécution : cargo deny check licenses
+# Configuration cargo-deny (v2) : garde-fou supply chain des dépendances Rust
+# Exécution : cargo deny check
+
+[advisories]
+yanked = "warn"
+ignore = []
 
 [licenses]
 allow = [
     "MIT",
     "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "BSL-1.0",
     "ISC",
     "MPL-2.0",
     "Unicode-3.0",
@@ -14,3 +20,22 @@ allow = [
     "PolyForm-Noncommercial-1.0.0",
 ]
 confidence-threshold = 0.8
+
+# TODO: zenwebp 0.5+ est sous (AGPL-3.0-only OR LicenseRef-Imazen-Commercial) AND (MIT OR Apache-2.0),
+# incompatible avec PolyForm-Noncommercial-1.0.0 — exception temporaire en attendant son remplacement
+# par un encodeur WebP sous licence permissive ou une évolution de licence.
+[[licenses.exceptions]]
+name = "zenwebp"
+allow = ["AGPL-3.0-only"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

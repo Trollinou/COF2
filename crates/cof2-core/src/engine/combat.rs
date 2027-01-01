@@ -243,14 +243,14 @@ fn resolve_defense(
         .as_ref()
         .and_then(|er| er.size_defense_bonus)
         .unwrap_or(0);
-    let defense = 10
-        + effective_agi
-        + armor_defense
-        + shield_defense
-        + bonuses.defense
-        + magic_eval.magic_bonus_defense
-        + magic_eval.parrying_bonus_defense
-        + size_bonus;
+    let defense = 10i32
+        .saturating_add(effective_agi)
+        .saturating_add(armor_defense)
+        .saturating_add(shield_defense)
+        .saturating_add(bonuses.defense)
+        .saturating_add(magic_eval.magic_bonus_defense)
+        .saturating_add(magic_eval.parrying_bonus_defense)
+        .saturating_add(size_bonus);
 
     DefenseResult {
         defense,
@@ -268,7 +268,7 @@ fn compute_armor_penalty(
     magic_reduction: i32,
 ) -> (i32, i32) {
     let base_armor_penalty = armor.map_or(0, |a| a.def.max(0));
-    let mut armor_penalty = (base_armor_penalty - magic_reduction).max(0);
+    let mut armor_penalty = base_armor_penalty.saturating_sub(magic_reduction).max(0);
     if armor_penalty > 0 {
         if let Some(sp_id) = get_seconde_peau_armor_id(record) {
             if record.equipped_armor_id.as_deref() == Some(sp_id) {
@@ -383,14 +383,20 @@ pub(crate) fn compute_combat(
     );
 
     let attacks = AttackBonuses {
-        contact: bab + final_stats.get(contact_attack_stat) + bonuses.atk_contact,
-        distance: bab + final_stats.get(distance_attack_stat) + bonuses.atk_distance,
+        contact: bab
+            .saturating_add(final_stats.get(contact_attack_stat))
+            .saturating_add(bonuses.atk_contact),
+        distance: bab
+            .saturating_add(final_stats.get(distance_attack_stat))
+            .saturating_add(bonuses.atk_distance),
         magique: bab
-            + final_stats.get(StatCode::VOL)
-            + bonuses.atk_magic
-            + magic_eval.magic_bonus_attack_magic,
+            .saturating_add(final_stats.get(StatCode::VOL))
+            .saturating_add(bonuses.atk_magic)
+            .saturating_add(magic_eval.magic_bonus_attack_magic),
     };
-    let initiative = 10 + final_stats.get(StatCode::PER) + bonuses.initiative;
+    let initiative = 10i32
+        .saturating_add(final_stats.get(StatCode::PER))
+        .saturating_add(bonuses.initiative);
 
     CombatSummary {
         bab,

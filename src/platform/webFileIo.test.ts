@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CharacterRecord } from "../bindings";
+import type { CharacterRecord, ComputedCharacterSheet } from "../bindings";
 import {
   APP_EDITOR,
   MAX_CHARACTER_FILE_BYTES,
   copyTextToClipboardWeb,
+  loadCharacterFileWeb,
+  pickPortraitImageFileWeb,
   serializeCharacterForExport,
   stripUtf8Bom,
   validateCharacterFileSize,
@@ -140,6 +142,131 @@ describe("webFileIo helpers", () => {
         error: {
           kind: "Io",
           message: "Impossible de copier dans le presse-papiers.",
+        },
+      });
+    });
+  });
+
+  describe("loadCharacterFileWeb & pickPortraitImageFileWeb", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    function stubFilePicker(file: File) {
+      const listeners = new Map<string, () => void>();
+      const fakeInput = {
+        type: "",
+        accept: "",
+        style: { display: "" },
+        files: [file],
+        addEventListener: (event: string, fn: () => void) => {
+          listeners.set(event, fn);
+        },
+        removeEventListener: vi.fn(),
+        remove: vi.fn(),
+        click: () => {
+          const change = listeners.get("change");
+          if (change) change();
+        },
+      };
+      vi.stubGlobal("document", {
+        createElement: () => fakeInput,
+        body: { appendChild: vi.fn() },
+      });
+      vi.stubGlobal("window", {
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      });
+    }
+
+    it("rejects imports marked isFatal without calling computeCharacter", async () => {
+      const file = new File(["[]"], "bad.cof2", { type: "application/json" });
+      stubFilePicker(file);
+
+      const validateCharacter = vi.fn().mockResolvedValue({
+        status: "ok",
+        data: {
+          isValid: false,
+          isFatal: true,
+          character: makeMinimalRecord(),
+          warnings: [
+            "Données invalides : un objet JSON de personnage COF2 est attendu.",
+          ],
+        },
+      });
+      const computeCharacter = vi.fn();
+
+      const res = await loadCharacterFileWeb({
+        validateCharacter,
+        computeCharacter,
+      });
+      expect(res.status).toBe("error");
+      if (res.status === "error") {
+        expect(res.error.kind).toBe("InvalidFormat");
+      }
+      expect(computeCharacter).not.toHaveBeenCalled();
+    });
+
+    it("returns sheet and warnings for legitimate non-fatal migrations", async () => {
+      const record = makeMinimalRecord();
+      const file = new File(
+        [JSON.stringify({ peopleId: "humain" })],
+        "old.cof2",
+        {
+          type: "application/json",
+        },
+      );
+      stubFilePicker(file);
+
+      const fakeSheet = { record } as unknown as ComputedCharacterSheet;
+      const validateCharacter = vi.fn().mockResolvedValue({
+        status: "ok",
+        data: {
+          isValid: false,
+          isFatal: false,
+          character: record,
+          warnings: ["Statistique FOR réinitialisée."],
+        },
+      });
+      const computeCharacter = vi.fn().mockResolvedValue({
+        status: "ok",
+        data: fakeSheet,
+      });
+
+      const res = await loadCharacterFileWeb({
+        validateCharacter,
+        computeCharacter,
+      });
+      expect(res).toEqual({
+        status: "ok",
+        data: {
+          sheet: fakeSheet,
+          warnings: ["Statistique FOR réinitialisée."],
+        },
+      });
+    });
+
+    it("rejects portrait source files failing pre-decode header validation", async () => {
+      const file = new File([new Uint8Array([1, 2, 3])], "bomb.png", {
+        type: "image/png",
+      });
+      stubFilePicker(file);
+
+      const validateSourceBytes = vi.fn().mockResolvedValue({
+        status: "error",
+        error: {
+          kind: "InvalidFormat",
+          message: "Dimensions d'image trop grandes.",
+        },
+      });
+
+      const res = await pickPortraitImageFileWeb({ validateSourceBytes });
+      expect(validateSourceBytes).toHaveBeenCalledTimes(1);
+      expect(res).toEqual({
+        status: "error",
+        error: {
+          kind: "InvalidFormat",
+          message: "Dimensions d'image trop grandes.",
         },
       });
     });

@@ -38,9 +38,9 @@ pub(crate) fn compute_level1_base_hp(
             .map_or(profile_hp, |p| {
                 rules.profile_hp_per_level(p, record.profile_family)
             });
-        profile_hp + sec_hp
+        profile_hp.saturating_add(sec_hp)
     } else {
-        2 * profile_hp
+        2i32.saturating_mul(profile_hp)
     }
 }
 
@@ -64,16 +64,21 @@ pub(crate) fn compute_resources(
 
     let profile_hp = rules.profile_hp_per_level(profile, record.profile_family);
     let base_hp: i32 = if !record.level_up_hp_gains.is_empty() {
-        record.level_up_hp_gains.iter().sum()
+        record
+            .level_up_hp_gains
+            .iter()
+            .copied()
+            .fold(0i32, i32::saturating_add)
     } else {
-        compute_level1_base_hp(record, profile, rules) + (level - 1).max(0) * profile_hp
+        compute_level1_base_hp(record, profile, rules)
+            .saturating_add(level.saturating_sub(1).max(0).saturating_mul(profile_hp))
     };
 
-    let max_hp = (base_hp
-        + (level * stat_con)
-        + record.max_hp_bonus
-        + bonuses.hp
-        + magic_eval.magic_bonus_hp)
+    let max_hp = base_hp
+        .saturating_add(level.saturating_mul(stat_con))
+        .saturating_add(record.max_hp_bonus)
+        .saturating_add(bonuses.hp)
+        .saturating_add(magic_eval.magic_bonus_hp)
         .max(1);
 
     let effective_family = rules.effective_family(profile, record.profile_family);
@@ -86,20 +91,33 @@ pub(crate) fn compute_resources(
         record.very_young_bonus,
     );
 
-    let max_dr =
-        (2 + stat_con + bonus_dr + bonuses.dr + magic_eval.magic_bonus_dr + age_bonus_dr).max(0);
+    let max_dr = 2i32
+        .saturating_add(stat_con)
+        .saturating_add(bonus_dr)
+        .saturating_add(bonuses.dr)
+        .saturating_add(magic_eval.magic_bonus_dr)
+        .saturating_add(age_bonus_dr)
+        .max(0);
 
     let luck_stat_val = luck_stat_replacement.map_or(stat_cha, |s| final_stats.get(s));
-    let max_pc =
-        (2 + luck_stat_val + bonus_pc + bonuses.pc + magic_eval.magic_bonus_pc + age_bonus_pc)
-            .max(0);
+    let max_pc = 2i32
+        .saturating_add(luck_stat_val)
+        .saturating_add(bonus_pc)
+        .saturating_add(bonuses.pc)
+        .saturating_add(magic_eval.magic_bonus_pc)
+        .saturating_add(age_bonus_pc)
+        .max(0);
 
     let mana_base_stat = mana_stat_replacement.map_or(stat_vol, |s| final_stats.get(s));
 
     let max_pm = if spell_count > 0 {
-        (mana_base_stat + spell_count + bonuses.pm + magic_eval.magic_bonus_pm).max(0)
+        mana_base_stat
+            .saturating_add(spell_count)
+            .saturating_add(bonuses.pm)
+            .saturating_add(magic_eval.magic_bonus_pm)
+            .max(0)
     } else if bonuses.has_direct_stat_pm_bonus || bonuses.pm > 0 || magic_eval.magic_bonus_pm > 0 {
-        (bonuses.pm + magic_eval.magic_bonus_pm).max(0)
+        bonuses.pm.saturating_add(magic_eval.magic_bonus_pm).max(0)
     } else {
         0
     };

@@ -23,9 +23,11 @@ pub use engine::RulesEngine;
 pub use models::*;
 pub use portrait::{
     encode_portrait_rgba_base64_to_data_uri, encode_portrait_rgba_to_data_uri,
-    encode_source_image_data_uri, source_image_mime_for_extension, validate_portrait_data_uri,
-    PortraitError, MAX_PORTRAIT_DATA_URI_BYTES, MAX_PORTRAIT_DIMENSION, MAX_PORTRAIT_SOURCE_BYTES,
-    PORTRAIT_DATA_URI_PREFIX, PORTRAIT_SOURCE_EXTENSIONS,
+    encode_source_image_data_uri, parse_source_image_dimensions, source_image_mime_for_extension,
+    validate_portrait_data_uri, validate_source_image_bytes, PortraitError,
+    MAX_PORTRAIT_DATA_URI_BYTES, MAX_PORTRAIT_DIMENSION, MAX_PORTRAIT_SOURCE_BYTES,
+    MAX_PORTRAIT_SOURCE_DIMENSION, MAX_PORTRAIT_SOURCE_PIXELS, PORTRAIT_DATA_URI_PREFIX,
+    PORTRAIT_SOURCE_EXTENSIONS,
 };
 pub use rules::{RuleError, RulesDatabase};
 pub use validation::{validate_and_migrate_record, ValidationResult};

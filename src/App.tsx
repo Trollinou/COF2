@@ -147,17 +147,23 @@ export function App() {
     const res = await loadCharacterFile();
     if (res.character) {
       resetCharacter(res.character);
+      const warningSuffix =
+        res.warnings && res.warnings.length > 0
+          ? ` (${res.warnings.length} avertissement${res.warnings.length > 1 ? "s" : ""} : ${res.warnings[0]})`
+          : "";
       if (
         res.character.creationCompleted === false &&
         res.character.level <= 1
       ) {
         setActiveTab("wizard");
         showToast(
-          `Personnage "${res.character.name || "Sans nom"}" repris dans l'Assistant !`,
+          `Personnage "${res.character.name || "Sans nom"}" repris dans l'Assistant !${warningSuffix}`,
         );
       } else {
         setActiveTab("sheet");
-        showToast(`Personnage "${res.character.name}" chargé avec succès !`);
+        showToast(
+          `Personnage "${res.character.name}" chargé avec succès !${warningSuffix}`,
+        );
       }
     } else if (res.message && res.message !== "Annulé") {
       showToast(res.message);

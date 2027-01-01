@@ -108,9 +108,6 @@ async verifyBookChallenge(book: ExtensionBookId, answers: BookChallengeAnswer[])
 async getUnlockedBooks() : Promise<UnlockedBooksState> {
     return await TAURI_INVOKE("get_unlocked_books");
 },
-async syncUnlockedBooks(incoming: UnlockedBooksState) : Promise<UnlockedBooksState> {
-    return await TAURI_INVOKE("sync_unlocked_books", { incoming });
-},
 /**
  * Ouvre le dialogue natif d'enregistrement côté Rust et sauvegarde atomiquement la fiche avec copie `.bak`.
  */
@@ -125,7 +122,7 @@ async saveCharacterFile(record: CharacterRecord, defaultFilename: string) : Prom
 /**
  * Ouvre le dialogue natif de sélection côté Rust, charge la fiche `.cof2`/`.json` et calcule ses statistiques.
  */
-async loadCharacterFile() : Promise<Result<ComputedCharacterSheet, IpcError>> {
+async loadCharacterFile() : Promise<Result<LoadedCharacterResult, IpcError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("load_character_file") };
 } catch (e) {
@@ -238,6 +235,10 @@ export type LevelProgressionStep = { level: number; hpGain: number; abilitiesLea
 export type LevelUpContext = { capabilityPoints: CapabilityPointsSummary; accessiblePathIds: string[]; prestigePaths: PrestigePathEligibility[]; masteredProfileIds: string[]; nonRacialActivePathsCount: number; hybridEligibility: EligibilityCheck }
 export type LevelUpHpGainResult = { hpGain: number; baseHp: number; conBonus: number; newHalfHpPending: boolean; details: string }
 export type LiteracyStatus = "illiterate" | "hesitant" | "literate"
+/**
+ * Résultat complet d'un chargement de fichier personnage (fiche calculée + éventuels avertissements de migration).
+ */
+export type LoadedCharacterResult = { sheet: ComputedCharacterSheet; warnings: string[] }
 export type MagicEquipmentSummary = { setting: MagicSetting; maxStack: number; totalMagicLevel: number; recommendedTotalLimit: number; recommendedMajorItemCap: number; exceedsTotalLimit: boolean; overCapItems: string[]; slotWarnings: string[]; propertyWarnings: string[]; supersededBonuses: SupersededBonusInfo[]; shieldOverflowCritRd: number; brulepesteActive: boolean; brulepesteThreshold: number; brulepestePenalty: number; parryingDefenseBonus: number; armorMagicLevel: number; shieldMagicLevel: number; armorEstimatedPrice: string | null; shieldEstimatedPrice: string | null; itemMagicLevels: Partial<{ [key in string]: number }>; itemEstimatedPrices: Partial<{ [key in string]: string }> }
 export type MagicItem = { id: string; name: string; slot?: EquipmentSlot; equipped?: boolean; identified?: boolean; magicLevelOverride?: number | null; notes?: string | null; effect: MagicItemEffect }
 export type MagicItemEffect = { category: "defense"; defenseBonus: number; replacesArmorDef?: boolean; properties?: DefenseMagicProperty[] } | { category: "power_stat"; stat: StatCode; bonus: number } | { category: "power_resource"; resource: MagicResourceTarget; bonus: number } | { category: "scepter"; magicAttackBonus: number; magicDamageBonus: number; elementRestriction?: string | null } | { category: "skill"; skillLabel: string; skillBonus?: number } | { category: "power_ability"; abilityLabel: string; description: string; abilityRank: number; permanent?: boolean; usesPerDay?: number | null; remainingUses?: number | null } | { category: "wand"; spellName: string; spellRank: number; maxCharges: number; currentCharges: number; commandWord?: string | null } | { category: "grimoire"; school: GrimoireSchool; spells?: GrimoireSpellEntry[] } | { category: "consumable"; kind: ConsumableKind; spellRank?: number | null; quantity?: number; description?: string }
@@ -262,7 +263,7 @@ export type StatCode = "FOR" | "AGI" | "CON" | "PER" | "INT" | "VOL" | "CHA"
 export type StepValidationResult = { valid: boolean; reason?: string | null }
 export type SupersededBonusInfo = { parameter: string; supersededSource: string; supersededValue: number; keptSources: string[]; keptValue: number; note?: string | null }
 export type UnlockedBooksState = { atlas: boolean; compagnon: boolean }
-export type ValidationResult = { isValid: boolean; character: CharacterRecord; warnings: string[] }
+export type ValidationResult = { isValid: boolean; isFatal: boolean; character: CharacterRecord; warnings: string[] }
 export type VeryYoungBonus = "pc" | "dr"
 export type WeaponAmmoConfig = { kind: "standard" } | { kind: "quality" } | { kind: "magic"; bonus: number }
 export type WeaponCategory = "contact" | "distance"

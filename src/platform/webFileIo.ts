@@ -2,6 +2,7 @@ import type {
   CharacterRecord,
   ComputedCharacterSheet,
   IpcError,
+  LoadedCharacterResult,
   Result,
   ValidationResult,
 } from "../bindings";
@@ -9,6 +10,7 @@ import {
   MAX_PORTRAIT_SOURCE_BYTES,
   PORTRAIT_FILE_ACCEPT,
   readPortraitFileAsDataUri,
+  resolvePortraitMimeType,
   validatePortraitFile,
 } from "../utils/portrait";
 
@@ -100,7 +102,7 @@ export interface WebImportCallbacks {
  */
 export function loadCharacterFileWeb(
   callbacks: WebImportCallbacks,
-): Promise<Result<ComputedCharacterSheet, IpcError>> {
+): Promise<Result<LoadedCharacterResult, IpcError>> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -121,7 +123,7 @@ export function loadCharacterFileWeb(
       input.remove();
     };
 
-    const finish = (result: Result<ComputedCharacterSheet, IpcError>) => {
+    const finish = (result: Result<LoadedCharacterResult, IpcError>) => {
       if (settled) return;
       settled = true;
       cleanup();
@@ -161,10 +163,32 @@ export function loadCharacterFileWeb(
           finish(validation);
           return;
         }
+        if (validation.data.isFatal) {
+          finish({
+            status: "error",
+            error: {
+              kind: "InvalidFormat",
+              message:
+                validation.data.warnings[0] ||
+                "Fichier de personnage COF2 invalide.",
+            },
+          });
+          return;
+        }
         const computed = await callbacks.computeCharacter(
           validation.data.character,
         );
-        finish(computed);
+        if (computed.status === "error") {
+          finish(computed);
+          return;
+        }
+        finish({
+          status: "ok",
+          data: {
+            sheet: computed.data,
+            warnings: validation.data.warnings,
+          },
+        });
       } catch (err: unknown) {
         finish({
           status: "error",
@@ -187,11 +211,20 @@ export function loadCharacterFileWeb(
   });
 }
 
+export interface PickPortraitOptions {
+  validateSourceBytes?: (
+    bytes: Uint8Array,
+    mime: string,
+  ) => Promise<Result<null, IpcError>>;
+}
+
 /**
  * Ouvre le sélecteur de fichier navigateur filtré aux formats d'image autorisés
  * et retourne son contenu validé sous forme de Data URI.
  */
-export function pickPortraitImageFileWeb(): Promise<Result<string, IpcError>> {
+export function pickPortraitImageFileWeb(
+  options?: PickPortraitOptions,
+): Promise<Result<string, IpcError>> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -251,6 +284,26 @@ export function pickPortraitImageFileWeb(): Promise<Result<string, IpcError>> {
       }
 
       try {
+        if (options?.validateSourceBytes) {
+          const mime = resolvePortraitMimeType(file);
+          if (!mime) {
+            finish({
+              status: "error",
+              error: {
+                kind: "InvalidFormat",
+                message:
+                  "Format d'image non reconnu. Utilisez PNG, JPEG, WebP, GIF ou AVIF.",
+              },
+            });
+            return;
+          }
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const headerCheck = await options.validateSourceBytes(bytes, mime);
+          if (headerCheck.status === "error") {
+            finish(headerCheck);
+            return;
+          }
+        }
         const dataUri = await readPortraitFileAsDataUri(file);
         finish({ status: "ok", data: dataUri });
       } catch (err: unknown) {

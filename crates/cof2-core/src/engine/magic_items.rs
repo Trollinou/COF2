@@ -61,7 +61,7 @@ pub(crate) fn format_magic_item_price(magic_level: i32) -> String {
     if magic_level <= 0 {
         return String::new();
     }
-    let po = magic_level * magic_level * 200;
+    let po = magic_level.saturating_mul(magic_level).saturating_mul(200);
     format!("{po} po")
 }
 
@@ -97,7 +97,7 @@ pub(crate) fn compute_weapon_magic_level(w: &CharacterWeaponInstance) -> i32 {
     }
     let mut total = w.magic_bonus.max(0);
     for prop in &w.magic_properties {
-        total += match prop {
+        let add = match prop {
             WeaponMagicProperty::Keen { intensity } => i32::from((*intensity).clamp(1, 2)),
             WeaponMagicProperty::Elemental { intensity, .. } => {
                 2 * i32::from((*intensity).clamp(1, 2))
@@ -106,6 +106,7 @@ pub(crate) fn compute_weapon_magic_level(w: &CharacterWeaponInstance) -> i32 {
             WeaponMagicProperty::Parrying { defense_bonus } => (*defense_bonus).max(0),
             WeaponMagicProperty::Custom { magic_level, .. } => (*magic_level).max(0),
         };
+        total = total.saturating_add(add);
     }
     total
 }
@@ -114,9 +115,9 @@ fn defense_properties_magic_level(props: &[DefenseMagicProperty]) -> i32 {
     let has_superior_rd = props
         .iter()
         .any(|p| matches!(p, DefenseMagicProperty::SuperiorDefenseRd));
-    let mut total = 0;
+    let mut total = 0i32;
     for prop in props {
-        total += match prop {
+        let add = match prop {
             DefenseMagicProperty::DefenseRd if has_superior_rd => 0,
             DefenseMagicProperty::DefenseRd => 1,
             DefenseMagicProperty::SuperiorDefenseRd => 2,
@@ -129,6 +130,7 @@ fn defense_properties_magic_level(props: &[DefenseMagicProperty]) -> i32 {
             | DefenseMagicProperty::SubstanceResistance { .. } => 1,
             DefenseMagicProperty::Custom { magic_level, .. } => (*magic_level).max(0),
         };
+        total = total.saturating_add(add);
     }
     total
 }
@@ -140,7 +142,9 @@ pub(crate) fn compute_armor_magic_level(custom: Option<&ArmorCustomization>) -> 
     if c.tier != EquipmentTier::Magic {
         return 0;
     }
-    c.magic_bonus.max(0) + defense_properties_magic_level(&c.properties)
+    c.magic_bonus
+        .max(0)
+        .saturating_add(defense_properties_magic_level(&c.properties))
 }
 
 pub(crate) fn compute_magic_item_level(item: &MagicItem) -> i32 {
@@ -152,14 +156,16 @@ pub(crate) fn compute_magic_item_level(item: &MagicItem) -> i32 {
             defense_bonus,
             properties,
             ..
-        } => (*defense_bonus).max(0) + defense_properties_magic_level(properties),
-        MagicItemEffect::PowerStat { bonus, .. } => (*bonus).max(0) * 3,
+        } => (*defense_bonus)
+            .max(0)
+            .saturating_add(defense_properties_magic_level(properties)),
+        MagicItemEffect::PowerStat { bonus, .. } => (*bonus).max(0).saturating_mul(3),
         MagicItemEffect::PowerResource { resource, bonus } => {
             let b = (*bonus).max(0);
             match resource {
                 MagicResourceTarget::Dr | MagicResourceTarget::Pc => b,
-                MagicResourceTarget::Pm => (b + 2) / 3,
-                MagicResourceTarget::Hp => (b + 4) / 5,
+                MagicResourceTarget::Pm => b.saturating_add(2) / 3,
+                MagicResourceTarget::Hp => b.saturating_add(4) / 5,
             }
         }
         MagicItemEffect::Scepter {
@@ -313,7 +319,7 @@ fn resolve_top_k(
 
     let split_idx = max_stack.min(candidates.len());
     let kept = candidates[..split_idx].to_vec();
-    let kept_value: i32 = kept.iter().map(|c| c.value).sum();
+    let kept_value: i32 = kept.iter().map(|c| c.value).fold(0i32, i32::saturating_add);
     let kept_sources: Vec<String> = kept.iter().map(|c| c.source.clone()).collect();
 
     for dropped in &candidates[split_idx..] {
@@ -834,7 +840,10 @@ pub(crate) fn evaluate_magic_equipment(
     evaluate_stat_and_resource_pools(record, max_stack, &mut eval);
     evaluate_defense_and_parrying(record, armor, shield, &rules_cfg, max_stack, &mut eval);
 
-    let mut total_magic_level = eval.summary.armor_magic_level + eval.summary.shield_magic_level;
+    let mut total_magic_level = eval
+        .summary
+        .armor_magic_level
+        .saturating_add(eval.summary.shield_magic_level);
     let cap = eval.summary.recommended_major_item_cap;
 
     if armor.is_some() && eval.summary.armor_magic_level > cap && cap >= 0 {
@@ -860,7 +869,7 @@ pub(crate) fn evaluate_magic_equipment(
 
     for w in record.weapons.iter().filter(|w| w.is_equipped) {
         let nm = compute_weapon_magic_level(w);
-        total_magic_level += nm;
+        total_magic_level = total_magic_level.saturating_add(nm);
         if nm > cap && nm > 0 {
             eval.summary
                 .over_cap_items
@@ -878,7 +887,7 @@ pub(crate) fn evaluate_magic_equipment(
                 .insert(item.id.clone(), price);
         }
         if item.equipped {
-            total_magic_level += nm;
+            total_magic_level = total_magic_level.saturating_add(nm);
             if nm > cap && nm > 0 {
                 eval.summary
                     .over_cap_items
@@ -980,8 +989,8 @@ pub(crate) fn resolve_weapon_and_ammo_bonuses(
             } else if is_high {
                 // High Fantasy : cumul arme magique + projectile magique.
                 WeaponAmmoResolution {
-                    bonus_attack: w_magic + a_magic,
-                    bonus_damage: w_magic + a_magic,
+                    bonus_attack: w_magic.saturating_add(a_magic),
+                    bonus_damage: w_magic.saturating_add(a_magic),
                     range_bonus_meters: 0,
                     quality_label: None,
                 }
@@ -992,7 +1001,7 @@ pub(crate) fn resolve_weapon_and_ammo_bonuses(
                 WeaponAmmoResolution {
                     bonus_attack: best,
                     bonus_damage: best,
-                    range_bonus_meters: lowest * 10,
+                    range_bonus_meters: lowest.saturating_mul(10),
                     quality_label: None,
                 }
             }

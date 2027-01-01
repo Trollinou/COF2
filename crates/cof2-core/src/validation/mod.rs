@@ -1,3 +1,6 @@
+mod numbers;
+mod substructs;
+
 use crate::engine::creation::{
     default_character_record, detect_characteristic_array_preset,
     generate_character_id_and_timestamp,
@@ -6,24 +9,78 @@ use crate::engine::languages::is_same_language;
 use crate::engine::paths::is_historical_path;
 use crate::engine::stats::{compute_racial_stat_modifiers, parse_stat, ALL_STAT_CODES};
 use crate::models::{
-    AcquiredAbility, CharacterRecord, CharacterWeaponInstance, Coins, HumanDiversityChoice,
-    InventoryItem, LevelProgressionStep, ProfileFamily, StatBlock, StatCode, WeaponCategory,
+    AcquiredAbility, CharacterRecord, Coins, HumanDiversityChoice, InventoryItem,
+    LevelProgressionStep, ProfileFamily, StatBlock, StatCode,
 };
 use crate::rules::{RacialStatOption, RulesDatabase};
+use numbers::{
+    as_strict_i32_in_range, as_strict_u8_in_range, cap_slice, read_i32_or_warn, read_u8_or_warn,
+    BASE_STAT_MAX, BASE_STAT_MIN, COINS_MAX, COINS_MIN, CURRENT_DR_PC_MAX, CURRENT_DR_PC_MIN,
+    CURRENT_HP_MAX, CURRENT_HP_MIN, CURRENT_PM_MAX, CURRENT_PM_MIN, HP_GAIN_MAX, HP_GAIN_MIN,
+    LEVEL_MAX, LEVEL_MIN, MANUAL_STAT_MAX, MANUAL_STAT_MIN, MAX_HP_BONUS_MAX, MAX_HP_BONUS_MIN,
+    MAX_LEN_HISTORY, MAX_LEN_LARGE_LIST, MAX_LEN_SMALL_LIST, QTY_MAX, QTY_MIN, RACIAL_MOD_MAX,
+    RACIAL_MOD_MIN, RANK_MAX, RANK_MIN,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use specta::Type;
 use std::collections::HashMap;
+use substructs::{
+    migrate_armor_customizations_map, migrate_magic_items, migrate_magic_rules,
+    migrate_progression_history, migrate_weapons, parse_armor_custom_value,
+};
+
+const RECOGNIZABLE_COF2_KEYS: &[&str] = &[
+    "peopleId",
+    "profileId",
+    "profileFamily",
+    "baseStats",
+    "selectedPathIds",
+    "acquiredAbilities",
+    "progressionHistory",
+    "levelUpHpGains",
+    "currentHp",
+    "currentDr",
+    "currentPc",
+    "currentPm",
+    "racialStatChoices",
+    "racialStatModifiers",
+    "manualStatBonuses",
+    "selectedRacialBonus",
+    "selectedRacialBonuses",
+    "selectedRacialMalus",
+    "selectedRacialMaluses",
+    "equippedArmorId",
+    "equippedShieldId",
+    "weapons",
+    "magicItems",
+    "coins",
+    "humanDiversity",
+    "statArrayPreset",
+    "creationCompleted",
+    "useHistoricalPaths",
+    "level",
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ValidationResult {
     pub is_valid: bool,
+    pub is_fatal: bool,
     pub character: CharacterRecord,
     pub warnings: Vec<String>,
 }
 
-fn is_safe_key(key: &str) -> bool {
+fn is_recognizable_cof2_object(raw: &Map<String, Value>) -> bool {
+    if raw.get("editor").and_then(Value::as_str) == Some(crate::APP_EDITOR) {
+        return true;
+    }
+    RECOGNIZABLE_COF2_KEYS
+        .iter()
+        .any(|key| raw.contains_key(*key))
+}
+
+pub(crate) fn is_safe_key(key: &str) -> bool {
     !matches!(key, "__proto__" | "constructor" | "prototype")
         && !key.is_empty()
         && key
@@ -55,33 +112,9 @@ fn as_non_empty_str(val: Option<&Value>) -> Option<String> {
         .map(ToString::to_string)
 }
 
-fn as_str_or(val: Option<&Value>, default: &str) -> String {
+pub(crate) fn as_str_or(val: Option<&Value>, default: &str) -> String {
     val.and_then(Value::as_str)
         .map_or_else(|| default.to_string(), ToString::to_string)
-}
-
-fn as_finite_i32(val: Option<&Value>) -> Option<i32> {
-    let v = val?;
-    if let Some(n) = v.as_i64() {
-        return i32::try_from(n).ok();
-    }
-    v.as_f64()
-        .filter(|f| f.is_finite())
-        .map(|f| f.trunc() as i32)
-}
-
-fn as_int_in_range(val: Option<&Value>, min: i64, max: i64) -> Option<u8> {
-    let v = val?;
-    let n = if let Some(i) = v.as_i64() {
-        Some(i)
-    } else {
-        v.as_f64()
-            .filter(|f| f.is_finite() && f.fract() == 0.0)
-            .map(|f| f as i64)
-    }?;
-    u8::try_from(n)
-        .ok()
-        .filter(|&val_u8| i64::from(val_u8) >= min && i64::from(val_u8) <= max)
 }
 
 fn parse_profile_family(s: &str) -> Option<ProfileFamily> {
@@ -103,12 +136,14 @@ fn migrate_base_stats(
     if let Some(raw_base) = raw.get("baseStats").and_then(Value::as_object) {
         for stat in ALL_STAT_CODES {
             let key = stat_code_key(stat);
-            if let Some(val) = as_finite_i32(raw_base.get(key)) {
+            if let Some(val) =
+                as_strict_i32_in_range(raw_base.get(key), BASE_STAT_MIN, BASE_STAT_MAX)
+            {
                 base_stats.set(stat, val);
             } else {
                 let fallback = base_stats.get(stat);
                 warnings.push(format!(
-                    "Statistique {key} invalide ou manquante, réinitialisée à {fallback}."
+                    "Statistique {key} invalide ou hors borne ({BASE_STAT_MIN}..={BASE_STAT_MAX}), réinitialisée à {fallback}."
                 ));
             }
         }
@@ -150,114 +185,59 @@ fn migrate_human_diversity(raw: &Map<String, Value>) -> Option<HumanDiversityCho
     })
 }
 
-fn migrate_weapons(
-    raw: &Map<String, Value>,
-    default_weapons: &[CharacterWeaponInstance],
-) -> Vec<CharacterWeaponInstance> {
-    raw.get("weapons").and_then(Value::as_array).map_or_else(
-        || default_weapons.to_vec(),
-        |arr| {
-            arr.iter()
-                .enumerate()
-                .filter_map(|(idx, item)| {
-                    let w = item.as_object()?;
-                    let category = if w.get("category").and_then(Value::as_str) == Some("distance")
-                    {
-                        WeaponCategory::Distance
-                    } else {
-                        WeaponCategory::Contact
-                    };
-                    let attack_stat_used = w
-                        .get("attackStatUsed")
-                        .and_then(Value::as_str)
-                        .and_then(|s| parse_stat(s).ok());
-                    Some(CharacterWeaponInstance {
-                        id: as_str_or(w.get("id"), &format!("w_{}", idx + 1)),
-                        weapon_ref_id: as_str_or(w.get("weaponRefId"), "mains-nues"),
-                        name: as_str_or(w.get("name"), "Arme inconnue"),
-                        damage: as_str_or(w.get("damage"), "1d4"),
-                        range: as_str_or(w.get("range"), "Contact"),
-                        category,
-                        bonus_attack: as_finite_i32(w.get("bonusAttack")).unwrap_or(0),
-                        bonus_damage: as_finite_i32(w.get("bonusDamage")).unwrap_or(0),
-                        requires_two_hands: w
-                            .get("requiresTwoHands")
-                            .and_then(Value::as_bool)
-                            .unwrap_or(false),
-                        attack_stat_used,
-                        attack_stat_source: w
-                            .get("attackStatSource")
-                            .and_then(Value::as_str)
-                            .map(ToString::to_string),
-                        is_equipped: w.get("isEquipped").and_then(Value::as_bool).unwrap_or(true),
-                        wield_mode: w
-                            .get("wieldMode")
-                            .and_then(|v| serde_json::from_value(v.clone()).ok())
-                            .unwrap_or_default(),
-                        tier: w
-                            .get("tier")
-                            .and_then(|v| serde_json::from_value(v.clone()).ok())
-                            .unwrap_or_default(),
-                        quality_target: w
-                            .get("qualityTarget")
-                            .and_then(|v| serde_json::from_value(v.clone()).ok())
-                            .unwrap_or_default(),
-                        magic_bonus: as_finite_i32(w.get("magicBonus")).unwrap_or(0),
-                        magic_properties: w
-                            .get("magicProperties")
-                            .and_then(|v| serde_json::from_value(v.clone()).ok())
-                            .unwrap_or_default(),
-                        ammo: w
-                            .get("ammo")
-                            .and_then(|v| serde_json::from_value(v.clone()).ok())
-                            .unwrap_or_default(),
-                        identified: w.get("identified").and_then(Value::as_bool).unwrap_or(true),
-                        notes: w
-                            .get("notes")
-                            .and_then(Value::as_str)
-                            .map(ToString::to_string),
-                    })
-                })
-                .collect()
-        },
-    )
-}
-
 fn migrate_inventory(
     raw: &Map<String, Value>,
     default_inventory: &[InventoryItem],
+    warnings: &mut Vec<String>,
 ) -> Vec<InventoryItem> {
-    raw.get("inventory").and_then(Value::as_array).map_or_else(
-        || default_inventory.to_vec(),
-        |arr| {
-            arr.iter()
-                .enumerate()
-                .filter_map(|(idx, item)| {
-                    let obj = item.as_object()?;
-                    let qty = as_finite_i32(obj.get("quantity"))
-                        .filter(|&q| q >= 0)
-                        .unwrap_or(1);
-                    Some(InventoryItem {
-                        id: as_str_or(obj.get("id"), &format!("inv_{idx}")),
-                        name: as_str_or(obj.get("name"), "Objet"),
-                        quantity: qty,
-                        notes: obj
-                            .get("notes")
-                            .and_then(Value::as_str)
-                            .map(ToString::to_string),
-                    })
-                })
-                .collect()
-        },
-    )
+    let Some(arr) = raw.get("inventory").and_then(Value::as_array) else {
+        if raw.get("inventory").is_some_and(|v| !v.is_null()) {
+            warnings.push("Inventaire invalide, réinitialisé.".to_string());
+        }
+        return default_inventory.to_vec();
+    };
+    cap_slice(arr, MAX_LEN_LARGE_LIST, "inventory", warnings)
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, item)| {
+            let Some(obj) = item.as_object() else {
+                warnings.push("Objet d'inventaire malformé, ignoré.".to_string());
+                return None;
+            };
+            let qty = read_i32_or_warn(
+                obj.get("quantity"),
+                QTY_MIN,
+                QTY_MAX,
+                1,
+                "Quantité d'objet d'inventaire",
+                warnings,
+            );
+            Some(InventoryItem {
+                id: as_str_or(obj.get("id"), &format!("inv_{idx}")),
+                name: as_str_or(obj.get("name"), "Objet"),
+                quantity: qty,
+                notes: obj
+                    .get("notes")
+                    .and_then(Value::as_str)
+                    .map(ToString::to_string),
+            })
+        })
+        .collect()
 }
 
 fn migrate_ability_choices(
     raw: &Map<String, Value>,
+    warnings: &mut Vec<String>,
 ) -> (HashMap<String, String>, HashMap<String, AcquiredAbility>) {
     let mut path_rank_choices = HashMap::new();
     if let Some(obj) = raw.get("pathRankChoices").and_then(Value::as_object) {
-        for (key, val) in obj {
+        if obj.len() > MAX_LEN_LARGE_LIST {
+            warnings.push(format!(
+                "Collection pathRankChoices trop grande ({} entrées), tronquée à {MAX_LEN_LARGE_LIST}.",
+                obj.len()
+            ));
+        }
+        for (key, val) in obj.iter().take(MAX_LEN_LARGE_LIST) {
             if is_safe_key(key) {
                 if let Some(s) = val.as_str() {
                     path_rank_choices.insert(key.clone(), s.to_string());
@@ -268,12 +248,18 @@ fn migrate_ability_choices(
 
     let mut external_ability_choices = HashMap::new();
     if let Some(obj) = raw.get("externalAbilityChoices").and_then(Value::as_object) {
-        for (key, val) in obj {
+        if obj.len() > MAX_LEN_LARGE_LIST {
+            warnings.push(format!(
+                "Collection externalAbilityChoices trop grande ({} entrées), tronquée à {MAX_LEN_LARGE_LIST}.",
+                obj.len()
+            ));
+        }
+        for (key, val) in obj.iter().take(MAX_LEN_LARGE_LIST) {
             if is_safe_key(key) {
                 if let Some(inner) = val.as_object() {
                     if let (Some(path_id), Some(rank)) = (
                         inner.get("pathId").and_then(Value::as_str),
-                        as_int_in_range(inner.get("rank"), 1, 8),
+                        as_strict_u8_in_range(inner.get("rank"), RANK_MIN, RANK_MAX),
                     ) {
                         external_ability_choices.insert(
                             key.clone(),
@@ -282,6 +268,10 @@ fn migrate_ability_choices(
                                 rank,
                             },
                         );
+                    } else {
+                        warnings.push(format!(
+                            "Choix externe {key} invalide (rang {RANK_MIN}..={RANK_MAX} attendu), ignoré."
+                        ));
                     }
                 }
             }
@@ -295,13 +285,26 @@ fn migrate_stat_block_from_field(
     raw: &Map<String, Value>,
     field: &str,
     skip_zero: bool,
+    min: i32,
+    max: i32,
+    warnings: &mut Vec<String>,
 ) -> StatBlock {
     let mut block = StatBlock::default();
     if let Some(obj) = raw.get(field).and_then(Value::as_object) {
         for stat in ALL_STAT_CODES {
-            if let Some(val) = as_finite_i32(obj.get(stat_code_key(stat))) {
-                if !skip_zero || val != 0 {
-                    block.set(stat, val);
+            let key = stat_code_key(stat);
+            if let Some(raw_val) = obj.get(key) {
+                if raw_val.is_null() {
+                    continue;
+                }
+                if let Some(val) = as_strict_i32_in_range(Some(raw_val), min, max) {
+                    if !skip_zero || val != 0 {
+                        block.set(stat, val);
+                    }
+                } else {
+                    warnings.push(format!(
+                        "{field}.{key} invalide ou hors borne ({min}..={max}), réinitialisé à 0."
+                    ));
                 }
             }
         }
@@ -309,11 +312,17 @@ fn migrate_stat_block_from_field(
     block
 }
 
-fn filter_non_empty_strings(raw: &Map<String, Value>, key: &str) -> Vec<String> {
+fn filter_non_empty_strings(
+    raw: &Map<String, Value>,
+    key: &str,
+    max_len: usize,
+    warnings: &mut Vec<String>,
+) -> Vec<String> {
     raw.get(key)
         .and_then(Value::as_array)
         .map(|arr| {
-            arr.iter()
+            cap_slice(arr, max_len, key, warnings)
+                .iter()
                 .filter_map(Value::as_str)
                 .filter(|s| !s.trim().is_empty())
                 .map(ToString::to_string)
@@ -325,6 +334,7 @@ fn filter_non_empty_strings(raw: &Map<String, Value>, key: &str) -> Vec<String> 
 fn migrate_paths_and_abilities(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
+    warnings: &mut Vec<String>,
 ) -> (Vec<String>, Vec<AcquiredAbility>) {
     let selected_path_ids = raw
         .get("selectedPathIds")
@@ -332,7 +342,8 @@ fn migrate_paths_and_abilities(
         .map_or_else(
             || default_char.selected_path_ids.clone(),
             |arr| {
-                arr.iter()
+                cap_slice(arr, MAX_LEN_SMALL_LIST, "selectedPathIds", warnings)
+                    .iter()
                     .filter_map(|p| p.as_str().map(ToString::to_string))
                     .collect()
             },
@@ -343,11 +354,19 @@ fn migrate_paths_and_abilities(
         .map_or_else(
             || default_char.acquired_abilities.clone(),
             |arr| {
-                arr.iter()
+                cap_slice(arr, MAX_LEN_LARGE_LIST, "acquiredAbilities", warnings)
+                    .iter()
                     .filter_map(|item| {
                         let obj = item.as_object()?;
                         let path_id = obj.get("pathId")?.as_str()?.to_string();
-                        let rank = as_int_in_range(obj.get("rank"), 1, 8)?;
+                        let Some(rank) =
+                            as_strict_u8_in_range(obj.get("rank"), RANK_MIN, RANK_MAX)
+                        else {
+                            warnings.push(format!(
+                                "Rang invalide pour {path_id} ({RANK_MIN}..={RANK_MAX}), capacité ignorée."
+                            ));
+                            return None;
+                        };
                         Some(AcquiredAbility { path_id, rank })
                     })
                     .collect()
@@ -457,9 +476,10 @@ fn migrate_languages(
     raw: &Map<String, Value>,
     people_id: &str,
     rules: &RulesDatabase,
+    warnings: &mut Vec<String>,
 ) -> Vec<String> {
     if raw.get("languages").is_some_and(Value::is_array) {
-        return filter_non_empty_strings(raw, "languages");
+        return filter_non_empty_strings(raw, "languages", MAX_LEN_SMALL_LIST, warnings);
     }
 
     let Some(raw_str) = raw.get("languages").and_then(Value::as_str) else {
@@ -473,6 +493,12 @@ fn migrate_languages(
 
     let mut result: Vec<String> = Vec::new();
     for token in raw_str.split([',', ';']) {
+        if result.len() >= MAX_LEN_SMALL_LIST {
+            warnings.push(format!(
+                "Collection languages trop grande, tronquée à {MAX_LEN_SMALL_LIST}."
+            ));
+            break;
+        }
         let normalized = normalize_legacy_language_name(token);
         if normalized.is_empty() || is_same_language(&normalized, "Commun") {
             continue;
@@ -503,28 +529,47 @@ fn migrate_stats_and_progression(
     let base_stats = migrate_base_stats(raw, default_char.base_stats, warnings);
     let racial_stat_choices =
         migrate_racial_stat_choices(raw, people_id, &default_char.racial_stat_choices, rules);
-    let fallback_racial_mods = migrate_stat_block_from_field(raw, "racialStatModifiers", false);
+    let fallback_racial_mods = migrate_stat_block_from_field(
+        raw,
+        "racialStatModifiers",
+        false,
+        RACIAL_MOD_MIN,
+        RACIAL_MOD_MAX,
+        warnings,
+    );
     let racial_stat_modifiers = compute_racial_stat_modifiers(
         people_id,
         &racial_stat_choices,
         Some(&fallback_racial_mods),
         rules,
     );
-    let manual_stat_bonuses = migrate_stat_block_from_field(raw, "manualStatBonuses", true);
+    let manual_stat_bonuses = migrate_stat_block_from_field(
+        raw,
+        "manualStatBonuses",
+        true,
+        MANUAL_STAT_MIN,
+        MANUAL_STAT_MAX,
+        warnings,
+    );
     let level_up_hp_gains: Vec<i32> = raw
         .get("levelUpHpGains")
         .and_then(Value::as_array)
-        .map(|arr| arr.iter().filter_map(|v| as_finite_i32(Some(v))).collect())
-        .unwrap_or_default();
-    let progression_history: Vec<LevelProgressionStep> = raw
-        .get("progressionHistory")
-        .and_then(Value::as_array)
         .map(|arr| {
-            arr.iter()
-                .filter_map(|v| serde_json::from_value::<LevelProgressionStep>(v.clone()).ok())
+            cap_slice(arr, MAX_LEN_HISTORY, "levelUpHpGains", warnings)
+                .iter()
+                .filter_map(|v| {
+                    let parsed = as_strict_i32_in_range(Some(v), HP_GAIN_MIN, HP_GAIN_MAX);
+                    if parsed.is_none() {
+                        warnings.push(format!(
+                            "Gain de PV invalide ou hors borne ({HP_GAIN_MIN}..={HP_GAIN_MAX}), ignoré."
+                        ));
+                    }
+                    parsed
+                })
                 .collect()
         })
         .unwrap_or_default();
+    let progression_history = migrate_progression_history(raw, warnings);
 
     MigratedStatsAndProgression {
         base_stats,
@@ -536,13 +581,41 @@ fn migrate_stats_and_progression(
     }
 }
 
-fn migrate_coins(raw: &Map<String, Value>) -> Coins {
+fn migrate_coins(raw: &Map<String, Value>, warnings: &mut Vec<String>) -> Coins {
     let raw_coins = raw.get("coins").and_then(Value::as_object);
     Coins {
-        pa: as_finite_i32(raw_coins.and_then(|c| c.get("pa"))).unwrap_or(0),
-        pc: as_finite_i32(raw_coins.and_then(|c| c.get("pc"))).unwrap_or(0),
-        po: as_finite_i32(raw_coins.and_then(|c| c.get("po"))).unwrap_or(0),
-        pp: as_finite_i32(raw_coins.and_then(|c| c.get("pp"))).unwrap_or(0),
+        pa: read_i32_or_warn(
+            raw_coins.and_then(|c| c.get("pa")),
+            COINS_MIN,
+            COINS_MAX,
+            0,
+            "Pièces d'argent (pa)",
+            warnings,
+        ),
+        pc: read_i32_or_warn(
+            raw_coins.and_then(|c| c.get("pc")),
+            COINS_MIN,
+            COINS_MAX,
+            0,
+            "Pièces de cuivre (pc)",
+            warnings,
+        ),
+        po: read_i32_or_warn(
+            raw_coins.and_then(|c| c.get("po")),
+            COINS_MIN,
+            COINS_MAX,
+            0,
+            "Pièces d'or (po)",
+            warnings,
+        ),
+        pp: read_i32_or_warn(
+            raw_coins.and_then(|c| c.get("pp")),
+            COINS_MIN,
+            COINS_MAX,
+            0,
+            "Pièces de platine (pp)",
+            warnings,
+        ),
     }
 }
 
@@ -593,14 +666,6 @@ fn migrate_stat_array_preset(
 
     let has_non_zero_stat = ALL_STAT_CODES.iter().any(|&code| base_stats.get(code) != 0);
     has_non_zero_stat.then(|| detect_characteristic_array_preset(base_stats, rules))
-}
-
-fn migrate_armor_custom(
-    raw: &Map<String, Value>,
-    key: &str,
-) -> Option<crate::models::ArmorCustomization> {
-    raw.get(key)
-        .and_then(|v| serde_json::from_value(v.clone()).ok())
 }
 
 fn migrate_portrait(raw: &Map<String, Value>, warnings: &mut Vec<String>) -> Option<String> {
@@ -693,37 +758,99 @@ fn migrate_legacy_expert_pro_path(record: &mut CharacterRecord) {
     }
 }
 
+struct MigratedResources {
+    current_hp: i32,
+    max_hp_bonus: i32,
+    current_dr: i32,
+    current_pc: i32,
+    current_pm: i32,
+}
+
+fn migrate_resources(
+    raw: &Map<String, Value>,
+    default_char: &CharacterRecord,
+    warnings: &mut Vec<String>,
+) -> MigratedResources {
+    MigratedResources {
+        current_hp: read_i32_or_warn(
+            raw.get("currentHp"),
+            CURRENT_HP_MIN,
+            CURRENT_HP_MAX,
+            default_char.current_hp,
+            "PV actuels",
+            warnings,
+        ),
+        max_hp_bonus: read_i32_or_warn(
+            raw.get("maxHpBonus"),
+            MAX_HP_BONUS_MIN,
+            MAX_HP_BONUS_MAX,
+            0,
+            "Bonus de PV max",
+            warnings,
+        ),
+        current_dr: read_i32_or_warn(
+            raw.get("currentDr"),
+            CURRENT_DR_PC_MIN,
+            CURRENT_DR_PC_MAX,
+            default_char.current_dr,
+            "DR actuels",
+            warnings,
+        ),
+        current_pc: read_i32_or_warn(
+            raw.get("currentPc"),
+            CURRENT_DR_PC_MIN,
+            CURRENT_DR_PC_MAX,
+            default_char.current_pc,
+            "PC actuels",
+            warnings,
+        ),
+        current_pm: read_i32_or_warn(
+            raw.get("currentPm"),
+            CURRENT_PM_MIN,
+            CURRENT_PM_MAX,
+            default_char.current_pm,
+            "PM/PE actuels",
+            warnings,
+        ),
+    }
+}
+
 fn build_migrated_record(
     raw: &Map<String, Value>,
     default_char: &CharacterRecord,
     rules: &RulesDatabase,
     warnings: &mut Vec<String>,
 ) -> CharacterRecord {
-    let id = as_non_empty_str(raw.get("id")).unwrap_or_else(|| default_char.id.clone());
-    let version = as_str_or(raw.get("version"), crate::APP_VERSION);
-    let name = as_non_empty_str(raw.get("name")).unwrap_or_else(|| "Héros sans nom".to_string());
-    let player_name = as_str_or(raw.get("playerName"), "");
     let people_id = as_str_or(raw.get("peopleId"), &default_char.people_id);
-    let profile_id = as_str_or(raw.get("profileId"), &default_char.profile_id);
-    let level = as_int_in_range(raw.get("level"), 1, 20).unwrap_or(1);
-
+    let level = read_u8_or_warn(
+        raw.get("level"),
+        LEVEL_MIN,
+        LEVEL_MAX,
+        1,
+        "Niveau",
+        warnings,
+    );
     let stats_prog = migrate_stats_and_progression(raw, default_char, &people_id, rules, warnings);
-    let (selected_path_ids, acquired_abilities) = migrate_paths_and_abilities(raw, default_char);
-    let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw);
+    let (selected_path_ids, acquired_abilities) =
+        migrate_paths_and_abilities(raw, default_char, warnings);
+    let (path_rank_choices, external_ability_choices) = migrate_ability_choices(raw, warnings);
     let use_historical_paths =
         migrate_use_historical_paths(raw, &selected_path_ids, &acquired_abilities, rules);
-    let languages = migrate_languages(raw, &people_id, rules);
+    let languages = migrate_languages(raw, &people_id, rules, warnings);
+    let secondary_talents =
+        filter_non_empty_strings(raw, "secondaryTalents", MAX_LEN_SMALL_LIST, warnings);
+    let resources = migrate_resources(raw, default_char, warnings);
     let (_, now_iso) = generate_character_id_and_timestamp();
     let creation_completed = migrate_creation_completed(raw, level, warnings);
 
     CharacterRecord {
-        id,
+        id: as_non_empty_str(raw.get("id")).unwrap_or_else(|| default_char.id.clone()),
         editor: crate::APP_EDITOR.to_string(),
-        version,
+        version: as_str_or(raw.get("version"), crate::APP_VERSION),
         updated_at: opt_str(raw, "updatedAt").unwrap_or(now_iso),
         creation_completed: Some(creation_completed),
-        name,
-        player_name,
+        name: as_non_empty_str(raw.get("name")).unwrap_or_else(|| "Héros sans nom".to_string()),
+        player_name: as_str_or(raw.get("playerName"), ""),
         portrait: migrate_portrait(raw, warnings),
         sex: as_str_or(raw.get("sex"), "Masculin"),
         age: as_str_or(raw.get("age"), ""),
@@ -737,7 +864,7 @@ fn build_migrated_record(
         weight: as_str_or(raw.get("weight"), ""),
         physical_traits: as_str_or(raw.get("physicalTraits"), ""),
         languages,
-        secondary_talents: filter_non_empty_strings(raw, "secondaryTalents"),
+        secondary_talents,
         background: as_str_or(raw.get("background"), ""),
         ideal: as_str_or(raw.get("ideal"), ""),
         flaw: as_str_or(raw.get("flaw"), ""),
@@ -749,7 +876,7 @@ fn build_migrated_record(
         expert_profession: as_non_empty_str(raw.get("expertProfession")),
         expert_special_talent: as_non_empty_str(raw.get("expertSpecialTalent")),
         people_id,
-        profile_id,
+        profile_id: as_str_or(raw.get("profileId"), &default_char.profile_id),
         profile_family: raw
             .get("profileFamily")
             .and_then(Value::as_str)
@@ -768,31 +895,31 @@ fn build_migrated_record(
         external_ability_choices,
         human_diversity: migrate_human_diversity(raw),
         progression_history: stats_prog.progression_history,
-        current_hp: as_finite_i32(raw.get("currentHp")).unwrap_or(default_char.current_hp),
-        max_hp_bonus: as_finite_i32(raw.get("maxHpBonus")).unwrap_or(0),
+        current_hp: resources.current_hp,
+        max_hp_bonus: resources.max_hp_bonus,
         level_up_hp_gains: stats_prog.level_up_hp_gains,
         half_hp_pending: raw.get("halfHpPending").and_then(Value::as_bool),
-        current_dr: as_finite_i32(raw.get("currentDr")).unwrap_or(default_char.current_dr),
-        current_pc: as_finite_i32(raw.get("currentPc")).unwrap_or(default_char.current_pc),
-        current_pm: as_finite_i32(raw.get("currentPm")).unwrap_or(default_char.current_pm),
+        current_dr: resources.current_dr,
+        current_pc: resources.current_pc,
+        current_pm: resources.current_pm,
         equipped_armor_id: opt_str(raw, "equippedArmorId"),
         equipped_shield_id: opt_str(raw, "equippedShieldId"),
-        equipped_armor_custom: migrate_armor_custom(raw, "equippedArmorCustom"),
-        equipped_shield_custom: migrate_armor_custom(raw, "equippedShieldCustom"),
-        armor_customizations: raw
-            .get("armorCustomizations")
-            .and_then(|v| serde_json::from_value(v.clone()).ok())
-            .unwrap_or_default(),
-        weapons: migrate_weapons(raw, &default_char.weapons),
-        inventory: migrate_inventory(raw, &default_char.inventory),
-        magic_items: raw
-            .get("magicItems")
-            .and_then(|v| serde_json::from_value(v.clone()).ok())
-            .unwrap_or_default(),
-        magic_rules: raw
-            .get("magicRules")
-            .and_then(|v| serde_json::from_value(v.clone()).ok()),
-        coins: migrate_coins(raw),
+        equipped_armor_custom: parse_armor_custom_value(
+            raw.get("equippedArmorCustom"),
+            "equippedArmorCustom",
+            warnings,
+        ),
+        equipped_shield_custom: parse_armor_custom_value(
+            raw.get("equippedShieldCustom"),
+            "equippedShieldCustom",
+            warnings,
+        ),
+        armor_customizations: migrate_armor_customizations_map(raw, warnings),
+        weapons: migrate_weapons(raw, &default_char.weapons, warnings),
+        inventory: migrate_inventory(raw, &default_char.inventory, warnings),
+        magic_items: migrate_magic_items(raw, warnings),
+        magic_rules: migrate_magic_rules(raw, warnings),
+        coins: migrate_coins(raw, warnings),
     }
 }
 
@@ -867,19 +994,32 @@ pub fn validate_and_migrate_record(data: &Value, rules: &RulesDatabase) -> Valid
     let Some(raw) = data.as_object() else {
         return ValidationResult {
             is_valid: false,
+            is_fatal: true,
             character: default_char,
             warnings: vec![
-                "Données invalides : format non reconnu. Réinitialisé avec un personnage par défaut."
-                    .to_string(),
+                "Données invalides : un objet JSON de personnage COF2 est attendu.".to_string(),
             ],
         };
     };
+
+    if !is_recognizable_cof2_object(raw) {
+        return ValidationResult {
+            is_valid: false,
+            is_fatal: true,
+            character: default_char,
+            warnings: vec![
+                "Fichier invalide : aucun champ de fiche COF2 reconnaissable n'a été trouvé."
+                    .to_string(),
+            ],
+        };
+    }
 
     let mut migrated = build_migrated_record(raw, &default_char, rules, &mut warnings);
     migrate_legacy_expert_pro_path(&mut migrated);
     repair_corrupted_hp_gains(&mut migrated, rules);
     ValidationResult {
         is_valid: warnings.is_empty(),
+        is_fatal: false,
         character: migrated,
         warnings,
     }

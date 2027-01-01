@@ -386,9 +386,12 @@ pub(crate) fn compute_stats<'a>(
         let manual = manual_bonus_stats.get(stat);
         let age = age_bonus_stats.get(stat);
         let magic = magic_bonus_stats.get(stat);
-        let other = path + manual + age + magic;
+        let other = path
+            .saturating_add(manual)
+            .saturating_add(age)
+            .saturating_add(magic);
         other_bonus_stats.set(stat, other);
-        final_stats.set(stat, base + racial + other);
+        final_stats.set(stat, base.saturating_add(racial).saturating_add(other));
     }
 
     StatDecomposition {

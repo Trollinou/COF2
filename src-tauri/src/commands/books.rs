@@ -49,24 +49,3 @@ pub fn get_unlocked_books(app: tauri::AppHandle) -> UnlockedBooksState {
         .and_then(|path| UnlockedBooksStorage::load(&path).ok())
         .unwrap_or_default()
 }
-
-#[tauri::command]
-#[specta::specta]
-pub fn sync_unlocked_books(
-    incoming: UnlockedBooksState,
-    app: tauri::AppHandle,
-) -> UnlockedBooksState {
-    let Some(path) = unlocked_books_path(&app) else {
-        return incoming;
-    };
-    match UnlockedBooksStorage::merge_and_save(&path, incoming) {
-        Ok(merged) => merged,
-        Err(err) => {
-            eprintln!(
-                "Avertissement : échec de synchronisation du déverrouillage ({}) : {err}",
-                path.display()
-            );
-            incoming
-        }
-    }
-}

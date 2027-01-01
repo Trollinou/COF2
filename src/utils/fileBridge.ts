@@ -64,6 +64,7 @@ export async function saveCharacterFile(
 export async function loadCharacterFile(): Promise<{
   success: boolean;
   character?: CharacterSheet;
+  warnings?: string[];
   message?: string;
 }> {
   try {
@@ -74,8 +75,12 @@ export async function loadCharacterFile(): Promise<{
         message: formatIpcError(res.error, "Erreur lors du chargement"),
       };
     }
-    seedComputedSheetCache(res.data);
-    return { success: true, character: res.data.record };
+    seedComputedSheetCache(res.data.sheet);
+    return {
+      success: true,
+      character: res.data.sheet.record,
+      warnings: res.data.warnings,
+    };
   } catch (err: unknown) {
     return {
       success: false,

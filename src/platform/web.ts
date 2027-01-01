@@ -14,6 +14,7 @@ import type {
   LevelProgressionStep,
   LevelUpContext,
   LevelUpHpGainResult,
+  LoadedCharacterResult,
   PointBuyEvaluation,
   ResolvedExternalGrant,
   ResolvedHumanDiversity,
@@ -25,7 +26,6 @@ import type {
 } from "../bindings";
 import {
   BOOK_UNLOCKS_STORAGE_KEY,
-  mergeUnlockedBooks,
   parseUnlockedBooks,
 } from "../config/sourceBooks";
 import type {
@@ -344,30 +344,6 @@ export const commands: PlatformCommands = {
     }
   },
 
-  async syncUnlockedBooks(
-    incoming: UnlockedBooksState,
-  ): Promise<UnlockedBooksState> {
-    let rawCurrent: string | null = null;
-    try {
-      rawCurrent = localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY);
-    } catch {
-      return incoming;
-    }
-    const current = parseUnlockedBooks(rawCurrent);
-    const merged = mergeUnlockedBooks(current, incoming);
-    const hasAny = merged.atlas || merged.compagnon;
-    const changed =
-      merged.atlas !== current.atlas || merged.compagnon !== current.compagnon;
-    if (hasAny && (changed || rawCurrent === null)) {
-      try {
-        localStorage.setItem(BOOK_UNLOCKS_STORAGE_KEY, JSON.stringify(merged));
-      } catch {
-        // Ignore storage quota or private-mode errors
-      }
-    }
-    return merged;
-  },
-
   saveCharacterFile(
     record: CharacterRecord,
     defaultFilename: string,
@@ -375,7 +351,7 @@ export const commands: PlatformCommands = {
     return saveCharacterFileWeb(record, defaultFilename);
   },
 
-  loadCharacterFile(): Promise<Result<ComputedCharacterSheet, IpcError>> {
+  loadCharacterFile(): Promise<Result<LoadedCharacterResult, IpcError>> {
     return loadCharacterFileWeb({
       validateCharacter: (rawJson) => commands.validateCharacter(rawJson),
       computeCharacter: (record) => commands.computeCharacter(record),
@@ -411,7 +387,14 @@ export const commands: PlatformCommands = {
   },
 
   pickPortraitImageFile(): Promise<Result<string, IpcError>> {
-    return pickPortraitImageFileWeb();
+    return pickPortraitImageFileWeb({
+      validateSourceBytes: async (bytes, mime) => {
+        const wasm = await ensureWasmReady();
+        return parseResult<null>(
+          wasm.validate_portrait_source_image(bytes, mime),
+        );
+      },
+    });
   },
 };
 

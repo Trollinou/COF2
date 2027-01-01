@@ -59,7 +59,7 @@ impl StatBlock {
 
     pub fn add(&mut self, code: StatCode, delta: i32) {
         let cur = self.get(code);
-        self.set(code, cur + delta);
+        self.set(code, cur.saturating_add(delta));
     }
 
     pub fn iter(&self) -> [(StatCode, i32); 7] {
