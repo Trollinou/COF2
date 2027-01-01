@@ -13,6 +13,7 @@ interface Step1PeoplesProps {
   selectedPeople?: PeopleData;
   handleSelectPeople: (peopleId: string) => void;
   isCompagnonPeoplesEnabled: boolean;
+  isCouronnePeoplesEnabled: boolean;
   isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   peopleSearch: string;
@@ -53,6 +54,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
   selectedPeople,
   handleSelectPeople,
   isCompagnonPeoplesEnabled,
+  isCouronnePeoplesEnabled,
   isVariableAgeEnabled,
   onOpenOptions,
   peopleSearch,
@@ -177,6 +179,7 @@ export const Step1Peoples: React.FC<Step1PeoplesProps> = ({
           character={character}
           selectedPeople={selectedPeople}
           isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
+          isCouronnePeoplesEnabled={isCouronnePeoplesEnabled}
           isVariableAgeEnabled={isVariableAgeEnabled}
           onOpenOptions={onOpenOptions}
           update={update}

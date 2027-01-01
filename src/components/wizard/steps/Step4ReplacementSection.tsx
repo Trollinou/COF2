@@ -51,6 +51,7 @@ interface Step4ReplacementSectionProps {
   selectedProfilePaths: string[];
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
   isCompagnonPeoplesEnabled?: boolean;
+  isCouronnePeoplesEnabled?: boolean;
   isCompagnonPriestDomainsEnabled?: boolean;
   isAtlasEvilDeitiesEnabled?: boolean;
   onOpenOptions?: () => void;
@@ -87,6 +88,7 @@ export const Step4ReplacementSection: React.FC<
   selectedProfilePaths,
   handleUpdatePartial,
   isCompagnonPeoplesEnabled = false,
+  isCouronnePeoplesEnabled = false,
   isCompagnonPriestDomainsEnabled = false,
   isAtlasEvilDeitiesEnabled = false,
   onOpenOptions,
@@ -551,6 +553,7 @@ export const Step4ReplacementSection: React.FC<
           handleHumanDiversityChange={handleHumanDiversityChange}
           handleUpdatePartial={handleUpdatePartial}
           isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
+          isCouronnePeoplesEnabled={isCouronnePeoplesEnabled}
         />
       )}
     </div>

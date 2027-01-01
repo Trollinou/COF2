@@ -3,11 +3,13 @@ import { type ExtensionBookId, commands } from "../bindings";
 import { mergeCompendiumPack } from "../engine/compendium/data";
 import { ATLAS_PACK } from "../engine/compendium/packs/atlas";
 import { COMPAGNON_PACK } from "../engine/compendium/packs/compagnon";
+import { COURONNE_PACK } from "../engine/compendium/packs/couronne";
 import type { MenuActionType, PlatformAdapter } from "./types";
 
 // Sur Desktop (et dans Vitest), tous les packs restent embarqués hors-ligne dès le démarrage.
 mergeCompendiumPack("compagnon", COMPAGNON_PACK);
 mergeCompendiumPack("atlas", ATLAS_PACK);
+mergeCompendiumPack("couronne", COURONNE_PACK);
 
 export const isDesktop = true;
 export { commands };

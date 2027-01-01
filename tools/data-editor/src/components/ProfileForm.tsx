@@ -201,6 +201,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             >
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
+              <option value="couronne">Couronne (couronne)</option>
             </select>
           </div>
 

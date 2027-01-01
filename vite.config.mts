@@ -86,6 +86,13 @@ export default defineConfig({
           ) {
             return 'pack-atlas';
           }
+          if (
+            isWebTarget &&
+            (id.includes('src/data/couronne/') ||
+              id.includes('src/engine/compendium/packs/couronne'))
+          ) {
+            return 'pack-couronne';
+          }
           if (id.includes('src/data/') && id.includes('/paths/')) {
             return 'data-paths';
           }

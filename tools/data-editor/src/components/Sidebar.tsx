@@ -43,6 +43,7 @@ const BOOK_OPTIONS: Array<{ id: BookFilter; label: string }> = [
   { id: "base", label: "Livre de base (base)" },
   { id: "compagnon", label: "Compagnon (compagnon)" },
   { id: "atlas", label: "Atlas (atlas)" },
+  { id: "couronne", label: "Couronne (couronne)" },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({

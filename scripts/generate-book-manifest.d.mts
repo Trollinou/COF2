@@ -1,4 +1,4 @@
-export const BOOKS: readonly ["base", "compagnon", "atlas"];
+export const BOOKS: readonly ["base", "compagnon", "atlas", "couronne"];
 
 export interface BookManifest {
   books: string[];

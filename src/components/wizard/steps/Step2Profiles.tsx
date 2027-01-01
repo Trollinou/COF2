@@ -68,7 +68,9 @@ export const Step2Profiles: React.FC<Step2ProfilesProps> = ({
   const isSecondarySourceDisabled = Boolean(
     isHybrid &&
       secondaryProfile &&
-      !isBookSourceEnabled(secondaryProfile.source, isCompagnonProfilesEnabled),
+      !isBookSourceEnabled(secondaryProfile.source, {
+        compagnon: isCompagnonProfilesEnabled,
+      }),
   );
 
   const handleToggleHybrid = (enable: boolean) => {

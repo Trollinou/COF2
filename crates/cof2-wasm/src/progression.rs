@@ -118,6 +118,20 @@ pub(crate) fn rollback_character_level_json(record_json: &str, target_level: u8)
     to_json_result(res)
 }
 
+pub(crate) fn upgrade_character_people_revision_json(
+    record_json: &str,
+    keep_racial_path: bool,
+) -> String {
+    let res = (|| {
+        let mut record = parse_json::<CharacterRecord>(record_json)?;
+        with_rules(|rules| {
+            RulesEngine::upgrade_people_revision(&mut record, keep_racial_path, rules)
+                .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        })
+    })();
+    to_json_result(res)
+}
+
 #[wasm_bindgen]
 pub fn get_level_up_context_character(record_json: &str, target_level: u8) -> String {
     get_level_up_context_character_json(record_json, target_level)
@@ -171,4 +185,9 @@ pub fn apply_level_up_character(record_json: &str, step_json: &str) -> String {
 #[wasm_bindgen]
 pub fn rollback_character_level(record_json: &str, target_level: u8) -> String {
     rollback_character_level_json(record_json, target_level)
+}
+
+#[wasm_bindgen]
+pub fn upgrade_character_people_revision(record_json: &str, keep_racial_path: bool) -> String {
+    upgrade_character_people_revision_json(record_json, keep_racial_path)
 }

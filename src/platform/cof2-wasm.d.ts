@@ -68,6 +68,10 @@ declare module "@cof2-wasm" {
     recordJson: string,
     targetLevel: number,
   ): string;
+  export function upgrade_character_people_revision(
+    recordJson: string,
+    keepRacialPath: boolean,
+  ): string;
   export function get_book_challenge_questions(bookJson: string): string;
   export function verify_book_challenge(
     bookJson: string,

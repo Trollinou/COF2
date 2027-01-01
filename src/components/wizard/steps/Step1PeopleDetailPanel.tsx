@@ -11,6 +11,7 @@ interface Step1PeopleDetailPanelProps {
   character: CharacterSheet;
   selectedPeople?: PeopleData;
   isCompagnonPeoplesEnabled: boolean;
+  isCouronnePeoplesEnabled: boolean;
   isVariableAgeEnabled: boolean;
   onOpenOptions: () => void;
   update: (partial: Partial<CharacterSheet>) => void;
@@ -21,6 +22,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
   character,
   selectedPeople,
   isCompagnonPeoplesEnabled,
+  isCouronnePeoplesEnabled,
   isVariableAgeEnabled,
   onOpenOptions,
   update,
@@ -47,15 +49,28 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
     (c) => c.value < 0,
   );
 
+  const enabledPeopleBooks = {
+    compagnon: isCompagnonPeoplesEnabled,
+    couronne: isCouronnePeoplesEnabled,
+  };
   const isPeopleSourceDisabled = !isBookSourceEnabled(
     selectedPeople.source,
-    isCompagnonPeoplesEnabled,
+    enabledPeopleBooks,
   );
   const visibleRacialPaths = selectedPeople.selectableRacialPaths?.filter(
-    (pathId) =>
-      pathId !== "voie-du-demi-elfe" ||
-      isCompagnonPeoplesEnabled ||
-      character.selectedPathIds.includes(pathId),
+    (pathId) => {
+      const pth = getPathById(pathId);
+      return (
+        isBookSourceEnabled(pth?.source ?? "base", enabledPeopleBooks) ||
+        character.selectedPathIds.includes(pathId)
+      );
+    },
+  );
+  const showSelectableRacialPaths = Boolean(
+    visibleRacialPaths &&
+      (visibleRacialPaths.length > 1 ||
+        (visibleRacialPaths.length > 0 &&
+          selectedPeople.racialPathId === null)),
   );
 
   return (
@@ -160,24 +175,34 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
           </div>
         </div>
 
-        {/* Voie culturelle Demi-elfe */}
-        {visibleRacialPaths && visibleRacialPaths.length > 0 && (
+        {/* Voie raciale au choix (ex. Demi-elfe, Kobold) */}
+        {showSelectableRacialPaths && visibleRacialPaths && (
           <div className="bg-amber-950/30 p-3.5 rounded-lg border border-amber-700/60 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-serif font-bold text-amber-200 text-xs">
-                Héritage culturel du Demi-elfe (Voie de Peuple) :
+                Voie de peuple au choix ({selectedPeople.name}) :
               </span>
               <span className="text-[11px] text-stone-400">
-                {isCompagnonPeoplesEnabled
-                  ? "Règles COF2 & Compagnon"
-                  : "Règles COF2"}
+                {visibleRacialPaths.length} options disponibles
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {visibleRacialPaths.map((pathId) => {
                 const pth = getPathById(pathId);
                 const isChosen = character.selectedPathIds.includes(pathId);
-                const isDemiElfeCompagnonPath = pathId === "voie-du-demi-elfe";
+                const pathSource = pth?.source ?? "base";
+                const subLabel =
+                  pathId === "voie-du-kobold"
+                    ? "Voie officielle (Compagnon)"
+                    : pathId === "voie-du-kobold-couronne"
+                      ? "Voie alternative (Couronne)"
+                      : pathId.includes("humain")
+                        ? "Culture & éducation humaine"
+                        : pathId.includes("haut")
+                          ? "Culture des Elfes hauts"
+                          : pathId.includes("sylvain")
+                            ? "Culture des Elfes sylvains"
+                            : "Voie propre du Demi-elfe";
                 return (
                   <button
                     key={pathId}
@@ -185,7 +210,7 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                     onClick={async () => {
                       const rec = await commands.applyRacialDefaultsCharacter(
                         character,
-                        "demi-elfe",
+                        selectedPeople.id,
                         pathId,
                         true,
                       );
@@ -203,18 +228,12 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
                   >
                     <div className="font-serif flex items-center justify-between gap-1.5">
                       <span>{pth?.name || pathId}</span>
-                      {isDemiElfeCompagnonPath && (
-                        <SourceBadge source="compagnon" />
+                      {pathSource !== "base" && (
+                        <SourceBadge source={pathSource} />
                       )}
                     </div>
                     <div className="text-[10px] opacity-80 font-normal mt-0.5">
-                      {pathId.includes("humain")
-                        ? "Culture & éducation humaine"
-                        : pathId.includes("haut")
-                          ? "Culture des Elfes hauts"
-                          : pathId.includes("sylvain")
-                            ? "Culture des Elfes sylvains"
-                            : "Voie propre du Demi-elfe"}
+                      {subLabel}
                     </div>
                   </button>
                 );
@@ -308,6 +327,22 @@ export const Step1PeopleDetailPanel: React.FC<Step1PeopleDetailPanelProps> = ({
               )}
             </div>
           </div>
+
+          {selectedPeople.maxStats &&
+            Object.keys(selectedPeople.maxStats).length > 0 && (
+              <div className="flex items-start gap-2 rounded-lg bg-rose-950/25 border border-rose-800/50 px-3 py-2 text-[11px] text-rose-200/90">
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                <span>
+                  Plafond à la création :{" "}
+                  {Object.entries(selectedPeople.maxStats)
+                    .map(
+                      ([code, cap]) =>
+                        `${code} ≤ ${cap !== undefined && cap >= 0 ? `+${cap}` : cap}`,
+                    )
+                    .join(", ")}
+                </span>
+              </div>
+            )}
 
           {(selectedPeople.statChoices?.length ?? 0) > 0 && (
             <div className="flex items-start gap-2 rounded-lg bg-amber-950/20 border border-amber-800/50 px-3 py-2 text-[11px] text-amber-200/90">

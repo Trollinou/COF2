@@ -28,7 +28,8 @@ pub use portrait::{encode_portrait_webp, validate_portrait_source_image};
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
     calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
-    get_level_up_context_character, rollback_character_level, validate_character,
+    get_level_up_context_character, rollback_character_level, upgrade_character_people_revision,
+    validate_character,
 };
 pub use wizard::{
     apply_racial_defaults_character, auto_assign_stat_array_character,
@@ -297,6 +298,59 @@ mod tests {
         assert_eq!(
             computed["data"]["requiredBooks"],
             serde_json::json!(["atlas"])
+        );
+    }
+
+    #[test]
+    fn register_couronne_pack_and_upgrade_people_revision_round_trip() {
+        let couronne_pack = serde_json::json!({
+            "peoples": serde_json::from_str::<Value>(include_str!("../../../src/data/couronne/peoples.json")).expect("couronne peoples"),
+            "paths": serde_json::from_str::<Value>(include_str!("../../../src/data/couronne/paths/racial.json")).expect("couronne paths"),
+        });
+        let compagnon_pack = serde_json::json!({
+            "peoples": serde_json::from_str::<Value>(include_str!("../../../src/data/compagnon/peoples.json")).expect("compagnon peoples"),
+            "paths": serde_json::from_str::<Value>(include_str!("../../../src/data/compagnon/paths/racial.json")).expect("compagnon paths"),
+        });
+        let r_crn: Value = serde_json::from_str(&crate::books::register_book_pack_json(
+            "\"couronne\"",
+            &couronne_pack.to_string(),
+        ))
+        .expect("register couronne");
+        assert_eq!(r_crn["status"], "ok");
+        let r_cmp: Value = serde_json::from_str(&crate::books::register_book_pack_json(
+            "\"compagnon\"",
+            &compagnon_pack.to_string(),
+        ))
+        .expect("register compagnon");
+        assert_eq!(r_cmp["status"], "ok");
+
+        let wrong_answers = serde_json::json!([
+            { "questionId": "couronne-01", "answer": "inconnue" },
+            { "questionId": "couronne-02", "answer": "0000" }
+        ])
+        .to_string();
+        let verify = parse_envelope(&verify_book_challenge_json("\"couronne\"", &wrong_answers));
+        assert_eq!(verify["status"], "ok");
+        assert_eq!(verify["data"]["valid"], false);
+
+        let default_res: Value =
+            serde_json::from_str(&crate::wizard::create_default_character_json())
+                .expect("default char");
+        let mut record = default_res["data"].clone();
+        record["peopleId"] = serde_json::json!("kobold-couronne");
+        record["selectedPathIds"] = serde_json::json!(["voie-du-kobold-couronne"]);
+        record["acquiredAbilities"] = serde_json::json!([
+            { "pathId": "voie-du-kobold-couronne", "rank": 1 }
+        ]);
+        let upgraded = parse_envelope(&crate::progression::upgrade_character_people_revision_json(
+            &record.to_string(),
+            true,
+        ));
+        assert_eq!(upgraded["status"], "ok");
+        assert_eq!(upgraded["data"]["record"]["peopleId"], "kobold");
+        assert_eq!(
+            upgraded["data"]["record"]["selectedPathIds"],
+            serde_json::json!(["voie-du-kobold-couronne"])
         );
     }
 

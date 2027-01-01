@@ -1,0 +1,684 @@
+[
+  {
+    "id": "voie-de-l-automaton",
+    "name": "VOIE DE L'AUTOMATON",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Artificiel",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un automaton est incapable de nager, mais il peut marcher au fond de l'eau (considéré comme un terrain difficile). Le corps métallique d'un automaton lui offre une protection naturelle qui lui accorde +1 en DEF et lui permet d'infliger des DM létaux à mains nues. Dans le noir, l'automaton voit comme dans la pénombre à une distance de 10 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1,
+              "atRank": {
+                "2": 2
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Artificiel : +1 DEF (+2 au rang 2), ne nage pas (marche au fond), DM létaux à mains nues, vision pénombre 10 m"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Résistant",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'automaton a fait apporter des améliorations à son corps de fer rouge. Il bénéficie à présent de +2 en DEF.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "situationalNotes": [
+            "Résistant : +2 en DEF (remplace le +1 d'Artificiel)"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Protégé de l'Érable",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'automaton retranche 3 points (RD 3) à tous les DM physiques et de feu.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "flat": 3,
+              "note": "DM physiques et de feu"
+            }
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Puissance mécanique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'automaton dispose naturellement d'une plus grande force physique. Il bénéficie de +1d4 à ses attaques au contact et peut porter sur lui jusqu'à 200 kg sans se fatiguer.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "situationalNotes": [
+            "Puissance mécanique : +1d4 aux attaques au contact, charge jusqu'à 200 kg sans fatigue"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "title": "Être de fer rouge",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "L'automaton augmente ses valeurs de FOR et de CON de +1.",
+        "modifiers": {
+          "stats": {
+            "FOR": 1,
+            "CON": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Automaton"
+  },
+  {
+    "id": "voie-du-demi-ogre-couronne",
+    "name": "VOIE DU DEMI-OGRE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Réaction violente",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Si une créature se moque du personnage ou le provoque sur son origine ou son apparence, vous devez réussir un test de VOL difficulté [10 - rang atteint dans la voie], sans quoi le personnage est pris d'une crise de folie passagère. Dans cet état, il bénéficie d'un bonus de +2 en attaque et aux DM. Le demi-ogre attaque sa cible et tous ceux qui s'interposent pendant 1d6 rounds. Le demi-ogre peut stopper la crise à tout moment en prenant sur lui, il subit alors immédiatement 1d4° DM par tour restant. De plus, dans le noir total, le demi-ogre voit comme dans la pénombre jusqu'à 30 m.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Violence ciblée",
+        "actionType": "Gratuite",
+        "isSpell": false,
+        "description": "Chaque fois qu'il résiste à une crise de Réaction violente, le demi-ogre gagne un point de violence. Il peut dépenser ce point par une action gratuite au moment de son choix dans la même journée pour obtenir les effets d'une Réaction violente (durée 1d4 rounds) contre une cible de son choix. Il ne gagne aucun point de violence si un allié le provoque délibérément.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": true,
+        "isPassive": false
+      },
+      {
+        "rank": 3,
+        "title": "Vorace",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi-ogre peut manger des quantités astronomiques. Une fois par jour, lors d'un repas, s'il avale à lui seul un sanglier ou l'équivalent (un chevreuil, un demi-bœuf, etc.), il récupère 3d4° PV. Cela correspond à un repas d'auberge d'une valeur en pa égale au nombre de PV récupérés.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Toujours plus lourd",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Désormais, le demi-ogre inflige 2d6 DM avec une arme à deux mains tenue à une main (ou 1d10 à la vivelame) et 3d6 DM avec une arme à deux mains à sa mesure. Lorsqu'il utilise une arme de cette façon, il ignore la réduction des DM (RD) imposée par les créatures de grande taille.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Monumental",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le demi-ogre est une montagne de muscle, il augmente ses valeurs de CON et de FOR de +1.",
+        "modifiers": {
+          "stats": {
+            "CON": 1,
+            "FOR": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Demi-ogre (Couronne)"
+  },
+  {
+    "id": "voie-de-la-fee-couronne",
+    "name": "VOIE DE LA FÉE",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Fleur",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les fées volent à une vitesse de 10 m par action de mouvement et dans le noir total, elles voient comme dans la pénombre jusqu'à 20 m. De plus, les fées obtiennent une résistance aux DM des armes qui ne sont pas en fer froid de 1 point par rang atteint dans cette voie (RD 1 point par rang).",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "perRank": 1,
+              "note": "sauf fer froid"
+            }
+          ],
+          "situationalNotes": [
+            "Vol 10 m (M), RD 1/rang (sauf fer froid), vision dans le noir 20 m"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Pirouette",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Une fois par combat, après avoir été touchée par une attaque, une fée peut simplement ignorer les DM qui lui sont infligés.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Poudre de fée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le joueur choisit une capacité de rang 1 de n'importe quelle voie de magicien ou d'ensorceleur. Il peut utiliser cette capacité 3 fois par jour et en armure sans pénalité (hors capacité offrant un bonus de DEF). À la place, il peut choisir une capacité de rang 2, sans porter d'armure. Ce sort ne rapporte ni ne coûte aucun point de mana.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "magicien",
+              "ensorceleur"
+            ],
+            "maxRank": 1,
+            "alternativeMaxRankNoArmor": 2,
+            "ignoreArmorPenalty": true,
+            "label": "Capacité de Magicien ou Ensorceleur (Rang 1, ou Rang 2 sans armure)",
+            "grantsMana": false
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Fée révérée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La fée est capable de prendre une taille humaine pendant [1d4° + CHA] minutes, trois fois par jour. Sous cette forme, elle obtient un bonus de +3 en FOR (et donc en attaque et aux DM) et elle peut infliger des DM normalement selon l'arme utilisée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Lady fée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage devient plus sage et charismatique, il est considéré parmi les siens comme un individu de haut rang. Il augmente ses valeurs de PER et de CHA de +1.",
+        "modifiers": {
+          "stats": {
+            "PER": 1,
+            "CHA": 1
+          },
+          "situationalNotes": [
+            "Lady fée : +1 PER, +1 CHA"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Fée (Couronne)"
+  },
+  {
+    "id": "voie-du-gobelin-couronne",
+    "name": "VOIE DU GOBELIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Vivacité gobeline",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin obtient un bonus de +3 en initiative et à tous les tests de discrétion. De plus, dans le noir total, il voit comme dans la pénombre jusqu'à 30 m.",
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "initiative",
+              "flat": 3
+            }
+          ],
+          "situationalNotes": [
+            "Vivacité gobeline : +3 Init, +3 discrétion, vision dans le noir 30 m"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Attaque groupée",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin bénéficie d'un bonus de +2 en attaque au contact s'il vise la même cible qu'un allié (ou la même cible que sa monture au rang 4).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 3,
+        "title": "Kafouiller",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Un gobelin bénéficie d'un dé bonus et de +1d4° aux DM lorsqu'il attaque au contact ou à distance une créature renversée.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 4,
+        "title": "Worg",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin attire un worg à son service comme monture. Juché sur le worg, il peut lui ordonner une attaque de morsure gratuite (G) par round ([att. magique + 2], DM 1d4° + 5, PV niv × 5, DEF 17). S'il ordonne au worg de se déplacer, le gobelin doit utiliser ses propres actions.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Worg",
+            "category": "Monture carnivore",
+            "defense": "17",
+            "defenseFormula": {
+              "base": 17
+            },
+            "hp": "Niv. du gobelin × 5",
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 5
+            },
+            "initiative": "Init. du gobelin",
+            "initiativeFormula": {
+              "heroStatRef": "initiative",
+              "offset": 0
+            },
+            "attacks": [
+              {
+                "name": "Morsure (G)",
+                "attackBonus": "Attaque magique + 2",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 2
+                },
+                "damage": "1d4°+5"
+              }
+            ],
+            "specialFeatures": [
+              "En selle, le gobelin peut ordonner 1 attaque de morsure gratuite par round."
+            ],
+            "stats": {
+              "FOR": "+5",
+              "AGI": "+1*",
+              "CON": "+5*",
+              "PER": "+2",
+              "INT": "-4",
+              "VOL": "+2",
+              "CHA": "-2"
+            }
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Vif et alerte",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le gobelin augmente ses valeurs d'AGI et de PER de +1.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Vif et alerte : +1 AGI, +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Gobelin (Couronne)"
+  },
+  {
+    "id": "voie-du-kobold-couronne",
+    "name": "VOIE DU KOBOLD (Couronne)",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Se planquer",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Grâce à sa petite taille et sa discrétion naturelle, le kobold obtient un bonus de +3 à tous les tests de discrétion et d'embuscade. Il gagne aussi un bonus de +3 à ses tests pour la conception (INT), la fabrication (AGI) et la perception (PER) de pièges ou de mécanismes. Enfin, dans le noir total, le kobold voit comme dans la pénombre jusqu'à 30 m.",
+        "modifiers": {
+          "situationalNotes": [
+            "Se planquer : +3 discrétion/embuscade, +3 pièges/mécanismes (INT/AGI/PER), vision dans le noir 30 m"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 2,
+        "title": "Écailles",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "La petite taille et la peau écailleuse du kobold lui confèrent un bonus de +1 en DEF. Ce bonus passe à +2 au rang 4.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "defense",
+              "flat": 1,
+              "atRank": {
+                "4": 2
+              }
+            }
+          ],
+          "situationalNotes": [
+            "Écailles : +1 en DEF (+2 au rang 4)"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Piège improvisé",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Peut installer un piège en action limitée (test d'AGI difficulté 15) ou automatiquement en 10 min (surface 2 m × 2 m). Toute créature qui pénètre doit réussir un test d'AGI ou de PER (au choix) difficulté [10 + INT du kobold] ou subir 2d4° DM, être immobilisée 1 round ou ralentie 1d4 rounds (au choix à la pose). Évité automatiquement si la créature a vu la pose.",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false
+      },
+      {
+        "rank": 4,
+        "title": "Attaque vicieuse",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Lorsqu'il attaque par surprise ou s'il combat le même ennemi que d'autres alliés au contact, le kobold obtient +2 en attaque et +1d4° aux DM. Cette capacité peut être cumulée à une Attaque sournoise.",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      },
+      {
+        "rank": 5,
+        "title": "Ruse instinctive",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le kobold est plus rapide et rusé que jamais. Il augmente de +1 son AGI et sa PER.",
+        "modifiers": {
+          "stats": {
+            "AGI": 1,
+            "PER": 1
+          },
+          "situationalNotes": [
+            "Ruse instinctive : +1 AGI, +1 PER"
+          ]
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Kobold (Couronne)"
+  },
+  {
+    "id": "voie-du-lutin-couronne",
+    "name": "VOIE DU LUTIN",
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Choux",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Les lutins peuvent se téléporter de 10 m par action de mouvement. Ils doivent être en mesure de voir leur lieu d'arrivée au début de la téléportation et dans le noir total, ils voient comme dans la pénombre jusqu'à 20 m. Enfin les lutins obtiennent une résistance aux DM des armes qui ne sont pas en fer froid de 1 point par rang atteint dans cette voie (RD 1 point par rang).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "bonuses": [
+            {
+              "target": "damageReduction",
+              "perRank": 1,
+              "note": "sauf fer froid"
+            }
+          ],
+          "situationalNotes": [
+            "Téléportation 10 m (M), RD 1/rang (sauf fer froid), vision dans le noir 20 m"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "title": "Langage des animaux",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage obtient la capacité de druide Langage des animaux (Voie des animaux). S'il possède déjà cette capacité, il obtient une capacité de rôdeur ou de druide de rang 1 de son choix (si c'est un sort, il peut l'utiliser en armure).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": [
+              "druide",
+              "rodeur"
+            ],
+            "maxRank": 1,
+            "ignoreArmorPenalty": true,
+            "defaultAbility": {
+              "pathId": "voie-des-animaux",
+              "rank": 1
+            },
+            "label": "Langage des animaux (ou capacité Druide/Rôdeur Rang 1 si déjà possédé)"
+          }
+        }
+      },
+      {
+        "rank": 3,
+        "title": "Invisibilité (L)*",
+        "actionType": "Limitée",
+        "isSpell": false,
+        "description": "Le personnage peut se rendre invisible comme s'il utilisait la capacité de magicien du même nom (Voie de la magie universelle) jusqu'à 3 fois par jour. Ce sort ne lui rapporte aucun point de mana, mais ne lui en coûte pas non plus. Il peut l'utiliser, quelle que soit l'armure portée. S'il possède déjà cette capacité, il obtient à la place au choix Télékinésie* (voie de l'air) ou Confusion* (voie de l'envoûteur).",
+        "isLimited": true,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": false,
+        "modifiers": {
+          "grantExternalAbility": {
+            "allowedProfiles": "any",
+            "maxRank": 3,
+            "ignoreArmorPenalty": true,
+            "defaultAbility": {
+              "pathId": "voie-de-la-magie-universelle",
+              "rank": 3
+            },
+            "replacementAbilities": [
+              {
+                "pathId": "voie-de-l-air",
+                "rank": 3
+              },
+              {
+                "pathId": "voie-de-l-envouteur",
+                "rank": 3
+              }
+            ],
+            "label": "Invisibilité (ou Télékinésie / Confusion si déjà possédée)",
+            "grantsMana": false
+          }
+        }
+      },
+      {
+        "rank": 4,
+        "title": "Monture féérique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage apprivoise un animal qui lui sert de monture, souvent une monture volante comme un aigle. Le lutin peut communiquer par télépathie avec la créature à une portée de 50 m (DEF 16, PV niv × 4, Init 16, Attaque magique, DM 1d4°).",
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true,
+        "companions": [
+          {
+            "name": "Monture féérique",
+            "category": "Animal apprivoisé (parfois volant)",
+            "stats": {
+              "FOR": "+0",
+              "AGI": "+2*",
+              "CON": "+2*",
+              "PER": "+2",
+              "INT": "-2",
+              "VOL": "+2",
+              "CHA": "-2"
+            },
+            "defense": "16",
+            "defenseFormula": {
+              "base": 16
+            },
+            "hp": "Niveau × 4",
+            "hpFormula": {
+              "base": 0,
+              "perLevel": 4
+            },
+            "initiative": "16",
+            "initiativeFormula": {
+              "base": 16
+            },
+            "attacks": [
+              {
+                "name": "Attaque au contact",
+                "attackBonus": "Attaque magique du personnage",
+                "damage": "1d4°",
+                "attackFormula": {
+                  "heroStatRef": "magicAttack",
+                  "offset": 0
+                }
+              }
+            ],
+            "specialFeatures": [
+              "Lien télépathique jusqu'à 50 m."
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Seigneur féérique",
+        "actionType": "Action",
+        "isSpell": false,
+        "description": "Le personnage devient plus sage et charismatique, il est considéré parmi les siens comme un individu de haut rang. Il augmente ses valeurs de CHA et de VOL de +1.",
+        "modifiers": {
+          "stats": {
+            "CHA": 1,
+            "VOL": 1
+          }
+        },
+        "isLimited": false,
+        "isAttack": false,
+        "isMovement": false,
+        "isFreeAction": false,
+        "isPassive": true
+      }
+    ],
+    "type": "racial",
+    "source": "couronne",
+    "owner": "Lutin (Couronne)"
+  }
+]

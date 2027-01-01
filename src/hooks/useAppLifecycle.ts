@@ -112,12 +112,14 @@ export function useAppLifecycle({
         ) {
           booksToLoad.add("atlas");
           booksToLoad.add("compagnon");
+          booksToLoad.add("couronne");
         } else {
           const unlocked = parseUnlockedBooks(
             localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY),
           );
           if (unlocked.atlas) booksToLoad.add("atlas");
           if (unlocked.compagnon) booksToLoad.add("compagnon");
+          if (unlocked.couronne) booksToLoad.add("couronne");
         }
         if (saved) {
           for (const req of detectRequiredBooksFromRawJson(saved)) {

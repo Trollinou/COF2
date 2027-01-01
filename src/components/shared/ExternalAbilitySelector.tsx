@@ -89,7 +89,11 @@ export const ExternalAbilitySelector: React.FC<
 
   const renderFreeSelectors = () => {
     const eligibleProfiles = PROFILES.filter((p) => {
-      if (!isBookSourceEnabled(p.source, isCompagnonProfilesEnabled)) {
+      if (
+        !isBookSourceEnabled(p.source, {
+          compagnon: isCompagnonProfilesEnabled,
+        })
+      ) {
         return false;
       }
       if (grantRule.allowedFamilies) {

@@ -53,6 +53,10 @@ const PATH_SOURCE_BADGE: Record<
     label: "Atlas",
     className: "bg-indigo-950/70 border-indigo-700/70 text-indigo-300",
   },
+  couronne: {
+    label: "Couronne",
+    className: "bg-teal-950/70 border-teal-700/70 text-teal-300",
+  },
 };
 
 export const PathForm: React.FC<PathFormProps> = ({
@@ -180,6 +184,7 @@ export const PathForm: React.FC<PathFormProps> = ({
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
               <option value="atlas">Atlas d'Osgild (atlas)</option>
+              <option value="couronne">Couronne (couronne)</option>
             </select>
           </div>
 

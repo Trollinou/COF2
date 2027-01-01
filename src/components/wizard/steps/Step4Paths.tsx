@@ -45,6 +45,7 @@ interface Step4PathsProps {
   togglePathPreview: (pathId: string) => void;
   toggleProfilePath: (pathId: string) => void;
   isCompagnonPeoplesEnabled?: boolean;
+  isCouronnePeoplesEnabled?: boolean;
   isCompagnonProfilesEnabled?: boolean;
   isCompagnonPriestDomainsEnabled?: boolean;
   isAtlasOptionalPathsEnabled?: boolean;
@@ -63,6 +64,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
   togglePathPreview,
   toggleProfilePath,
   isCompagnonPeoplesEnabled = false,
+  isCouronnePeoplesEnabled = false,
   isCompagnonProfilesEnabled = false,
   isCompagnonPriestDomainsEnabled = false,
   isAtlasOptionalPathsEnabled = false,
@@ -517,6 +519,7 @@ export const Step4Paths: React.FC<Step4PathsProps> = ({
         selectedProfilePaths={selectedProfilePaths}
         handleUpdatePartial={handleUpdatePartial}
         isCompagnonPeoplesEnabled={isCompagnonPeoplesEnabled}
+        isCouronnePeoplesEnabled={isCouronnePeoplesEnabled}
         isCompagnonPriestDomainsEnabled={isCompagnonPriestDomainsEnabled}
         isAtlasEvilDeitiesEnabled={isAtlasEvilDeitiesEnabled}
         onOpenOptions={onOpenOptions}

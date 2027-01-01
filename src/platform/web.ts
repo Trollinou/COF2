@@ -60,6 +60,10 @@ async function loadDynamicBookPack(
     const mod = await import("../engine/compendium/packs/compagnon");
     return mod.COMPAGNON_PACK;
   }
+  if (book === "couronne") {
+    const mod = await import("../engine/compendium/packs/couronne");
+    return mod.COURONNE_PACK;
+  }
   const mod = await import("../engine/compendium/packs/atlas");
   return mod.ATLAS_PACK;
 }
@@ -382,6 +386,19 @@ export const commands: PlatformCommands = {
     );
   },
 
+  async upgradeCharacterPeopleRevision(
+    record: CharacterRecord,
+    keepRacialPath: boolean,
+  ): Promise<Result<ComputedCharacterSheet, IpcError>> {
+    const wasm = await ensureWasmReady();
+    return parseResult<ComputedCharacterSheet>(
+      wasm.upgrade_character_people_revision(
+        JSON.stringify(record),
+        keepRacialPath,
+      ),
+    );
+  },
+
   async getBookChallengeQuestions(
     book: ExtensionBookId,
   ): Promise<BookChallengeQuestion[]> {
@@ -409,7 +426,7 @@ export const commands: PlatformCommands = {
     try {
       return parseUnlockedBooks(localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY));
     } catch {
-      return { atlas: false, compagnon: false };
+      return { atlas: false, compagnon: false, couronne: false };
     }
   },
 

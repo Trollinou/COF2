@@ -4,8 +4,10 @@ import baseProfilesData from "../../data/base/profiles.json";
 import bookManifest from "../../data/book-manifest.json";
 import compagnonPeoplesData from "../../data/compagnon/peoples.json";
 import compagnonProfilesData from "../../data/compagnon/profiles.json";
+import couronnePeoplesData from "../../data/couronne/peoples.json";
 import { ATLAS_PACK } from "../compendium/packs/atlas";
 import { COMPAGNON_PACK } from "../compendium/packs/compagnon";
+import { COURONNE_PACK } from "../compendium/packs/couronne";
 import {
   ARMORS,
   DEITIES,
@@ -36,6 +38,7 @@ import {
 
 mergeCompendiumPack("compagnon", COMPAGNON_PACK);
 mergeCompendiumPack("atlas", ATLAS_PACK);
+mergeCompendiumPack("couronne", COURONNE_PACK);
 
 describe("compendium mutual path exclusions", () => {
   it("identifies voie-des-soins and voie-de-la-corruption as mutually exclusive", () => {
@@ -194,7 +197,9 @@ describe("compendium historical paths (Atlas)", () => {
 describe("compendium alphabetical ordering", () => {
   it("sorts PEOPLES alphabetically in French regardless of source", () => {
     expect(PEOPLES).toHaveLength(
-      basePeoplesData.length + compagnonPeoplesData.length,
+      basePeoplesData.length +
+        compagnonPeoplesData.length +
+        couronnePeoplesData.length,
     );
     expect(PEOPLES[0].id).toBe("ame-forgee");
 
@@ -296,9 +301,11 @@ describe("compendium pool & precomputed optimizations", () => {
       return Object.fromEntries(entries);
     };
 
-    expect(basePeoplesData.length + compagnonPeoplesData.length).toBe(
-      PEOPLES.length,
-    );
+    expect(
+      basePeoplesData.length +
+        compagnonPeoplesData.length +
+        couronnePeoplesData.length,
+    ).toBe(PEOPLES.length);
     expect(baseProfilesData.length + compagnonProfilesData.length).toBe(
       PROFILES.length,
     );
@@ -315,7 +322,7 @@ describe("compendium pool & precomputed optimizations", () => {
     }
 
     expect({
-      books: ["base", "compagnon", "atlas"],
+      books: ["base", "compagnon", "atlas", "couronne"],
       peoples: toSortedRecord(PEOPLES),
       profiles: toSortedRecord(PROFILES),
       paths: toSortedRecord(PATHS),
@@ -370,5 +377,22 @@ describe("compendium pool & precomputed optimizations", () => {
         }),
       ),
     ).toEqual(["atlas"]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "automaton",
+          profileId: "guerrier",
+        }),
+      ),
+    ).toEqual(["couronne"]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "kobold",
+          profileId: "roublard",
+          selectedPathIds: ["voie-du-kobold-couronne"],
+        }),
+      ),
+    ).toEqual(["compagnon", "couronne"]);
   });
 });

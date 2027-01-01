@@ -417,11 +417,13 @@ export const App: React.FC = () => {
         base: "Base",
         compagnon: "Compagnon",
         atlas: "Atlas",
+        couronne: "Couronne",
       };
       const sourceSearchTerms: Record<BookSource, string> = {
         base: "livre de base",
         compagnon: "compagnon",
         atlas: "atlas d'osgild",
+        couronne: "couronne cité franche",
       };
       return (data.paths || [])
         .filter((p) => {

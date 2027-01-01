@@ -544,8 +544,10 @@ fn resolve_racial_sex_and_age(
         "Masculin".to_string()
     } else if people_id == "fee" {
         "Féminin".to_string()
+    } else if people_id == "automaton" {
+        "Asexué".to_string()
     } else if preserve_empty_choices
-        && (record.people_id == "farfadet" || record.people_id == "fee")
+        && matches!(record.people_id.as_str(), "farfadet" | "fee" | "automaton")
     {
         String::new()
     } else {
@@ -576,6 +578,14 @@ fn resolve_racial_sex_and_age(
     (next_sex, next_age)
 }
 
+fn requires_explicit_racial_choice(people: &PeopleStatic) -> bool {
+    people.racial_path_id.is_none()
+        && people
+            .selectable_racial_paths
+            .as_ref()
+            .is_some_and(|v| !v.is_empty())
+}
+
 /// Applique les valeurs raciales par défaut lors du choix ou changement de peuple.
 pub fn apply_racial_defaults(
     record: &CharacterRecord,
@@ -589,13 +599,8 @@ pub fn apply_racial_defaults(
     };
 
     let racial_stat_choices = default_racial_stat_choices(people, preserve_empty_choices);
-    let has_selectable_racial = people
-        .selectable_racial_paths
-        .as_ref()
-        .is_some_and(|v| !v.is_empty());
-
     let racial_path_id = if preserve_empty_choices
-        && has_selectable_racial
+        && requires_explicit_racial_choice(people)
         && chosen_racial_path_id.is_none_or(str::is_empty)
     {
         String::new()
@@ -909,12 +914,11 @@ pub fn sanitize_wizard_paths(record: &CharacterRecord, rules: &RulesDatabase) ->
         .iter()
         .find(|id| is_valid_third_path_for_record(&updated, id, rules))
         .cloned();
-    let has_selectable_cultural = people
-        .selectable_racial_paths
-        .as_ref()
-        .is_some_and(|v| !v.is_empty());
-
-    if existing_third_path.is_none() && !is_priest && !is_mage && !has_selectable_cultural {
+    if existing_third_path.is_none()
+        && !is_priest
+        && !is_mage
+        && !requires_explicit_racial_choice(people)
+    {
         let expected_racial = get_racial_path_id(&record.people_id, rules);
         if !expected_racial.is_empty() {
             updated.selected_path_ids.push(expected_racial.clone());
@@ -1011,14 +1015,13 @@ pub fn select_profile_with_defaults(
     }
 
     if !is_priest && !is_mage {
-        let has_selectable_cultural = rules
+        let needs_explicit = rules
             .peoples
             .get(&record.people_id)
-            .and_then(|p| p.selectable_racial_paths.as_ref())
-            .is_some_and(|v| !v.is_empty());
+            .is_some_and(requires_explicit_racial_choice);
 
         let racial_path_id = existing_racial.unwrap_or_else(|| {
-            if !has_selectable_cultural && !record.people_id.is_empty() {
+            if !needs_explicit && !record.people_id.is_empty() {
                 get_racial_path_id(&record.people_id, rules)
             } else {
                 String::new()
@@ -1258,6 +1261,22 @@ fn auto_choose_racial_stat_choices(
         .collect()
 }
 
+fn max_base_stat_for_people(people: Option<&PeopleStatic>, code: StatCode) -> Option<i32> {
+    let people = people?;
+    let cap = people
+        .max_stats
+        .as_ref()?
+        .iter()
+        .find(|(st, _)| *st == code)
+        .map(|(_, c)| *c)?;
+    let fixed_mod = people
+        .stats
+        .as_ref()
+        .and_then(|s| s.iter().find(|(st, _)| *st == code).map(|(_, v)| *v))
+        .unwrap_or(0);
+    Some(cap - fixed_mod)
+}
+
 /// Répartit automatiquement les valeurs d'un tableau de caractéristiques selon le profil,
 /// et sélectionne des modificateurs raciaux cohérents lorsque le peuple comporte des choix.
 pub fn auto_assign_characteristic_array(
@@ -1276,14 +1295,17 @@ pub fn auto_assign_characteristic_array(
         .map(|p| p.primary_stats.as_slice())
         .filter(|s| !s.is_empty())
         .unwrap_or(&default_primary);
+    let people_opt = rules.peoples.get(&record.people_id);
 
     let mut new_base = empty_stat_map();
 
     if preset_id == "achat" {
         let point_buy_spread = [3, 2, 1];
         for (idx, stat) in primary.iter().enumerate() {
-            if idx < point_buy_spread.len() {
-                new_base.set(*stat, point_buy_spread[idx]);
+            if let Some(&val) = point_buy_spread.get(idx) {
+                let capped = max_base_stat_for_people(people_opt, *stat)
+                    .map_or(val, |max_base| val.min(max_base));
+                new_base.set(*stat, capped);
             }
         }
     } else {
@@ -1295,24 +1317,33 @@ pub fn auto_assign_characteristic_array(
             return record.clone();
         };
 
-        let mut sorted_values = arr.values.clone();
-        sorted_values.sort_by(|a, b| b.cmp(a));
+        let mut remaining_values = arr.values.clone();
+        remaining_values.sort_by(|a, b| b.cmp(a));
 
-        let secondary: Vec<StatCode> = ALL_STAT_CODES
+        let ordered_stats: Vec<StatCode> = primary
             .iter()
             .copied()
-            .filter(|s| !primary.contains(s))
+            .chain(
+                ALL_STAT_CODES
+                    .iter()
+                    .copied()
+                    .filter(|s| !primary.contains(s)),
+            )
             .collect();
 
-        for (idx, stat) in primary.iter().enumerate() {
-            if let Some(&val) = sorted_values.get(idx) {
-                new_base.set(*stat, val);
+        for stat in ordered_stats {
+            if remaining_values.is_empty() {
+                break;
             }
-        }
-        for (idx, stat) in secondary.iter().enumerate() {
-            if let Some(&val) = sorted_values.get(primary.len() + idx) {
-                new_base.set(*stat, val);
-            }
+            let idx = match max_base_stat_for_people(people_opt, stat) {
+                Some(max_base) => remaining_values
+                    .iter()
+                    .position(|&v| v <= max_base)
+                    .unwrap_or(remaining_values.len() - 1),
+                None => 0,
+            };
+            let val = remaining_values.remove(idx);
+            new_base.set(stat, val);
         }
     }
 
@@ -1320,7 +1351,7 @@ pub fn auto_assign_characteristic_array(
     let mut updated = record.clone();
     updated.base_stats = new_base;
     updated.stat_array_preset = Some(preset_id.to_string());
-    if let Some(people) = rules.peoples.get(&record.people_id) {
+    if let Some(people) = people_opt {
         updated.racial_stat_choices = auto_choose_racial_stat_choices(people, primary, &new_base);
         updated.racial_stat_modifiers = compute_racial_stat_modifiers_for_people_mode(
             Some(people),

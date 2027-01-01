@@ -8,12 +8,14 @@ import {
   useRef,
   useEffect,
 } from "react";
-import { KeyRound, Lock } from "lucide-react";
+import { ArrowUpRight, KeyRound, Lock } from "lucide-react";
 import type { CharacterSheet, ComputedCharacterStats } from "../../types/cof2";
 import {
   type AppOptions,
   type ExtensionBookId,
+  type UnlockedBooks,
   getExtensionBookLabel,
+  isBookSourceEnabled,
 } from "../../config/sourceBooks";
 import {
   getPeopleById,
@@ -21,6 +23,7 @@ import {
   getWeaponById,
   useCompendiumVersion,
 } from "../../engine/compendium";
+import { upgradePeopleRevisionAsync } from "../../engine/rustBridge";
 import { createWeaponInstance } from "../../utils/weaponFactory";
 import { useComputedSheet } from "../../hooks/useComputedSheet";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -42,21 +45,25 @@ const BioTab = lazy(() =>
 interface CharacterSheetViewProps {
   character: CharacterSheet;
   appOptions?: AppOptions;
+  unlockedBooks?: UnlockedBooks;
   computedSheet?: ComputedCharacterStats | null;
   onChange: (updated: CharacterSheet, record?: boolean) => void;
   isReadOnly?: boolean;
   missingBooks?: ExtensionBookId[];
   onUnlockBook?: (book: ExtensionBookId) => void;
+  onNotify?: (message: string) => void;
 }
 
 export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   character,
   appOptions,
+  unlockedBooks,
   computedSheet,
   onChange,
   isReadOnly = false,
   missingBooks = [],
   onUnlockBook,
+  onNotify,
 }) => {
   const fallbackStats = useComputedSheet(
     character,
@@ -100,6 +107,54 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
   const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>({
     [character.selectedPathIds[0] || ""]: true,
   });
+  const [isUpgradingRevision, setIsUpgradingRevision] = useState(false);
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
+
+  const supersededTarget = useMemo(() => {
+    void compendiumVersion;
+    if (isReadOnly || !people?.supersededBy || !appOptions) return null;
+    const { book, id } = people.supersededBy;
+    if (book !== "base" && unlockedBooks && !unlockedBooks[book]) return null;
+    const enabledMap = {
+      compagnon: appOptions.compagnonRules.peoples,
+      couronne: appOptions.couronneRules.peoples,
+    };
+    if (!isBookSourceEnabled(book, enabledMap)) return null;
+    const targetPeople = getPeopleById(id);
+    if (!targetPeople) return null;
+    const canKeepRacialPath = Boolean(
+      people.racialPathId &&
+        targetPeople.selectableRacialPaths?.includes(people.racialPathId),
+    );
+    return { book, targetPeople, canKeepRacialPath };
+  }, [appOptions, compendiumVersion, isReadOnly, people, unlockedBooks]);
+
+  const handleUpgradeRevision = useCallback(
+    async (keepRacialPath: boolean) => {
+      if (isUpgradingRevision || !supersededTarget) return;
+      setIsUpgradingRevision(true);
+      setUpgradeError(null);
+      try {
+        const updated = await upgradePeopleRevisionAsync(
+          latestCharacterRef.current,
+          keepRacialPath,
+        );
+        onChange(updated, true);
+        onNotify?.(
+          `Peuple converti vers ${supersededTarget.targetPeople.name} (Ctrl+Z pour annuler).`,
+        );
+      } catch (err) {
+        setUpgradeError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Impossible de convertir ce personnage.",
+        );
+      } finally {
+        setIsUpgradingRevision(false);
+      }
+    },
+    [isUpgradingRevision, onChange, onNotify, supersededTarget],
+  );
 
   // activeTab is used for mobile / standard screens (< 2xl).
   // centerTab is used for the center column in 3-column mode (>= 2xl).
@@ -344,6 +399,66 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {supersededTarget && (
+        <div
+          role="status"
+          className="no-print bg-teal-950/45 border border-teal-600/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm"
+        >
+          <div className="space-y-0.5">
+            <p className="font-serif font-bold text-sm text-teal-200">
+              Révision plus récente disponible :{" "}
+              {supersededTarget.targetPeople.name}
+            </p>
+            <p className="text-xs text-stone-300">
+              Ce personnage utilise une ancienne édition ({people?.name}). Vous
+              pouvez le convertir vers la version{" "}
+              {supersededTarget.book === "base"
+                ? "Livre de base"
+                : getExtensionBookLabel(supersededTarget.book)}{" "}
+              (annulable avec Ctrl+Z).
+            </p>
+            {upgradeError && (
+              <p className="text-xs text-rose-300 font-medium pt-1">
+                {upgradeError}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {supersededTarget.canKeepRacialPath ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isUpgradingRevision}
+                  onClick={() => handleUpgradeRevision(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-stone-950 text-xs font-bold transition shadow-sm disabled:opacity-50"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>Convertir (garder la voie Couronne)</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isUpgradingRevision}
+                  onClick={() => handleUpgradeRevision(false)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-teal-600/70 bg-stone-900 hover:bg-stone-800 text-teal-200 text-xs font-semibold transition disabled:opacity-50"
+                >
+                  <span>Passer à la voie Compagnon</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={isUpgradingRevision}
+                onClick={() => handleUpgradeRevision(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-stone-950 text-xs font-bold transition shadow-sm disabled:opacity-50"
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>Convertir vers {supersededTarget.targetPeople.name}</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 

@@ -14,13 +14,14 @@ const BOOK_CHECK_SALT: &str = "cof2-grimoire-bookcheck-v1";
 pub enum ExtensionBookId {
     Atlas,
     Compagnon,
+    Couronne,
 }
 
 impl ExtensionBookId {
     /// Indique si ce supplément exige une validation hors-ligne « Book Check ».
     pub const fn requires_book_check(self) -> bool {
         match self {
-            Self::Atlas | Self::Compagnon => true,
+            Self::Atlas | Self::Compagnon | Self::Couronne => true,
         }
     }
 }
@@ -50,6 +51,11 @@ pub const CONTENT_BOOKS: &[ContentBookMeta] = &[
         label: "Atlas",
         requires_book_check: ExtensionBookId::Atlas.requires_book_check(),
     },
+    ContentBookMeta {
+        id: "couronne",
+        label: "Couronne",
+        requires_book_check: ExtensionBookId::Couronne.requires_book_check(),
+    },
 ];
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -57,6 +63,7 @@ pub const CONTENT_BOOKS: &[ContentBookMeta] = &[
 pub struct UnlockedBooksState {
     pub atlas: bool,
     pub compagnon: bool,
+    pub couronne: bool,
 }
 
 impl UnlockedBooksState {
@@ -64,6 +71,7 @@ impl UnlockedBooksState {
         match book {
             ExtensionBookId::Atlas => self.atlas = true,
             ExtensionBookId::Compagnon => self.compagnon = true,
+            ExtensionBookId::Couronne => self.couronne = true,
         }
     }
 
@@ -71,11 +79,12 @@ impl UnlockedBooksState {
         Self {
             atlas: self.atlas || other.atlas,
             compagnon: self.compagnon || other.compagnon,
+            couronne: self.couronne || other.couronne,
         }
     }
 
     pub const fn has_any(self) -> bool {
-        self.atlas || self.compagnon
+        self.atlas || self.compagnon || self.couronne
     }
 }
 
@@ -231,10 +240,82 @@ const COMPAGNON_CHALLENGES: &[ChallengeEntry] = &[
     },
 ];
 
+const COURONNE_CHALLENGES: &[ChallengeEntry] = &[
+    ChallengeEntry {
+        id: "couronne-01",
+        prompt: "Page 9 : Qui était « Le Preux » ?",
+        accepted_hashes: &["fc7cf16c74f4c25deece7e8e4a0da1e45df9aa07e25cca72b969f08eddf2c802"],
+    },
+    ChallengeEntry {
+        id: "couronne-02",
+        prompt: "Page 17 : En quelle année eut lieu la crise ?",
+        accepted_hashes: &["9e3998782eb3f668473df5c5a3781df548b3e484afad95c1c76cd38abc4fcb83"],
+    },
+    ChallengeEntry {
+        id: "couronne-03",
+        prompt: "Page 21 : Qui révéla sa vraie nature lors de « La nuit des larmes » ?",
+        accepted_hashes: &[
+            "d1fe38a1c7aa873aef8e4dcfdc16a449716ab4d683cd9f410f1d384c3844826b",
+            "eef36cc7bb196918e9be328ce702121e3bdd8fa106641f0753bc78976829f4e4",
+        ],
+    },
+    ChallengeEntry {
+        id: "couronne-04",
+        prompt: "Page 22 : Qui se sacrifia pour piéger La Sorcière ?",
+        accepted_hashes: &[
+            "0d5f7df508b07a0719af3c8df02c483af499aeaffa2f6811d509d27d55191151",
+            "0dfef473cf622f218a75a22abefba676a0178fbc69d056659a374797846f89d5",
+        ],
+    },
+    ChallengeEntry {
+        id: "couronne-05",
+        prompt: "Page 30 : Quel est le peuple décrit sur cette page ?",
+        accepted_hashes: &["2a7257617fc686b09e1845940763a54f2f2c8b925cdacec5159f44c871082343"],
+    },
+    ChallengeEntry {
+        id: "couronne-06",
+        prompt: "Page 39 : Quel est le peuple décrit sur cette page ?",
+        accepted_hashes: &["3797cdf16203d968fea74aa16dea79a830a9afeef3249e6e42ebd93ae37d2f34"],
+    },
+    ChallengeEntry {
+        id: "couronne-07",
+        prompt: "Page 61 : Quel lieu est décrit sur cette page ?",
+        accepted_hashes: &[
+            "a4a569009400b88109f33dc2a63fa5d38580618ee03762ae6462fc20b7d3330f",
+            "101bf8efd4008c2ffdaeea34ce4bac57f9d953c4d666f03edffa1a7dcf34f0a5",
+        ],
+    },
+    ChallengeEntry {
+        id: "couronne-08",
+        prompt: "Page 83 : Quelle personnalité est décrite sur cette page ?",
+        accepted_hashes: &[
+            "1dff5b3c99e9a443389860f1c78006b3279d74494772ef71bd0da1ff8ee95dfd",
+            "a2986d952f472615710c702bb6a7b391f917ca088459f44a9c3a030a6a7f325e",
+        ],
+    },
+    ChallengeEntry {
+        id: "couronne-09",
+        prompt: "Page 100 : Quelle famille est décrite sur cette page ?",
+        accepted_hashes: &[
+            "8f2b53071a16a672c0846bc799071331751d1121394132bb190f221b5aaff329",
+            "8f383aa9a3cf82b0b6f853ac35a4b0b07d471631e38a2ec0e56784ad61532e3a",
+        ],
+    },
+    ChallengeEntry {
+        id: "couronne-10",
+        prompt: "Page 111 : Quelle est la septième compagnie ?",
+        accepted_hashes: &[
+            "b8d8039bb93fd0327a8a7b5e050d8b7d60a73a0f3e061fe62b0ff6602af5f009",
+            "615307536f1b738b64916766a18f0adabe57c58189a9669a4cfad3dd63a92469",
+        ],
+    },
+];
+
 fn challenges_for(book: ExtensionBookId) -> &'static [ChallengeEntry] {
     match book {
         ExtensionBookId::Atlas => ATLAS_CHALLENGES,
         ExtensionBookId::Compagnon => COMPAGNON_CHALLENGES,
+        ExtensionBookId::Couronne => COURONNE_CHALLENGES,
     }
 }
 
@@ -337,26 +418,45 @@ pub fn verify_book_challenge(
     }
 }
 
-fn mark_source_str(source: Option<&str>, needs_atlas: &mut bool, needs_compagnon: &mut bool) {
-    match source {
-        Some("atlas") => *needs_atlas = true,
-        Some("compagnon") => *needs_compagnon = true,
-        _ => {}
+#[derive(Default)]
+struct RequiredBooksFlags {
+    atlas: bool,
+    compagnon: bool,
+    couronne: bool,
+}
+
+impl RequiredBooksFlags {
+    fn mark_source(&mut self, source: Option<&str>) {
+        match source {
+            Some("atlas") => self.atlas = true,
+            Some("compagnon") => self.compagnon = true,
+            Some("couronne") => self.couronne = true,
+            _ => {}
+        }
+    }
+
+    fn into_vec(self) -> Vec<ExtensionBookId> {
+        let mut required = Vec::with_capacity(3);
+        if self.atlas {
+            required.push(ExtensionBookId::Atlas);
+        }
+        if self.compagnon {
+            required.push(ExtensionBookId::Compagnon);
+        }
+        if self.couronne {
+            required.push(ExtensionBookId::Couronne);
+        }
+        required
     }
 }
 
-fn mark_path_source(
-    path_id: &str,
-    rules: &RulesDatabase,
-    needs_atlas: &mut bool,
-    needs_compagnon: &mut bool,
-) {
+fn mark_path_source(path_id: &str, rules: &RulesDatabase, flags: &mut RequiredBooksFlags) {
     let source = rules
         .paths
         .get(path_id)
         .and_then(|p| p.source.as_deref())
         .or_else(|| rules.book_manifest.paths.get(path_id).map(String::as_str));
-    mark_source_str(source, needs_atlas, needs_compagnon);
+    flags.mark_source(source);
 }
 
 fn deity_source<'a>(query: &str, rules: &'a RulesDatabase) -> Option<&'a str> {
@@ -393,8 +493,7 @@ fn profile_source<'a>(id: &str, rules: &'a RulesDatabase) -> Option<&'a str> {
 fn mark_equipment_sources(
     record: &CharacterRecord,
     rules: &RulesDatabase,
-    needs_atlas: &mut bool,
-    needs_compagnon: &mut bool,
+    flags: &mut RequiredBooksFlags,
 ) {
     if let Some(armor_id) = record.equipped_armor_id.as_deref() {
         let src = rules
@@ -402,7 +501,7 @@ fn mark_equipment_sources(
             .get(armor_id)
             .and_then(|a| a.source.as_deref())
             .or_else(|| rules.book_manifest.armors.get(armor_id).map(String::as_str));
-        mark_source_str(src, needs_atlas, needs_compagnon);
+        flags.mark_source(src);
     }
     if let Some(shield_id) = record.equipped_shield_id.as_deref() {
         let src = rules
@@ -416,7 +515,7 @@ fn mark_equipment_sources(
                     .get(shield_id)
                     .map(String::as_str)
             });
-        mark_source_str(src, needs_atlas, needs_compagnon);
+        flags.mark_source(src);
     }
     for weapon in &record.weapons {
         let src = rules
@@ -430,103 +529,62 @@ fn mark_equipment_sources(
                     .get(&weapon.weapon_ref_id)
                     .map(String::as_str)
             });
-        mark_source_str(src, needs_atlas, needs_compagnon);
+        flags.mark_source(src);
     }
 }
 
-/// Détecte les ouvrages payants requis par une fiche de personnage (ordre canonique : Atlas, Compagnon).
+/// Détecte les ouvrages payants requis par une fiche de personnage (ordre canonique : Atlas, Compagnon, Couronne).
 /// Consulte d'abord les packs chargés dans `rules`, puis se replie sur `rules.book_manifest`
 /// afin de fonctionner même lorsque seul le livre de base est chargé (Web WASM).
 pub fn detect_required_books(
     record: &CharacterRecord,
     rules: &RulesDatabase,
 ) -> Vec<ExtensionBookId> {
-    let mut needs_atlas = matches!(record.stat_array_preset.as_deref(), Some("achat" | "libre"))
-        || record.starting_age_category.is_some()
-        || record.use_historical_paths == Some(true)
-        || record
-            .magic_rules
-            .as_ref()
-            .is_some_and(|mr| mr.setting != crate::models::MagicSetting::Classic);
-    let mut needs_compagnon = false;
+    let mut flags = RequiredBooksFlags {
+        atlas: matches!(record.stat_array_preset.as_deref(), Some("achat" | "libre"))
+            || record.starting_age_category.is_some()
+            || record.use_historical_paths == Some(true)
+            || record
+                .magic_rules
+                .as_ref()
+                .is_some_and(|mr| mr.setting != crate::models::MagicSetting::Classic),
+        ..Default::default()
+    };
 
     if let Some(deity) = record.deity.as_deref() {
-        mark_source_str(
-            deity_source(deity, rules),
-            &mut needs_atlas,
-            &mut needs_compagnon,
-        );
+        flags.mark_source(deity_source(deity, rules));
     }
 
-    mark_source_str(
-        people_source(&record.people_id, rules),
-        &mut needs_atlas,
-        &mut needs_compagnon,
-    );
-    mark_source_str(
-        profile_source(&record.profile_id, rules),
-        &mut needs_atlas,
-        &mut needs_compagnon,
-    );
+    flags.mark_source(people_source(&record.people_id, rules));
+    flags.mark_source(profile_source(&record.profile_id, rules));
     if let Some(sec_id) = record.secondary_profile_id.as_deref() {
-        mark_source_str(
-            profile_source(sec_id, rules),
-            &mut needs_atlas,
-            &mut needs_compagnon,
-        );
+        flags.mark_source(profile_source(sec_id, rules));
     }
 
-    mark_equipment_sources(record, rules, &mut needs_atlas, &mut needs_compagnon);
+    mark_equipment_sources(record, rules, &mut flags);
 
     for path_id in &record.selected_path_ids {
-        mark_path_source(path_id, rules, &mut needs_atlas, &mut needs_compagnon);
+        mark_path_source(path_id, rules, &mut flags);
     }
     for ability in &record.acquired_abilities {
-        mark_path_source(
-            &ability.path_id,
-            rules,
-            &mut needs_atlas,
-            &mut needs_compagnon,
-        );
+        mark_path_source(&ability.path_id, rules, &mut flags);
     }
     for ability in record.external_ability_choices.values() {
-        mark_path_source(
-            &ability.path_id,
-            rules,
-            &mut needs_atlas,
-            &mut needs_compagnon,
-        );
+        mark_path_source(&ability.path_id, rules, &mut flags);
     }
     for step in &record.progression_history {
         for path_id in &step.selected_path_ids {
-            mark_path_source(path_id, rules, &mut needs_atlas, &mut needs_compagnon);
+            mark_path_source(path_id, rules, &mut flags);
         }
         for ability in &step.abilities_learned {
-            mark_path_source(
-                &ability.path_id,
-                rules,
-                &mut needs_atlas,
-                &mut needs_compagnon,
-            );
+            mark_path_source(&ability.path_id, rules, &mut flags);
         }
         for ability in step.external_ability_choices.values() {
-            mark_path_source(
-                &ability.path_id,
-                rules,
-                &mut needs_atlas,
-                &mut needs_compagnon,
-            );
+            mark_path_source(&ability.path_id, rules, &mut flags);
         }
     }
 
-    let mut required = Vec::with_capacity(2);
-    if needs_atlas {
-        required.push(ExtensionBookId::Atlas);
-    }
-    if needs_compagnon {
-        required.push(ExtensionBookId::Compagnon);
-    }
-    required
+    flags.into_vec()
 }
 
 #[cfg(test)]
@@ -548,7 +606,11 @@ mod tests {
 
     #[test]
     fn pools_have_ten_unique_questions_each() {
-        for book in [ExtensionBookId::Atlas, ExtensionBookId::Compagnon] {
+        for book in [
+            ExtensionBookId::Atlas,
+            ExtensionBookId::Compagnon,
+            ExtensionBookId::Couronne,
+        ] {
             let questions = get_book_challenge_questions(book);
             assert_eq!(questions.len(), 10);
             let unique_ids: HashSet<&str> = questions.iter().map(|q| q.id.as_str()).collect();

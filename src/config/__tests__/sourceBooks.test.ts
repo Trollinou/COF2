@@ -34,6 +34,9 @@ describe("sourceBooks config", () => {
       prestigePaths: false,
       priestDomains: false,
     });
+    expect(DEFAULT_APP_OPTIONS.couronneRules).toEqual({
+      peoples: false,
+    });
     expect(countActiveOptions(DEFAULT_APP_OPTIONS)).toBe(0);
     expect(formatActiveSourcesSummary(DEFAULT_APP_OPTIONS)).toBe(
       "Livre de Base",
@@ -83,6 +86,9 @@ describe("sourceBooks config", () => {
         prestigePaths: true,
         priestDomains: true,
       },
+      couronneRules: {
+        peoples: false,
+      },
     });
 
     expect(
@@ -115,19 +121,27 @@ describe("sourceBooks config", () => {
         prestigePaths: false,
         priestDomains: true,
       },
+      couronneRules: {
+        peoples: false,
+      },
     });
   });
 
   it("checks source activation and metadata correctly", () => {
-    expect(isBookSourceEnabled("base", false)).toBe(true);
-    expect(isBookSourceEnabled("compagnon", false)).toBe(false);
-    expect(isBookSourceEnabled("compagnon", true)).toBe(true);
+    expect(isBookSourceEnabled("base", {})).toBe(true);
+    expect(isBookSourceEnabled("compagnon", { compagnon: false })).toBe(false);
+    expect(isBookSourceEnabled("compagnon", { compagnon: true })).toBe(true);
+    expect(isBookSourceEnabled("couronne", { compagnon: true })).toBe(false);
+    expect(
+      isBookSourceEnabled("couronne", { compagnon: true, couronne: true }),
+    ).toBe(true);
 
     expect(getExtensionMeta("base")).toBeUndefined();
     expect(getExtensionMeta("compagnon")?.label).toBe("Compagnon");
+    expect(getExtensionMeta("couronne")?.label).toBe("Couronne");
   });
 
-  it("formats active sources summary in Base -> Atlas -> Compagnon order", () => {
+  it("formats active sources summary in Base -> Atlas -> Compagnon -> Couronne order", () => {
     const partial = {
       baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: {
@@ -144,6 +158,9 @@ describe("sourceBooks config", () => {
         prestigePaths: false,
         priestDomains: false,
       },
+      couronneRules: {
+        peoples: false,
+      },
     };
     expect(countActiveOptions(partial)).toBe(3);
     expect(formatActiveSourcesSummary(partial)).toBe(
@@ -158,6 +175,9 @@ describe("sourceBooks config", () => {
         profiles: true,
         prestigePaths: true,
         priestDomains: true,
+      },
+      couronneRules: {
+        peoples: false,
       },
     };
     expect(countActiveOptions(withAllCompagnon)).toBe(4);
@@ -185,24 +205,36 @@ describe("sourceBooks config", () => {
         prestigePaths: true,
         priestDomains: true,
       },
+      couronneRules: {
+        peoples: true,
+      },
     };
-    expect(countActiveOptions(withAll)).toBe(12);
+    expect(countActiveOptions(withAll)).toBe(13);
     expect(formatActiveSourcesSummary(withAll)).toBe(
-      "Base + Atlas + Compagnon",
+      "Base + Atlas + Compagnon + Couronne",
     );
   });
 
   it("parses unlocked books safely and enforces unlock gating on options", () => {
-    expect(DEFAULT_UNLOCKED_BOOKS).toEqual({ atlas: false, compagnon: false });
+    expect(DEFAULT_UNLOCKED_BOOKS).toEqual({
+      atlas: false,
+      compagnon: false,
+      couronne: false,
+    });
     expect(parseUnlockedBooks(null)).toEqual(DEFAULT_UNLOCKED_BOOKS);
     expect(parseUnlockedBooks("not-json")).toEqual(DEFAULT_UNLOCKED_BOOKS);
     expect(parseUnlockedBooks("42")).toEqual(DEFAULT_UNLOCKED_BOOKS);
     expect(
       parseUnlockedBooks(JSON.stringify({ atlas: true, compagnon: "yes" })),
-    ).toEqual({ atlas: true, compagnon: false });
+    ).toEqual({ atlas: true, compagnon: false, couronne: false });
     expect(
       parseUnlockedBooks(JSON.stringify({ atlas: false, compagnon: true })),
-    ).toEqual({ atlas: false, compagnon: true });
+    ).toEqual({ atlas: false, compagnon: true, couronne: false });
+    expect(parseUnlockedBooks(JSON.stringify({ couronne: true }))).toEqual({
+      atlas: false,
+      compagnon: false,
+      couronne: true,
+    });
 
     const allEnabled = {
       baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
@@ -220,46 +252,76 @@ describe("sourceBooks config", () => {
         prestigePaths: true,
         priestDomains: true,
       },
+      couronneRules: {
+        peoples: true,
+      },
     };
 
     expect(
-      sanitizeOptionsForUnlocks(allEnabled, { atlas: false, compagnon: false }),
+      sanitizeOptionsForUnlocks(allEnabled, {
+        atlas: false,
+        compagnon: false,
+        couronne: false,
+      }),
     ).toEqual(DEFAULT_APP_OPTIONS);
     expect(
-      sanitizeOptionsForUnlocks(allEnabled, { atlas: true, compagnon: false }),
+      sanitizeOptionsForUnlocks(allEnabled, {
+        atlas: true,
+        compagnon: false,
+        couronne: false,
+      }),
     ).toEqual({
       baseRules: DEFAULT_APP_OPTIONS.baseRules,
       atlasRules: allEnabled.atlasRules,
       compagnonRules: DEFAULT_APP_OPTIONS.compagnonRules,
+      couronneRules: DEFAULT_APP_OPTIONS.couronneRules,
     });
     expect(
-      sanitizeOptionsForUnlocks(allEnabled, { atlas: false, compagnon: true }),
+      sanitizeOptionsForUnlocks(allEnabled, {
+        atlas: false,
+        compagnon: true,
+        couronne: false,
+      }),
     ).toEqual({
       baseRules: DEFAULT_APP_OPTIONS.baseRules,
       atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
       compagnonRules: allEnabled.compagnonRules,
+      couronneRules: DEFAULT_APP_OPTIONS.couronneRules,
+    });
+    expect(
+      sanitizeOptionsForUnlocks(allEnabled, {
+        atlas: false,
+        compagnon: false,
+        couronne: true,
+      }),
+    ).toEqual({
+      baseRules: DEFAULT_APP_OPTIONS.baseRules,
+      atlasRules: DEFAULT_APP_OPTIONS.atlasRules,
+      compagnonRules: DEFAULT_APP_OPTIONS.compagnonRules,
+      couronneRules: allEnabled.couronneRules,
     });
 
     expect(getExtensionBookLabel("atlas")).toBe("Atlas");
     expect(getExtensionBookLabel("compagnon")).toBe("Compagnon");
+    expect(getExtensionBookLabel("couronne")).toBe("Couronne");
 
     expect(
       mergeUnlockedBooks(
-        { atlas: true, compagnon: false },
-        { atlas: false, compagnon: false },
+        { atlas: true, compagnon: false, couronne: false },
+        { atlas: false, compagnon: false, couronne: false },
       ),
-    ).toEqual({ atlas: true, compagnon: false });
+    ).toEqual({ atlas: true, compagnon: false, couronne: false });
     expect(
       mergeUnlockedBooks(
-        { atlas: false, compagnon: true },
-        { atlas: true, compagnon: false },
+        { atlas: false, compagnon: true, couronne: false },
+        { atlas: true, compagnon: false, couronne: true },
       ),
-    ).toEqual({ atlas: true, compagnon: true });
+    ).toEqual({ atlas: true, compagnon: true, couronne: true });
     expect(
       mergeUnlockedBooks(
-        { atlas: false, compagnon: false },
-        { atlas: false, compagnon: false },
+        { atlas: false, compagnon: false, couronne: false },
+        { atlas: false, compagnon: false, couronne: false },
       ),
-    ).toEqual({ atlas: false, compagnon: false });
+    ).toEqual({ atlas: false, compagnon: false, couronne: false });
   });
 });

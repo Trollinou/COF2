@@ -165,6 +165,34 @@ fn validate_step_3_racial_choices(
     ok_step()
 }
 
+fn validate_step_3_max_stats(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+) -> StepValidationResult {
+    let Some(people) = rules.peoples.get(&record.people_id) else {
+        return ok_step();
+    };
+    let Some(ref max_stats) = people.max_stats else {
+        return ok_step();
+    };
+    let racial_mods = stats::compute_racial_stat_modifiers_for_people_mode(
+        Some(people),
+        &record.racial_stat_choices,
+        None,
+        false,
+    );
+    for &(code, max_cap) in max_stats {
+        let total = record.base_stats.get(code) + racial_mods.get(code);
+        if total > max_cap {
+            return err_step(format!(
+                "La caractéristique {code:?} totale ({total:+}) ne peut pas dépasser {max_cap:+} à la création pour un {}.",
+                people.name
+            ));
+        }
+    }
+    ok_step()
+}
+
 fn resolve_effective_stat_array_preset<'a>(
     record: &'a CharacterRecord,
     rules: &RulesDatabase,
@@ -204,7 +232,11 @@ fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
             };
             return err_step(msg);
         }
-        return validate_step_3_racial_choices(record, rules);
+        let choice_res = validate_step_3_racial_choices(record, rules);
+        if !choice_res.valid {
+            return choice_res;
+        }
+        return validate_step_3_max_stats(record, rules);
     }
 
     let Some(arr) = rules.characteristic_arrays.iter().find(|a| a.id == preset) else {
@@ -244,7 +276,11 @@ fn validate_step_3_stats(record: &CharacterRecord, rules: &RulesDatabase) -> Ste
         return err_step("Veuillez répartir toutes les valeurs de la série sélectionnée.");
     }
 
-    validate_step_3_racial_choices(record, rules)
+    let choice_res = validate_step_3_racial_choices(record, rules);
+    if !choice_res.valid {
+        return choice_res;
+    }
+    validate_step_3_max_stats(record, rules)
 }
 
 fn validate_step_4_historical(

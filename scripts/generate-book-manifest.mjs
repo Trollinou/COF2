@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const BOOKS = ["base", "compagnon", "atlas"];
+export const BOOKS = ["base", "compagnon", "atlas", "couronne"];
 
 const DEFAULT_DATA_DIR = path.resolve(import.meta.dirname, "../src/data");
 

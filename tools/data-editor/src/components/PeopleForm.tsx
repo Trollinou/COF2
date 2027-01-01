@@ -117,6 +117,7 @@ export const PeopleForm: React.FC<PeopleFormProps> = ({
             >
               <option value="base">Livre de Base (base)</option>
               <option value="compagnon">Compagnon (compagnon)</option>
+              <option value="couronne">Couronne (couronne)</option>
             </select>
           </div>
         </div>

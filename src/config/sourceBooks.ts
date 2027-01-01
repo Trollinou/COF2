@@ -14,6 +14,8 @@ export type AtlasRuleId =
 export type CompagnonRuleId =
   "peoples" | "profiles" | "prestigePaths" | "priestDomains";
 
+export type CouronneRuleId = "peoples";
+
 export interface ContentBookMeta {
   id: BookSource;
   label: string;
@@ -24,6 +26,7 @@ export const CONTENT_BOOKS: readonly ContentBookMeta[] = [
   { id: "base", label: "Livre de base", requiresBookCheck: false },
   { id: "compagnon", label: "Compagnon", requiresBookCheck: true },
   { id: "atlas", label: "Atlas", requiresBookCheck: true },
+  { id: "couronne", label: "Couronne", requiresBookCheck: true },
 ] as const;
 
 export interface ExtensionBookMeta {
@@ -43,6 +46,14 @@ export const EXTENSION_BOOKS: readonly ExtensionBookMeta[] = [
     contentSummary:
       "17 peuples, 5 profils, voie propre du Demi-elfe et Voies de Domaine du Prêtre",
     badgeClass: "bg-amber-900/50 text-amber-300 border-amber-700/60",
+  },
+  {
+    id: "couronne",
+    label: "Couronne",
+    description:
+      "Peuples et voies raciales issus de Couronne, guide de la cité franche.",
+    contentSummary: "Automaton et 5 peuples de la cité franche",
+    badgeClass: "bg-teal-900/50 text-teal-300 border-teal-700/60",
   },
 ] as const;
 
@@ -118,6 +129,21 @@ export const COMPAGNON_RULES: readonly CompagnonRuleMeta[] = [
   },
 ] as const;
 
+export interface CouronneRuleMeta {
+  id: CouronneRuleId;
+  label: string;
+  description: string;
+}
+
+export const COURONNE_RULES: readonly CouronneRuleMeta[] = [
+  {
+    id: "peoples",
+    label: "Peuples de Couronne",
+    description:
+      "Débloque l'Automaton et les variantes de peuples de Couronne, ainsi que la voie alternative du Kobold si le Compagnon est actif.",
+  },
+] as const;
+
 export interface BaseRulesOptions {
   shieldOverflowCritRd: boolean;
   brulepeste: boolean;
@@ -128,6 +154,7 @@ export interface AppOptions {
   baseRules: BaseRulesOptions;
   atlasRules: Record<AtlasRuleId, boolean> & { magicSetting: MagicSetting };
   compagnonRules: Record<CompagnonRuleId, boolean>;
+  couronneRules: Record<CouronneRuleId, boolean>;
 }
 
 export const DEFAULT_APP_OPTIONS: AppOptions = {
@@ -150,6 +177,9 @@ export const DEFAULT_APP_OPTIONS: AppOptions = {
     prestigePaths: false,
     priestDomains: false,
   },
+  couronneRules: {
+    peoples: false,
+  },
 };
 
 export const APP_OPTIONS_STORAGE_KEY = "cof2_app_options";
@@ -160,6 +190,7 @@ export type UnlockedBooks = Record<ExtensionBookId, boolean>;
 export const DEFAULT_UNLOCKED_BOOKS: UnlockedBooks = {
   atlas: false,
   compagnon: false,
+  couronne: false,
 };
 
 export function parseUnlockedBooks(raw: string | null): UnlockedBooks {
@@ -175,6 +206,7 @@ export function parseUnlockedBooks(raw: string | null): UnlockedBooks {
     return {
       atlas: record.atlas === true,
       compagnon: record.compagnon === true,
+      couronne: record.couronne === true,
     };
   } catch {
     return { ...DEFAULT_UNLOCKED_BOOKS };
@@ -193,6 +225,9 @@ export function sanitizeOptionsForUnlocks(
     compagnonRules: unlockedBooks.compagnon
       ? { ...options.compagnonRules }
       : { ...DEFAULT_APP_OPTIONS.compagnonRules },
+    couronneRules: unlockedBooks.couronne
+      ? { ...options.couronneRules }
+      : { ...DEFAULT_APP_OPTIONS.couronneRules },
   };
 }
 
@@ -203,11 +238,18 @@ export function mergeUnlockedBooks(
   return {
     atlas: a.atlas || b.atlas,
     compagnon: a.compagnon || b.compagnon,
+    couronne: a.couronne || b.couronne,
   };
 }
 
+const EXTENSION_BOOK_LABELS: Record<ExtensionBookId, string> = {
+  atlas: "Atlas",
+  compagnon: "Compagnon",
+  couronne: "Couronne",
+};
+
 export function getExtensionBookLabel(book: ExtensionBookId): string {
-  return book === "atlas" ? "Atlas" : "Compagnon";
+  return EXTENSION_BOOK_LABELS[book];
 }
 
 function parseMagicSetting(raw: unknown): MagicSetting {
@@ -220,6 +262,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
     baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
     atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
     compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
+    couronneRules: { ...DEFAULT_APP_OPTIONS.couronneRules },
   });
 
   if (!raw) {
@@ -265,6 +308,14 @@ export function parseAppOptions(raw: string | null): AppOptions {
       compagnonRules = { ...DEFAULT_APP_OPTIONS.compagnonRules };
     }
 
+    const rawCouronne =
+      record.couronneRules && typeof record.couronneRules === "object"
+        ? (record.couronneRules as Record<string, unknown>)
+        : {};
+    const couronneRules: Record<CouronneRuleId, boolean> = {
+      peoples: rawCouronne.peoples === true,
+    };
+
     const rawThreshold = rawBase.brulepesteThresholdOverride;
     const brulepesteThresholdOverride =
       typeof rawThreshold === "number" &&
@@ -288,6 +339,7 @@ export function parseAppOptions(raw: string | null): AppOptions {
         magicSetting: parseMagicSetting(rawAtlas.magicSetting),
       },
       compagnonRules,
+      couronneRules,
     };
   } catch {
     return createDefault();
@@ -296,9 +348,10 @@ export function parseAppOptions(raw: string | null): AppOptions {
 
 export function isBookSourceEnabled(
   source: BookSource,
-  isCompagnonOptionEnabled: boolean,
+  enabledBooks: Partial<Record<ExtensionSource, boolean>>,
 ): boolean {
-  return source === "base" || isCompagnonOptionEnabled;
+  if (source === "base") return true;
+  return enabledBooks[source] === true;
 }
 
 export function getExtensionMeta(
@@ -318,7 +371,10 @@ export function countActiveOptions(options: AppOptions): number {
   const compagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
-  return baseCount + atlasCount + compagnonCount;
+  const couronneCount = Object.values(options.couronneRules).filter(
+    Boolean,
+  ).length;
+  return baseCount + atlasCount + compagnonCount + couronneCount;
 }
 
 export function formatActiveSourcesSummary(options: AppOptions): string {
@@ -328,7 +384,14 @@ export function formatActiveSourcesSummary(options: AppOptions): string {
   const activeCompagnonCount = Object.values(options.compagnonRules).filter(
     Boolean,
   ).length;
-  if (activeAtlasCount === 0 && activeCompagnonCount === 0) {
+  const activeCouronneCount = Object.values(options.couronneRules).filter(
+    Boolean,
+  ).length;
+  if (
+    activeAtlasCount === 0 &&
+    activeCompagnonCount === 0 &&
+    activeCouronneCount === 0
+  ) {
     return "Livre de Base";
   }
 
@@ -345,6 +408,13 @@ export function formatActiveSourcesSummary(options: AppOptions): string {
       activeCompagnonCount === COMPAGNON_RULES.length
         ? "Compagnon"
         : `Compagnon (${activeCompagnonCount}/${COMPAGNON_RULES.length})`,
+    );
+  }
+  if (activeCouronneCount > 0) {
+    parts.push(
+      activeCouronneCount === COURONNE_RULES.length
+        ? "Couronne"
+        : `Couronne (${activeCouronneCount}/${COURONNE_RULES.length})`,
     );
   }
   return parts.join(" + ");

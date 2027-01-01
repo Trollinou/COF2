@@ -44,42 +44,60 @@ fn book_manifest_matches_embedded_rules_database() {
 
     for (id, item) in &rules.peoples {
         assert!(
-            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            matches!(
+                item.source.as_deref(),
+                Some("base" | "compagnon" | "atlas" | "couronne")
+            ),
             "source invalide pour peuple {id}: {:?}",
             item.source
         );
     }
     for (id, item) in &rules.profiles {
         assert!(
-            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            matches!(
+                item.source.as_deref(),
+                Some("base" | "compagnon" | "atlas" | "couronne")
+            ),
             "source invalide pour profil {id}: {:?}",
             item.source
         );
     }
     for (id, item) in &rules.paths {
         assert!(
-            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            matches!(
+                item.source.as_deref(),
+                Some("base" | "compagnon" | "atlas" | "couronne")
+            ),
             "source invalide pour voie {id}: {:?}",
             item.source
         );
     }
     for (id, item) in &rules.deities {
         assert!(
-            matches!(item.source.as_str(), "base" | "atlas" | "compagnon"),
+            matches!(
+                item.source.as_str(),
+                "base" | "atlas" | "compagnon" | "couronne"
+            ),
             "source invalide pour divinité {id}: {:?}",
             item.source
         );
     }
     for (id, item) in &rules.armors {
         assert!(
-            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            matches!(
+                item.source.as_deref(),
+                Some("base" | "compagnon" | "atlas" | "couronne")
+            ),
             "source invalide pour armure {id}: {:?}",
             item.source
         );
     }
     for (id, item) in &rules.weapons {
         assert!(
-            matches!(item.source.as_deref(), Some("base" | "compagnon" | "atlas")),
+            matches!(
+                item.source.as_deref(),
+                Some("base" | "compagnon" | "atlas" | "couronne")
+            ),
             "source invalide pour arme {id}: {:?}",
             item.source
         );
@@ -265,4 +283,70 @@ fn detects_both_books_in_canonical_order_on_computed_sheet() {
         sheet.required_books,
         vec![ExtensionBookId::Atlas, ExtensionBookId::Compagnon]
     );
+}
+
+#[test]
+fn detects_couronne_book_and_combined_kobold_sources() {
+    let rules = RulesDatabase::global().expect("rules should load");
+
+    let mut automaton = base_record();
+    automaton.people_id = "automaton".to_string();
+    assert_eq!(
+        detect_required_books(&automaton, rules),
+        vec![ExtensionBookId::Couronne]
+    );
+
+    let mut kobold_crn = base_record();
+    kobold_crn.people_id = "kobold-couronne".to_string();
+    assert_eq!(
+        detect_required_books(&kobold_crn, rules),
+        vec![ExtensionBookId::Couronne]
+    );
+
+    let mut kobold_with_crn_path = base_record();
+    kobold_with_crn_path.people_id = "kobold".to_string();
+    kobold_with_crn_path
+        .selected_path_ids
+        .push("voie-du-kobold-couronne".to_string());
+    assert_eq!(
+        detect_required_books(&kobold_with_crn_path, rules),
+        vec![ExtensionBookId::Compagnon, ExtensionBookId::Couronne]
+    );
+}
+
+#[test]
+fn couronne_book_check_has_ten_questions_and_rejects_invalid_or_cross_book() {
+    let questions = cof2_core::books::get_book_challenge_questions(ExtensionBookId::Couronne);
+    assert_eq!(questions.len(), 10);
+    assert!(questions.iter().all(|q| q.id.starts_with("couronne-")));
+
+    let wrong = cof2_core::books::verify_book_challenge(
+        ExtensionBookId::Couronne,
+        &[
+            cof2_core::books::BookChallengeAnswer {
+                question_id: "couronne-01".to_string(),
+                answer: "inconnue".to_string(),
+            },
+            cof2_core::books::BookChallengeAnswer {
+                question_id: "couronne-02".to_string(),
+                answer: "0000".to_string(),
+            },
+        ],
+    );
+    assert!(!wrong.valid);
+
+    let cross_book = cof2_core::books::verify_book_challenge(
+        ExtensionBookId::Couronne,
+        &[
+            cof2_core::books::BookChallengeAnswer {
+                question_id: "atlas-01".to_string(),
+                answer: "inconnue".to_string(),
+            },
+            cof2_core::books::BookChallengeAnswer {
+                question_id: "couronne-01".to_string(),
+                answer: "inconnue".to_string(),
+            },
+        ],
+    );
+    assert!(!cross_book.valid);
 }

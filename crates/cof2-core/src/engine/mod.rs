@@ -164,6 +164,15 @@ impl RulesEngine {
     ) -> Result<ComputedCharacterSheet, RuleError> {
         progression::rollback_to_level(record, target_level, rules)
     }
+
+    /// Convertit un personnage d'une ancienne édition de peuple vers sa révision `supersededBy`.
+    pub fn upgrade_people_revision(
+        record: &mut CharacterRecord,
+        keep_racial_path: bool,
+        rules: &RulesDatabase,
+    ) -> Result<ComputedCharacterSheet, RuleError> {
+        progression::upgrade_people_revision(record, keep_racial_path, rules)
+    }
 }
 
 fn finalize_sheet(

@@ -158,13 +158,24 @@ export function useWizardState(
   const compendiumVersion = useCompendiumVersion();
   const enabledPeoples = useMemo(() => {
     void compendiumVersion;
-    return PEOPLES.filter(
-      (p) =>
-        isBookSourceEnabled(p.source, appOptions.compagnonRules.peoples) ||
-        p.id === character.peopleId,
-    );
+    const enabledBooks = {
+      compagnon: appOptions.compagnonRules.peoples,
+      couronne: appOptions.couronneRules.peoples,
+    };
+    return PEOPLES.filter((p) => {
+      if (p.id === character.peopleId) return true;
+      if (!isBookSourceEnabled(p.source, enabledBooks)) return false;
+      if (
+        p.supersededBy &&
+        isBookSourceEnabled(p.supersededBy.book, enabledBooks)
+      ) {
+        return false;
+      }
+      return true;
+    });
   }, [
     appOptions.compagnonRules.peoples,
+    appOptions.couronneRules.peoples,
     character.peopleId,
     compendiumVersion,
   ]);
@@ -174,13 +185,18 @@ export function useWizardState(
   );
   const enabledProfiles = useMemo(() => {
     void compendiumVersion;
+    const enabledProfileBooks = {
+      compagnon: appOptions.compagnonRules.profiles,
+      couronne: appOptions.couronneRules.peoples,
+    };
     return PROFILES.filter(
       (p) =>
-        isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
+        isBookSourceEnabled(p.source, enabledProfileBooks) ||
         p.id === character.profileId,
     );
   }, [
     appOptions.compagnonRules.profiles,
+    appOptions.couronneRules.peoples,
     character.profileId,
     compendiumVersion,
   ]);
@@ -196,14 +212,19 @@ export function useWizardState(
   );
   const availableHybridProfiles = useMemo(() => {
     void compendiumVersion;
+    const enabledProfileBooks = {
+      compagnon: appOptions.compagnonRules.profiles,
+      couronne: appOptions.couronneRules.peoples,
+    };
     return PROFILES.filter(
       (p) =>
         p.id !== character.profileId &&
-        (isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
+        (isBookSourceEnabled(p.source, enabledProfileBooks) ||
           p.id === character.secondaryProfileId),
     );
   }, [
     appOptions.compagnonRules.profiles,
+    appOptions.couronneRules.peoples,
     character.profileId,
     character.secondaryProfileId,
     compendiumVersion,

@@ -61,6 +61,24 @@ export async function rollbackLevelAsync(
 }
 
 /**
+ * Convertit un personnage issu d'une ancienne édition d'un peuple vers sa révision `supersededBy`.
+ */
+export async function upgradePeopleRevisionAsync(
+  char: CharacterRecord,
+  keepRacialPath: boolean,
+): Promise<CharacterRecord> {
+  const res = await commands.upgradeCharacterPeopleRevision(
+    char,
+    keepRacialPath,
+  );
+  if (res.status === "ok") {
+    seedComputedSheetCache(res.data);
+    return res.data.record;
+  }
+  throw new Error(formatIpcError(res.error));
+}
+
+/**
  * Compresse un tampon RGBA8 (base64) en Data URI WebP lossy via le moteur Rust (`cof2-core`).
  */
 export async function encodePortraitWebpAsync(

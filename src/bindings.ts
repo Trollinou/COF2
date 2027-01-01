@@ -99,6 +99,14 @@ async rollbackCharacterLevel(record: CharacterRecord, targetLevel: number) : Pro
     else return { status: "error", error: e  as any };
 }
 },
+async upgradeCharacterPeopleRevision(record: CharacterRecord, keepRacialPath: boolean) : Promise<Result<ComputedCharacterSheet, IpcError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("upgrade_character_people_revision", { record, keepRacialPath }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getBookChallengeQuestions(book: ExtensionBookId) : Promise<BookChallengeQuestion[]> {
     return await TAURI_INVOKE("get_book_challenge_questions", { book });
 },
@@ -215,7 +223,7 @@ export type EnergyType = "PM" | "PE"
 export type EquipmentOptionsResult = { allowedArmorIds: string[]; allowedShieldIds: string[]; allowedWeapons: AllowedWeaponOption[] }
 export type EquipmentSlot = "none" | "head" | "neck" | "back" | "body" | "hands" | "ring" | "waist" | "feet" | "held"
 export type EquipmentTier = "standard" | "quality" | "magic"
-export type ExtensionBookId = "atlas" | "compagnon"
+export type ExtensionBookId = "atlas" | "compagnon" | "couronne"
 export type GrimoireSchool = "profane" | "divine"
 export type GrimoireSpellEntry = { name: string; rank: number; usesPerDay: number; remainingUses: number }
 /**
@@ -262,7 +270,7 @@ export type StatBlock = { FOR: number; AGI: number; CON: number; PER: number; IN
 export type StatCode = "FOR" | "AGI" | "CON" | "PER" | "INT" | "VOL" | "CHA"
 export type StepValidationResult = { valid: boolean; reason?: string | null }
 export type SupersededBonusInfo = { parameter: string; supersededSource: string; supersededValue: number; keptSources: string[]; keptValue: number; note?: string | null }
-export type UnlockedBooksState = { atlas: boolean; compagnon: boolean }
+export type UnlockedBooksState = { atlas: boolean; compagnon: boolean; couronne: boolean }
 export type ValidationResult = { isValid: boolean; isFatal: boolean; character: CharacterRecord; warnings: string[] }
 export type VeryYoungBonus = "pc" | "dr"
 export type WeaponAmmoConfig = { kind: "standard" } | { kind: "quality" } | { kind: "magic"; bonus: number }

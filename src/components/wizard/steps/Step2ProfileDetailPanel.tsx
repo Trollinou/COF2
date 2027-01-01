@@ -43,10 +43,9 @@ export const Step2ProfileDetailPanel: React.FC<
     );
   }
 
-  const isProfileSourceDisabled = !isBookSourceEnabled(
-    selectedProfile.source,
-    isCompagnonProfilesEnabled,
-  );
+  const isProfileSourceDisabled = !isBookSourceEnabled(selectedProfile.source, {
+    compagnon: isCompagnonProfilesEnabled,
+  });
 
   return (
     <div className="lg:col-span-8 xl:col-span-8 space-y-4">

@@ -14,18 +14,22 @@ interface BookManifestData {
 
 const MANIFEST = bookManifest as BookManifestData;
 
+interface RequiredBookFlags {
+  atlas: boolean;
+  compagnon: boolean;
+  couronne: boolean;
+}
+
 function markSource(
   source: string | undefined,
-  needs: { atlas: boolean; compagnon: boolean },
+  needs: RequiredBookFlags,
 ): void {
   if (source === "atlas") needs.atlas = true;
   else if (source === "compagnon") needs.compagnon = true;
+  else if (source === "couronne") needs.couronne = true;
 }
 
-function scanPathList(
-  list: unknown,
-  needs: { atlas: boolean; compagnon: boolean },
-): void {
+function scanPathList(list: unknown, needs: RequiredBookFlags): void {
   if (!Array.isArray(list)) return;
   for (const item of list) {
     if (typeof item === "string") {
@@ -34,10 +38,7 @@ function scanPathList(
   }
 }
 
-function scanAbilityList(
-  list: unknown,
-  needs: { atlas: boolean; compagnon: boolean },
-): void {
+function scanAbilityList(list: unknown, needs: RequiredBookFlags): void {
   if (!Array.isArray(list)) return;
   for (const item of list) {
     if (item && typeof item === "object") {
@@ -49,10 +50,7 @@ function scanAbilityList(
   }
 }
 
-function scanExternalChoices(
-  choices: unknown,
-  needs: { atlas: boolean; compagnon: boolean },
-): void {
+function scanExternalChoices(choices: unknown, needs: RequiredBookFlags): void {
   if (!choices || typeof choices !== "object" || Array.isArray(choices)) return;
   for (const value of Object.values(choices as Record<string, unknown>)) {
     if (value && typeof value === "object") {
@@ -65,13 +63,17 @@ function scanExternalChoices(
 }
 
 /**
- * Détecte les livres d'extension requis par un enregistrement brut (ordre canonique : atlas, compagnon)
+ * Détecte les livres d'extension requis par un enregistrement brut (ordre canonique : atlas, compagnon, couronne)
  * à partir du seul manifeste léger `book-manifest.json`, avant même le chargement des packs.
  */
 export function detectRequiredBooksFromRecordLike(
   obj: Record<string, unknown>,
 ): ExtensionBookId[] {
-  const needs = { atlas: false, compagnon: false };
+  const needs: RequiredBookFlags = {
+    atlas: false,
+    compagnon: false,
+    couronne: false,
+  };
 
   const preset = obj.statArrayPreset;
   if (preset === "achat" || preset === "libre") needs.atlas = true;
@@ -140,6 +142,7 @@ export function detectRequiredBooksFromRecordLike(
   const required: ExtensionBookId[] = [];
   if (needs.atlas) required.push("atlas");
   if (needs.compagnon) required.push("compagnon");
+  if (needs.couronne) required.push("couronne");
   return required;
 }
 

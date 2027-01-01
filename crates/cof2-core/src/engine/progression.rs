@@ -1326,3 +1326,138 @@ pub fn get_level_up_context(
         hybrid_eligibility: can_character_adopt_hybrid_path(record, None, rules),
     }
 }
+
+fn remap_prefixed_keys<V>(
+    map: HashMap<String, V>,
+    old_pid: &str,
+    new_pid: &str,
+) -> HashMap<String, V> {
+    let old_prefix = format!("{old_pid}_");
+    let mut remapped = HashMap::with_capacity(map.len());
+    for (k, v) in map {
+        let next_key = if let Some(rest) = k.strip_prefix(&old_prefix) {
+            format!("{new_pid}_{rest}")
+        } else {
+            k
+        };
+        remapped.insert(next_key, v);
+    }
+    remapped
+}
+
+fn replace_path_id_in_vec(ids: &mut Vec<String>, old_pid: &str, new_pid: &str) {
+    let mut seen_new = ids.iter().any(|id| id == new_pid);
+    let mut next = Vec::with_capacity(ids.len());
+    for id in ids.drain(..) {
+        if id == old_pid {
+            if !seen_new {
+                next.push(new_pid.to_string());
+                seen_new = true;
+            }
+        } else {
+            next.push(id);
+        }
+    }
+    *ids = next;
+}
+
+fn remap_racial_path_in_record(record: &mut CharacterRecord, old_pid: &str, new_pid: &str) {
+    replace_path_id_in_vec(&mut record.selected_path_ids, old_pid, new_pid);
+    for ab in &mut record.acquired_abilities {
+        if ab.path_id == old_pid {
+            ab.path_id = new_pid.to_string();
+        }
+    }
+    record.path_rank_choices = remap_prefixed_keys(
+        std::mem::take(&mut record.path_rank_choices),
+        old_pid,
+        new_pid,
+    );
+    record.external_ability_choices = remap_prefixed_keys(
+        std::mem::take(&mut record.external_ability_choices),
+        old_pid,
+        new_pid,
+    );
+    for step in &mut record.progression_history {
+        replace_path_id_in_vec(&mut step.selected_path_ids, old_pid, new_pid);
+        for ab in &mut step.abilities_learned {
+            if ab.path_id == old_pid {
+                ab.path_id = new_pid.to_string();
+            }
+        }
+        step.path_rank_choices = remap_prefixed_keys(
+            std::mem::take(&mut step.path_rank_choices),
+            old_pid,
+            new_pid,
+        );
+        step.external_ability_choices = remap_prefixed_keys(
+            std::mem::take(&mut step.external_ability_choices),
+            old_pid,
+            new_pid,
+        );
+    }
+}
+
+/// Convertit un personnage issu d'une ancienne édition d'un peuple vers sa révision `supersededBy`.
+pub(crate) fn upgrade_people_revision(
+    record: &mut CharacterRecord,
+    keep_racial_path: bool,
+    rules: &RulesDatabase,
+) -> Result<ComputedCharacterSheet, RuleError> {
+    let old_people = rules
+        .peoples
+        .get(&record.people_id)
+        .ok_or_else(|| RuleError::PeopleNotFound(record.people_id.clone()))?;
+    let superseded = old_people.superseded_by.as_ref().ok_or_else(|| {
+        RuleError::Custom("Ce peuple n'a pas de révision plus récente disponible.".to_string())
+    })?;
+    let new_people = rules
+        .peoples
+        .get(&superseded.id)
+        .ok_or_else(|| RuleError::PeopleNotFound(superseded.id.clone()))?;
+
+    let old_racial_pid = old_people.racial_path_id.as_deref();
+    let new_racial_pid = new_people.racial_path_id.as_deref();
+
+    if keep_racial_path {
+        if let Some(old_pid) = old_racial_pid {
+            let allowed = new_people
+                .selectable_racial_paths
+                .as_ref()
+                .is_some_and(|list| list.iter().any(|p| p == old_pid));
+            if !allowed && Some(old_pid) != new_racial_pid {
+                return Err(RuleError::Custom(format!(
+                    "La voie raciale \"{old_pid}\" ne peut pas être conservée avec {}.",
+                    new_people.name
+                )));
+            }
+        }
+    } else if let (Some(old_pid), Some(new_pid)) = (old_racial_pid, new_racial_pid) {
+        if old_pid != new_pid {
+            remap_racial_path_in_record(record, old_pid, new_pid);
+        }
+    }
+
+    record.people_id = new_people.id.clone();
+    record.racial_stat_modifiers =
+        crate::engine::stats::compute_racial_stat_modifiers_for_people_mode(
+            Some(new_people),
+            &record.racial_stat_choices,
+            None,
+            false,
+        );
+    let (_, updated_at) = crate::engine::creation::generate_character_id_and_timestamp();
+    record.updated_at = updated_at;
+
+    let mut computed = RulesEngine::compute_sheet(record, rules)?;
+    record.current_hp = record.current_hp.min(computed.max_hp);
+    record.current_dr = record.current_dr.min(computed.max_dr);
+    record.current_pc = record.current_pc.min(computed.max_pc);
+    record.current_pm = record.current_pm.min(computed.max_pm);
+    computed.record.current_hp = record.current_hp;
+    computed.record.current_dr = record.current_dr;
+    computed.record.current_pc = record.current_pc;
+    computed.record.current_pm = record.current_pm;
+
+    Ok(computed)
+}

@@ -407,6 +407,7 @@ fn test_unlocked_books_storage_round_trip_and_monotone_merge() {
         UnlockedBooksState {
             atlas: true,
             compagnon: false,
+            couronne: false,
         }
     );
 
@@ -423,14 +424,16 @@ fn test_unlocked_books_storage_round_trip_and_monotone_merge() {
         UnlockedBooksState {
             atlas: false,
             compagnon: true,
+            couronne: true,
         },
     )
-    .expect("Merge Compagnon");
+    .expect("Merge Compagnon et Couronne");
     assert_eq!(
         merged,
         UnlockedBooksState {
             atlas: true,
             compagnon: true,
+            couronne: true,
         }
     );
     assert_eq!(

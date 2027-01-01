@@ -16,7 +16,7 @@ export type {
 
 export type AbilityRef = AcquiredAbility;
 
-export type BookSource = "base" | "compagnon" | "atlas";
+export type BookSource = "base" | "compagnon" | "atlas" | "couronne";
 
 export type PathSource = BookSource;
 

@@ -14,8 +14,8 @@ pub use io::{
 pub use progression::{
     apply_level_up_character, calculate_armor_spell_mana_cost_character,
     calculate_level_up_hp_gain_character, check_hybrid_path_eligibility, compute_character,
-    get_level_up_context_character, rollback_character_level, validate_character,
-    validate_character_json,
+    get_level_up_context_character, rollback_character_level, upgrade_character_people_revision,
+    validate_character, validate_character_json,
 };
 pub use wizard::{
     apply_racial_defaults_character, auto_assign_stat_array_character,

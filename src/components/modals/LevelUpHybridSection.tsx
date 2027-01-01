@@ -68,7 +68,9 @@ export const LevelUpHybridSection: React.FC<LevelUpHybridSectionProps> = ({
               {PROFILES.filter(
                 (p) =>
                   p.id !== character.profileId &&
-                  (isBookSourceEnabled(p.source, isCompagnonProfilesEnabled) ||
+                  (isBookSourceEnabled(p.source, {
+                    compagnon: isCompagnonProfilesEnabled,
+                  }) ||
                     p.id === selectedHybridProfileId),
               ).map((p) => (
                 <option key={p.id} value={p.id}>

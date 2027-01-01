@@ -175,12 +175,20 @@ export interface RacialStatChoice {
   options: Array<StatCode | "ANY_LOWEST">;
 }
 
+export interface PeopleSupersededBy {
+  book: BookSource;
+  id: string;
+}
+
 export interface PeopleData {
   id: string;
   name: string;
   source: BookSource;
+  canonicalId?: string;
+  supersededBy?: PeopleSupersededBy;
   description: string;
   stats?: Partial<Record<StatCode, number>>;
+  maxStats?: Partial<Record<StatCode, number>>;
   statChoices?: RacialStatChoice[];
   reperes: string;
   startingAge: string;

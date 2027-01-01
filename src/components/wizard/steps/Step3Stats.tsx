@@ -582,6 +582,11 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
               ? (computed.baseStats?.[code] ?? character.baseStats[code] ?? 0)
               : (assignedBadge?.value ?? 0);
             const total = base + racialMod + otherMod;
+            const creationMaxCap = selectedPeople.maxStats?.[code];
+            const exceedsCreationMax =
+              hasValue &&
+              creationMaxCap !== undefined &&
+              base + racialMod > creationMaxCap;
             const isDropHovered = isPresetPoolMode && dragOverTarget === code;
             const isBadgeSelectedHere =
               isPresetPoolMode && selectedBadge?.sourceStat === code;
@@ -624,6 +629,19 @@ export const Step3Stats: React.FC<Step3StatsProps> = ({
                     {isPrimary && (
                       <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.2 rounded-sm font-mono">
                         Clé #{primaryIndex + 1}
+                      </span>
+                    )}
+                    {creationMaxCap !== undefined && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded-sm font-mono border ${
+                          exceedsCreationMax
+                            ? "bg-rose-950/80 text-rose-200 border-rose-500 font-bold"
+                            : "bg-stone-950 text-rose-300 border-rose-800/60"
+                        }`}
+                        title={`Plafond à la création pour ${selectedPeople.name}`}
+                      >
+                        max {formatSigned(creationMaxCap)}
+                        {exceedsCreationMax ? " !" : ""}
                       </span>
                     )}
                   </div>

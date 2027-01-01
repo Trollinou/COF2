@@ -30,6 +30,30 @@ function pickRandomPair(
   return copy.slice(0, REQUIRED_ANSWERS);
 }
 
+const BOOK_ACCENT_STYLES: Record<
+  ExtensionBookId,
+  { border: string; bg: string; text: string; button: string }
+> = {
+  atlas: {
+    border: "border-sky-600/70",
+    bg: "bg-sky-950/35",
+    text: "text-sky-200",
+    button: "bg-sky-500 hover:bg-sky-400 text-stone-950",
+  },
+  compagnon: {
+    border: "border-amber-600/70",
+    bg: "bg-amber-950/35",
+    text: "text-amber-200",
+    button: "bg-amber-500 hover:bg-amber-400 text-stone-950",
+  },
+  couronne: {
+    border: "border-teal-600/70",
+    bg: "bg-teal-950/35",
+    text: "text-teal-200",
+    button: "bg-teal-500 hover:bg-teal-400 text-stone-950",
+  },
+};
+
 export const BookUnlockPanel: React.FC<BookUnlockPanelProps> = ({
   book,
   onUnlocked,
@@ -44,14 +68,12 @@ export const BookUnlockPanel: React.FC<BookUnlockPanelProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const label = getExtensionBookLabel(book);
-  const accentBorder =
-    book === "atlas" ? "border-sky-600/70" : "border-amber-600/70";
-  const accentBg = book === "atlas" ? "bg-sky-950/35" : "bg-amber-950/35";
-  const accentText = book === "atlas" ? "text-sky-200" : "text-amber-200";
-  const accentButton =
-    book === "atlas"
-      ? "bg-sky-500 hover:bg-sky-400 text-stone-950"
-      : "bg-amber-500 hover:bg-amber-400 text-stone-950";
+  const {
+    border: accentBorder,
+    bg: accentBg,
+    text: accentText,
+    button: accentButton,
+  } = BOOK_ACCENT_STYLES[book];
 
   useEffect(() => {
     let cancelled = false;

@@ -80,7 +80,7 @@ export const PrestigePathSelector: React.FC<PrestigePathSelectorProps> = ({
     return prestigeCandidates.filter((c) =>
       isBookSourceEnabled(
         c.path.source === "compagnon" ? "compagnon" : "base",
-        isCompagnonPrestigePathsEnabled,
+        { compagnon: isCompagnonPrestigePathsEnabled },
       ),
     );
   }, [prestigeCandidates, isCompagnonPrestigePathsEnabled]);

@@ -48,12 +48,15 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
   );
   const isFarfadet = character.peopleId === "farfadet";
   const isFee = character.peopleId === "fee";
-  const isSexLocked = isFarfadet || isFee;
+  const isAutomaton = character.peopleId === "automaton";
+  const isSexLocked = isFarfadet || isFee || isAutomaton;
   const effectiveSex = isFarfadet
     ? "Masculin"
     : isFee
       ? "Féminin"
-      : character.sex || "";
+      : isAutomaton
+        ? "Asexué"
+        : character.sex || "";
 
   const { languagesInfo } = computed;
   const currentLanguages = character.languages || [];
@@ -203,6 +206,7 @@ export const Step6Identity: React.FC<Step6IdentityProps> = ({
             {!isSexLocked && <option value="">— Choisir —</option>}
             <option value="Masculin">Masculin</option>
             <option value="Féminin">Féminin</option>
+            <option value="Asexué">Asexué</option>
           </select>
         </div>
 

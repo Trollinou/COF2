@@ -111,3 +111,14 @@ pub fn rollback_character_level(
     RulesEngine::rollback_to_level(&mut record, target_level, state.rules)
         .map_err(|e| IpcError::Rules(e.to_string()))
 }
+
+#[tauri::command]
+#[specta::specta]
+pub fn upgrade_character_people_revision(
+    mut record: CharacterRecord,
+    keep_racial_path: bool,
+    state: State<'_, AppState>,
+) -> Result<ComputedCharacterSheet, IpcError> {
+    RulesEngine::upgrade_people_revision(&mut record, keep_racial_path, state.rules)
+        .map_err(|e| IpcError::Rules(e.to_string()))
+}

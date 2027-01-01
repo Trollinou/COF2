@@ -227,6 +227,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
             selectedPeople={selectedPeople}
             handleSelectPeople={handleSelectPeople}
             isCompagnonPeoplesEnabled={appOptions.compagnonRules.peoples}
+            isCouronnePeoplesEnabled={appOptions.couronneRules.peoples}
             isVariableAgeEnabled={appOptions.atlasRules.variableStartingAge}
             onOpenOptions={onOpenOptions}
             peopleSearch={peopleSearch}
@@ -304,6 +305,7 @@ export const CharacterWizard: React.FC<CharacterWizardProps> = ({
             togglePathPreview={togglePathPreview}
             toggleProfilePath={toggleProfilePath}
             isCompagnonPeoplesEnabled={appOptions.compagnonRules.peoples}
+            isCouronnePeoplesEnabled={appOptions.couronneRules.peoples}
             isCompagnonProfilesEnabled={appOptions.compagnonRules.profiles}
             isCompagnonPriestDomainsEnabled={
               appOptions.compagnonRules.priestDomains

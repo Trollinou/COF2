@@ -108,8 +108,10 @@ export function App() {
     setMagicSetting,
     toggleAtlasRule,
     toggleCompagnonRule,
+    toggleCouronneRule,
     setAllAtlasRules,
     setAllCompagnonRules,
+    setAllCouronneRules,
     resetOptions,
   } = useAppOptions();
 
@@ -382,11 +384,13 @@ export function App() {
                 key={character.id}
                 character={character}
                 appOptions={appOptions}
+                unlockedBooks={unlockedBooks}
                 computedSheet={computedSheet}
                 onChange={handleCharacterChange}
                 isReadOnly={isCharacterLocked}
                 missingBooks={missingBooks}
                 onUnlockBook={(book) => handleOpenOptions(book)}
+                onNotify={showToast}
               />
             )}
 
@@ -463,8 +467,10 @@ export function App() {
               onSetMagicSetting={setMagicSetting}
               onToggleAtlasRule={toggleAtlasRule}
               onToggleCompagnonRule={toggleCompagnonRule}
+              onToggleCouronneRule={toggleCouronneRule}
               onSetAllAtlasRules={setAllAtlasRules}
               onSetAllCompagnonRules={setAllCompagnonRules}
+              onSetAllCouronneRules={setAllCouronneRules}
               onReset={resetOptions}
             />
           </Suspense>

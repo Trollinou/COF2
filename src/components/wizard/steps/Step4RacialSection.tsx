@@ -1,6 +1,7 @@
 import type React from "react";
 import { commands } from "@platform";
 import type { ResolvedExternalGrant } from "../../../bindings";
+import { isBookSourceEnabled } from "../../../config/sourceBooks";
 import type {
   CharacterSheet,
   HumanDiversityChoice,
@@ -33,6 +34,7 @@ interface Step4RacialSectionProps {
   handleHumanDiversityChange: (choice: HumanDiversityChoice) => void;
   handleUpdatePartial: (partial: Partial<CharacterSheet>) => void;
   isCompagnonPeoplesEnabled?: boolean;
+  isCouronnePeoplesEnabled?: boolean;
 }
 
 export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
@@ -48,19 +50,31 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
   handleHumanDiversityChange,
   handleUpdatePartial,
   isCompagnonPeoplesEnabled = false,
+  isCouronnePeoplesEnabled = false,
 }) => {
   const isHist = isHistoricalMode(character);
   const rank1Effective = currentThirdPath
     ? (getEffectivePathRank(character, currentThirdPath.id, 1).rankData ??
       currentThirdPath.ranks[0])
     : undefined;
+  const enabledPeopleBooks = {
+    compagnon: isCompagnonPeoplesEnabled,
+    couronne: isCouronnePeoplesEnabled,
+  };
   const visibleSelectableRacialPaths =
-    selectedPeople.selectableRacialPaths?.filter(
-      (pid) =>
-        pid !== "voie-du-demi-elfe" ||
-        isCompagnonPeoplesEnabled ||
-        currentThirdPathId === pid,
-    );
+    selectedPeople.selectableRacialPaths?.filter((pid) => {
+      const pth = getPathById(pid);
+      return (
+        isBookSourceEnabled(pth?.source ?? "base", enabledPeopleBooks) ||
+        currentThirdPathId === pid
+      );
+    });
+  const showSelectableRacialPaths = Boolean(
+    visibleSelectableRacialPaths &&
+      (visibleSelectableRacialPaths.length > 1 ||
+        (visibleSelectableRacialPaths.length > 0 &&
+          selectedPeople.racialPathId === null)),
+  );
 
   return (
     <div className="space-y-4">
@@ -71,17 +85,13 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
             Voie de Peuple ({selectedPeople.name}) :
           </h4>
           <span className="text-[10px] bg-amber-950/80 text-amber-300 px-2 py-0.5 rounded-sm border border-amber-800 uppercase font-semibold">
-            {selectedPeople.selectableRacialPaths
-              ? "Héritage au choix"
-              : "Acquis au Niv. 1"}
+            {showSelectableRacialPaths ? "Voie au choix" : "Acquis au Niv. 1"}
           </span>
         </div>
-        {visibleSelectableRacialPaths &&
-        visibleSelectableRacialPaths.length > 0 ? (
+        {showSelectableRacialPaths && visibleSelectableRacialPaths ? (
           <span className="text-xs text-stone-400">
-            En tant que demi-elfe, vous pouvez choisir parmi{" "}
-            {visibleSelectableRacialPaths.length} héritages culturels ci-dessous
-            :
+            En tant que {selectedPeople.name}, vous pouvez choisir parmi{" "}
+            {visibleSelectableRacialPaths.length} voies raciales ci-dessous :
           </span>
         ) : (
           <span className="text-xs text-stone-400">
@@ -91,68 +101,74 @@ export const Step4RacialSection: React.FC<Step4RacialSectionProps> = ({
         )}
       </div>
 
-      {/* Demi-elfe: selectable heritage path buttons */}
-      {visibleSelectableRacialPaths &&
-        visibleSelectableRacialPaths.length > 0 && (
-          <div
-            className={`grid grid-cols-2 ${visibleSelectableRacialPaths.length >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"} gap-3`}
-          >
-            {visibleSelectableRacialPaths.map((pid) => {
-              const pth = getPathById(pid);
-              const isChosen = currentThirdPathId === pid;
-              const isCompagnonPath = pid === "voie-du-demi-elfe";
-              const heritageLabel = pid.includes("humain")
-                ? "Héritage humain"
-                : pid.includes("haut")
-                  ? "Héritage elfe haut"
-                  : pid.includes("sylvain")
-                    ? "Héritage elfe sylvain"
-                    : "Voie du demi-elfe (métis)";
+      {/* Selectable racial path buttons (Demi-elfe, Kobold...) */}
+      {showSelectableRacialPaths && visibleSelectableRacialPaths && (
+        <div
+          className={`grid grid-cols-2 ${visibleSelectableRacialPaths.length >= 4 ? "sm:grid-cols-4" : visibleSelectableRacialPaths.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"} gap-3`}
+        >
+          {visibleSelectableRacialPaths.map((pid) => {
+            const pth = getPathById(pid);
+            const isChosen = currentThirdPathId === pid;
+            const pathSource = pth?.source ?? "base";
+            const heritageLabel =
+              pid === "voie-du-kobold"
+                ? "Voie officielle (Compagnon)"
+                : pid === "voie-du-kobold-couronne"
+                  ? "Voie alternative (Couronne)"
+                  : pid.includes("humain")
+                    ? "Héritage humain"
+                    : pid.includes("haut")
+                      ? "Héritage elfe haut"
+                      : pid.includes("sylvain")
+                        ? "Héritage elfe sylvain"
+                        : "Voie du demi-elfe (métis)";
 
-              return (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={async () => {
-                    const rec = await commands.applyRacialDefaultsCharacter(
-                      character,
-                      "demi-elfe",
-                      pid,
-                      false,
-                    );
-                    onChange(rec);
-                  }}
-                  className={`p-3.5 rounded-xl border text-left text-xs transition relative flex flex-col justify-between ${
-                    isChosen
-                      ? "bg-amber-950/70 border-amber-500 shadow-md ring-1 ring-amber-500"
-                      : "bg-stone-950/80 border-stone-800 hover:border-stone-700 hover:bg-stone-900/60"
-                  }`}
-                >
-                  <div>
-                    <div className="font-serif font-bold text-stone-100 text-sm flex items-center justify-between gap-1.5">
-                      <span>{pth?.name}</span>
-                      {isCompagnonPath && <SourceBadge source="compagnon" />}
-                    </div>
-                    <div className="text-[11px] text-stone-400 mt-0.5">
-                      {heritageLabel}
-                    </div>
-                  </div>
-                  <div className="mt-2.5">
-                    {isChosen ? (
-                      <span className="inline-flex items-center text-[10px] bg-amber-500 text-stone-950 font-bold px-2 py-0.5 rounded-sm shadow-sm">
-                        Voie Active ✓
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-stone-500 hover:text-stone-300">
-                        Cliquer pour choisir
-                      </span>
+            return (
+              <button
+                key={pid}
+                type="button"
+                onClick={async () => {
+                  const rec = await commands.applyRacialDefaultsCharacter(
+                    character,
+                    selectedPeople.id,
+                    pid,
+                    false,
+                  );
+                  onChange(rec);
+                }}
+                className={`p-3.5 rounded-xl border text-left text-xs transition relative flex flex-col justify-between ${
+                  isChosen
+                    ? "bg-amber-950/70 border-amber-500 shadow-md ring-1 ring-amber-500"
+                    : "bg-stone-950/80 border-stone-800 hover:border-stone-700 hover:bg-stone-900/60"
+                }`}
+              >
+                <div>
+                  <div className="font-serif font-bold text-stone-100 text-sm flex items-center justify-between gap-1.5">
+                    <span>{pth?.name}</span>
+                    {pathSource !== "base" && (
+                      <SourceBadge source={pathSource} />
                     )}
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                  <div className="text-[11px] text-stone-400 mt-0.5">
+                    {heritageLabel}
+                  </div>
+                </div>
+                <div className="mt-2.5">
+                  {isChosen ? (
+                    <span className="inline-flex items-center text-[10px] bg-amber-500 text-stone-950 font-bold px-2 py-0.5 rounded-sm shadow-sm">
+                      Voie Active ✓
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-stone-500 hover:text-stone-300">
+                      Cliquer pour choisir
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Preview of the racial path with ALL 5 RANKS previewable */}
       {currentThirdPath && (

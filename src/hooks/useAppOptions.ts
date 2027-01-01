@@ -7,6 +7,7 @@ import {
   BOOK_UNLOCKS_STORAGE_KEY,
   type BaseRulesOptions,
   type CompagnonRuleId,
+  type CouronneRuleId,
   DEFAULT_APP_OPTIONS,
   DEFAULT_UNLOCKED_BOOKS,
   type ExtensionBookId,
@@ -18,7 +19,11 @@ import {
   sanitizeOptionsForUnlocks,
 } from "../config/sourceBooks";
 
-const DEV_UNLOCKED_BOOKS: UnlockedBooks = { atlas: true, compagnon: true };
+const DEV_UNLOCKED_BOOKS: UnlockedBooks = {
+  atlas: true,
+  compagnon: true,
+  couronne: true,
+};
 const IS_DEV_BOOKS_UNLOCKED =
   import.meta.env.DEV && import.meta.env.VITE_DEV_UNLOCK_BOOKS === "true";
 
@@ -32,7 +37,7 @@ function readStoredUnlockedBooks(): UnlockedBooks {
 
 function persistUnlockedBooksToLocalStorage(next: UnlockedBooks): void {
   const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), next);
-  if (!merged.atlas && !merged.compagnon) return;
+  if (!merged.atlas && !merged.compagnon && !merged.couronne) return;
   try {
     localStorage.setItem(BOOK_UNLOCKS_STORAGE_KEY, JSON.stringify(merged));
   } catch {
@@ -49,6 +54,7 @@ export function useAppOptions() {
         baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
         atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
         compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
+        couronneRules: { ...DEFAULT_APP_OPTIONS.couronneRules },
       };
     }
   });
@@ -73,16 +79,21 @@ export function useAppOptions() {
       .then((stored) => {
         if (cancelled) return;
         const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), stored);
-        if (merged.atlas || merged.compagnon) {
+        if (merged.atlas || merged.compagnon || merged.couronne) {
           persistUnlockedBooksToLocalStorage(merged);
           const toLoad: ExtensionBookId[] = [];
           if (merged.atlas) toLoad.push("atlas");
           if (merged.compagnon) toLoad.push("compagnon");
+          if (merged.couronne) toLoad.push("couronne");
           void ensureBookPacksLoaded(toLoad).catch(() => {});
         }
         setPersistedUnlockedBooks((prev) => {
           const next = mergeUnlockedBooks(prev, merged);
-          if (next.atlas === prev.atlas && next.compagnon === prev.compagnon) {
+          if (
+            next.atlas === prev.atlas &&
+            next.compagnon === prev.compagnon &&
+            next.couronne === prev.couronne
+          ) {
             return prev;
           }
           return next;
@@ -105,12 +116,17 @@ export function useAppOptions() {
       const toLoad: ExtensionBookId[] = [];
       if (incoming.atlas) toLoad.push("atlas");
       if (incoming.compagnon) toLoad.push("compagnon");
+      if (incoming.couronne) toLoad.push("couronne");
       if (toLoad.length > 0) {
         void ensureBookPacksLoaded(toLoad).catch(() => {});
       }
       setPersistedUnlockedBooks((prev) => {
         const next = mergeUnlockedBooks(prev, incoming);
-        if (next.atlas === prev.atlas && next.compagnon === prev.compagnon) {
+        if (
+          next.atlas === prev.atlas &&
+          next.compagnon === prev.compagnon &&
+          next.couronne === prev.couronne
+        ) {
           return prev;
         }
         return next;
@@ -133,6 +149,7 @@ export function useAppOptions() {
     const next = mergeUnlockedBooks(readStoredUnlockedBooks(), {
       atlas: book === "atlas",
       compagnon: book === "compagnon",
+      couronne: book === "couronne",
     });
     if (!IS_DEV_BOOKS_UNLOCKED) {
       persistUnlockedBooksToLocalStorage(next);
@@ -166,6 +183,20 @@ export function useAppOptions() {
       }));
     },
     [unlockedBooks.compagnon],
+  );
+
+  const toggleCouronneRule = useCallback(
+    (rule: CouronneRuleId) => {
+      if (!unlockedBooks.couronne) return;
+      setRawOptions((prev) => ({
+        ...prev,
+        couronneRules: {
+          ...prev.couronneRules,
+          [rule]: !prev.couronneRules[rule],
+        },
+      }));
+    },
+    [unlockedBooks.couronne],
   );
 
   const updateBaseRules = useCallback((patch: Partial<BaseRulesOptions>) => {
@@ -226,6 +257,19 @@ export function useAppOptions() {
     [unlockedBooks.compagnon],
   );
 
+  const setAllCouronneRules = useCallback(
+    (enabled: boolean) => {
+      if (!unlockedBooks.couronne) return;
+      setRawOptions((prev) => ({
+        ...prev,
+        couronneRules: {
+          peoples: enabled,
+        },
+      }));
+    },
+    [unlockedBooks.couronne],
+  );
+
   const isAtlasRuleEnabled = useCallback(
     (rule: AtlasRuleId) => options.atlasRules[rule],
     [options.atlasRules],
@@ -236,11 +280,17 @@ export function useAppOptions() {
     [options.compagnonRules],
   );
 
+  const isCouronneRuleEnabled = useCallback(
+    (rule: CouronneRuleId) => options.couronneRules[rule],
+    [options.couronneRules],
+  );
+
   const resetOptions = useCallback(() => {
     setRawOptions({
       baseRules: { ...DEFAULT_APP_OPTIONS.baseRules },
       atlasRules: { ...DEFAULT_APP_OPTIONS.atlasRules },
       compagnonRules: { ...DEFAULT_APP_OPTIONS.compagnonRules },
+      couronneRules: { ...DEFAULT_APP_OPTIONS.couronneRules },
     });
   }, []);
 
@@ -252,10 +302,13 @@ export function useAppOptions() {
     setMagicSetting,
     toggleAtlasRule,
     toggleCompagnonRule,
+    toggleCouronneRule,
     setAllAtlasRules,
     setAllCompagnonRules,
+    setAllCouronneRules,
     isAtlasRuleEnabled,
     isCompagnonRuleEnabled,
+    isCouronneRuleEnabled,
     resetOptions,
   };
 }

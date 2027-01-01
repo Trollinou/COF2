@@ -74,6 +74,7 @@ export const DeityForm: React.FC<DeityFormProps> = ({
               <option value="base">base (Livre de base)</option>
               <option value="compagnon">compagnon (Compagnon)</option>
               <option value="atlas">atlas (Atlas)</option>
+              <option value="couronne">couronne (Couronne)</option>
             </select>
           </label>
 

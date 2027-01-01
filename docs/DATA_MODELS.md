@@ -1,15 +1,16 @@
 # 📚 Documentation des Modèles de Données JSON (Schéma V2 — Le Grimoire d'Osgild / COF2)
 
-Ce guide documente de manière exhaustive la structure du compendium statique organisé en **packs par livre** dans `src/data/<livre>/` (`base/`, `compagnon/`, `atlas/`) ainsi que le manifeste déterministe [`src/data/book-manifest.json`](file:///Users/etienne/Developments/COF2/src/data/book-manifest.json) (Version 2 déclarative).
+Ce guide documente de manière exhaustive la structure du compendium statique organisé en **packs par livre** dans `src/data/<livre>/` (`base/`, `compagnon/`, `atlas/`, `couronne/`) ainsi que le manifeste déterministe [`src/data/book-manifest.json`](file:///Users/etienne/Developments/COF2/src/data/book-manifest.json) (Version 2 déclarative).
 
 > **Organisation des packs (`src/data/<livre>/`) & règle `source` :**
 > - `src/data/base/` : `peoples.json`, `profiles.json`, `deities.json`, `equipment.json`, `tables.json` et `paths/{racial,profile,prestige,mage}.json`.
 > - `src/data/compagnon/` : `peoples.json`, `profiles.json` et `paths/{racial,profile,prestige,domain}.json`.
 > - `src/data/atlas/` : `deities.json` et `paths/{profile,historical_geo,historical_pro}.json`.
+> - `src/data/couronne/` : `peoples.json` (6 peuples : `automaton` + 5 variantes `supersededBy` → Compagnon) et `paths/racial.json` (6 voies raciales).
 > - Chaque dossier livre peut omettre les fichiers vides ; les voies suivent toujours la convention uniforme `paths/<type>.json`.
-> - Le champ `source` (`"base" | "compagnon" | "atlas"`) est optionnel dans les JSON (y compris `armors` et `weapons`) : Rust (`RulesDatabase::load_embedded`), le frontend (`src/engine/compendium/data.ts`) et `scripts/generate-book-manifest.mjs` l'injectent automatiquement depuis le dossier parent et rejettent toute divergence ou tout identifiant dupliqué.
+> - Le champ `source` (`"base" | "compagnon" | "atlas" | "couronne"`) est optionnel dans les JSON (y compris `armors` et `weapons`) : Rust (`RulesDatabase::load_embedded`), le frontend (`src/engine/compendium/data.ts`) et `scripts/generate-book-manifest.mjs` l'injectent automatiquement depuis le dossier parent et rejettent toute divergence ou tout identifiant dupliqué.
 > - `src/data/book-manifest.json` (régénéré via `npm run data:manifest` et par `tools/data-editor` à chaque sauvegarde/restauration) indexe chaque `id` vers son livre source ainsi que `deityAliases` (id, nom affiché et `domainPathId` en minuscules) ; des tests bloquants Rust et Vitest vérifient l'absence de dérive.
-> - **Chargement conditionnel Web WASM (Phase 2)** : sur Desktop Tauri (`feature = "embed-extensions"` active par défaut), tous les packs restent embarqués hors-ligne. Sur Web WASM (`default-features = false` dans `cof2-wasm`), seul `base/` et `book-manifest.json` sont embarqués au démarrage ; les extensions `compagnon` et `atlas` sont chargées à la demande en chunks ES `import()` (`pack-compagnon`, `pack-atlas`) puis injectées dans JS (`mergeCompendiumPack`) et dans WASM (`register_book_pack`, idempotent) — sans duplication JS/WASM.
+> - **Chargement conditionnel Web WASM (Phase 2)** : sur Desktop Tauri (`feature = "embed-extensions"` active par défaut), tous les packs restent embarqués hors-ligne. Sur Web WASM (`default-features = false` dans `cof2-wasm`), seul `base/` et `book-manifest.json` sont embarqués au démarrage ; les extensions `compagnon`, `atlas` et `couronne` sont chargées à la demande en chunks ES `import()` (`pack-compagnon`, `pack-atlas`, `pack-couronne`) puis injectées dans JS (`mergeCompendiumPack`) et dans WASM (`register_book_pack`, idempotent) — sans duplication JS/WASM.
 
 ---
 
@@ -130,7 +131,10 @@ Le fichier [`src/data/peoples.json`](file:///c:/Users/egagnon/Personnel/Dev/COF2
 | :--- | :--- | :---: | :--- |
 | `id` | `string` | ✅ | Identifiant unique en `kebab-case` (ex: `"elfe-sylvain"`, `"ame-forgee"`). |
 | `name` | `string` | ✅ | Nom affiché (ex: `"Elfe sylvain"`). |
-| `source` | `"base" \| "compagnon"` | ✅ | Indique si le peuple provient du Livre de Base (`"base"`) ou du Compagnon (`"compagnon"`). Pilote le filtrage via *Options > Compagnon > Peuples* et l'affichage du badge `Compagnon` (aucun badge pour `"base"`). |
+| `source` | `"base" \| "compagnon" \| "couronne"` | ✅ | Indique l'ouvrage d'origine du peuple. Pilote le filtrage via *Options* (par livre) et l'affichage du badge source (aucun badge pour `"base"`). |
+| `canonicalId` | `string` | ❌ | Identifiant canonique partagé entre révisions d'un même peuple (ex. `demi-ogre`, `farfadet`, `fee`, `gobelin`, `kobold`). |
+| `supersededBy` | `{ book: BookSource, id: string }` | ❌ | Désigne la révision plus récente remplaçant ce peuple à la création (masquée si le livre cible est actif) et proposant la conversion opt-in (`upgrade_character_people_revision`). |
+| `maxStats` | `Partial<Record<StatCode, number>>` | ❌ | Plafond de caractéristique totale **à la création uniquement** (`base + racialMod <= maxCap` dans `validate_step_3_stats` et `auto_assign_characteristic_array` ; non appliqué dans `stats.rs` après la création). Utilisé pour `fee`/`fee-couronne` (`FOR: -2`) et `farfadet`/`lutin-couronne` (`FOR: -1`). |
 | `description` | `string` | ✅ | Texte d'ambiance / lore du peuple. |
 | `stats` | `Partial<Record<StatCode, number>>` | ❌ | Modificateurs raciaux **fixes** de caractéristiques (sans répétition).<br>• Ex (Elfe haut) : `{ "FOR": -1 }`<br>• Ex (Minotaure) : `{ "FOR": 2, "VOL": 1, "INT": -2, "CHA": -2 }`<br>• Ex (Fée) : `{ "AGI": 1, "CHA": 1, "CON": -1, "FOR": -2 }` |
 | `statChoices` | `RacialStatChoice[]` | ❌ | Choix raciaux de caractéristiques de type **« OU »** (`{ value: number, options: (StatCode \| 'ANY_LOWEST')[] }`).<br>• Choix bonus (+1) : `[{ "value": 1, "options": ["INT", "CHA"] }]`<br>• Choix bonus & malus : `[{ "value": 1, "options": ["PER", "CHA"] }, { "value": -1, "options": ["FOR", "CON"] }]`<br>• Humain : `[{ "value": 1, "options": ["ANY_LOWEST"] }]` |

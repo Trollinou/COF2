@@ -244,6 +244,23 @@ export const Step3RacialModifiersCard: React.FC<
         caractéristiques.
       </div>
 
+      {selectedPeople.maxStats &&
+        Object.keys(selectedPeople.maxStats).length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-stone-800/80 text-xs">
+            <span className="text-[10px] uppercase font-semibold text-rose-300">
+              Max création :
+            </span>
+            {Object.entries(selectedPeople.maxStats).map(([code, cap]) => (
+              <span
+                key={`max_${code}`}
+                className="px-2 py-0.5 rounded-sm bg-rose-950/60 text-rose-200 border border-rose-800/70 font-semibold font-mono text-[11px]"
+              >
+                {code} ≤ {cap !== undefined ? formatSigned(cap) : ""}
+              </span>
+            ))}
+          </div>
+        )}
+
       {ageMods.length > 0 && (
         <div className="space-y-1 pt-1.5 border-t border-stone-800/80 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">

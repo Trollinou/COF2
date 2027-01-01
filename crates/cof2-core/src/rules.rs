@@ -127,11 +127,22 @@ pub struct PeopleEquipmentRules {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct SupersededByRef {
+    pub book: String,
+    pub id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PeopleStatic {
     pub id: String,
     pub name: String,
     #[serde(default)]
     pub source: Option<String>,
+    #[serde(default)]
+    pub canonical_id: Option<String>,
+    #[serde(default)]
+    pub superseded_by: Option<SupersededByRef>,
     #[serde(default)]
     pub default_languages: String,
     #[serde(default)]
@@ -150,6 +161,8 @@ pub struct PeopleStatic {
     pub selectable_racial_paths: Option<Vec<String>>,
     #[serde(default, deserialize_with = "deserialize_optional_stat_list")]
     pub stats: Option<Vec<(StatCode, i32)>>,
+    #[serde(default, deserialize_with = "deserialize_optional_stat_list")]
+    pub max_stats: Option<Vec<(StatCode, i32)>>,
     pub stat_choices: Option<Vec<RacialStatChoice>>,
     pub equipment_rules: Option<PeopleEquipmentRules>,
 }
@@ -1144,12 +1157,13 @@ impl RulesDatabase {
         Ok(())
     }
 
-    /// Charge les données statiques complètes embarquées par packs (`base`, `compagnon`, `atlas`).
+    /// Charge les données statiques complètes embarquées par packs (`base`, `compagnon`, `atlas`, `couronne`).
     #[cfg(feature = "embed-extensions")]
     pub fn load_embedded() -> Result<Self, RuleError> {
         let mut db = Self::load_embedded_base()?;
         db.merge_pack("compagnon", load_embedded_compagnon_pack()?)?;
         db.merge_pack("atlas", load_embedded_atlas_pack()?)?;
+        db.merge_pack("couronne", load_embedded_couronne_pack()?)?;
         Ok(db)
     }
 }
@@ -1547,6 +1561,33 @@ fn load_embedded_atlas_pack() -> Result<BookPackPayload, RuleError> {
     Ok(BookPackPayload {
         paths,
         deities,
+        ..Default::default()
+    })
+}
+
+#[cfg(feature = "embed-extensions")]
+fn load_embedded_couronne_pack() -> Result<BookPackPayload, RuleError> {
+    let mut peoples = Vec::new();
+    parse_opt_sourced_slice(
+        include_str!("../../../src/data/couronne/peoples.json"),
+        "couronne",
+        "couronne/peoples.json",
+        "peuple",
+        &mut peoples,
+        |p: &mut PeopleStatic| (&p.id, &mut p.source),
+    )?;
+    let mut paths = Vec::new();
+    parse_opt_sourced_slice(
+        include_str!("../../../src/data/couronne/paths/racial.json"),
+        "couronne",
+        "couronne/paths/racial.json",
+        "voie",
+        &mut paths,
+        |p: &mut PathStatic| (&p.id, &mut p.source),
+    )?;
+    Ok(BookPackPayload {
+        peoples,
+        paths,
         ..Default::default()
     })
 }
