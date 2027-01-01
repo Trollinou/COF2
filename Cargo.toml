@@ -12,6 +12,7 @@ version = "0.9.26"
 edition = "2021"
 authors = ["Etienne Gagnon <faerian@gmail.com>"]
 license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/Trollinou/COF2"
 
 [workspace.dependencies]
 serde = { version = "1.0", features = ["derive"] }
