@@ -28,6 +28,12 @@ import {
   BOOK_UNLOCKS_STORAGE_KEY,
   parseUnlockedBooks,
 } from "../config/sourceBooks";
+import {
+  isCompendiumBookLoaded,
+  mergeCompendiumPack,
+} from "../engine/compendium/data";
+import { detectRequiredBooksFromRawJson } from "../engine/compendium/manifest";
+import type { CompendiumBookPack } from "../engine/compendium/packs/types";
 import type {
   MenuActionType,
   PlatformAdapter,
@@ -44,6 +50,61 @@ import {
 type WasmModule = typeof import("@cof2-wasm");
 
 let wasmPromise: Promise<WasmModule> | null = null;
+const registeredWasmBooks = new Set<ExtensionBookId>();
+const inFlightPacks = new Map<ExtensionBookId, Promise<void>>();
+
+async function loadDynamicBookPack(
+  book: ExtensionBookId,
+): Promise<CompendiumBookPack> {
+  if (book === "compagnon") {
+    const mod = await import("../engine/compendium/packs/compagnon");
+    return mod.COMPAGNON_PACK;
+  }
+  const mod = await import("../engine/compendium/packs/atlas");
+  return mod.ATLAS_PACK;
+}
+
+/**
+ * Charge dynamiquement (et une seule fois par livre) les chunks JS d'extension demandés
+ * puis les injecte à la fois dans le compendium frontend et dans le moteur WebAssembly.
+ */
+export async function ensureBookPacksLoaded(
+  books: readonly ExtensionBookId[],
+): Promise<void> {
+  const unique = Array.from(new Set(books));
+  const pending: Promise<void>[] = [];
+
+  for (const book of unique) {
+    if (isCompendiumBookLoaded(book) && registeredWasmBooks.has(book)) {
+      continue;
+    }
+    const existing = inFlightPacks.get(book);
+    if (existing) {
+      pending.push(existing);
+      continue;
+    }
+    const task = (async () => {
+      const pack = await loadDynamicBookPack(book);
+      mergeCompendiumPack(book, pack);
+      const wasm = await ensureWasmReady();
+      const res = parseResult<null>(
+        wasm.register_book_pack(JSON.stringify(book), JSON.stringify(pack)),
+      );
+      if (res.status === "error") {
+        throw new Error(formatIpcErrorMessage(res.error));
+      }
+      registeredWasmBooks.add(book);
+    })().finally(() => {
+      inFlightPacks.delete(book);
+    });
+    inFlightPacks.set(book, task);
+    pending.push(task);
+  }
+
+  if (pending.length > 0) {
+    await Promise.all(pending);
+  }
+}
 
 async function ensureWasmReady(): Promise<WasmModule> {
   if (!wasmPromise) {
@@ -281,6 +342,10 @@ export const commands: PlatformCommands = {
   async validateCharacter(
     rawJson: string,
   ): Promise<Result<ValidationResult, IpcError>> {
+    const required = detectRequiredBooksFromRawJson(rawJson);
+    if (required.length > 0) {
+      await ensureBookPacksLoaded(required);
+    }
     const wasm = await ensureWasmReady();
     return parseResult<ValidationResult>(wasm.validate_character(rawJson));
   },
@@ -331,9 +396,13 @@ export const commands: PlatformCommands = {
     answers: BookChallengeAnswer[],
   ): Promise<BookChallengeVerification> {
     const wasm = await ensureWasmReady();
-    return unwrapInfallible<BookChallengeVerification>(
+    const result = unwrapInfallible<BookChallengeVerification>(
       wasm.verify_book_challenge(JSON.stringify(book), JSON.stringify(answers)),
     );
+    if (result.valid) {
+      await ensureBookPacksLoaded([book]);
+    }
+    return result;
   },
 
   async getUnlockedBooks(): Promise<UnlockedBooksState> {
@@ -407,5 +476,6 @@ export function subscribeMenuActions(
 export const platform: PlatformAdapter = {
   isDesktop,
   commands,
+  ensureBookPacksLoaded,
   subscribeMenuActions,
 };

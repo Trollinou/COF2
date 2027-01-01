@@ -5,6 +5,7 @@ import {
   getDeityByName,
   getPathById,
   isDomainPath,
+  registerCompendiumRefreshListener,
 } from "./data";
 import {
   getHistoricalGeoTerrainLabel,
@@ -12,23 +13,35 @@ import {
   isHistoricalMode,
 } from "./historical";
 
-export const PRIEST_DEITIES: PriestDeity[] = DEITIES.filter(
-  (d): d is DeityData & { domainPathId: string } => Boolean(d.domainPathId),
-).map((d) => ({
-  name: d.name,
-  domainTitle: d.domainTitle,
-  symbolDesc: d.symbolDesc,
-  sacredWeapon: d.sacredWeapon,
-  sacredWeaponIds: d.sacredWeaponIds,
-  domainPathId: d.domainPathId,
-}));
+export const PRIEST_DEITIES: PriestDeity[] = [];
+const PROTECTIVE_DEITIES: DeityData[] = [];
+const EVIL_DEITIES: DeityData[] = [];
 
-const PROTECTIVE_DEITIES: DeityData[] = DEITIES.filter(
-  (d) => d.alignmentGroup === "protective",
-);
-const EVIL_DEITIES: DeityData[] = DEITIES.filter(
-  (d) => d.alignmentGroup === "evil",
-);
+function refreshDeityDerivedLists(): void {
+  PRIEST_DEITIES.length = 0;
+  PROTECTIVE_DEITIES.length = 0;
+  EVIL_DEITIES.length = 0;
+  for (const d of DEITIES) {
+    if (d.domainPathId) {
+      PRIEST_DEITIES.push({
+        name: d.name,
+        domainTitle: d.domainTitle,
+        symbolDesc: d.symbolDesc,
+        sacredWeapon: d.sacredWeapon,
+        sacredWeaponIds: d.sacredWeaponIds,
+        domainPathId: d.domainPathId,
+      });
+    }
+    if (d.alignmentGroup === "protective") {
+      PROTECTIVE_DEITIES.push(d);
+    } else if (d.alignmentGroup === "evil") {
+      EVIL_DEITIES.push(d);
+    }
+  }
+}
+
+refreshDeityDerivedLists();
+registerCompendiumRefreshListener(refreshDeityDerivedLists);
 
 export function getAvailableDeities(options: {
   isCompagnonPriestDomainsEnabled: boolean;

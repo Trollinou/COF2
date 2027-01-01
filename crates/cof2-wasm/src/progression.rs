@@ -1,5 +1,5 @@
 use crate::error::{
-    parse_json, rules, strip_utf8_bom, to_json_result, WasmIpcError, MAX_CHARACTER_FILE_BYTES,
+    parse_json, strip_utf8_bom, to_json_result, with_rules, WasmIpcError, MAX_CHARACTER_FILE_BYTES,
 };
 use cof2_core::engine::progression::{
     calculate_armor_spell_mana_cost, calculate_level_up_hp_gain, can_character_adopt_hybrid_path,
@@ -14,7 +14,7 @@ use wasm_bindgen::prelude::*;
 pub(crate) fn get_level_up_context_character_json(record_json: &str, target_level: u8) -> String {
     let res = (|| {
         let record = parse_json::<CharacterRecord>(record_json)?;
-        Ok(get_level_up_context(&record, target_level, rules()?))
+        with_rules(|rules| Ok(get_level_up_context(&record, target_level, rules)))
     })();
     to_json_result(res)
 }
@@ -27,8 +27,10 @@ pub(crate) fn calculate_level_up_hp_gain_character_json(
     let res = (|| {
         let record = parse_json::<CharacterRecord>(record_json)?;
         let newly_acquired_ranks = parse_json::<Vec<AcquiredAbility>>(newly_acquired_ranks_json)?;
-        calculate_level_up_hp_gain(&record, &newly_acquired_ranks, pending_half_hp, rules()?)
-            .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        with_rules(|rules| {
+            calculate_level_up_hp_gain(&record, &newly_acquired_ranks, pending_half_hp, rules)
+                .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        })
     })();
     to_json_result(res)
 }
@@ -40,12 +42,11 @@ pub(crate) fn calculate_armor_spell_mana_cost_character_json(
 ) -> String {
     let res = (|| {
         let record = parse_json::<CharacterRecord>(record_json)?;
-        Ok(calculate_armor_spell_mana_cost(
-            &record,
-            path_id,
-            rank,
-            rules()?,
-        ))
+        with_rules(|rules| {
+            Ok(calculate_armor_spell_mana_cost(
+                &record, path_id, rank, rules,
+            ))
+        })
     })();
     to_json_result(res)
 }
@@ -56,11 +57,13 @@ pub(crate) fn check_hybrid_path_eligibility_json(
 ) -> String {
     let res = (|| {
         let record = parse_json::<CharacterRecord>(record_json)?;
-        Ok(can_character_adopt_hybrid_path(
-            &record,
-            candidate_path_id,
-            rules()?,
-        ))
+        with_rules(|rules| {
+            Ok(can_character_adopt_hybrid_path(
+                &record,
+                candidate_path_id,
+                rules,
+            ))
+        })
     })();
     to_json_result(res)
 }
@@ -76,7 +79,7 @@ pub(crate) fn validate_character_json(raw_json: &str) -> String {
         let cleaned = strip_utf8_bom(raw_json);
         let value: serde_json::Value = serde_json::from_str(cleaned)
             .map_err(|e| WasmIpcError::InvalidFormat(e.to_string()))?;
-        Ok(validate_and_migrate_record(&value, rules()?))
+        with_rules(|rules| Ok(validate_and_migrate_record(&value, rules)))
     })();
     to_json_result(res)
 }
@@ -84,8 +87,10 @@ pub(crate) fn validate_character_json(raw_json: &str) -> String {
 pub(crate) fn compute_character_json(record_json: &str) -> String {
     let res = (|| {
         let record = parse_json::<CharacterRecord>(record_json)?;
-        RulesEngine::compute_sheet(&record, rules()?)
-            .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        with_rules(|rules| {
+            RulesEngine::compute_sheet(&record, rules)
+                .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        })
     })();
     to_json_result(res)
 }
@@ -94,8 +99,10 @@ pub(crate) fn apply_level_up_character_json(record_json: &str, step_json: &str) 
     let res = (|| {
         let mut record = parse_json::<CharacterRecord>(record_json)?;
         let step = parse_json::<LevelProgressionStep>(step_json)?;
-        RulesEngine::apply_level_up(&mut record, step, rules()?)
-            .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        with_rules(|rules| {
+            RulesEngine::apply_level_up(&mut record, step, rules)
+                .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        })
     })();
     to_json_result(res)
 }
@@ -103,8 +110,10 @@ pub(crate) fn apply_level_up_character_json(record_json: &str, step_json: &str) 
 pub(crate) fn rollback_character_level_json(record_json: &str, target_level: u8) -> String {
     let res = (|| {
         let mut record = parse_json::<CharacterRecord>(record_json)?;
-        RulesEngine::rollback_to_level(&mut record, target_level, rules()?)
-            .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        with_rules(|rules| {
+            RulesEngine::rollback_to_level(&mut record, target_level, rules)
+                .map_err(|e| WasmIpcError::Rules(e.to_string()))
+        })
     })();
     to_json_result(res)
 }

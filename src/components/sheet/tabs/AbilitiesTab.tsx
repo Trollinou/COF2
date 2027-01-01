@@ -11,6 +11,7 @@ import {
   isHistoricalProPath,
   isPathInProfilePool,
   isRacialReplacementPath,
+  useCompendiumVersion,
 } from "../../../engine/compendium";
 import type {
   CharacterSheet,
@@ -35,36 +36,39 @@ export const AbilitiesTab: React.FC<AbilitiesTabProps> = ({
   togglePathExpand,
 }) => {
   const armorSpellCosts = stats.armorSpellCosts ?? {};
-  const mainProfile = useMemo(
-    () => getProfileById(character.profileId),
-    [character.profileId],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const mainProfile = useMemo(() => {
+    void compendiumVersion;
+    return getProfileById(character.profileId);
+  }, [character.profileId, compendiumVersion]);
   const acquiredSet = useMemo(
     () =>
       new Set(character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`)),
     [character.acquiredAbilities],
   );
-  const replacedRacial = useMemo(
-    () => getReplacedRacialPath(character),
-    [
-      character.peopleId,
-      character.selectedPathIds,
-      character.acquiredAbilities,
-      character,
-    ],
-  );
-  const specialistInfo = useMemo(
-    () => getSpecialistDivineAbilityInfo(character),
-    [
-      character.profileId,
-      character.isHybrid,
-      character.secondaryProfileId,
-      character.deity,
-      character.divineAbilityReplacedPathId,
-      character.selectedPathIds,
-      character,
-    ],
-  );
+  const replacedRacial = useMemo(() => {
+    void compendiumVersion;
+    return getReplacedRacialPath(character);
+  }, [
+    character.peopleId,
+    character.selectedPathIds,
+    character.acquiredAbilities,
+    character,
+    compendiumVersion,
+  ]);
+  const specialistInfo = useMemo(() => {
+    void compendiumVersion;
+    return getSpecialistDivineAbilityInfo(character);
+  }, [
+    character.profileId,
+    character.isHybrid,
+    character.secondaryProfileId,
+    character.deity,
+    character.divineAbilityReplacedPathId,
+    character.selectedPathIds,
+    character,
+    compendiumVersion,
+  ]);
 
   return (
     <div className="space-y-4">

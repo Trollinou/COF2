@@ -19,6 +19,7 @@ import {
   getPeopleById,
   getProfileById,
   getWeaponById,
+  useCompendiumVersion,
 } from "../../engine/compendium";
 import { createWeaponInstance } from "../../utils/weaponFactory";
 import { useComputedSheet } from "../../hooks/useComputedSheet";
@@ -80,14 +81,15 @@ export const CharacterSheetView: React.FC<CharacterSheetViewProps> = ({
       ? { ...lastDisplayStatsRef.current, record: character }
       : null);
   const is2xl = useMediaQuery("(min-width: 1536px)");
-  const people = useMemo(
-    () => getPeopleById(character.peopleId),
-    [character.peopleId],
-  );
-  const profile = useMemo(
-    () => getProfileById(character.profileId),
-    [character.profileId],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const people = useMemo(() => {
+    void compendiumVersion;
+    return getPeopleById(character.peopleId);
+  }, [character.peopleId, compendiumVersion]);
+  const profile = useMemo(() => {
+    void compendiumVersion;
+    return getProfileById(character.profileId);
+  }, [character.profileId, compendiumVersion]);
   const capabilityBudget = stats?.capabilityPoints ?? {
     totalEarned: 0,
     spent: 0,

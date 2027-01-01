@@ -4,6 +4,8 @@ import baseProfilesData from "../../data/base/profiles.json";
 import bookManifest from "../../data/book-manifest.json";
 import compagnonPeoplesData from "../../data/compagnon/peoples.json";
 import compagnonProfilesData from "../../data/compagnon/profiles.json";
+import { ATLAS_PACK } from "../compendium/packs/atlas";
+import { COMPAGNON_PACK } from "../compendium/packs/compagnon";
 import {
   ARMORS,
   DEITIES,
@@ -14,6 +16,7 @@ import {
   PEOPLES,
   PROFILES,
   WEAPONS,
+  detectRequiredBooksFromRawJson,
   getAvailableDeities,
   getConflictingPathId,
   getDeityByName,
@@ -27,8 +30,12 @@ import {
   getSpecialistDivineAbilityInfo,
   isGeoPathForbidden,
   isPathInProfilePool,
+  mergeCompendiumPack,
   resolveDeityDivineAbility,
 } from "../compendium";
+
+mergeCompendiumPack("compagnon", COMPAGNON_PACK);
+mergeCompendiumPack("atlas", ATLAS_PACK);
 
 describe("compendium mutual path exclusions", () => {
   it("identifies voie-des-soins and voie-de-la-corruption as mutually exclusive", () => {
@@ -288,14 +295,64 @@ describe("compendium pool & precomputed optimizations", () => {
     expect(baseProfilesData.length + compagnonProfilesData.length).toBe(
       PROFILES.length,
     );
+    const deityAliases: Record<string, string> = {};
+    for (const d of DEITIES) {
+      const idKey = d.id.toLowerCase();
+      if (!(idKey in deityAliases)) deityAliases[idKey] = d.source;
+      const nameKey = d.name.toLowerCase();
+      if (!(nameKey in deityAliases)) deityAliases[nameKey] = d.source;
+      if (d.domainPathId) {
+        const dpKey = d.domainPathId.toLowerCase();
+        if (!(dpKey in deityAliases)) deityAliases[dpKey] = d.source;
+      }
+    }
+
     expect({
       books: ["base", "compagnon", "atlas"],
       peoples: toSortedRecord(PEOPLES),
       profiles: toSortedRecord(PROFILES),
       paths: toSortedRecord(PATHS),
       deities: toSortedRecord(DEITIES),
+      deityAliases,
       armors: toSortedRecord(ARMORS),
       weapons: toSortedRecord(WEAPONS),
     }).toEqual(bookManifest);
+  });
+
+  it("detects required extension books from raw JSON using book-manifest.json", () => {
+    expect(detectRequiredBooksFromRawJson("not-json")).toEqual([]);
+    expect(detectRequiredBooksFromRawJson("[]")).toEqual([]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        '\uFEFF{"peopleId":"humain","profileId":"guerrier"}',
+      ),
+    ).toEqual([]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "humain",
+          profileId: "pretre",
+          deity: "Méphistère",
+        }),
+      ),
+    ).toEqual(["atlas"]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "ame-forgee",
+          profileId: "guerrier",
+          magicRules: { setting: "high_fantasy" },
+        }),
+      ),
+    ).toEqual(["atlas", "compagnon"]);
+    expect(
+      detectRequiredBooksFromRawJson(
+        JSON.stringify({
+          peopleId: "humain",
+          profileId: "guerrier",
+          progressionHistory: [{ selectedPathIds: ["voie-des-campagnes"] }],
+        }),
+      ),
+    ).toEqual(["atlas"]);
   });
 });

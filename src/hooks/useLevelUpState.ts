@@ -3,6 +3,7 @@ import {
   getProfileById,
   getSpecialistDivineAbilityInfo,
   PROFILES,
+  useCompendiumVersion,
 } from "../engine/compendium";
 import { applyLevelUpAsync, rollbackLevelAsync } from "../engine/rustBridge";
 import type {
@@ -34,10 +35,11 @@ export function useLevelUpState({
   onClose,
   onApply,
 }: UseLevelUpStateParams) {
-  const profile = useMemo(
-    () => getProfileById(character.profileId) || PROFILES[0],
-    [character.profileId],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const profile = useMemo(() => {
+    void compendiumVersion;
+    return getProfileById(character.profileId) || PROFILES[0];
+  }, [character.profileId, compendiumVersion]);
   const oldStats = useComputedSheet(character);
   const newLevel = (character.level || 1) + 1;
 
@@ -66,10 +68,10 @@ export function useLevelUpState({
       new Set(character.acquiredAbilities.map((a) => `${a.pathId}:${a.rank}`)),
     [character.acquiredAbilities],
   );
-  const specialistInfo = useMemo(
-    () => getSpecialistDivineAbilityInfo(character),
-    [character],
-  );
+  const specialistInfo = useMemo(() => {
+    void compendiumVersion;
+    return getSpecialistDivineAbilityInfo(character);
+  }, [character, compendiumVersion]);
   const newlyAcquired = useMemo(
     () =>
       acquired.filter((a) => !priorAbilityKeys.has(`${a.pathId}:${a.rank}`)),

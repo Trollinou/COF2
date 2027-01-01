@@ -1,4 +1,4 @@
-import { commands } from "@platform";
+import { commands, ensureBookPacksLoaded } from "@platform";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   APP_OPTIONS_STORAGE_KEY,
@@ -75,6 +75,10 @@ export function useAppOptions() {
         const merged = mergeUnlockedBooks(readStoredUnlockedBooks(), stored);
         if (merged.atlas || merged.compagnon) {
           persistUnlockedBooksToLocalStorage(merged);
+          const toLoad: ExtensionBookId[] = [];
+          if (merged.atlas) toLoad.push("atlas");
+          if (merged.compagnon) toLoad.push("compagnon");
+          void ensureBookPacksLoaded(toLoad).catch(() => {});
         }
         setPersistedUnlockedBooks((prev) => {
           const next = mergeUnlockedBooks(prev, merged);
@@ -98,6 +102,12 @@ export function useAppOptions() {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== BOOK_UNLOCKS_STORAGE_KEY || !event.newValue) return;
       const incoming = parseUnlockedBooks(event.newValue);
+      const toLoad: ExtensionBookId[] = [];
+      if (incoming.atlas) toLoad.push("atlas");
+      if (incoming.compagnon) toLoad.push("compagnon");
+      if (toLoad.length > 0) {
+        void ensureBookPacksLoaded(toLoad).catch(() => {});
+      }
       setPersistedUnlockedBooks((prev) => {
         const next = mergeUnlockedBooks(prev, incoming);
         if (next.atlas === prev.atlas && next.compagnon === prev.compagnon) {

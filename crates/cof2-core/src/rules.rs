@@ -2,8 +2,9 @@ use crate::models::{ProfileFamily, StatCode, WeaponCategory, WeaponModifierRule}
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
+#[cfg(feature = "embed-extensions")]
 use std::sync::OnceLock;
 use thiserror::Error;
 
@@ -778,12 +779,16 @@ pub struct RulesDatabase {
     pub starting_adventurer_kit: Vec<String>,
     pub characteristic_arrays: Vec<CharacteristicArrayStatic>,
     pub family_rules: FamilyRulesTable,
+    pub loaded_books: HashSet<String>,
+    pub book_manifest: BookManifest,
 }
 
+#[cfg(feature = "embed-extensions")]
 static GLOBAL_RULES_DB: OnceLock<Result<RulesDatabase, String>> = OnceLock::new();
 
 impl RulesDatabase {
-    /// Retourne une instance partagée du compendium statique (initialisée une seule fois).
+    /// Retourne une instance partagée du compendium statique complet (initialisée une seule fois).
+    #[cfg(feature = "embed-extensions")]
     pub fn global() -> Result<&'static Self, RuleError> {
         match GLOBAL_RULES_DB.get_or_init(|| Self::load_embedded().map_err(|e| e.to_string())) {
             Ok(db) => Ok(db),
@@ -915,8 +920,22 @@ impl RulesDatabase {
             paths.insert(id.clone(), item.source.clone().unwrap_or_default());
         }
         let mut deities = BTreeMap::new();
-        for (id, item) in &self.deities {
-            deities.insert(id.clone(), item.source.clone());
+        let mut deity_aliases = BTreeMap::new();
+        for id in &self.deities_order {
+            if let Some(item) = self.deities.get(id) {
+                deities.insert(id.clone(), item.source.clone());
+                deity_aliases
+                    .entry(item.id.to_lowercase())
+                    .or_insert_with(|| item.source.clone());
+                deity_aliases
+                    .entry(item.name.to_lowercase())
+                    .or_insert_with(|| item.source.clone());
+                if let Some(ref dp) = item.domain_path_id {
+                    deity_aliases
+                        .entry(dp.to_lowercase())
+                        .or_insert_with(|| item.source.clone());
+                }
+            }
         }
         let mut armors = BTreeMap::new();
         for (id, item) in &self.armors {
@@ -935,23 +954,38 @@ impl RulesDatabase {
             profiles,
             paths,
             deities,
+            deity_aliases,
             armors,
             weapons,
         }
     }
 
-    /// Charge les données statiques embarquées par packs (`src/data/<livre>/...`).
-    pub fn load_embedded() -> Result<Self, RuleError> {
+    /// Charge uniquement le pack de base (`src/data/base/**`) et le manifeste léger d'IDs.
+    pub fn load_embedded_base() -> Result<Self, RuleError> {
         let mut peoples_vec = Vec::new();
-        load_embedded_peoples(&mut peoples_vec)?;
+        parse_opt_sourced_slice(
+            include_str!("../../../src/data/base/peoples.json"),
+            "base",
+            "base/peoples.json",
+            "peuple",
+            &mut peoples_vec,
+            |p: &mut PeopleStatic| (&p.id, &mut p.source),
+        )?;
 
         let mut profiles_vec = Vec::new();
-        load_embedded_profiles(&mut profiles_vec)?;
+        parse_opt_sourced_slice(
+            include_str!("../../../src/data/base/profiles.json"),
+            "base",
+            "base/profiles.json",
+            "profil",
+            &mut profiles_vec,
+            |p: &mut ProfileStatic| (&p.id, &mut p.source),
+        )?;
 
         let equipment = load_embedded_equipment()?;
 
         let mut paths_vec = Vec::new();
-        load_embedded_paths(&mut paths_vec)?;
+        load_embedded_base_paths(&mut paths_vec)?;
 
         let tables: TablesStatic = serde_json::from_str(include_str!(
             "../../../src/data/base/tables.json"
@@ -959,7 +993,17 @@ impl RulesDatabase {
         .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing base/tables.json : {e}")))?;
 
         let mut deities_vec = Vec::new();
-        load_embedded_deities(&mut deities_vec)?;
+        parse_deities_slice(
+            include_str!("../../../src/data/base/deities.json"),
+            "base",
+            "base/deities.json",
+            &mut deities_vec,
+        )?;
+
+        let book_manifest: BookManifest = serde_json::from_str(include_str!(
+            "../../../src/data/book-manifest.json"
+        ))
+        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing book-manifest.json : {e}")))?;
 
         let peoples_order = peoples_vec.iter().map(|p| p.id.clone()).collect();
         let profiles_order = profiles_vec.iter().map(|p| p.id.clone()).collect();
@@ -995,6 +1039,9 @@ impl RulesDatabase {
         let paths = collect_unique(paths_vec, |p| &p.id, "voie")?;
         let deities = collect_unique(deities_vec, |d| &d.id, "divinité")?;
 
+        let mut loaded_books = HashSet::new();
+        loaded_books.insert("base".to_string());
+
         Ok(Self {
             peoples,
             profiles,
@@ -1016,7 +1063,94 @@ impl RulesDatabase {
             starting_adventurer_kit: equipment.starting_adventurer_kit,
             characteristic_arrays: tables.characteristic_arrays,
             family_rules,
+            loaded_books,
+            book_manifest,
         })
+    }
+
+    /// Fusionne dynamiquement un pack d'extension dans la base (idempotent si déjà chargé).
+    pub fn merge_pack(&mut self, book: &str, pack: BookPackPayload) -> Result<(), RuleError> {
+        if self.loaded_books.contains(book) {
+            return Ok(());
+        }
+        merge_opt_sourced_into(
+            pack.peoples,
+            book,
+            "peuple",
+            &mut self.peoples,
+            &mut self.peoples_order,
+            |p| (&p.id, &mut p.source),
+        )?;
+        let had_new_profiles = !pack.profiles.is_empty();
+        merge_opt_sourced_into(
+            pack.profiles,
+            book,
+            "profil",
+            &mut self.profiles,
+            &mut self.profiles_order,
+            |p| (&p.id, &mut p.source),
+        )?;
+        merge_opt_sourced_into(
+            pack.armors,
+            book,
+            "armure",
+            &mut self.armors,
+            &mut self.armors_order,
+            |a| (&a.id, &mut a.source),
+        )?;
+        merge_opt_sourced_into(
+            pack.weapons,
+            book,
+            "arme",
+            &mut self.weapons,
+            &mut self.weapons_order,
+            |w| (&w.id, &mut w.source),
+        )?;
+        for mut path in pack.paths {
+            let id = path.id.clone();
+            validate_and_stamp_opt_source(&mut path.source, book, "voie", &id)?;
+            if self.paths.contains_key(&id) {
+                return Err(RuleError::DatabaseLoad(format!(
+                    "Identifiant dupliqué pour voie : \"{id}\""
+                )));
+            }
+            if path.path_type == Some(PathType::Domain) {
+                if let Some(ref deity_name) = path.deity {
+                    self.deity_domain_paths
+                        .entry(deity_name.to_lowercase())
+                        .or_insert_with(|| id.clone());
+                }
+            }
+            self.paths_order.push(id.clone());
+            self.paths.insert(id, path);
+        }
+        for mut deity in pack.deities {
+            let id = deity.id.clone();
+            validate_and_stamp_source(&mut deity.source, book, "divinité", &id)?;
+            if self.deities.contains_key(&id) {
+                return Err(RuleError::DatabaseLoad(format!(
+                    "Identifiant dupliqué pour divinité : \"{id}\""
+                )));
+            }
+            register_deity_aliases(&mut self.deity_aliases, &deity);
+            self.deities_order.push(id.clone());
+            self.deities.insert(id, deity);
+        }
+        if had_new_profiles {
+            self.path_owner_profile =
+                rebuild_path_owner_profile(&self.profiles_order, &self.profiles);
+        }
+        self.loaded_books.insert(book.to_string());
+        Ok(())
+    }
+
+    /// Charge les données statiques complètes embarquées par packs (`base`, `compagnon`, `atlas`).
+    #[cfg(feature = "embed-extensions")]
+    pub fn load_embedded() -> Result<Self, RuleError> {
+        let mut db = Self::load_embedded_base()?;
+        db.merge_pack("compagnon", load_embedded_compagnon_pack()?)?;
+        db.merge_pack("atlas", load_embedded_atlas_pack()?)?;
+        Ok(db)
     }
 }
 
@@ -1114,8 +1248,84 @@ pub struct BookManifest {
     pub profiles: BTreeMap<String, String>,
     pub paths: BTreeMap<String, String>,
     pub deities: BTreeMap<String, String>,
+    #[serde(default, rename = "deityAliases")]
+    pub deity_aliases: BTreeMap<String, String>,
     pub armors: BTreeMap<String, String>,
     pub weapons: BTreeMap<String, String>,
+}
+
+/// Charge utile d'un pack d'extension injecté dynamiquement via `RulesDatabase::merge_pack`.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct BookPackPayload {
+    pub peoples: Vec<PeopleStatic>,
+    pub profiles: Vec<ProfileStatic>,
+    pub paths: Vec<PathStatic>,
+    pub deities: Vec<DeityStatic>,
+    pub armors: Vec<ArmorStatic>,
+    pub weapons: Vec<WeaponStatic>,
+}
+
+fn register_deity_aliases(aliases: &mut HashMap<String, String>, deity: &DeityStatic) {
+    aliases
+        .entry(deity.id.to_lowercase())
+        .or_insert_with(|| deity.id.clone());
+    aliases
+        .entry(deity.name.to_lowercase())
+        .or_insert_with(|| deity.id.clone());
+    if let Some(ref dp) = deity.domain_path_id {
+        aliases
+            .entry(dp.to_lowercase())
+            .or_insert_with(|| deity.id.clone());
+    }
+}
+
+fn rebuild_path_owner_profile(
+    profiles_order: &[String],
+    profiles: &HashMap<String, ProfileStatic>,
+) -> HashMap<String, String> {
+    let mut owner = HashMap::new();
+    for id in profiles_order {
+        if let Some(p) = profiles.get(id) {
+            for path_id in &p.paths {
+                owner.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+            }
+        }
+    }
+    for id in profiles_order {
+        if let Some(p) = profiles.get(id) {
+            for path_id in &p.optional_paths {
+                owner.entry(path_id.clone()).or_insert_with(|| p.id.clone());
+            }
+        }
+    }
+    owner
+}
+
+fn merge_opt_sourced_into<T>(
+    items: Vec<T>,
+    book: &str,
+    kind: &str,
+    map: &mut HashMap<String, T>,
+    order: &mut Vec<String>,
+    mut extract: impl FnMut(&mut T) -> (&str, &mut Option<String>),
+) -> Result<(), RuleError> {
+    for mut item in items {
+        let id_owned = {
+            let (id, source) = extract(&mut item);
+            let id_str = id.to_string();
+            validate_and_stamp_opt_source(source, book, kind, &id_str)?;
+            id_str
+        };
+        if map.contains_key(&id_owned) {
+            return Err(RuleError::DatabaseLoad(format!(
+                "Identifiant dupliqué pour {kind} : \"{id_owned}\""
+            )));
+        }
+        order.push(id_owned.clone());
+        map.insert(id_owned, item);
+    }
+    Ok(())
 }
 
 fn validate_and_stamp_opt_source(
@@ -1191,44 +1401,6 @@ fn parse_opt_sourced_slice<T: for<'de> Deserialize<'de>>(
     Ok(())
 }
 
-fn load_embedded_peoples(out: &mut Vec<PeopleStatic>) -> Result<(), RuleError> {
-    let packs = [
-        (
-            "base",
-            "base/peoples.json",
-            include_str!("../../../src/data/base/peoples.json"),
-        ),
-        (
-            "compagnon",
-            "compagnon/peoples.json",
-            include_str!("../../../src/data/compagnon/peoples.json"),
-        ),
-    ];
-    for (book, label, raw) in packs {
-        parse_opt_sourced_slice(raw, book, label, "peuple", out, |p| (&p.id, &mut p.source))?;
-    }
-    Ok(())
-}
-
-fn load_embedded_profiles(out: &mut Vec<ProfileStatic>) -> Result<(), RuleError> {
-    let packs = [
-        (
-            "base",
-            "base/profiles.json",
-            include_str!("../../../src/data/base/profiles.json"),
-        ),
-        (
-            "compagnon",
-            "compagnon/profiles.json",
-            include_str!("../../../src/data/compagnon/profiles.json"),
-        ),
-    ];
-    for (book, label, raw) in packs {
-        parse_opt_sourced_slice(raw, book, label, "profil", out, |p| (&p.id, &mut p.source))?;
-    }
-    Ok(())
-}
-
 fn load_embedded_equipment() -> Result<EquipmentStatic, RuleError> {
     let mut equipment: EquipmentStatic = serde_json::from_str(include_str!(
         "../../../src/data/base/equipment.json"
@@ -1243,90 +1415,138 @@ fn load_embedded_equipment() -> Result<EquipmentStatic, RuleError> {
     Ok(equipment)
 }
 
-fn load_embedded_paths(out: &mut Vec<PathStatic>) -> Result<(), RuleError> {
+fn load_embedded_base_paths(out: &mut Vec<PathStatic>) -> Result<(), RuleError> {
     let packs = [
         (
-            "base",
             "base/paths/racial.json",
             include_str!("../../../src/data/base/paths/racial.json"),
         ),
         (
-            "base",
             "base/paths/profile.json",
             include_str!("../../../src/data/base/paths/profile.json"),
         ),
         (
-            "base",
             "base/paths/prestige.json",
             include_str!("../../../src/data/base/paths/prestige.json"),
         ),
         (
-            "base",
             "base/paths/mage.json",
             include_str!("../../../src/data/base/paths/mage.json"),
         ),
-        (
-            "compagnon",
-            "compagnon/paths/racial.json",
-            include_str!("../../../src/data/compagnon/paths/racial.json"),
-        ),
-        (
-            "compagnon",
-            "compagnon/paths/profile.json",
-            include_str!("../../../src/data/compagnon/paths/profile.json"),
-        ),
-        (
-            "compagnon",
-            "compagnon/paths/prestige.json",
-            include_str!("../../../src/data/compagnon/paths/prestige.json"),
-        ),
-        (
-            "compagnon",
-            "compagnon/paths/domain.json",
-            include_str!("../../../src/data/compagnon/paths/domain.json"),
-        ),
-        (
-            "atlas",
-            "atlas/paths/profile.json",
-            include_str!("../../../src/data/atlas/paths/profile.json"),
-        ),
-        (
-            "atlas",
-            "atlas/paths/historical_geo.json",
-            include_str!("../../../src/data/atlas/paths/historical_geo.json"),
-        ),
-        (
-            "atlas",
-            "atlas/paths/historical_pro.json",
-            include_str!("../../../src/data/atlas/paths/historical_pro.json"),
-        ),
     ];
-    for (book, label, raw) in packs {
-        parse_opt_sourced_slice(raw, book, label, "voie", out, |p| (&p.id, &mut p.source))?;
+    for (label, raw) in packs {
+        parse_opt_sourced_slice(raw, "base", label, "voie", out, |p| (&p.id, &mut p.source))?;
     }
     Ok(())
 }
 
-fn load_embedded_deities(out: &mut Vec<DeityStatic>) -> Result<(), RuleError> {
-    let packs = [
-        (
-            "base",
-            "base/deities.json",
-            include_str!("../../../src/data/base/deities.json"),
-        ),
-        (
-            "atlas",
-            "atlas/deities.json",
-            include_str!("../../../src/data/atlas/deities.json"),
-        ),
-    ];
-    for (book, label, raw) in packs {
-        let mut items: Vec<DeityStatic> = serde_json::from_str(raw)
-            .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing {label} : {e}")))?;
-        for item in &mut items {
-            validate_and_stamp_source(&mut item.source, book, "divinité", &item.id)?;
-        }
-        out.extend(items);
+fn parse_deities_slice(
+    raw: &str,
+    book: &str,
+    label: &str,
+    out: &mut Vec<DeityStatic>,
+) -> Result<(), RuleError> {
+    let mut items: Vec<DeityStatic> = serde_json::from_str(raw)
+        .map_err(|e| RuleError::DatabaseLoad(format!("Erreur parsing {label} : {e}")))?;
+    for item in &mut items {
+        validate_and_stamp_source(&mut item.source, book, "divinité", &item.id)?;
     }
+    out.extend(items);
     Ok(())
+}
+
+#[cfg(feature = "embed-extensions")]
+fn load_embedded_compagnon_pack() -> Result<BookPackPayload, RuleError> {
+    let mut peoples = Vec::new();
+    parse_opt_sourced_slice(
+        include_str!("../../../src/data/compagnon/peoples.json"),
+        "compagnon",
+        "compagnon/peoples.json",
+        "peuple",
+        &mut peoples,
+        |p: &mut PeopleStatic| (&p.id, &mut p.source),
+    )?;
+    let mut profiles = Vec::new();
+    parse_opt_sourced_slice(
+        include_str!("../../../src/data/compagnon/profiles.json"),
+        "compagnon",
+        "compagnon/profiles.json",
+        "profil",
+        &mut profiles,
+        |p: &mut ProfileStatic| (&p.id, &mut p.source),
+    )?;
+    let mut paths = Vec::new();
+    for (label, raw) in [
+        (
+            "compagnon/paths/racial.json",
+            include_str!("../../../src/data/compagnon/paths/racial.json"),
+        ),
+        (
+            "compagnon/paths/profile.json",
+            include_str!("../../../src/data/compagnon/paths/profile.json"),
+        ),
+        (
+            "compagnon/paths/prestige.json",
+            include_str!("../../../src/data/compagnon/paths/prestige.json"),
+        ),
+        (
+            "compagnon/paths/domain.json",
+            include_str!("../../../src/data/compagnon/paths/domain.json"),
+        ),
+    ] {
+        parse_opt_sourced_slice(
+            raw,
+            "compagnon",
+            label,
+            "voie",
+            &mut paths,
+            |p: &mut PathStatic| (&p.id, &mut p.source),
+        )?;
+    }
+    Ok(BookPackPayload {
+        peoples,
+        profiles,
+        paths,
+        ..Default::default()
+    })
+}
+
+#[cfg(feature = "embed-extensions")]
+fn load_embedded_atlas_pack() -> Result<BookPackPayload, RuleError> {
+    let mut deities = Vec::new();
+    parse_deities_slice(
+        include_str!("../../../src/data/atlas/deities.json"),
+        "atlas",
+        "atlas/deities.json",
+        &mut deities,
+    )?;
+    let mut paths = Vec::new();
+    for (label, raw) in [
+        (
+            "atlas/paths/profile.json",
+            include_str!("../../../src/data/atlas/paths/profile.json"),
+        ),
+        (
+            "atlas/paths/historical_geo.json",
+            include_str!("../../../src/data/atlas/paths/historical_geo.json"),
+        ),
+        (
+            "atlas/paths/historical_pro.json",
+            include_str!("../../../src/data/atlas/paths/historical_pro.json"),
+        ),
+    ] {
+        parse_opt_sourced_slice(
+            raw,
+            "atlas",
+            label,
+            "voie",
+            &mut paths,
+            |p: &mut PathStatic| (&p.id, &mut p.source),
+        )?;
+    }
+    Ok(BookPackPayload {
+        paths,
+        deities,
+        ..Default::default()
+    })
 }

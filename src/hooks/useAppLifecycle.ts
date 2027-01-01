@@ -1,5 +1,15 @@
-import { commands, subscribeMenuActions } from "@platform";
+import {
+  commands,
+  ensureBookPacksLoaded,
+  subscribeMenuActions,
+} from "@platform";
 import { useEffect, useRef, useState } from "react";
+import {
+  BOOK_UNLOCKS_STORAGE_KEY,
+  type ExtensionBookId,
+  parseUnlockedBooks,
+} from "../config/sourceBooks";
+import { detectRequiredBooksFromRawJson } from "../engine/compendium/manifest";
 import type { CharacterSheet } from "../types/cof2";
 
 const STORAGE_KEY = "cof2_active_character";
@@ -95,6 +105,28 @@ export function useAppLifecycle({
       let shouldClearCorrupted = false;
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
+        const booksToLoad = new Set<ExtensionBookId>();
+        if (
+          import.meta.env.DEV &&
+          import.meta.env.VITE_DEV_UNLOCK_BOOKS === "true"
+        ) {
+          booksToLoad.add("atlas");
+          booksToLoad.add("compagnon");
+        } else {
+          const unlocked = parseUnlockedBooks(
+            localStorage.getItem(BOOK_UNLOCKS_STORAGE_KEY),
+          );
+          if (unlocked.atlas) booksToLoad.add("atlas");
+          if (unlocked.compagnon) booksToLoad.add("compagnon");
+        }
+        if (saved) {
+          for (const req of detectRequiredBooksFromRawJson(saved)) {
+            booksToLoad.add(req);
+          }
+        }
+        if (booksToLoad.size > 0) {
+          await ensureBookPacksLoaded(Array.from(booksToLoad));
+        }
         if (saved) {
           const res = await commands.validateCharacter(saved);
           if (res.status === "ok" && !res.data.isFatal) {

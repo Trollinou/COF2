@@ -6,6 +6,7 @@ import {
   getPathConflictReason,
   getProfileById,
   getProfileHpPerLevel,
+  useCompendiumVersion,
 } from "../../engine/compendium";
 import type { CharacterSheet, ProfileData } from "../../types/cof2";
 import { getAvailableHybridPathsForProfile } from "./levelUpHelpers";
@@ -137,10 +138,11 @@ export function useLevelUpContext({
     };
   }, [character, isOpen, newlyAcquired]);
 
-  const prestigePathId = useMemo(
-    () => modalPathIds.find((pid) => getPathById(pid)?.type === "prestige"),
-    [modalPathIds],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const prestigePathId = useMemo(() => {
+    void compendiumVersion;
+    return modalPathIds.find((pid) => getPathById(pid)?.type === "prestige");
+  }, [modalPathIds, compendiumVersion]);
 
   const toggleExpand = useCallback((pathId: string) => {
     setExpandedPaths((prev) => ({ ...prev, [pathId]: !prev[pathId] }));

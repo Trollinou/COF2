@@ -1,3 +1,4 @@
+import type { ExtensionBookId } from "../../bindings";
 import type {
   ActionRank,
   AdventurerGearItem,
@@ -12,6 +13,7 @@ import type {
   StatCode,
   WeaponItem,
 } from "../../types/cof2";
+import type { CompendiumBookPack } from "./packs/types";
 
 import baseDeitiesData from "../../data/base/deities.json";
 import baseEquipmentData from "../../data/base/equipment.json";
@@ -22,18 +24,6 @@ import basePathsRacialData from "../../data/base/paths/racial.json";
 import basePeoplesData from "../../data/base/peoples.json";
 import baseProfilesData from "../../data/base/profiles.json";
 import baseTablesData from "../../data/base/tables.json";
-
-import compagnonPathsDomainData from "../../data/compagnon/paths/domain.json";
-import compagnonPathsPrestigeData from "../../data/compagnon/paths/prestige.json";
-import compagnonPathsProfileData from "../../data/compagnon/paths/profile.json";
-import compagnonPathsRacialData from "../../data/compagnon/paths/racial.json";
-import compagnonPeoplesData from "../../data/compagnon/peoples.json";
-import compagnonProfilesData from "../../data/compagnon/profiles.json";
-
-import atlasDeitiesData from "../../data/atlas/deities.json";
-import atlasPathsHistoricalGeoData from "../../data/atlas/paths/historical_geo.json";
-import atlasPathsHistoricalProData from "../../data/atlas/paths/historical_pro.json";
-import atlasPathsProfileData from "../../data/atlas/paths/profile.json";
 
 function stampBookSource<T extends { id: string; source?: BookSource }>(
   items: readonly T[],
@@ -70,12 +60,10 @@ const compareNamesFr = (a: { name: string }, b: { name: string }): number =>
 
 export const PEOPLES: PeopleData[] = [
   ...stampBookSource(basePeoplesData as PeopleData[], "base"),
-  ...stampBookSource(compagnonPeoplesData as PeopleData[], "compagnon"),
 ].sort(compareNamesFr);
 
 export const PROFILES: ProfileData[] = [
   ...stampBookSource(baseProfilesData as ProfileData[], "base"),
-  ...stampBookSource(compagnonProfilesData as ProfileData[], "compagnon"),
 ].sort(compareNamesFr);
 
 export const PATHS: PathData[] = [
@@ -83,13 +71,6 @@ export const PATHS: PathData[] = [
   ...stampBookSource(basePathsProfileData as PathData[], "base"),
   ...stampBookSource(basePathsPrestigeData as PathData[], "base"),
   ...stampBookSource(basePathsMageData as PathData[], "base"),
-  ...stampBookSource(compagnonPathsRacialData as PathData[], "compagnon"),
-  ...stampBookSource(compagnonPathsProfileData as PathData[], "compagnon"),
-  ...stampBookSource(compagnonPathsPrestigeData as PathData[], "compagnon"),
-  ...stampBookSource(compagnonPathsDomainData as PathData[], "compagnon"),
-  ...stampBookSource(atlasPathsProfileData as PathData[], "atlas"),
-  ...stampBookSource(atlasPathsHistoricalGeoData as PathData[], "atlas"),
-  ...stampBookSource(atlasPathsHistoricalProData as PathData[], "atlas"),
 ];
 
 export const ARMORS = stampedBaseArmors;
@@ -146,8 +127,121 @@ export function getWeaponById(id: string): WeaponItem | undefined {
 
 export const DEITIES: DeityData[] = [
   ...stampBookSource(baseDeitiesData as DeityData[], "base"),
-  ...stampBookSource(atlasDeitiesData as DeityData[], "atlas"),
 ];
+
+const loadedBooks = new Set<BookSource>(["base"]);
+const refreshListeners = new Set<() => void>();
+const subscribers = new Set<() => void>();
+let compendiumVersion = 0;
+
+export function registerCompendiumRefreshListener(listener: () => void): void {
+  refreshListeners.add(listener);
+}
+
+export function subscribeCompendium(listener: () => void): () => void {
+  subscribers.add(listener);
+  return () => {
+    subscribers.delete(listener);
+  };
+}
+
+export function getCompendiumVersion(): number {
+  return compendiumVersion;
+}
+
+export function isCompendiumBookLoaded(book: BookSource): boolean {
+  return loadedBooks.has(book);
+}
+
+export function mergeCompendiumPack(
+  book: ExtensionBookId,
+  pack: CompendiumBookPack,
+): boolean {
+  if (loadedBooks.has(book)) return false;
+
+  if (pack.peoples && pack.peoples.length > 0) {
+    const stamped = stampBookSource(pack.peoples, book);
+    for (const item of stamped) {
+      if (!PEOPLES_MAP.has(item.id)) {
+        PEOPLES.push(item);
+        PEOPLES_MAP.set(item.id, item);
+      }
+    }
+    PEOPLES.sort(compareNamesFr);
+  }
+
+  if (pack.profiles && pack.profiles.length > 0) {
+    const stamped = stampBookSource(pack.profiles, book);
+    for (const item of stamped) {
+      if (!PROFILES_MAP.has(item.id)) {
+        PROFILES.push(item);
+        PROFILES_MAP.set(item.id, item);
+      }
+    }
+    PROFILES.sort(compareNamesFr);
+  }
+
+  if (pack.paths && pack.paths.length > 0) {
+    const stamped = stampBookSource(pack.paths, book);
+    for (const item of stamped) {
+      if (!PATHS_MAP.has(item.id)) {
+        PATHS.push(item);
+        PATHS_MAP.set(item.id, item);
+        PATH_RANKS_MAP.set(
+          item.id,
+          new Map(item.ranks.map((r) => [r.rank, r])),
+        );
+        if (item.type === "domain") {
+          DOMAIN_PATHS.push(item);
+        }
+      }
+    }
+  }
+
+  if (pack.deities && pack.deities.length > 0) {
+    const stamped = stampBookSource(pack.deities, book);
+    for (const item of stamped) {
+      const nameKey = item.name.toLowerCase();
+      if (!DEITIES_MAP.has(nameKey)) {
+        DEITIES.push(item);
+        DEITIES_MAP.set(nameKey, item);
+        if (item.domainPathId) {
+          DOMAIN_PATHS_MAP.set(item.domainPathId, item);
+        }
+      }
+    }
+  }
+
+  if (pack.armors && pack.armors.length > 0) {
+    const stamped = stampBookSource(pack.armors, book);
+    for (const item of stamped) {
+      if (!ARMORS_MAP.has(item.id)) {
+        ARMORS.push(item);
+        ARMORS_MAP.set(item.id, item);
+      }
+    }
+  }
+
+  if (pack.weapons && pack.weapons.length > 0) {
+    const stamped = stampBookSource(pack.weapons, book);
+    for (const item of stamped) {
+      if (!WEAPONS_MAP.has(item.id)) {
+        WEAPONS.push(item);
+        WEAPONS_MAP.set(item.id, item);
+      }
+    }
+  }
+
+  loadedBooks.add(book);
+  for (const refresh of refreshListeners) {
+    refresh();
+  }
+  compendiumVersion += 1;
+  for (const notify of subscribers) {
+    notify();
+  }
+  return true;
+}
 
 export const DEITIES_MAP = new Map<string, DeityData>(
   DEITIES.map((d) => [d.name.toLowerCase(), d]),

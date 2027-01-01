@@ -8,6 +8,7 @@ import {
   getPeopleById,
   getProfileById,
   getWeaponById,
+  useCompendiumVersion,
 } from "../engine/compendium";
 import { computeSheetAsync } from "../engine/rustBridge";
 import type { CharacterSheet, ProfileFamily, StatCode } from "../types/cof2";
@@ -154,28 +155,35 @@ export function useWizardState(
     setProfileStatFilters([]);
   }, []);
 
-  const enabledPeoples = useMemo(
-    () =>
-      PEOPLES.filter(
-        (p) =>
-          isBookSourceEnabled(p.source, appOptions.compagnonRules.peoples) ||
-          p.id === character.peopleId,
-      ),
-    [appOptions.compagnonRules.peoples, character.peopleId],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const enabledPeoples = useMemo(() => {
+    void compendiumVersion;
+    return PEOPLES.filter(
+      (p) =>
+        isBookSourceEnabled(p.source, appOptions.compagnonRules.peoples) ||
+        p.id === character.peopleId,
+    );
+  }, [
+    appOptions.compagnonRules.peoples,
+    character.peopleId,
+    compendiumVersion,
+  ]);
   const filteredPeoples = useMemo(
     () => filterPeoplesList(enabledPeoples, peopleSearch, peopleStatFilters),
     [enabledPeoples, peopleSearch, peopleStatFilters],
   );
-  const enabledProfiles = useMemo(
-    () =>
-      PROFILES.filter(
-        (p) =>
-          isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
-          p.id === character.profileId,
-      ),
-    [appOptions.compagnonRules.profiles, character.profileId],
-  );
+  const enabledProfiles = useMemo(() => {
+    void compendiumVersion;
+    return PROFILES.filter(
+      (p) =>
+        isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
+        p.id === character.profileId,
+    );
+  }, [
+    appOptions.compagnonRules.profiles,
+    character.profileId,
+    compendiumVersion,
+  ]);
   const filteredProfiles = useMemo(
     () =>
       filterProfilesList(
@@ -186,29 +194,29 @@ export function useWizardState(
       ),
     [enabledProfiles, profileFamilyFilter, profileSearch, profileStatFilters],
   );
-  const availableHybridProfiles = useMemo(
-    () =>
-      PROFILES.filter(
-        (p) =>
-          p.id !== character.profileId &&
-          (isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
-            p.id === character.secondaryProfileId),
-      ),
-    [
-      appOptions.compagnonRules.profiles,
-      character.profileId,
-      character.secondaryProfileId,
-    ],
-  );
+  const availableHybridProfiles = useMemo(() => {
+    void compendiumVersion;
+    return PROFILES.filter(
+      (p) =>
+        p.id !== character.profileId &&
+        (isBookSourceEnabled(p.source, appOptions.compagnonRules.profiles) ||
+          p.id === character.secondaryProfileId),
+    );
+  }, [
+    appOptions.compagnonRules.profiles,
+    character.profileId,
+    character.secondaryProfileId,
+    compendiumVersion,
+  ]);
 
-  const selectedPeople = useMemo(
-    () => getPeopleById(character.peopleId),
-    [character.peopleId],
-  );
-  const selectedProfile = useMemo(
-    () => getProfileById(character.profileId),
-    [character.profileId],
-  );
+  const selectedPeople = useMemo(() => {
+    void compendiumVersion;
+    return getPeopleById(character.peopleId);
+  }, [character.peopleId, compendiumVersion]);
+  const selectedProfile = useMemo(() => {
+    void compendiumVersion;
+    return getProfileById(character.profileId);
+  }, [character.profileId, compendiumVersion]);
   const computed = useComputedSheet(character, undefined, true, true);
 
   const { maxUnlockedStep, currentStepValidation } = useWizardValidation({

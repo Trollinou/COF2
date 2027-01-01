@@ -251,6 +251,55 @@ mod tests {
         assert!(parsed.get("portrait").is_none());
     }
 
+    #[test]
+    fn register_book_pack_merges_atlas_idempotently() {
+        let initial: Value = serde_json::from_str(&crate::books::get_loaded_books_json())
+            .expect("valid loaded books");
+        assert_eq!(initial["status"], "ok");
+        let books_arr = initial["data"].as_array().expect("array of books");
+        assert!(books_arr.iter().any(|b| b == "base"));
+
+        let atlas_pack = serde_json::json!({
+            "deities": serde_json::from_str::<Value>(include_str!("../../../src/data/atlas/deities.json")).expect("atlas deities"),
+            "paths": serde_json::from_str::<Value>(include_str!("../../../src/data/atlas/paths/profile.json")).expect("atlas paths"),
+        });
+        let pack_str = serde_json::to_string(&atlas_pack).expect("serialize pack");
+
+        let reg1: Value = serde_json::from_str(&crate::books::register_book_pack_json(
+            "\"atlas\"",
+            &pack_str,
+        ))
+        .expect("valid register response");
+        assert_eq!(reg1["status"], "ok");
+
+        let reg2: Value = serde_json::from_str(&crate::books::register_book_pack_json(
+            "\"atlas\"",
+            &pack_str,
+        ))
+        .expect("valid idempotent register response");
+        assert_eq!(reg2["status"], "ok");
+
+        let after: Value = serde_json::from_str(&crate::books::get_loaded_books_json())
+            .expect("valid loaded books");
+        let after_arr = after["data"].as_array().expect("array of books");
+        assert!(after_arr.iter().any(|b| b == "atlas"));
+
+        let default_res: Value =
+            serde_json::from_str(&crate::wizard::create_default_character_json())
+                .expect("default char");
+        let mut record = default_res["data"].clone();
+        record["deity"] = Value::String("Abalath".to_string());
+        let computed: Value = serde_json::from_str(&crate::progression::compute_character_json(
+            &record.to_string(),
+        ))
+        .expect("compute sheet");
+        assert_eq!(computed["status"], "ok");
+        assert_eq!(
+            computed["data"]["requiredBooks"],
+            serde_json::json!(["atlas"])
+        );
+    }
+
     fn encode_base64(input: &[u8]) -> String {
         const TABLE: &[u8; 64] =
             b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

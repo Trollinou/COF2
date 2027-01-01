@@ -337,13 +337,7 @@ pub fn verify_book_challenge(
     }
 }
 
-fn mark_path_source(
-    path_id: &str,
-    rules: &RulesDatabase,
-    needs_atlas: &mut bool,
-    needs_compagnon: &mut bool,
-) {
-    let source = rules.paths.get(path_id).and_then(|p| p.source.as_deref());
+fn mark_source_str(source: Option<&str>, needs_atlas: &mut bool, needs_compagnon: &mut bool) {
     match source {
         Some("atlas") => *needs_atlas = true,
         Some("compagnon") => *needs_compagnon = true,
@@ -351,7 +345,98 @@ fn mark_path_source(
     }
 }
 
+fn mark_path_source(
+    path_id: &str,
+    rules: &RulesDatabase,
+    needs_atlas: &mut bool,
+    needs_compagnon: &mut bool,
+) {
+    let source = rules
+        .paths
+        .get(path_id)
+        .and_then(|p| p.source.as_deref())
+        .or_else(|| rules.book_manifest.paths.get(path_id).map(String::as_str));
+    mark_source_str(source, needs_atlas, needs_compagnon);
+}
+
+fn deity_source<'a>(query: &str, rules: &'a RulesDatabase) -> Option<&'a str> {
+    if let Some(d) = rules.find_deity(query) {
+        return Some(d.source.as_str());
+    }
+    let lower = query.trim().to_lowercase();
+    if lower.is_empty() {
+        return None;
+    }
+    rules
+        .book_manifest
+        .deity_aliases
+        .get(&lower)
+        .map(String::as_str)
+}
+
+fn people_source<'a>(id: &str, rules: &'a RulesDatabase) -> Option<&'a str> {
+    rules
+        .peoples
+        .get(id)
+        .and_then(|p| p.source.as_deref())
+        .or_else(|| rules.book_manifest.peoples.get(id).map(String::as_str))
+}
+
+fn profile_source<'a>(id: &str, rules: &'a RulesDatabase) -> Option<&'a str> {
+    rules
+        .profiles
+        .get(id)
+        .and_then(|p| p.source.as_deref())
+        .or_else(|| rules.book_manifest.profiles.get(id).map(String::as_str))
+}
+
+fn mark_equipment_sources(
+    record: &CharacterRecord,
+    rules: &RulesDatabase,
+    needs_atlas: &mut bool,
+    needs_compagnon: &mut bool,
+) {
+    if let Some(armor_id) = record.equipped_armor_id.as_deref() {
+        let src = rules
+            .armors
+            .get(armor_id)
+            .and_then(|a| a.source.as_deref())
+            .or_else(|| rules.book_manifest.armors.get(armor_id).map(String::as_str));
+        mark_source_str(src, needs_atlas, needs_compagnon);
+    }
+    if let Some(shield_id) = record.equipped_shield_id.as_deref() {
+        let src = rules
+            .armors
+            .get(shield_id)
+            .and_then(|a| a.source.as_deref())
+            .or_else(|| {
+                rules
+                    .book_manifest
+                    .armors
+                    .get(shield_id)
+                    .map(String::as_str)
+            });
+        mark_source_str(src, needs_atlas, needs_compagnon);
+    }
+    for weapon in &record.weapons {
+        let src = rules
+            .weapons
+            .get(&weapon.weapon_ref_id)
+            .and_then(|w| w.source.as_deref())
+            .or_else(|| {
+                rules
+                    .book_manifest
+                    .weapons
+                    .get(&weapon.weapon_ref_id)
+                    .map(String::as_str)
+            });
+        mark_source_str(src, needs_atlas, needs_compagnon);
+    }
+}
+
 /// Détecte les ouvrages payants requis par une fiche de personnage (ordre canonique : Atlas, Compagnon).
+/// Consulte d'abord les packs chargés dans `rules`, puis se replie sur `rules.book_manifest`
+/// afin de fonctionner même lorsque seul le livre de base est chargé (Web WASM).
 pub fn detect_required_books(
     record: &CharacterRecord,
     rules: &RulesDatabase,
@@ -362,29 +447,36 @@ pub fn detect_required_books(
         || record
             .magic_rules
             .as_ref()
-            .is_some_and(|mr| mr.setting != crate::models::MagicSetting::Classic)
-        || record
-            .deity
-            .as_deref()
-            .and_then(|d| rules.find_deity(d))
-            .is_some_and(|d| d.source == "atlas");
+            .is_some_and(|mr| mr.setting != crate::models::MagicSetting::Classic);
+    let mut needs_compagnon = false;
 
-    let mut needs_compagnon = rules
-        .peoples
-        .get(&record.people_id)
-        .and_then(|p| p.source.as_deref())
-        == Some("compagnon")
-        || rules
-            .profiles
-            .get(&record.profile_id)
-            .and_then(|p| p.source.as_deref())
-            == Some("compagnon")
-        || record
-            .secondary_profile_id
-            .as_deref()
-            .and_then(|id| rules.profiles.get(id))
-            .and_then(|p| p.source.as_deref())
-            == Some("compagnon");
+    if let Some(deity) = record.deity.as_deref() {
+        mark_source_str(
+            deity_source(deity, rules),
+            &mut needs_atlas,
+            &mut needs_compagnon,
+        );
+    }
+
+    mark_source_str(
+        people_source(&record.people_id, rules),
+        &mut needs_atlas,
+        &mut needs_compagnon,
+    );
+    mark_source_str(
+        profile_source(&record.profile_id, rules),
+        &mut needs_atlas,
+        &mut needs_compagnon,
+    );
+    if let Some(sec_id) = record.secondary_profile_id.as_deref() {
+        mark_source_str(
+            profile_source(sec_id, rules),
+            &mut needs_atlas,
+            &mut needs_compagnon,
+        );
+    }
+
+    mark_equipment_sources(record, rules, &mut needs_atlas, &mut needs_compagnon);
 
     for path_id in &record.selected_path_ids {
         mark_path_source(path_id, rules, &mut needs_atlas, &mut needs_compagnon);

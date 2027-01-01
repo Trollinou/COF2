@@ -6,6 +6,7 @@ export interface BookManifest {
   profiles: Record<string, string>;
   paths: Record<string, string>;
   deities: Record<string, string>;
+  deityAliases: Record<string, string>;
   armors: Record<string, string>;
   weapons: Record<string, string>;
 }

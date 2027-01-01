@@ -1,12 +1,23 @@
 import type { PathData } from "../../types/cof2";
-import { PATHS, getPathById } from "./data";
+import { PATHS, getPathById, registerCompendiumRefreshListener } from "./data";
 
-export const HISTORICAL_GEO_PATHS: PathData[] = PATHS.filter(
-  (p) => p.type === "historical_geo",
-);
-export const HISTORICAL_PRO_PATHS: PathData[] = PATHS.filter(
-  (p) => p.type === "historical_pro",
-);
+export const HISTORICAL_GEO_PATHS: PathData[] = [];
+export const HISTORICAL_PRO_PATHS: PathData[] = [];
+
+function refreshHistoricalDerivedPaths(): void {
+  HISTORICAL_GEO_PATHS.length = 0;
+  HISTORICAL_PRO_PATHS.length = 0;
+  for (const path of PATHS) {
+    if (path.type === "historical_geo") {
+      HISTORICAL_GEO_PATHS.push(path);
+    } else if (path.type === "historical_pro") {
+      HISTORICAL_PRO_PATHS.push(path);
+    }
+  }
+}
+
+refreshHistoricalDerivedPaths();
+registerCompendiumRefreshListener(refreshHistoricalDerivedPaths);
 
 export function isHistoricalGeoPath(pathOrId: PathData | string): boolean {
   const path = typeof pathOrId === "string" ? getPathById(pathOrId) : pathOrId;

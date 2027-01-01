@@ -1,9 +1,20 @@
 import { listen } from "@tauri-apps/api/event";
-import { commands } from "../bindings";
+import { type ExtensionBookId, commands } from "../bindings";
+import { mergeCompendiumPack } from "../engine/compendium/data";
+import { ATLAS_PACK } from "../engine/compendium/packs/atlas";
+import { COMPAGNON_PACK } from "../engine/compendium/packs/compagnon";
 import type { MenuActionType, PlatformAdapter } from "./types";
+
+// Sur Desktop (et dans Vitest), tous les packs restent embarqués hors-ligne dès le démarrage.
+mergeCompendiumPack("compagnon", COMPAGNON_PACK);
+mergeCompendiumPack("atlas", ATLAS_PACK);
 
 export const isDesktop = true;
 export { commands };
+
+export async function ensureBookPacksLoaded(
+  _books: readonly ExtensionBookId[],
+): Promise<void> {}
 
 /**
  * S'abonne aux événements de la barre de menus native Tauri.
@@ -39,5 +50,6 @@ export function subscribeMenuActions(
 export const platform: PlatformAdapter = {
   isDesktop,
   commands,
+  ensureBookPacksLoaded,
   subscribeMenuActions,
 };

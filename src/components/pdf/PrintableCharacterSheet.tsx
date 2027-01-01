@@ -15,6 +15,7 @@ import {
   isRacialReplacementPath,
   getReplacedRacialPath,
   getRacialPathId,
+  useCompendiumVersion,
 } from "../../engine/compendium";
 import { useComputedSheet } from "../../hooks/useComputedSheet";
 import { AlertTriangle, Printer } from "lucide-react";
@@ -130,37 +131,38 @@ export const PrintableCharacterSheet: React.FC<
       cancelAnimationFrame(raf2);
     };
   }, [autoPrint, stats]);
-  const people = useMemo(
-    () => getPeopleById(character.peopleId),
-    [character.peopleId],
-  );
-  const profile = useMemo(
-    () => getProfileById(character.profileId),
-    [character.profileId],
-  );
+  const compendiumVersion = useCompendiumVersion();
+  const people = useMemo(() => {
+    void compendiumVersion;
+    return getPeopleById(character.peopleId);
+  }, [character.peopleId, compendiumVersion]);
+  const profile = useMemo(() => {
+    void compendiumVersion;
+    return getProfileById(character.profileId);
+  }, [character.profileId, compendiumVersion]);
   const secondaryProfile = useMemo(() => {
+    void compendiumVersion;
     return character.isHybrid && character.secondaryProfileId
       ? getProfileById(character.secondaryProfileId)
       : null;
-  }, [character.isHybrid, character.secondaryProfileId]);
+  }, [character.isHybrid, character.secondaryProfileId, compendiumVersion]);
 
-  const armor = useMemo(
-    () =>
-      character.equippedArmorId
-        ? getArmorById(character.equippedArmorId)
-        : null,
-    [character.equippedArmorId],
-  );
-  const shield = useMemo(
-    () =>
-      character.equippedShieldId
-        ? getArmorById(character.equippedShieldId)
-        : null,
-    [character.equippedShieldId],
-  );
+  const armor = useMemo(() => {
+    void compendiumVersion;
+    return character.equippedArmorId
+      ? getArmorById(character.equippedArmorId)
+      : null;
+  }, [character.equippedArmorId, compendiumVersion]);
+  const shield = useMemo(() => {
+    void compendiumVersion;
+    return character.equippedShieldId
+      ? getArmorById(character.equippedShieldId)
+      : null;
+  }, [character.equippedShieldId, compendiumVersion]);
 
   // Determine racial / domain path for Page 1.
   const racialPath = useMemo(() => {
+    void compendiumVersion;
     const replacementId = character.selectedPathIds?.find((id) =>
       isRacialReplacementPath(id),
     );
@@ -178,17 +180,18 @@ export const PrintableCharacterSheet: React.FC<
     }
     const defaultRacialId = getRacialPathId(character.peopleId);
     return getPathById(defaultRacialId);
-  }, [character.selectedPathIds, character.peopleId]);
+  }, [character.selectedPathIds, character.peopleId, compendiumVersion]);
 
-  const replacedRacial = useMemo(
-    () => getReplacedRacialPath(character),
-    [
-      character.peopleId,
-      character.selectedPathIds,
-      character.acquiredAbilities,
-      character,
-    ],
-  );
+  const replacedRacial = useMemo(() => {
+    void compendiumVersion;
+    return getReplacedRacialPath(character);
+  }, [
+    character.peopleId,
+    character.selectedPathIds,
+    character.acquiredAbilities,
+    character,
+    compendiumVersion,
+  ]);
 
   // Determine ONLY the non-racial paths actually learned/chosen by the character for Page 2.
   const learnedPaths = useMemo(

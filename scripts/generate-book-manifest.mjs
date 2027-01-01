@@ -44,6 +44,7 @@ export function buildBookManifest(dataDir = DEFAULT_DATA_DIR) {
   const deities = {};
   const armors = {};
   const weapons = {};
+  const deityAliases = {};
 
   for (const book of BOOKS) {
     const bookDir = path.join(dataDir, book);
@@ -70,6 +71,25 @@ export function buildBookManifest(dataDir = DEFAULT_DATA_DIR) {
     if (Array.isArray(deitiesData)) {
       for (const item of deitiesData) {
         recordEntry(deities, item.id, book, item.source, "deity", deitiesFile);
+        const idAlias = item.id.toLowerCase();
+        if (!Object.hasOwn(deityAliases, idAlias)) {
+          deityAliases[idAlias] = book;
+        }
+        if (typeof item.name === "string" && item.name.trim() !== "") {
+          const nameAlias = item.name.toLowerCase();
+          if (!Object.hasOwn(deityAliases, nameAlias)) {
+            deityAliases[nameAlias] = book;
+          }
+        }
+        if (
+          typeof item.domainPathId === "string" &&
+          item.domainPathId.trim() !== ""
+        ) {
+          const dpAlias = item.domainPathId.toLowerCase();
+          if (!Object.hasOwn(deityAliases, dpAlias)) {
+            deityAliases[dpAlias] = book;
+          }
+        }
       }
     }
 
@@ -119,6 +139,7 @@ export function buildBookManifest(dataDir = DEFAULT_DATA_DIR) {
     profiles: sortObjectKeys(profiles),
     paths: sortObjectKeys(paths),
     deities: sortObjectKeys(deities),
+    deityAliases: sortObjectKeys(deityAliases),
     armors: sortObjectKeys(armors),
     weapons: sortObjectKeys(weapons),
   };

@@ -1,5 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import type { AppOptions } from "../config/sourceBooks";
+import { subscribeCompendium } from "../engine/compendium/data";
+import { useCompendiumVersion } from "../engine/compendium/useCompendiumVersion";
 import { computeSheetAsync } from "../engine/rustBridge";
 import type {
   CharacterSheet,
@@ -10,6 +12,11 @@ import type {
 const MAX_COMPUTED_CACHE = 8;
 const computedSheetCache = new Map<string, ComputedCharacterStats>();
 const inFlightComputations = new Map<string, Promise<ComputedCharacterStats>>();
+
+subscribeCompendium(() => {
+  computedSheetCache.clear();
+  inFlightComputations.clear();
+});
 
 type NonMechanicalKey =
   | "editor"
@@ -299,6 +306,7 @@ export function useComputedSheet(
   enabled = true,
   keepPreviousData = false,
 ): ComputedCharacterStats | null {
+  const compendiumVersion = useCompendiumVersion();
   const effectiveMagicRules = useMemo(
     () =>
       enabled
@@ -314,8 +322,11 @@ export function useComputedSheet(
   );
 
   const mechanicalKey = useMemo(
-    () => (enabled ? getMechanicalFingerprint(effectiveCharacter) : ""),
-    [enabled, effectiveCharacter],
+    () =>
+      enabled
+        ? `${compendiumVersion}:${getMechanicalFingerprint(effectiveCharacter)}`
+        : "",
+    [enabled, compendiumVersion, effectiveCharacter],
   );
 
   const cachedHit = enabled

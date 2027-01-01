@@ -72,6 +72,20 @@ export default defineConfig({
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
           }
+          if (
+            isWebTarget &&
+            (id.includes('src/data/compagnon/') ||
+              id.includes('src/engine/compendium/packs/compagnon'))
+          ) {
+            return 'pack-compagnon';
+          }
+          if (
+            isWebTarget &&
+            (id.includes('src/data/atlas/') ||
+              id.includes('src/engine/compendium/packs/atlas'))
+          ) {
+            return 'pack-atlas';
+          }
           if (id.includes('src/data/') && id.includes('/paths/')) {
             return 'data-paths';
           }

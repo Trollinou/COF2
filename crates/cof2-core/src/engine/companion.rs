@@ -251,7 +251,7 @@ pub fn resolve_character_companions(
     out
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embed-extensions"))]
 mod tests {
     use super::resolve_owner_profile;
     use crate::engine::{creation::default_character_record, RulesEngine};

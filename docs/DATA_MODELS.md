@@ -8,7 +8,8 @@ Ce guide documente de manière exhaustive la structure du compendium statique or
 > - `src/data/atlas/` : `deities.json` et `paths/{profile,historical_geo,historical_pro}.json`.
 > - Chaque dossier livre peut omettre les fichiers vides ; les voies suivent toujours la convention uniforme `paths/<type>.json`.
 > - Le champ `source` (`"base" | "compagnon" | "atlas"`) est optionnel dans les JSON (y compris `armors` et `weapons`) : Rust (`RulesDatabase::load_embedded`), le frontend (`src/engine/compendium/data.ts`) et `scripts/generate-book-manifest.mjs` l'injectent automatiquement depuis le dossier parent et rejettent toute divergence ou tout identifiant dupliqué.
-> - `src/data/book-manifest.json` (régénéré via `npm run data:manifest` et par `tools/data-editor` à chaque sauvegarde/restauration) indexe chaque `id` vers son livre source ; des tests bloquants Rust et Vitest vérifient l'absence de dérive.
+> - `src/data/book-manifest.json` (régénéré via `npm run data:manifest` et par `tools/data-editor` à chaque sauvegarde/restauration) indexe chaque `id` vers son livre source ainsi que `deityAliases` (id, nom affiché et `domainPathId` en minuscules) ; des tests bloquants Rust et Vitest vérifient l'absence de dérive.
+> - **Chargement conditionnel Web WASM (Phase 2)** : sur Desktop Tauri (`feature = "embed-extensions"` active par défaut), tous les packs restent embarqués hors-ligne. Sur Web WASM (`default-features = false` dans `cof2-wasm`), seul `base/` et `book-manifest.json` sont embarqués au démarrage ; les extensions `compagnon` et `atlas` sont chargées à la demande en chunks ES `import()` (`pack-compagnon`, `pack-atlas`) puis injectées dans JS (`mergeCompendiumPack`) et dans WASM (`register_book_pack`, idempotent) — sans duplication JS/WASM.
 
 ---
 

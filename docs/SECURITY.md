@@ -116,7 +116,7 @@ Le serveur de développement autonome du Data Editor (`vite.config.mts` sur le p
 ## 6. 🌍 Sécurité du Mode Web Statique (WebAssembly / Docker / Caddy)
 
 1. **Exécution 100 % Client & Zéro État Serveur** :
-   - Le moteur `cof2-core` est compilé en WebAssembly (`crates/cof2-wasm`) et exécuté localement dans le navigateur de chaque visiteur.
+   - Le moteur `cof2-core` est compilé en WebAssembly (`crates/cof2-wasm`, `default-features = false`, pack `base/` uniquement) et exécuté localement dans le navigateur de chaque visiteur. Les packs d'extensions (`pack-compagnon-*.js`, `pack-atlas-*.js`) sont chargés à la demande via `import()` dynamique **same-origin** (compatible `script-src 'self'` et `connect-src 'none'`), fusionnés de manière idempotente via `register_book_pack` dans WASM et `mergeCompendiumPack` côté frontend ; `book-manifest.json` permet de détecter les ouvrages requis en lecture seule avant validation d'une fiche `.cof2` importée.
    - Aucune fiche de personnage n'est transmise ni stockée sur le serveur (zéro base de données, zéro authentification requise, isolation totale entre utilisateurs).
    - La persistance automatique optionnelle reste confinée au `localStorage` local (`cof2_active_character`, clé fixe versionnée par `CharacterRecord.version`), nettoyée automatiquement si les données sont invalides ou corrompues.
 2. **Import / Export Navigateur Durci (`src/platform/webFileIo.ts` & `crates/cof2-wasm`)** :

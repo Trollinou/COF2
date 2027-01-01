@@ -87,6 +87,60 @@ fn book_manifest_matches_embedded_rules_database() {
 }
 
 #[test]
+fn base_only_db_detects_extension_books_via_manifest_and_merges_idempotently() {
+    let base_db = RulesDatabase::load_embedded_base().expect("base rules should load");
+    assert_eq!(base_db.loaded_books.len(), 1);
+    assert!(base_db.loaded_books.contains("base"));
+    assert!(!base_db.deities.contains_key("abalath"));
+    assert!(!base_db.peoples.contains_key("ame-forgee"));
+
+    let mut atlas_by_deity_name = base_record();
+    atlas_by_deity_name.deity = Some("Méphistère".to_string());
+    assert_eq!(
+        detect_required_books(&atlas_by_deity_name, &base_db),
+        vec![ExtensionBookId::Atlas]
+    );
+
+    let mut compagnon_char = base_record();
+    compagnon_char.people_id = "ame-forgee".to_string();
+    compagnon_char
+        .selected_path_ids
+        .push("voie-des-arcanes-exhumes".to_string());
+    assert_eq!(
+        detect_required_books(&compagnon_char, &base_db),
+        vec![ExtensionBookId::Atlas, ExtensionBookId::Compagnon]
+    );
+
+    // Vérifie la fusion dynamique idempotente et la parité avec load_embedded().
+    let full = RulesDatabase::load_embedded().expect("full rules should load");
+    let mut merged = RulesDatabase::load_embedded_base().expect("base rules should load");
+    let atlas_deities: Vec<_> =
+        serde_json::from_str(include_str!("../../../../src/data/atlas/deities.json"))
+            .expect("atlas deities parse");
+    let atlas_paths: Vec<_> = serde_json::from_str(include_str!(
+        "../../../../src/data/atlas/paths/profile.json"
+    ))
+    .expect("atlas profile paths parse");
+    let pack = cof2_core::rules::BookPackPayload {
+        deities: atlas_deities,
+        paths: atlas_paths,
+        ..Default::default()
+    };
+    merged
+        .merge_pack("atlas", pack.clone())
+        .expect("first merge succeeds");
+    merged
+        .merge_pack("atlas", pack)
+        .expect("idempotent second merge succeeds");
+    assert!(merged.loaded_books.contains("atlas"));
+    assert!(merged.deities.contains_key("abalath"));
+    assert_eq!(
+        merged.path_owner_profile.get("voie-des-arcanes-exhumes"),
+        full.path_owner_profile.get("voie-des-arcanes-exhumes")
+    );
+}
+
+#[test]
 fn detects_each_atlas_feature() {
     let rules = RulesDatabase::global().expect("rules should load");
 

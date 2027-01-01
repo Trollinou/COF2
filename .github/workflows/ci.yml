@@ -132,21 +132,24 @@ jobs:
             const rows = [];
             const failures = [];
             const budgets = [
-              { label: "index-*.js", pattern: /^index-.*\.js$/, maxGzipKb: 53 },
+              { label: "index-*.js", pattern: /^index-.*\.js$/, maxGzipKb: 46 },
               { label: "index-*.css", pattern: /^index-.*\.css$/, maxGzipKb: 21 },
               { label: "vendor-react-*.js", pattern: /^vendor-react-.*\.js$/, maxGzipKb: 78 },
               { label: "vendor-icons-*.js", pattern: /^vendor-icons-.*\.js$/, maxGzipKb: 12 },
-              { label: "data-core-rules-*.js", pattern: /^data-core-rules-.*\.js$/, maxGzipKb: 33 },
-              { label: "data-paths-*.js", pattern: /^data-paths-.*\.js$/, maxGzipKb: 185 },
-              { label: "*.wasm", pattern: /\.wasm$/, maxGzipKb: 760 },
+              { label: "data-core-rules-*.js", pattern: /^data-core-rules-.*\.js$/, maxGzipKb: 22 },
+              { label: "data-paths-*.js", pattern: /^data-paths-.*\.js$/, maxGzipKb: 108 },
+              { label: "*.wasm", pattern: /\.wasm$/, maxGzipKb: 580 },
             ];
-            const maxInitialTotalGzipKb = 375;
+            const maxInitialTotalGzipKb = 295;
             let initialTotalGzipBytes = 0;
             for (const file of files) {
               const buf = fs.readFileSync(path.join(assetsDir, file));
               const gzipSize = zlib.gzipSync(buf).length;
               const gzipKb = gzipSize / 1024;
               const isInitial = initialAssets.has(file) && !/\.wasm$/.test(file);
+              if (/^pack-.*\.js$/.test(file) && initialAssets.has(file)) {
+                failures.push(`Lazy pack ${file} must NOT be preloaded in dist-web/index.html`);
+              }
               if (isInitial) {
                 initialTotalGzipBytes += gzipSize;
               }
